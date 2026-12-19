@@ -17,7 +17,9 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 
-import { deleteMediaAction, updateMediaAction, uploadMediaAction } from '@/admin/actions/media'
+import { AnimatePresence, motion } from 'motion/react'
+
+import { deleteMediaAction, updateMediaAction } from '@/admin/actions/media'
 import { mediaFormSchema, type MediaFormValues } from '@/admin/schemas'
 import type { MediaSummary } from '@/admin/services/media'
 import { Button } from '@/components/ui/button'
@@ -25,13 +27,27 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Progress } from '@/components/ui/progress'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { Progress, ProgressTrack } from '@/components/animate-ui/components/base/progress'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import { useListParams } from '@/hooks/use-list-params'
 import { formatBytes } from '@/lib/format'
+import { uploadMediaWithProgress } from '@/lib/upload-with-progress'
 import { cn } from '@/lib/utils'
 import { LocalTime } from '@/components/local-time'
 
@@ -67,6 +83,8 @@ interface QueueItem {
   key: string
   file: File
   state: 'queued' | 'uploading' | 'done' | 'error'
+  /** Bytes sent, 0–100. */
+  progress: number
   error?: string
 }
 
@@ -82,7 +100,17 @@ export interface MediaLibraryProps {
   maxUploadMb: number
 }
 
-export function MediaLibrary({ rows, total, page, totalPages, q, type, sort, openUpload = false, maxUploadMb }: MediaLibraryProps) {
+export function MediaLibrary({
+  rows,
+  total,
+  page,
+  totalPages,
+  q,
+  type,
+  sort,
+  openUpload = false,
+  maxUploadMb,
+}: MediaLibraryProps) {
   const router = useRouter()
   const { setParams, isPending } = useListParams()
   const inputId = useId()
@@ -115,15 +143,21 @@ export function MediaLibrary({ rows, total, page, totalPages, q, type, sort, ope
     uploadingRef.current = true
     try {
       for (let next = pendingRef.current.shift(); next; next = pendingRef.current.shift()) {
-        patchItem(next.key, { state: 'uploading' })
+        const key = next.key
+        patchItem(key, { state: 'uploading', progress: 0 })
         const data = new FormData()
         data.set('file', next.file)
         data.set('alt', altFromFilename(next.file.name) || next.file.name)
         try {
-          const result = await uploadMediaAction(data)
-          patchItem(next.key, result.ok ? { state: 'done' } : { state: 'error', error: result.error })
+          const result = await uploadMediaWithProgress(data, (progress) =>
+            patchItem(key, { progress }),
+          )
+          patchItem(
+            key,
+            result.ok ? { state: 'done', progress: 100 } : { state: 'error', error: result.error },
+          )
         } catch {
-          patchItem(next.key, { state: 'error', error: 'Upload failed' })
+          patchItem(key, { state: 'error', error: 'Upload failed' })
         }
       }
     } finally {
@@ -139,8 +173,13 @@ export function MediaLibrary({ rows, total, page, totalPages, q, type, sort, ope
       return {
         key: `${file.name}-${file.size}-${file.lastModified}-${Math.random()}`,
         file,
+        progress: 0,
         state: tooBig || badType ? 'error' : 'queued',
-        error: badType ? 'Unsupported file type' : tooBig ? `Larger than ${maxUploadMb} MB` : undefined,
+        error: badType
+          ? 'Unsupported file type'
+          : tooBig
+            ? `Larger than ${maxUploadMb} MB`
+            : undefined,
       }
     })
     setQueue((current) => [...current.filter((i) => i.state !== 'done'), ...items])
@@ -150,6 +189,13 @@ export function MediaLibrary({ rows, total, page, totalPages, q, type, sort, ope
 
   const doneCount = queue.filter((i) => i.state === 'done').length
   const activeCount = queue.filter((i) => i.state === 'queued' || i.state === 'uploading').length
+  // Overall progress counts finished files (done or failed) as 100% and the active one by bytes sent.
+  const overallProgress = queue.length
+    ? queue.reduce(
+        (sum, i) => sum + (i.state === 'done' || i.state === 'error' ? 100 : i.progress),
+        0,
+      ) / queue.length
+    : 0
 
   return (
     <div
@@ -196,7 +242,11 @@ export function MediaLibrary({ rows, total, page, totalPages, q, type, sort, ope
           </>
         ) : (
           <>
-            <Select items={TYPE_ITEMS} value={type || 'all'} onValueChange={(value) => setParams({ type: value as string })}>
+            <Select
+              items={TYPE_ITEMS}
+              value={type || 'all'}
+              onValueChange={(value) => setParams({ type: value as string })}
+            >
               <SelectTrigger className="w-32" aria-label="File type">
                 <SelectValue />
               </SelectTrigger>
@@ -208,7 +258,11 @@ export function MediaLibrary({ rows, total, page, totalPages, q, type, sort, ope
                 ))}
               </SelectContent>
             </Select>
-            <Select items={SORT_ITEMS} value={sort} onValueChange={(value) => setParams({ sort: value as string })}>
+            <Select
+              items={SORT_ITEMS}
+              value={sort}
+              onValueChange={(value) => setParams({ sort: value as string })}
+            >
               <SelectTrigger className="w-36" aria-label="Sort">
                 <SelectValue />
               </SelectTrigger>
@@ -231,70 +285,152 @@ export function MediaLibrary({ rows, total, page, totalPages, q, type, sort, ope
         </div>
       </div>
 
-      {showDropzone && queue.length === 0 && (
-        <label
-          htmlFor={inputId}
-          className={cn(
-            'relative flex min-h-40 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-6 text-center transition-colors hover:bg-muted/50',
-            dragging && 'border-primary bg-primary/5',
-          )}
-        >
-          <div className="flex size-10 items-center justify-center rounded-full bg-muted">
-            <ImageUpIcon className="size-5 text-muted-foreground" />
-          </div>
-          <p className="font-medium">Drop images here or click to browse</p>
-          <p className="text-xs text-muted-foreground">JPEG, PNG, WebP, AVIF or GIF, up to {maxUploadMb} MB each</p>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="absolute top-2 right-2"
-            aria-label="Hide upload area"
-            onClick={(event) => {
-              event.preventDefault()
-              setShowDropzone(false)
-            }}
+      <AnimatePresence initial={false}>
+        {showDropzone && queue.length === 0 && (
+          <motion.label
+            key="dropzone"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto', scale: dragging ? 1.01 : 1 }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+            htmlFor={inputId}
+            className={cn(
+              'relative flex min-h-40 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-6 text-center transition-colors hover:bg-muted/50',
+              dragging && 'border-primary bg-primary/5',
+            )}
           >
-            <XIcon />
-          </Button>
-        </label>
-      )}
+            <motion.div
+              className="flex size-10 items-center justify-center rounded-full bg-muted"
+              animate={dragging ? { y: -4, scale: 1.1 } : { y: 0, scale: 1 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+            >
+              <ImageUpIcon className="size-5 text-muted-foreground" />
+            </motion.div>
+            <p className="font-medium">Drop images here or click to browse</p>
+            <p className="text-xs text-muted-foreground">
+              JPEG, PNG, WebP, AVIF or GIF, up to {maxUploadMb} MB each
+            </p>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              className="absolute top-2 right-2"
+              aria-label="Hide upload area"
+              onClick={(event) => {
+                event.preventDefault()
+                setShowDropzone(false)
+              }}
+            >
+              <XIcon />
+            </Button>
+          </motion.label>
+        )}
+      </AnimatePresence>
 
       {/* Upload queue */}
-      {queue.length > 0 && (
-        <div className="rounded-xl border bg-card p-3">
-          <div className="mb-2 flex items-center gap-3">
-            <p className="text-sm font-medium">
-              {activeCount > 0 ? `Uploading ${doneCount + 1} of ${doneCount + activeCount}…` : `Uploaded ${doneCount} of ${queue.length}`}
-            </p>
-            <Progress value={queue.length ? ((queue.length - activeCount) / queue.length) * 100 : 0} className="max-w-48 flex-1" />
-            {activeCount === 0 && (
-              <Button variant="ghost" size="sm" className="ml-auto" onClick={() => setQueue([])}>
-                Dismiss
-              </Button>
-            )}
-          </div>
-          <ul className="flex flex-col gap-1">
-            {queue.map((item) => (
-              <li key={item.key} className="flex items-center gap-2 text-sm">
-                {item.state === 'uploading' ? (
-                  <Spinner className="size-4" />
-                ) : item.state === 'done' ? (
-                  <CheckIcon className="size-4 text-success" />
-                ) : item.state === 'error' ? (
-                  <CircleAlertIcon className="size-4 text-destructive" />
-                ) : (
-                  <span className="size-4" />
-                )}
-                <span className="min-w-0 flex-1 truncate">{item.file.name}</span>
-                <span className={cn('text-xs text-muted-foreground', item.state === 'error' && 'text-destructive')}>
-                  {item.error ?? formatBytes(item.file.size)}
+      <AnimatePresence initial={false}>
+        {queue.length > 0 && (
+          <motion.div
+            key="upload-queue"
+            layout
+            initial={{ opacity: 0, y: -8, height: 0 }}
+            animate={{ opacity: 1, y: 0, height: 'auto' }}
+            exit={{ opacity: 0, y: -8, height: 0 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+            className="overflow-hidden rounded-xl border bg-card"
+          >
+            <div className="p-3">
+              <div className="mb-3 flex items-center gap-3">
+                <p className="text-sm font-medium">
+                  {activeCount > 0
+                    ? `Uploading ${doneCount + 1} of ${doneCount + activeCount}…`
+                    : `Uploaded ${doneCount} of ${queue.length}`}
+                </p>
+                <Progress value={overallProgress} className="max-w-48 flex-1">
+                  <ProgressTrack className="h-1.5" />
+                </Progress>
+                <span className="w-9 text-right text-xs text-muted-foreground tabular-nums">
+                  {Math.round(overallProgress)}%
                 </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+                {activeCount === 0 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="ml-auto"
+                    onClick={() => setQueue([])}
+                  >
+                    Dismiss
+                  </Button>
+                )}
+              </div>
+              <ul className="flex flex-col gap-2">
+                <AnimatePresence initial={false}>
+                  {queue.map((item) => (
+                    <motion.li
+                      key={item.key}
+                      layout
+                      initial={{ opacity: 0, x: -12 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 12 }}
+                      transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                      className="flex flex-col gap-1 text-sm"
+                    >
+                      <div className="flex items-center gap-2">
+                        <AnimatePresence mode="wait" initial={false}>
+                          <motion.span
+                            key={item.state}
+                            initial={{ scale: 0.4, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.4, opacity: 0 }}
+                            transition={{ type: 'spring', stiffness: 500, damping: 25 }}
+                            className="flex size-4 items-center justify-center"
+                          >
+                            {item.state === 'uploading' ? (
+                              <Spinner className="size-4" />
+                            ) : item.state === 'done' ? (
+                              <CheckIcon className="size-4 text-success" />
+                            ) : item.state === 'error' ? (
+                              <CircleAlertIcon className="size-4 text-destructive" />
+                            ) : null}
+                          </motion.span>
+                        </AnimatePresence>
+                        <span className="min-w-0 flex-1 truncate">{item.file.name}</span>
+                        <span
+                          className={cn(
+                            'text-xs text-muted-foreground tabular-nums',
+                            item.state === 'error' && 'text-destructive',
+                          )}
+                        >
+                          {item.error ??
+                            (item.state === 'uploading'
+                              ? item.progress < 100
+                                ? `${item.progress}% of ${formatBytes(item.file.size)}`
+                                : 'Processing…'
+                              : formatBytes(item.file.size))}
+                        </span>
+                      </div>
+                      <AnimatePresence initial={false}>
+                        {item.state === 'uploading' && (
+                          <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            exit={{ opacity: 0, height: 0 }}
+                            className="pl-6"
+                          >
+                            <Progress value={item.progress}>
+                              <ProgressTrack className="h-1" />
+                            </Progress>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </motion.li>
+                  ))}
+                </AnimatePresence>
+              </ul>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Grid */}
       {rows.length === 0 ? (
@@ -305,7 +441,9 @@ export function MediaLibrary({ rows, total, page, totalPages, q, type, sort, ope
             </EmptyMedia>
             <EmptyTitle>{q || type ? 'No matching images' : 'No images yet'}</EmptyTitle>
             <EmptyDescription>
-              {q || type ? 'Try a different search or filter.' : 'Drop images anywhere on this page or use Upload.'}
+              {q || type
+                ? 'Try a different search or filter.'
+                : 'Drop images anywhere on this page or use Upload.'}
             </EmptyDescription>
           </EmptyHeader>
           {!q && !type && (
@@ -322,11 +460,21 @@ export function MediaLibrary({ rows, total, page, totalPages, q, type, sort, ope
             isPending && 'opacity-60',
           )}
         >
-          {rows.map((media) => {
+          {rows.map((media, index) => {
             const isSelected = selected.has(media.id)
             return (
-              <div
+              <motion.div
                 key={media.id}
+                layout
+                initial={{ opacity: 0, y: 8, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{
+                  type: 'spring',
+                  stiffness: 300,
+                  damping: 28,
+                  delay: Math.min(index, 12) * 0.02,
+                }}
+                whileHover={{ y: -2 }}
                 className={cn(
                   'group relative overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10 transition-shadow hover:shadow-md',
                   isSelected && 'ring-2 ring-primary',
@@ -340,7 +488,12 @@ export function MediaLibrary({ rows, total, page, totalPages, q, type, sort, ope
                   <div className="aspect-4/3 bg-muted">
                     {media.thumbnailUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element -- same-origin Payload file route
-                      <img src={media.thumbnailUrl} alt={media.alt} loading="lazy" className="size-full object-cover" />
+                      <img
+                        src={media.thumbnailUrl}
+                        alt={media.alt}
+                        loading="lazy"
+                        className="size-full object-cover"
+                      />
                     ) : (
                       <div className="flex size-full items-center justify-center">
                         <ImageIcon className="text-muted-foreground" />
@@ -348,7 +501,9 @@ export function MediaLibrary({ rows, total, page, totalPages, q, type, sort, ope
                     )}
                   </div>
                   <div className="grid gap-0.5 p-2.5">
-                    <span className="truncate text-sm font-medium">{media.alt || media.filename}</span>
+                    <span className="truncate text-sm font-medium">
+                      {media.alt || media.filename}
+                    </span>
                     <span className="truncate text-xs text-muted-foreground">
                       {media.width && media.height ? `${media.width}×${media.height} · ` : ''}
                       {formatBytes(media.filesize)}
@@ -374,7 +529,7 @@ export function MediaLibrary({ rows, total, page, totalPages, q, type, sort, ope
                     }
                   />
                 </div>
-              </div>
+              </motion.div>
             )
           })}
         </div>
@@ -387,11 +542,21 @@ export function MediaLibrary({ rows, total, page, totalPages, q, type, sort, ope
             Page {page} of {totalPages} · {total.toLocaleString()} images
           </span>
           <div className="flex gap-1">
-            <Button variant="outline" size="icon-sm" disabled={page <= 1} onClick={() => setParams({ page: page - 1 })}>
+            <Button
+              variant="outline"
+              size="icon-sm"
+              disabled={page <= 1}
+              onClick={() => setParams({ page: page - 1 })}
+            >
               <ChevronLeftIcon />
               <span className="sr-only">Previous page</span>
             </Button>
-            <Button variant="outline" size="icon-sm" disabled={page >= totalPages} onClick={() => setParams({ page: page + 1 })}>
+            <Button
+              variant="outline"
+              size="icon-sm"
+              disabled={page >= totalPages}
+              onClick={() => setParams({ page: page + 1 })}
+            >
               <ChevronRightIcon />
               <span className="sr-only">Next page</span>
             </Button>
@@ -411,7 +576,11 @@ export function MediaLibrary({ rows, total, page, totalPages, q, type, sort, ope
       <ConfirmDialog
         open={pendingDelete !== null}
         onOpenChange={(open) => !open && setPendingDelete(null)}
-        title={pendingDelete && pendingDelete.length > 1 ? `Delete ${pendingDelete.length} images?` : 'Delete this image?'}
+        title={
+          pendingDelete && pendingDelete.length > 1
+            ? `Delete ${pendingDelete.length} images?`
+            : 'Delete this image?'
+        }
         description="The files are removed from disk. Posts and pages that use them will show no image there."
         confirmLabel="Delete"
         destructive
@@ -422,7 +591,9 @@ export function MediaLibrary({ rows, total, page, totalPages, q, type, sort, ope
             toast.error(result.error)
             return false
           }
-          toast.success(`Deleted ${result.data.deleted} image${result.data.deleted === 1 ? '' : 's'}`)
+          toast.success(
+            `Deleted ${result.data.deleted} image${result.data.deleted === 1 ? '' : 's'}`,
+          )
           setEditing(null)
           setSelected(new Set())
           router.refresh()
@@ -478,27 +649,44 @@ function MediaSheet({
               <SheetTitle className="truncate">{media.filename}</SheetTitle>
               <SheetDescription>
                 {media.width && media.height ? `${media.width}×${media.height} · ` : ''}
-                {formatBytes(media.filesize)} · {media.mimeType.replace('image/', '').toUpperCase()} · Uploaded{' '}
-                <LocalTime value={media.createdAt} />
+                {formatBytes(media.filesize)} · {media.mimeType.replace('image/', '').toUpperCase()}{' '}
+                · Uploaded <LocalTime value={media.createdAt} />
               </SheetDescription>
             </SheetHeader>
             <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-4">
               {media.url && (
-                <a href={media.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg bg-muted ring-1 ring-foreground/10">
+                <a
+                  href={media.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="block overflow-hidden rounded-lg bg-muted ring-1 ring-foreground/10"
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element -- same-origin Payload file route */}
-                  <img src={media.url} alt={media.alt} className="mx-auto max-h-72 object-contain" />
+                  <img
+                    src={media.url}
+                    alt={media.alt}
+                    className="mx-auto max-h-72 object-contain"
+                  />
                 </a>
               )}
               {media.url && (
                 <div className="flex gap-2">
-                  <Input readOnly value={media.url} aria-label="File URL" className="font-mono text-xs" onFocus={(e) => e.target.select()} />
+                  <Input
+                    readOnly
+                    value={media.url}
+                    aria-label="File URL"
+                    className="font-mono text-xs"
+                    onFocus={(e) => e.target.select()}
+                  />
                   <Button
                     type="button"
                     variant="outline"
                     size="icon"
                     aria-label="Copy URL"
                     onClick={async () => {
-                      await navigator.clipboard.writeText(new URL(media.url!, window.location.origin).toString())
+                      await navigator.clipboard.writeText(
+                        new URL(media.url!, window.location.origin).toString(),
+                      )
                       setCopied(true)
                       setTimeout(() => setCopied(false), 1500)
                     }}
@@ -510,7 +698,11 @@ function MediaSheet({
               <FieldGroup>
                 <Field data-invalid={Boolean(errors.alt) || undefined}>
                   <FieldLabel htmlFor="media-alt">Alt text</FieldLabel>
-                  <Input id="media-alt" aria-invalid={Boolean(errors.alt) || undefined} {...register('alt')} />
+                  <Input
+                    id="media-alt"
+                    aria-invalid={Boolean(errors.alt) || undefined}
+                    {...register('alt')}
+                  />
                   <FieldError errors={[errors.alt]} />
                 </Field>
                 <Field data-invalid={Boolean(errors.caption) || undefined}>
@@ -520,7 +712,11 @@ function MediaSheet({
                 </Field>
                 <Field data-invalid={Boolean(errors.credit) || undefined}>
                   <FieldLabel htmlFor="media-credit">Credit</FieldLabel>
-                  <Input id="media-credit" placeholder="Photographer or source" {...register('credit')} />
+                  <Input
+                    id="media-credit"
+                    placeholder="Photographer or source"
+                    {...register('credit')}
+                  />
                   <FieldError errors={[errors.credit]} />
                 </Field>
               </FieldGroup>

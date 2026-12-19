@@ -14,7 +14,14 @@ export interface DashboardData {
     tags: number
   }
   recentPosts: DocumentRow[]
-  upcoming: { id: number | string; collection: DocumentCollection; docId: string; title: string; type: string; waitUntil: string }[]
+  upcoming: {
+    id: number | string
+    collection: DocumentCollection
+    docId: string
+    title: string
+    type: string
+    waitUntil: string
+  }[]
 }
 
 export async function getDashboardData(ctx: AdminContext): Promise<DashboardData> {
@@ -23,7 +30,19 @@ export async function getDashboardData(ctx: AdminContext): Promise<DashboardData
   const scope = { user, overrideAccess: false } as const
   const notArchived = { archived: { not_equals: true } }
 
-  const [published, drafts, embargoed, archived, pages, media, categories, tags, recent, jobs, postJobs] = await Promise.all([
+  const [
+    published,
+    drafts,
+    embargoed,
+    archived,
+    pages,
+    media,
+    categories,
+    tags,
+    recent,
+    jobs,
+    postJobs,
+  ] = await Promise.all([
     payload.count({
       collection: 'posts',
       where: {
@@ -35,10 +54,20 @@ export async function getDashboardData(ctx: AdminContext): Promise<DashboardData
       },
       ...scope,
     }),
-    payload.count({ collection: 'posts', where: { and: [notArchived, { _status: { not_equals: 'published' } }] }, ...scope }),
     payload.count({
       collection: 'posts',
-      where: { and: [notArchived, { _status: { equals: 'published' } }, { publishedAt: { greater_than: now } }] },
+      where: { and: [notArchived, { _status: { not_equals: 'published' } }] },
+      ...scope,
+    }),
+    payload.count({
+      collection: 'posts',
+      where: {
+        and: [
+          notArchived,
+          { _status: { equals: 'published' } },
+          { publishedAt: { greater_than: now } },
+        ],
+      },
       ...scope,
     }),
     payload.count({ collection: 'posts', where: { archived: { equals: true } }, ...scope }),
@@ -67,9 +96,11 @@ export async function getDashboardData(ctx: AdminContext): Promise<DashboardData
   // Resolve titles of scheduled documents (latest drafts).
   const upcoming: DashboardData['upcoming'] = []
   for (const job of jobs.docs) {
-    const input = job.input as { type?: string; doc?: { relationTo?: string; value?: string } } | undefined
+    const input = job.input as
+      { type?: string; doc?: { relationTo?: string; value?: string } } | undefined
     const collection = input?.doc?.relationTo
-    if ((collection !== 'posts' && collection !== 'pages') || !input?.doc?.value || !job.waitUntil) continue
+    if ((collection !== 'posts' && collection !== 'pages') || !input?.doc?.value || !job.waitUntil)
+      continue
     const doc = await payload
       .findByID({
         collection,
@@ -100,7 +131,13 @@ export async function getDashboardData(ctx: AdminContext): Promise<DashboardData
     ? (
         await payload.count({
           collection: 'posts',
-          where: { and: [notArchived, { _status: { not_equals: 'published' } }, { id: { in: draftIdsWithJobs } }] },
+          where: {
+            and: [
+              notArchived,
+              { _status: { not_equals: 'published' } },
+              { id: { in: draftIdsWithJobs } },
+            ],
+          },
           ...scope,
         })
       ).totalDocs

@@ -54,7 +54,14 @@ export function toMediaSummary(value: unknown): MediaSummary | null {
   }
 }
 
-export const MEDIA_TYPE_FILTERS = ['all', 'image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'] as const
+export const MEDIA_TYPE_FILTERS = [
+  'all',
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/avif',
+  'image/gif',
+] as const
 
 export async function listMedia(
   ctx: AdminContext,
@@ -63,11 +70,22 @@ export async function listMedia(
   const and: Where[] = []
   if (params.q) {
     and.push({
-      or: [{ alt: { like: params.q } }, { filename: { like: params.q } }, { caption: { like: params.q } }],
+      or: [
+        { alt: { like: params.q } },
+        { filename: { like: params.q } },
+        { caption: { like: params.q } },
+      ],
     })
   }
   if (params.type && params.type !== 'all') and.push({ mimeType: { equals: params.type } })
-  const sort = ['createdAt', '-createdAt', 'filename', '-filename', 'filesize', '-filesize'].includes(params.sort ?? '')
+  const sort = [
+    'createdAt',
+    '-createdAt',
+    'filename',
+    '-filename',
+    'filesize',
+    '-filesize',
+  ].includes(params.sort ?? '')
     ? params.sort
     : '-createdAt'
   const result = await ctx.payload.find({
@@ -102,14 +120,22 @@ export async function getMediaByIds(ctx: AdminContext, ids: number[]): Promise<M
 }
 
 /** Upload one image. Type and size are re-checked by the collection hook and file sniffing in Payload. */
-export async function uploadMedia(ctx: AdminContext, file: File, meta: unknown): Promise<MediaSummary> {
+export async function uploadMedia(
+  ctx: AdminContext,
+  file: File,
+  meta: unknown,
+): Promise<MediaSummary> {
   const values = mediaFormSchema.parse(meta)
   if (!(ALLOWED_IMAGE_MIME_TYPES as readonly string[]).includes(file.type)) {
-    throw new UserFacingError(`${file.name}: unsupported file type. Use JPEG, PNG, WebP, AVIF or GIF.`)
+    throw new UserFacingError(
+      `${file.name}: unsupported file type. Use JPEG, PNG, WebP, AVIF or GIF.`,
+    )
   }
   const maxBytes = getMaxUploadBytes()
   if (file.size > maxBytes) {
-    throw new UserFacingError(`${file.name}: file is larger than ${Math.round(maxBytes / 1024 / 1024)} MB.`)
+    throw new UserFacingError(
+      `${file.name}: file is larger than ${Math.round(maxBytes / 1024 / 1024)} MB.`,
+    )
   }
   const doc = await ctx.payload.create({
     collection: 'media',
@@ -126,7 +152,11 @@ export async function uploadMedia(ctx: AdminContext, file: File, meta: unknown):
   return toMediaSummary(doc)!
 }
 
-export async function updateMedia(ctx: AdminContext, id: number, meta: unknown): Promise<MediaSummary> {
+export async function updateMedia(
+  ctx: AdminContext,
+  id: number,
+  meta: unknown,
+): Promise<MediaSummary> {
   const values = mediaFormSchema.parse(meta)
   const doc = await ctx.payload.update({
     collection: 'media',

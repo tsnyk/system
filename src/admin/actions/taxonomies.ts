@@ -29,7 +29,11 @@ export async function deleteTaxonomyAction(
   ids: unknown,
 ): Promise<ActionResult<{ deleted: number }>> {
   return adminAction(async (ctx) => {
-    const result = await deleteTaxonomy(ctx, collectionSchema.parse(collection), z.array(idSchema).min(1).max(200).parse(ids))
+    const result = await deleteTaxonomy(
+      ctx,
+      collectionSchema.parse(collection),
+      z.array(idSchema).min(1).max(200).parse(ids),
+    )
     revalidatePath('/admin', 'layout')
     return result
   })

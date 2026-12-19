@@ -4,8 +4,7 @@ import { AdminAuthError, requireAdminAction, type AdminContext } from './context
 
 /** Uniform result for server actions: forms map `fieldErrors` onto inputs, everything else becomes a toast. */
 export type ActionResult<T = undefined> =
-  | { ok: true; data: T }
-  | { ok: false; error: string; fieldErrors?: Record<string, string> }
+  { ok: true; data: T } | { ok: false; error: string; fieldErrors?: Record<string, string> }
 
 /** A domain error with a message that is safe to show to the admin. */
 export class UserFacingError extends Error {
@@ -25,10 +24,16 @@ interface PayloadValidationErrorShape {
 }
 
 function isPayloadValidationError(error: unknown): error is PayloadValidationErrorShape {
-  return typeof error === 'object' && error !== null && (error as { name?: string }).name === 'ValidationError'
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    (error as { name?: string }).name === 'ValidationError'
+  )
 }
 
-function isPayloadApiError(error: unknown): error is { status: number; message: string; isPublic?: boolean } {
+function isPayloadApiError(
+  error: unknown,
+): error is { status: number; message: string; isPublic?: boolean } {
   return (
     typeof error === 'object' &&
     error !== null &&
@@ -38,9 +43,13 @@ function isPayloadApiError(error: unknown): error is { status: number; message: 
 }
 
 /** Translate known error types into an `ActionResult`; anything unexpected becomes a generic message. */
-export function toErrorResult(error: unknown, logger?: { error: (obj: object) => void }): ActionResult<never> {
+export function toErrorResult(
+  error: unknown,
+  logger?: { error: (obj: object) => void },
+): ActionResult<never> {
   if (error instanceof AdminAuthError) return { ok: false, error: error.message }
-  if (error instanceof UserFacingError) return { ok: false, error: error.message, fieldErrors: error.fieldErrors }
+  if (error instanceof UserFacingError)
+    return { ok: false, error: error.message, fieldErrors: error.fieldErrors }
   if (error instanceof ZodError) {
     const fieldErrors: Record<string, string> = {}
     for (const issue of error.issues) {
@@ -67,7 +76,9 @@ export function toErrorResult(error: unknown, logger?: { error: (obj: object) =>
  * Wrap a server action body: authorizes the admin first, then runs `fn` and
  * converts thrown errors into an `ActionResult`.
  */
-export async function adminAction<T>(fn: (ctx: AdminContext) => Promise<T>): Promise<ActionResult<T>> {
+export async function adminAction<T>(
+  fn: (ctx: AdminContext) => Promise<T>,
+): Promise<ActionResult<T>> {
   let ctx: AdminContext
   try {
     ctx = await requireAdminAction()

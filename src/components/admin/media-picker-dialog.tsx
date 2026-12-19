@@ -4,7 +4,9 @@ import { CheckIcon, ImageIcon, ImageUpIcon, SearchIcon } from 'lucide-react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition } from 'react'
 import { toast } from 'sonner'
 
-import { listMediaAction, uploadMediaAction } from '@/admin/actions/media'
+import { AnimatePresence, motion } from 'motion/react'
+
+import { listMediaAction } from '@/admin/actions/media'
 import type { MediaSummary } from '@/admin/services/media'
 import { Button } from '@/components/ui/button'
 import {
@@ -21,8 +23,10 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/in
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
+import { Progress, ProgressTrack } from '@/components/animate-ui/components/base/progress'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { formatBytes } from '@/lib/format'
+import { uploadMediaWithProgress } from '@/lib/upload-with-progress'
 import { cn } from '@/lib/utils'
 
 const PAGE_SIZE = 24
@@ -248,6 +252,7 @@ function UploadForm({ onUploaded }: { onUploaded: (media: MediaSummary) => void 
   const [error, setError] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
   const [pending, startTransition] = useTransition()
+  const [progress, setProgress] = useState(0)
 
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file])
   useEffect(() => () => (preview ? URL.revokeObjectURL(preview) : undefined), [preview])
@@ -264,8 +269,9 @@ function UploadForm({ onUploaded }: { onUploaded: (media: MediaSummary) => void 
     const data = new FormData()
     data.set('file', file)
     data.set('alt', alt)
+    setProgress(0)
     startTransition(async () => {
-      const result = await uploadMediaAction(data)
+      const result = await uploadMediaWithProgress(data, setProgress)
       if (!result.ok) {
         setError(result.fieldErrors?.alt ?? result.error)
         return
@@ -295,8 +301,15 @@ function UploadForm({ onUploaded }: { onUploaded: (media: MediaSummary) => void 
         )}
       >
         {preview ? (
-          // eslint-disable-next-line @next/next/no-img-element -- local object URL preview
-          <img src={preview} alt="" className="max-h-56 rounded-lg object-contain" />
+          <motion.img
+            key={preview}
+            src={preview}
+            alt=""
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: pending ? 0.6 : 1, scale: 1 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+            className="max-h-56 rounded-lg object-contain"
+          />
         ) : (
           <>
             <div className="flex size-10 items-center justify-center rounded-full bg-muted">
@@ -332,6 +345,23 @@ function UploadForm({ onUploaded }: { onUploaded: (media: MediaSummary) => void 
           {error ?? 'Required. Describe what the image shows.'}
         </FieldDescription>
       </Field>
+      <AnimatePresence initial={false}>
+        {pending && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="flex items-center gap-3"
+          >
+            <Progress value={progress} className="flex-1">
+              <ProgressTrack className="h-1.5" />
+            </Progress>
+            <span className="w-20 text-right text-xs text-muted-foreground tabular-nums">
+              {progress < 100 ? `${progress}%` : 'Processing…'}
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <div className="flex justify-end">
         <Button disabled={!file || !alt.trim() || pending} onClick={submit}>
           {pending && <Spinner />}
