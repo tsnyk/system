@@ -17,9 +17,15 @@ const securityHeaders = [
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
-  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' },
+  {
+    key: 'Permissions-Policy',
+    value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
-  { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" },
+  {
+    key: 'Content-Security-Policy',
+    value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'",
+  },
   { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
 ]
 
@@ -34,6 +40,10 @@ const nextConfig: NextConfig = {
       // enforced at runtime, which must stay below it.
       bodySizeLimit: '50mb',
     },
+    // The admin upload route (/admin/media/upload) passes through src/proxy.ts, which
+    // buffers request bodies up to this size (Next.js default: 10 MB). Keep it in step
+    // with the server action limit above.
+    proxyClientMaxBodySize: '50mb',
   },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }]
