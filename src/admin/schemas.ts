@@ -43,9 +43,7 @@ const safeUrl = z
   .string()
   .trim()
   .max(2000)
-  .refine((value) => value === '' || /^https?:\/\//i.test(value), {
-    message: 'Use an http(s):// URL',
-  })
+  .refine((value) => value === '' || /^https?:\/\//i.test(value), { message: 'Use an http(s):// URL' })
   .refine(
     (value) => {
       if (value === '') return true
@@ -153,14 +151,9 @@ export const listParamsSchema = z.object({
 })
 export type ListParams = z.infer<typeof listParamsSchema>
 
-export function parseListParams(
-  searchParams: Record<string, string | string[] | undefined>,
-): ListParams {
+export function parseListParams(searchParams: Record<string, string | string[] | undefined>): ListParams {
   const flat = Object.fromEntries(
-    Object.entries(searchParams).map(([key, value]) => [
-      key,
-      Array.isArray(value) ? value[0] : value,
-    ]),
+    Object.entries(searchParams).map(([key, value]) => [key, Array.isArray(value) ? value[0] : value]),
   )
   return listParamsSchema.parse(flat)
 }

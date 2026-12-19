@@ -67,11 +67,7 @@ function slimNode(node: unknown): unknown {
       const value = doc.value as { id?: unknown; title?: unknown; slug?: unknown }
       fields.doc = {
         relationTo: doc.relationTo,
-        value: {
-          id: value.id,
-          title: typeof value.title === 'string' ? value.title : '',
-          slug: value.slug,
-        },
+        value: { id: value.id, title: typeof value.title === 'string' ? value.title : '', slug: value.slug },
       }
     }
     output.fields = fields

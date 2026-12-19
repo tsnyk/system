@@ -86,10 +86,7 @@ export async function listTaxonomy(
 }
 
 /** Every category/tag/author as {id, name}, for pickers. Personal-scale: no pagination. */
-export async function listOptions(
-  ctx: AdminContext,
-  collection: TaxonomyCollection,
-): Promise<Option[]> {
+export async function listOptions(ctx: AdminContext, collection: TaxonomyCollection): Promise<Option[]> {
   const result = await ctx.payload.find({
     collection,
     sort: 'name',
@@ -102,11 +99,7 @@ export async function listOptions(
   return (result.docs as unknown as Option[]).map((doc) => ({ id: doc.id, name: doc.name }))
 }
 
-const SCHEMAS = {
-  categories: categoryFormSchema,
-  tags: tagFormSchema,
-  authors: authorFormSchema,
-} as const
+const SCHEMAS = { categories: categoryFormSchema, tags: tagFormSchema, authors: authorFormSchema } as const
 
 export async function saveTaxonomy(
   ctx: AdminContext,
@@ -115,28 +108,17 @@ export async function saveTaxonomy(
 ): Promise<Option> {
   const values = SCHEMAS[collection].parse(input.values)
   const slug = slugify(values.slug || values.name)
-  if (!slug)
-    throw new UserFacingError('Could not generate a slug.', {
-      slug: 'Enter a slug using letters or numbers.',
-    })
+  if (!slug) throw new UserFacingError('Could not generate a slug.', { slug: 'Enter a slug using letters or numbers.' })
 
   const and: Where[] = [{ slug: { equals: slug } }]
   if (input.id) and.push({ id: { not_equals: input.id } })
-  const clash = await ctx.payload.count({
-    collection,
-    where: { and },
-    user: ctx.user,
-    overrideAccess: false,
-  })
+  const clash = await ctx.payload.count({ collection, where: { and }, user: ctx.user, overrideAccess: false })
   if (clash.totalDocs > 0) {
-    throw new UserFacingError('That slug is already in use.', {
-      slug: 'Already in use. Choose a different slug.',
-    })
+    throw new UserFacingError('That slug is already in use.', { slug: 'Already in use. Choose a different slug.' })
   }
 
   const data: Record<string, unknown> = { name: values.name, slug, generateSlug: false }
-  if (collection === 'categories')
-    data.description = (values as CategoryFormValues).description || null
+  if (collection === 'categories') data.description = (values as CategoryFormValues).description || null
   if (collection === 'authors') {
     const author = values as AuthorFormValues
     data.bio = author.bio || null
@@ -151,11 +133,7 @@ export async function saveTaxonomy(
   return { id: doc.id, name: (doc as { name: string }).name }
 }
 
-export async function deleteTaxonomy(
-  ctx: AdminContext,
-  collection: TaxonomyCollection,
-  ids: number[],
-) {
+export async function deleteTaxonomy(ctx: AdminContext, collection: TaxonomyCollection, ids: number[]) {
   if (ids.length === 0) return { deleted: 0 }
   const result = await ctx.payload.delete({
     collection,

@@ -42,10 +42,7 @@ export async function saveDocumentAction(
   })
 }
 
-export async function unpublishDocumentAction(
-  collection: unknown,
-  id: unknown,
-): Promise<ActionResult> {
+export async function unpublishDocumentAction(collection: unknown, id: unknown): Promise<ActionResult> {
   return adminAction(async (ctx) => {
     await unpublishDocument(ctx, documentCollectionSchema.parse(collection), idSchema.parse(id))
     refresh()
@@ -53,18 +50,9 @@ export async function unpublishDocumentAction(
   })
 }
 
-export async function setArchivedAction(
-  collection: unknown,
-  id: unknown,
-  archived: unknown,
-): Promise<ActionResult> {
+export async function setArchivedAction(collection: unknown, id: unknown, archived: unknown): Promise<ActionResult> {
   return adminAction(async (ctx) => {
-    await setArchived(
-      ctx,
-      documentCollectionSchema.parse(collection),
-      idSchema.parse(id),
-      z.boolean().parse(archived),
-    )
+    await setArchived(ctx, documentCollectionSchema.parse(collection), idSchema.parse(id), z.boolean().parse(archived))
     refresh()
     return undefined
   })
@@ -104,35 +92,19 @@ export async function scheduleDocumentAction(
   })
 }
 
-export async function cancelScheduleAction(
-  collection: unknown,
-  jobId: unknown,
-): Promise<ActionResult> {
+export async function cancelScheduleAction(collection: unknown, jobId: unknown): Promise<ActionResult> {
   return adminAction(async (ctx) => {
-    await cancelScheduledJob(
-      ctx,
-      documentCollectionSchema.parse(collection),
-      z.union([idSchema, z.string().max(64)]).parse(jobId),
-    )
+    await cancelScheduledJob(ctx, documentCollectionSchema.parse(collection), z.union([idSchema, z.string().max(64)]).parse(jobId))
     refresh()
     return undefined
   })
 }
 
-export async function listVersionsAction(
-  collection: unknown,
-  id: unknown,
-): Promise<ActionResult<VersionSummary[]>> {
-  return adminAction((ctx) =>
-    listVersions(ctx, documentCollectionSchema.parse(collection), idSchema.parse(id)),
-  )
+export async function listVersionsAction(collection: unknown, id: unknown): Promise<ActionResult<VersionSummary[]>> {
+  return adminAction((ctx) => listVersions(ctx, documentCollectionSchema.parse(collection), idSchema.parse(id)))
 }
 
-export async function restoreVersionAction(
-  collection: unknown,
-  id: unknown,
-  versionId: unknown,
-): Promise<ActionResult> {
+export async function restoreVersionAction(collection: unknown, id: unknown, versionId: unknown): Promise<ActionResult> {
   return adminAction(async (ctx) => {
     await restoreVersion(
       ctx,

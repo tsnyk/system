@@ -113,11 +113,7 @@ export async function findScheduledJobs(
     const key = input?.doc?.value === undefined ? undefined : String(input.doc.value)
     if (!key || !job.waitUntil) continue
     const list = byDoc.get(key) ?? []
-    list.push({
-      id: job.id,
-      type: input?.type === 'unpublish' ? 'unpublish' : 'publish',
-      waitUntil: job.waitUntil,
-    })
+    list.push({ id: job.id, type: input?.type === 'unpublish' ? 'unpublish' : 'publish', waitUntil: job.waitUntil })
     byDoc.set(key, list)
   }
   return byDoc
@@ -154,20 +150,14 @@ async function idsMatchingStatus(
       break
     case 'scheduled': {
       const jobs = await findScheduledJobs(ctx, collection)
-      const jobIds = [...jobs.entries()]
-        .filter(([, list]) => firstPublish(list))
-        .map(([id]) => Number(id))
+      const jobIds = [...jobs.entries()].filter(([, list]) => firstPublish(list)).map(([id]) => Number(id))
       where = {
         and: [
           notArchived,
           {
             or: [
-              {
-                and: [{ _status: { equals: 'published' } }, { publishedAt: { greater_than: now } }],
-              },
-              ...(jobIds.length
-                ? [{ and: [{ _status: { not_equals: 'published' } }, { id: { in: jobIds } }] }]
-                : []),
+              { and: [{ _status: { equals: 'published' } }, { publishedAt: { greater_than: now } }] },
+              ...(jobIds.length ? [{ and: [{ _status: { not_equals: 'published' } }, { id: { in: jobIds } }] }] : []),
             ],
           },
         ],
@@ -211,11 +201,7 @@ export async function listDocuments(
   if (params.q) {
     const textField = collection === 'posts' ? 'excerpt' : 'summary'
     and.push({
-      or: [
-        { title: { like: params.q } },
-        { slug: { like: params.q } },
-        { [textField]: { like: params.q } },
-      ],
+      or: [{ title: { like: params.q } }, { slug: { like: params.q } }, { [textField]: { like: params.q } }],
     })
   }
   if (collection === 'posts') {
@@ -271,9 +257,7 @@ export async function listDocuments(
         ...base,
         featured: Boolean(post.featured),
         author: relationName(post.author),
-        categories: (post.categories ?? [])
-          .map(relationName)
-          .filter((c): c is { id: number; name: string } => !!c),
+        categories: (post.categories ?? []).map(relationName).filter((c): c is { id: number; name: string } => !!c),
         image: toMediaSummary(post.featuredImage),
       }
     }
@@ -297,12 +281,7 @@ export interface DocumentForEdit<V> {
 
 function idOf(value: unknown): number | null {
   if (typeof value === 'number') return value
-  if (
-    value &&
-    typeof value === 'object' &&
-    'id' in value &&
-    typeof (value as { id: unknown }).id === 'number'
-  ) {
+  if (value && typeof value === 'object' && 'id' in value && typeof (value as { id: unknown }).id === 'number') {
     return (value as { id: number }).id
   }
   return null
@@ -374,15 +353,7 @@ export async function getDocumentForEdit(
   const { payload, user } = ctx
   const [latest, main, jobs] = await Promise.all([
     payload
-      .findByID({
-        collection,
-        id,
-        draft: true,
-        depth: 2,
-        user,
-        overrideAccess: false,
-        disableErrors: true,
-      })
+      .findByID({ collection, id, draft: true, depth: 2, user, overrideAccess: false, disableErrors: true })
       .catch(() => null),
     payload
       .findByID({
@@ -411,12 +382,7 @@ export async function getDocumentForEdit(
     schedules,
     updatedAt: latest.updatedAt,
     readingTime: isPost ? ((latest as Post).readingTime ?? null) : null,
-    media: collectMedia([
-      doc.featuredImage,
-      doc.heroImage,
-      doc.seo?.image,
-      ...collectRichTextUploads(doc.content),
-    ]),
+    media: collectMedia([doc.featuredImage, doc.heroImage, doc.seo?.image, ...collectRichTextUploads(doc.content)]),
   }
 }
 
@@ -475,11 +441,7 @@ function resolveSlug(slug: string, title: string): string {
 
 const blankToNull = (value: string) => (value === '' ? null : value)
 
-function toPayloadData(
-  collection: DocumentCollection,
-  values: PostFormValues | PageFormValues,
-  slug: string,
-) {
+function toPayloadData(collection: DocumentCollection, values: PostFormValues | PageFormValues, slug: string) {
   const seo = {
     title: blankToNull(values.seo.title),
     description: blankToNull(values.seo.description),
@@ -540,12 +502,7 @@ export async function saveDocument(
   const common = { depth: 0, user: ctx.user, overrideAccess: false, draft: !isPublish } as const
 
   if (input.id) {
-    const doc = await ctx.payload.update({
-      collection,
-      id: input.id,
-      data: data as never,
-      ...common,
-    })
+    const doc = await ctx.payload.update({ collection, id: input.id, data: data as never, ...common })
     return { id: doc.id }
   }
   const doc = await ctx.payload.create({ collection, data: data as never, ...common })
@@ -558,45 +515,20 @@ async function updateMainState(
   id: number,
   data: { _status?: 'draft' | 'published'; archived?: boolean },
 ) {
-  await ctx.payload.update({
-    collection,
-    id,
-    data: data as never,
-    depth: 0,
-    user: ctx.user,
-    overrideAccess: false,
-  })
+  await ctx.payload.update({ collection, id, data: data as never, depth: 0, user: ctx.user, overrideAccess: false })
 }
 
 /** Take a published document offline; it keeps its content as a draft. */
-export async function unpublishDocument(
-  ctx: AdminContext,
-  collection: DocumentCollection,
-  id: number,
-) {
+export async function unpublishDocument(ctx: AdminContext, collection: DocumentCollection, id: number) {
   await updateMainState(ctx, collection, id, { _status: 'draft' })
 }
 
 /** Hide from the Content API without deleting. Unarchiving returns it to drafts. */
-export async function setArchived(
-  ctx: AdminContext,
-  collection: DocumentCollection,
-  id: number,
-  archived: boolean,
-) {
-  await updateMainState(
-    ctx,
-    collection,
-    id,
-    archived ? { archived: true } : { archived: false, _status: 'draft' },
-  )
+export async function setArchived(ctx: AdminContext, collection: DocumentCollection, id: number, archived: boolean) {
+  await updateMainState(ctx, collection, id, archived ? { archived: true } : { archived: false, _status: 'draft' })
 }
 
-export async function deleteDocuments(
-  ctx: AdminContext,
-  collection: DocumentCollection,
-  ids: number[],
-) {
+export async function deleteDocuments(ctx: AdminContext, collection: DocumentCollection, ids: number[]) {
   if (ids.length === 0) return { deleted: 0 }
   const result = await ctx.payload.delete({
     collection,
@@ -605,9 +537,7 @@ export async function deleteDocuments(
     overrideAccess: false,
   })
   if (result.errors.length) {
-    throw new UserFacingError(
-      `Could not delete ${result.errors.length} of ${ids.length} documents.`,
-    )
+    throw new UserFacingError(`Could not delete ${result.errors.length} of ${ids.length} documents.`)
   }
   return { deleted: result.docs.length }
 }
@@ -621,16 +551,12 @@ export async function scheduleDocument(
   at: Date,
 ) {
   if (Number.isNaN(at.getTime()) || at.getTime() <= Date.now() + 30_000) {
-    throw new UserFacingError('Choose a time at least a minute in the future.', {
-      at: 'Must be in the future',
-    })
+    throw new UserFacingError('Choose a time at least a minute in the future.', { at: 'Must be in the future' })
   }
   // Ensures the document exists and the user may update it.
   await ctx.payload.findByID({ collection, id, depth: 0, user: ctx.user, overrideAccess: false })
   const existing = (await findScheduledJobs(ctx, collection, [id])).get(String(id)) ?? []
-  if (
-    existing.some((job) => job.type === type && new Date(job.waitUntil).getTime() === at.getTime())
-  ) {
+  if (existing.some((job) => job.type === type && new Date(job.waitUntil).getTime() === at.getTime())) {
     throw new UserFacingError('That change is already scheduled for this time.')
   }
   // Same input shape Payload's own admin queues: the document ID is stored as a string.
@@ -645,11 +571,7 @@ export async function scheduleDocument(
   })
 }
 
-export async function cancelScheduledJob(
-  ctx: AdminContext,
-  collection: DocumentCollection,
-  jobId: number | string,
-) {
+export async function cancelScheduledJob(ctx: AdminContext, collection: DocumentCollection, jobId: number | string) {
   const { docs } = await ctx.payload.find({
     collection: 'payload-jobs',
     where: {
@@ -687,14 +609,16 @@ export async function listVersions(ctx: AdminContext, collection: DocumentCollec
     user: ctx.user,
     overrideAccess: false,
   })
-  return result.docs.map((doc): VersionSummary => ({
-    id: String(doc.id),
-    title: (doc.version as { title?: string }).title || 'Untitled',
-    status: (doc.version as { _status?: string })._status === 'published' ? 'published' : 'draft',
-    updatedAt: doc.updatedAt,
-    latest: Boolean((doc as { latest?: boolean }).latest),
-    autosave: Boolean((doc as { autosave?: boolean }).autosave),
-  }))
+  return result.docs.map(
+    (doc): VersionSummary => ({
+      id: String(doc.id),
+      title: (doc.version as { title?: string }).title || 'Untitled',
+      status: (doc.version as { _status?: string })._status === 'published' ? 'published' : 'draft',
+      updatedAt: doc.updatedAt,
+      latest: Boolean((doc as { latest?: boolean }).latest),
+      autosave: Boolean((doc as { autosave?: boolean }).autosave),
+    }),
+  )
 }
 
 /** Restore an earlier version as the current draft (publishing stays an explicit step). */
