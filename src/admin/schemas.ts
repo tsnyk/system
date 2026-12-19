@@ -121,6 +121,14 @@ export const mediaFormSchema = z.object({
 })
 export type MediaFormValues = z.infer<typeof mediaFormSchema>
 
+export const brandingFormSchema = z.object({
+  name: z.string().trim().min(1, 'Name is required').max(40, 'Keep it under 40 characters'),
+  tagline: trimmed(60),
+  icon: optionalId,
+  favicon: optionalId,
+})
+export type BrandingFormValues = z.infer<typeof brandingFormSchema>
+
 export const DOCUMENT_COLLECTIONS = ['posts', 'pages'] as const
 export type DocumentCollection = (typeof DOCUMENT_COLLECTIONS)[number]
 export const documentCollectionSchema = z.enum(DOCUMENT_COLLECTIONS)

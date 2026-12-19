@@ -50,7 +50,7 @@ Further reading: [`docs/API.md`](docs/API.md) · [`docs/DEPLOYMENT.md`](docs/DEP
 | Posts | Title, unique auto-generated slug (editable), excerpt, rich text, featured image, author, categories, tags, SEO group, featured flag, auto reading time |
 | Pages | About, Projects, Privacy Policy, …: same editor and publishing workflow |
 | Publishing | Drafts, version history with restore, **scheduled publish/unpublish**, embargo via future `publishedAt`, archive flag |
-| Admin UI | Dashboard, data-grid lists with search/filters/bulk actions, Lexical editor with Markdown shortcuts, media library with drag-and-drop upload, ⌘K command menu, dark mode, Clerk account page with connected OAuth accounts |
+| Admin UI | Dashboard, data-grid lists with search/filters/bulk actions, Lexical editor with Markdown shortcuts, media library with drag-and-drop upload, ⌘K command menu, dark mode, Clerk account popup with connected OAuth accounts, Customization page (sidebar name, tagline, icon and favicon) |
 | Rich text | Headings (h2–h4), paragraphs, bold/italic/underline/strike/inline code, links (http/https/mailto/tel or internal), ordered/unordered/check lists, quotes, horizontal rules, images, code blocks |
 | Media | JPEG/PNG/WebP/AVIF/GIF, size limit, MIME + content sniffing, alt text required, focal point & crop, WebP variants (thumbnail/card/large) + OG image, EXIF/GPS stripped |
 | Taxonomy | Categories (name, slug, description), Tags (name, slug), Authors (public profiles) |
@@ -251,7 +251,7 @@ Create **two Clerk instances**, Development for local work and Production for
 The keys are read at **runtime**, not baked into the image, so one image works with any instance.
 
 **Connecting OAuth accounts.** In the admin, open the user menu → **Account & connections**
-(`/admin/account`, Clerk's `UserProfile`). Under **Connected accounts** you can link or unlink any
+(a popup with Clerk's `UserProfile`, also in the ⌘K menu). Under **Connected accounts** you can link or unlink any
 provider enabled on the instance, add passkeys, and set up two-factor authentication. Linking a
 provider to your existing user keeps the same Clerk user ID, so the allowlist still matches. Signing
 in with a provider account that is *not* linked creates a different Clerk user (if sign-up is open),

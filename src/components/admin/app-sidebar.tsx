@@ -12,8 +12,9 @@ import {
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
+import { useAccountDialog } from '@/components/admin/account-dialog'
 import { NAV_GROUPS, isActive } from '@/components/admin/nav'
-import { BrandMark } from '@/components/brand'
+import { BrandIcon } from '@/components/brand-icon'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
   DropdownMenu,
@@ -60,6 +61,7 @@ function NavUser({ fallback }: { fallback: SidebarUser }) {
   const { isMobile } = useSidebar()
   const { user } = useUser()
   const { signOut } = useClerk()
+  const account = useAccountDialog()
   const name = user?.fullName || user?.username || fallback.name
   const email = user?.primaryEmailAddress?.emailAddress || fallback.email
 
@@ -67,7 +69,11 @@ function NavUser({ fallback }: { fallback: SidebarUser }) {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <SidebarMenuButton size="lg" className="data-popup-open:bg-sidebar-accent" aria-label="Account menu" />
+          <SidebarMenuButton
+            size="lg"
+            className="data-popup-open:bg-sidebar-accent"
+            aria-label="Account menu"
+          />
         }
       >
         <Avatar className="size-8 rounded-lg">
@@ -80,7 +86,12 @@ function NavUser({ fallback }: { fallback: SidebarUser }) {
         </span>
         <ChevronsUpDownIcon className="ml-auto size-4" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent side={isMobile ? 'bottom' : 'right'} align="end" sideOffset={4} className="min-w-56">
+      <DropdownMenuContent
+        side={isMobile ? 'bottom' : 'right'}
+        align="end"
+        sideOffset={4}
+        className="min-w-56"
+      >
         <DropdownMenuGroup>
           <DropdownMenuLabel className="font-normal">
             <span className="grid text-sm leading-tight">
@@ -90,12 +101,15 @@ function NavUser({ fallback }: { fallback: SidebarUser }) {
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem render={<Link href="/admin/account" />}>
+        <DropdownMenuItem onClick={account.open}>
           <SquareUserRoundIcon />
           Account &amp; connections
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" onClick={() => signOut({ redirectUrl: '/sign-in' })}>
+        <DropdownMenuItem
+          variant="destructive"
+          onClick={() => signOut({ redirectUrl: '/sign-in' })}
+        >
           <LogOutIcon />
           Sign out
         </DropdownMenuItem>
@@ -104,7 +118,13 @@ function NavUser({ fallback }: { fallback: SidebarUser }) {
   )
 }
 
-export function AppSidebar({ user }: { user: SidebarUser }) {
+export interface SidebarBranding {
+  name: string
+  tagline: string
+  iconSrc: string | null
+}
+
+export function AppSidebar({ user, branding }: { user: SidebarUser; branding: SidebarBranding }) {
   const pathname = usePathname()
 
   return (
@@ -112,13 +132,13 @@ export function AppSidebar({ user }: { user: SidebarUser }) {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" render={<Link href="/admin" />} tooltip="Personal CMS">
-              <span className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                <BrandMark className="size-4.5" />
-              </span>
+            <SidebarMenuButton size="lg" render={<Link href="/admin" />} tooltip={branding.name}>
+              <BrandIcon src={branding.iconSrc} />
               <span className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">Personal CMS</span>
-                <span className="truncate text-xs text-muted-foreground">Content studio</span>
+                <span className="truncate font-semibold">{branding.name}</span>
+                {branding.tagline && (
+                  <span className="truncate text-xs text-muted-foreground">{branding.tagline}</span>
+                )}
               </span>
             </SidebarMenuButton>
           </SidebarMenuItem>

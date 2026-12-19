@@ -4,6 +4,7 @@ import {
   ImagesIcon,
   LayoutDashboardIcon,
   NotebookTextIcon,
+  PaletteIcon,
   TagIcon,
   UserRoundPenIcon,
   type LucideIcon,
@@ -38,10 +39,16 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { title: 'Authors', href: '/admin/authors', icon: UserRoundPenIcon },
     ],
   },
+  {
+    label: 'Settings',
+    items: [{ title: 'Customization', href: '/admin/customization', icon: PaletteIcon }],
+  },
 ]
 
 export function isActive(pathname: string, item: NavItem) {
-  return item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`)
+  return item.exact
+    ? pathname === item.href
+    : pathname === item.href || pathname.startsWith(`${item.href}/`)
 }
 
 const SEGMENT_LABELS: Record<string, string> = {
@@ -52,7 +59,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   categories: 'Categories',
   tags: 'Tags',
   authors: 'Authors',
-  account: 'Account',
+  customization: 'Customization',
   new: 'New',
 }
 
@@ -65,7 +72,5 @@ export function breadcrumbsFor(pathname: string): { label: string; href: string 
     const label = SEGMENT_LABELS[segment] ?? (/^\d+$/.test(segment) ? 'Edit' : null)
     if (label) crumbs.push({ label, href })
   })
-  // Account sub-routes (Clerk's /admin/account/security etc.) collapse into "Account".
-  const accountIndex = crumbs.findIndex((c) => c.label === 'Account')
-  return accountIndex >= 0 ? crumbs.slice(0, accountIndex + 1) : crumbs
+  return crumbs
 }

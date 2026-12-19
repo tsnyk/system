@@ -11,6 +11,7 @@ import { Posts } from './collections/Posts'
 import { Authors, Categories, Tags } from './collections/Taxonomies'
 import { Users } from './collections/Users'
 import { contentEditor } from './fields/richText'
+import { Branding } from './globals/Branding'
 import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
@@ -38,6 +39,7 @@ export default buildConfig({
   },
 
   collections: [Posts, Pages, Categories, Tags, Authors, Media, Users],
+  globals: [Branding],
   editor: contentEditor,
 
   db: postgresAdapter({

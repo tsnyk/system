@@ -16,15 +16,30 @@ export function BrandMark({ className }: { className?: string }) {
   )
 }
 
-export function BrandLockup({ subtitle = 'Content studio', className }: { subtitle?: string; className?: string }) {
+export function BrandLockup({
+  name = 'Personal CMS',
+  subtitle = 'Content studio',
+  iconSrc,
+  className,
+}: {
+  name?: string
+  subtitle?: string
+  iconSrc?: string | null
+  className?: string
+}) {
   return (
     <div className={cn('flex items-center gap-2.5', className)}>
-      <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-        <BrandMark className="size-4.5" />
-      </span>
+      {iconSrc ? (
+        // eslint-disable-next-line @next/next/no-img-element -- same-origin Payload file route
+        <img src={iconSrc} alt="" className="size-8 rounded-lg object-cover" />
+      ) : (
+        <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+          <BrandMark className="size-4.5" />
+        </span>
+      )}
       <span className="grid leading-tight">
-        <span className="text-sm font-semibold tracking-tight">Personal CMS</span>
-        <span className="text-xs text-muted-foreground">{subtitle}</span>
+        <span className="text-sm font-semibold tracking-tight">{name}</span>
+        {subtitle && <span className="text-xs text-muted-foreground">{subtitle}</span>}
       </span>
     </div>
   )
