@@ -45,6 +45,10 @@ const nextConfig: NextConfig = {
     // with the server action limit above.
     proxyClientMaxBodySize: '50mb',
   },
+  async redirects() {
+    // The account page became a popup (user menu → Account & connections).
+    return [{ source: '/admin/account/:path*', destination: '/admin', permanent: false }]
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }]
   },

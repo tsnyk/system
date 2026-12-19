@@ -1,16 +1,11 @@
 'use client'
 
-import {
-  ImageUpIcon,
-  PenSquareIcon,
-  PlusIcon,
-  SearchIcon,
-  SquareUserRoundIcon,
-} from 'lucide-react'
+import { ImageUpIcon, PenSquareIcon, PlusIcon, SearchIcon, SquareUserRoundIcon } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { Fragment, useEffect, useState } from 'react'
 
+import { useAccountDialog } from '@/components/admin/account-dialog'
 import { NAV_GROUPS, breadcrumbsFor } from '@/components/admin/nav'
 import { ThemeToggle } from '@/components/theme-toggle'
 import {
@@ -40,17 +35,28 @@ const ACTIONS = [
   { title: 'New post', href: '/admin/posts/new', icon: PenSquareIcon },
   { title: 'New page', href: '/admin/pages/new', icon: PlusIcon },
   { title: 'Upload media', href: '/admin/media?upload=1', icon: ImageUpIcon },
-  { title: 'Account & connections', href: '/admin/account', icon: SquareUserRoundIcon },
 ]
 
-function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+function CommandMenu({
+  open,
+  onOpenChange,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}) {
   const router = useRouter()
+  const account = useAccountDialog()
   const go = (href: string) => {
     onOpenChange(false)
     router.push(href)
   }
   return (
-    <CommandDialog open={open} onOpenChange={onOpenChange} title="Jump to" description="Go to a section or start something new">
+    <CommandDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Jump to"
+      description="Go to a section or start something new"
+    >
       <Command>
         <CommandInput placeholder="Type a command or search…" />
         <CommandList>
@@ -62,12 +68,26 @@ function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChange: (ope
                 {action.title}
               </CommandItem>
             ))}
+            <CommandItem
+              value="Account & connections"
+              onSelect={() => {
+                onOpenChange(false)
+                account.open()
+              }}
+            >
+              <SquareUserRoundIcon />
+              Account &amp; connections
+            </CommandItem>
           </CommandGroup>
           <CommandSeparator />
           {NAV_GROUPS.map((group) => (
             <CommandGroup key={group.label} heading={group.label}>
               {group.items.map((item) => (
-                <CommandItem key={item.href} value={`Go to ${item.title}`} onSelect={() => go(item.href)}>
+                <CommandItem
+                  key={item.href}
+                  value={`Go to ${item.title}`}
+                  onSelect={() => go(item.href)}
+                >
                   <item.icon />
                   {item.title}
                 </CommandItem>
@@ -130,7 +150,13 @@ export function Topbar() {
             <Kbd>K</Kbd>
           </KbdGroup>
         </Button>
-        <Button variant="ghost" size="icon-sm" className="sm:hidden" aria-label="Jump to" onClick={() => setOpen(true)}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="sm:hidden"
+          aria-label="Jump to"
+          onClick={() => setOpen(true)}
+        >
           <SearchIcon />
         </Button>
         <ThemeToggle />
