@@ -75,6 +75,8 @@ export interface Config {
     media: Media;
     users: User;
     'git-remotes': GitRemote;
+    'ai-keys': AiKey;
+    'post-translations': PostTranslation;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -98,6 +100,8 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'git-remotes': GitRemotesSelect<false> | GitRemotesSelect<true>;
+    'ai-keys': AiKeysSelect<false> | AiKeysSelect<true>;
+    'post-translations': PostTranslationsSelect<false> | PostTranslationsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -110,9 +114,11 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     branding: Branding;
+    'ai-settings': AiSetting;
   };
   globalsSelect: {
     branding: BrandingSelect<false> | BrandingSelect<true>;
+    'ai-settings': AiSettingsSelect<false> | AiSettingsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -463,6 +469,54 @@ export interface GitRemote {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-keys".
+ */
+export interface AiKey {
+  id: number;
+  name: string;
+  keyEncrypted: string;
+  hint?: string | null;
+  enabled?: boolean | null;
+  lastUsedAt?: string | null;
+  lastError?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "post-translations".
+ */
+export interface PostTranslation {
+  id: number;
+  post: number | Post;
+  locale: string;
+  title: string;
+  excerpt?: string | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  source?: ('ai' | 'manual') | null;
+  model?: string | null;
+  sourceUpdatedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -608,6 +662,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'git-remotes';
         value: number | GitRemote;
+      } | null)
+    | ({
+        relationTo: 'ai-keys';
+        value: number | AiKey;
+      } | null)
+    | ({
+        relationTo: 'post-translations';
+        value: number | PostTranslation;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -848,6 +910,38 @@ export interface GitRemotesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-keys_select".
+ */
+export interface AiKeysSelect<T extends boolean = true> {
+  name?: T;
+  keyEncrypted?: T;
+  hint?: T;
+  enabled?: T;
+  lastUsedAt?: T;
+  lastError?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "post-translations_select".
+ */
+export interface PostTranslationsSelect<T extends boolean = true> {
+  post?: T;
+  locale?: T;
+  title?: T;
+  excerpt?: T;
+  content?: T;
+  metaTitle?: T;
+  metaDescription?: T;
+  source?: T;
+  model?: T;
+  sourceUpdatedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -938,6 +1032,32 @@ export interface Branding {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-settings".
+ */
+export interface AiSetting {
+  id: number;
+  model: string;
+  /**
+   * The language posts are written in.
+   */
+  sourceLocale: string;
+  /**
+   * Language codes posts can be translated into, e.g. ["de", "ja"].
+   */
+  locales?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "branding_select".
  */
 export interface BrandingSelect<T extends boolean = true> {
@@ -945,6 +1065,18 @@ export interface BrandingSelect<T extends boolean = true> {
   tagline?: T;
   icon?: T;
   favicon?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-settings_select".
+ */
+export interface AiSettingsSelect<T extends boolean = true> {
+  model?: T;
+  sourceLocale?: T;
+  locales?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

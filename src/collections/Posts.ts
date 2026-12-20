@@ -1,4 +1,4 @@
-import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
+import type { CollectionBeforeDeleteHook, CollectionBeforeChangeHook, CollectionConfig } from 'payload'
 
 import { isAdmin } from '@/access'
 import { publishingFields, setPublishedAt } from '@/fields/publishing'
@@ -16,6 +16,16 @@ const deriveContentMetadata: CollectionBeforeChangeHook = ({ data }) => {
     data.readingTime = estimateReadingTime(text)
   }
   return data
+}
+
+/** Translations belong to their post (before: the FK would null them first). */
+const deleteTranslations: CollectionBeforeDeleteHook = async ({ id, req }) => {
+  await req.payload.delete({
+    collection: 'post-translations',
+    where: { post: { equals: id } },
+    req,
+    overrideAccess: true,
+  })
 }
 
 export const Posts: CollectionConfig = {
@@ -47,6 +57,7 @@ export const Posts: CollectionConfig = {
   hooks: {
     beforeChange: [deriveContentMetadata, setPublishedAt],
     afterChange: [gitBackupAfterChange],
+    beforeDelete: [deleteTranslations],
     afterDelete: [gitBackupAfterDelete],
   },
   fields: [

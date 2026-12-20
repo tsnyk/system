@@ -18,6 +18,7 @@ export const MANAGED_PATHS = [
   'posts',
   'pages',
   'taxonomies',
+  'translations',
   'media',
   'settings',
   'README.md',
@@ -81,6 +82,13 @@ export async function exportContent(payload: Payload, dir: string, options: Expo
       )
     }
     counts[collection] = docs.length
+  }
+
+  if (options.includePosts) {
+    const { docs } = await payload.find({ collection: 'post-translations', ...read })
+    await mkdir(path.join(dir, 'translations'), { recursive: true })
+    await writeFile(path.join(dir, 'translations', 'posts.json'), json(docs))
+    counts['post-translations'] = docs.length
   }
 
   if (options.includeTaxonomies) {

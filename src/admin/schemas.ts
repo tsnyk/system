@@ -210,3 +210,40 @@ export const gitRemoteFormSchema = z.object({
   autoBackup: z.boolean().default(true),
 })
 export type GitRemoteFormValues = z.input<typeof gitRemoteFormSchema>
+
+// ------------------------------------------------------------------------- AI
+
+/** BCP 47-ish language code: en, de, pt-BR, zh-Hant. */
+export const localeSchema = z
+  .string()
+  .trim()
+  .regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/, 'Use a language code like "de" or "pt-BR"')
+
+export const aiKeyFormSchema = z.object({
+  name: z.string().trim().min(1, 'Name is required').max(40, 'Keep it under 40 characters'),
+  /** Leave empty to keep the stored key. */
+  key: z.string().trim().max(500).default(''),
+  enabled: z.boolean().default(true),
+})
+export type AiKeyFormValues = z.input<typeof aiKeyFormSchema>
+
+export const aiSettingsFormSchema = z.object({
+  model: z
+    .string()
+    .trim()
+    .min(1, 'Pick a model')
+    .max(100)
+    .regex(/^[A-Za-z0-9._-]+$/, 'Not a valid model id'),
+  sourceLocale: localeSchema,
+  locales: z.array(localeSchema).max(30, 'At most 30 languages'),
+})
+export type AiSettingsFormValues = z.input<typeof aiSettingsFormSchema>
+
+export const translationFormSchema = z.object({
+  title: z.string().trim().min(1, 'Title is required').max(300),
+  excerpt: z.string().trim().max(1000).default(''),
+  metaTitle: z.string().trim().max(300).default(''),
+  metaDescription: z.string().trim().max(1000).default(''),
+  content: z.unknown().optional(),
+})
+export type TranslationFormValues = z.input<typeof translationFormSchema>
