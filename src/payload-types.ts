@@ -74,6 +74,7 @@ export interface Config {
     authors: Author;
     media: Media;
     users: User;
+    'git-remotes': GitRemote;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -96,6 +97,7 @@ export interface Config {
     authors: AuthorsSelect<false> | AuthorsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'git-remotes': GitRemotesSelect<false> | GitRemotesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -432,6 +434,31 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "git-remotes".
+ */
+export interface GitRemote {
+  id: number;
+  name: string;
+  url: string;
+  branch: string;
+  username?: string | null;
+  tokenEncrypted?: string | null;
+  authorName?: string | null;
+  authorEmail?: string | null;
+  includePosts?: boolean | null;
+  includePages?: boolean | null;
+  includeTaxonomies?: boolean | null;
+  includeMedia?: boolean | null;
+  includeSettings?: boolean | null;
+  lastBackupAt?: string | null;
+  lastStatus?: ('success' | 'unchanged' | 'error') | null;
+  lastMessage?: string | null;
+  lastCommit?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -573,6 +600,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'git-remotes';
+        value: number | GitRemote;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -783,6 +814,30 @@ export interface UsersSelect<T extends boolean = true> {
   clerkUserId?: T;
   email?: T;
   name?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "git-remotes_select".
+ */
+export interface GitRemotesSelect<T extends boolean = true> {
+  name?: T;
+  url?: T;
+  branch?: T;
+  username?: T;
+  tokenEncrypted?: T;
+  authorName?: T;
+  authorEmail?: T;
+  includePosts?: T;
+  includePages?: T;
+  includeTaxonomies?: T;
+  includeMedia?: T;
+  includeSettings?: T;
+  lastBackupAt?: T;
+  lastStatus?: T;
+  lastMessage?: T;
+  lastCommit?: T;
   updatedAt?: T;
   createdAt?: T;
 }

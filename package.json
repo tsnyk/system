@@ -47,6 +47,7 @@
     "date-fns": "4.4.0",
     "geist": "1.10.0",
     "graphql": "16.13.2",
+    "isomorphic-git": "^1.45.14",
     "lexical": "0.50.0",
     "lucide-react": "1.90.0",
     "motion": "15.0.3",

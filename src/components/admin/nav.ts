@@ -1,6 +1,7 @@
 import {
   FileTextIcon,
   FolderTreeIcon,
+  GitBranchIcon,
   ImagesIcon,
   LayoutDashboardIcon,
   NotebookTextIcon,
@@ -41,7 +42,10 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   },
   {
     label: 'Settings',
-    items: [{ title: 'Customization', href: '/admin/customization', icon: PaletteIcon }],
+    items: [
+      { title: 'Customization', href: '/admin/customization', icon: PaletteIcon },
+      { title: 'Git', href: '/admin/git', icon: GitBranchIcon },
+    ],
   },
 ]
 
@@ -60,6 +64,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   tags: 'Tags',
   authors: 'Authors',
   customization: 'Customization',
+  git: 'Git',
   new: 'New',
 }
 

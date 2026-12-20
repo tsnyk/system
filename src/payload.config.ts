@@ -5,6 +5,7 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
 
+import { GitRemotes } from './collections/GitRemotes'
 import { Media, getMaxUploadBytes } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
@@ -38,7 +39,7 @@ export default buildConfig({
     user: Users.slug,
   },
 
-  collections: [Posts, Pages, Categories, Tags, Authors, Media, Users],
+  collections: [Posts, Pages, Categories, Tags, Authors, Media, Users, GitRemotes],
   globals: [Branding],
   editor: contentEditor,
 
