@@ -68,7 +68,9 @@ import { ImageField } from '../image-field'
 import { OptionMultiSelect } from '../option-multi-select'
 import { StatusBadge } from '../status-badge'
 import { ScheduleDialog, type ScheduleType } from './schedule-dialog'
+import { TranslationsPanel } from './translations-panel'
 import { VersionsSheet } from './versions-sheet'
+import type { TranslationSummary } from '@/admin/services/ai/translations'
 
 /** One form shape for both collections; the schema strips the fields a collection does not have. */
 type FormShape = PostFormValues & Pick<PageFormValues, 'summary' | 'heroImage'>
@@ -102,9 +104,11 @@ export interface DocumentFormProps {
   tags?: Option[]
   /** Author preselected on new posts (the signed-in user's author profile, if any). */
   defaultAuthor?: number | null
+  /** Posts only: existing translations and the configured languages. */
+  translations?: { items: TranslationSummary[]; locales: string[]; sourceLocale: string }
 }
 
-export function DocumentForm({ collection, doc, authors = [], categories = [], tags = [], defaultAuthor = null }: DocumentFormProps) {
+export function DocumentForm({ collection, doc, authors = [], categories = [], tags = [], defaultAuthor = null, translations }: DocumentFormProps) {
   const router = useRouter()
   const isPost = collection === 'posts'
   const noun = isPost ? 'post' : 'page'
@@ -402,6 +406,7 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
                 SEO
                 {errors.seo && <span className="size-1.5 rounded-full bg-destructive" aria-label="has errors" />}
               </TabsTrigger>
+              {isPost && doc && translations && <TabsTrigger value="translations">Translations</TabsTrigger>}
             </TabsList>
             <TabsContent value="content" className="pt-2" keepMounted>
               <Controller
@@ -421,6 +426,19 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
                 )}
               />
             </TabsContent>
+            {isPost && doc && translations && (
+              <TabsContent value="translations" className="pt-2">
+                <TranslationsPanel
+                  postId={doc.id}
+                  postUpdatedAt={doc.updatedAt}
+                  locales={translations.locales}
+                  sourceLocale={translations.sourceLocale}
+                  initial={translations.items}
+                  media={[...media.values()]}
+                  dirty={isDirty}
+                />
+              </TabsContent>
+            )}
             <TabsContent value="seo" className="pt-2">
               <Card>
                 <CardContent className="flex flex-col gap-5">

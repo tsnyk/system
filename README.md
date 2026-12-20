@@ -503,6 +503,20 @@ Example response:
 
 Full reference, including all parameters, error codes and a TypeScript client: **[docs/API.md](docs/API.md)**.
 
+### Translations (AI)
+
+Posts can be served in more than one language. On **Settings → AI** add one or more
+Gemini API keys (stored encrypted, tried in order; a rate-limited or rejected key falls
+through to the next), pick the model (default `gemini-4-hydrogen`; the list is loaded
+from your key), the language posts are written in, and the languages to translate into.
+In a post's **Translations** tab, *Translate* sends the last saved version to Gemini and
+stores the result; translations can be edited by hand afterwards and are flagged as
+outdated when the post changes. They are included in git backups (`translations/posts.json`).
+
+Request a language with `?locale=`: `GET /api/v1/posts/hello-world?locale=de`. Posts
+without that translation come back in the source language; the response then carries
+`locale` (the language served) and `locales` (all languages available).
+
 ## 17. Content schema
 
 **Posts** (`posts`, drafts + versions + scheduled publishing)

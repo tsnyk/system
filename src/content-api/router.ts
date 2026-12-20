@@ -116,6 +116,54 @@ function respond(ctx: Ctx, body: { data: unknown; pagination?: Pagination }, cac
   return jsonResponse(ctx.request, body, { maxAge: ctx.config.cacheMaxAge, cacheable })
 }
 
+// ----------------------------------------------------------------- locales
+
+/**
+ * With ?locale=, overlays each post's translation (post-translations) onto it.
+ * Posts without one stay in the source language; `locale` says which was served.
+ */
+async function localizePosts(
+  payload: Payload,
+  docs: Post[],
+  locale: string | undefined,
+): Promise<{ doc: Post; locale?: string; locales?: string[] }[]> {
+  if (!locale || docs.length === 0) return docs.map((doc) => ({ doc }))
+  const settings = await payload.findGlobal({ slug: 'ai-settings', depth: 0, overrideAccess: true })
+  const source = settings.sourceLocale || 'en'
+  const { docs: translations } = await payload.find({
+    collection: 'post-translations',
+    where: { post: { in: docs.map((doc) => doc.id) } },
+    depth: 0,
+    pagination: false,
+    overrideAccess: true,
+  })
+  return docs.map((doc) => {
+    const own = translations.filter((t) => (typeof t.post === 'object' ? t.post.id : t.post) === doc.id)
+    const locales = [source, ...own.map((t) => t.locale).filter((l) => l !== source)]
+    const match = locale === source ? undefined : own.find((t) => t.locale === locale)
+    if (!match) return { doc, locale: source, locales }
+    return {
+      doc: {
+        ...doc,
+        title: match.title,
+        excerpt: match.excerpt ?? doc.excerpt,
+        content: match.content ?? doc.content,
+        seo: {
+          ...doc.seo,
+          title: match.metaTitle || doc.seo?.title,
+          description: match.metaDescription || doc.seo?.description,
+        },
+      },
+      locale,
+      locales,
+    }
+  })
+}
+
+function withLocale<T extends object>(out: T, item: { locale?: string; locales?: string[] }) {
+  return item.locale ? { ...out, locale: item.locale, locales: item.locales } : out
+}
+
 // ----------------------------------------------------------------- handlers
 
 const listPosts =
@@ -136,8 +184,9 @@ const listPosts =
       overrideAccess: true,
     })
     const fields = query.fields ?? POST_SUMMARY_FIELDS
+    const items = await localizePosts(ctx.payload, result.docs as Post[], query.locale)
     return respond(ctx, {
-      data: result.docs.map((doc) => serializePost(doc as Post, serializeCtx(ctx, query.format), fields)),
+      data: items.map((item) => withLocale(serializePost(item.doc, serializeCtx(ctx, query.format), fields), item)),
       pagination: toPagination(result),
     })
   }
@@ -158,10 +207,16 @@ const getPost: Handler = async (ctx, [rawSlug]) => {
   })
   const doc = result.docs[0] as Post | undefined
   if (!doc) throw new ApiError(404, 'NOT_FOUND', 'Post not found')
+  const [item] = await localizePosts(ctx.payload, [doc], query.locale)
 
   return respond(
     ctx,
-    { data: serializePost(doc, serializeCtx(ctx, query.format), query.fields ?? POST_DETAIL_FIELDS) },
+    {
+      data: withLocale(
+        serializePost(item!.doc, serializeCtx(ctx, query.format), query.fields ?? POST_DETAIL_FIELDS),
+        item!,
+      ),
+    },
     !preview,
   )
 }

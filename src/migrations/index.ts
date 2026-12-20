@@ -2,6 +2,7 @@ import * as migration_20261211_094410_initial from './20261211_094410_initial';
 import * as migration_20261219_180514_branding from './20261219_180514_branding';
 import * as migration_20261220_060605_git_remotes from './20261220_060605_git_remotes';
 import * as migration_20261220_064011_git_auto_backup from './20261220_064011_git_auto_backup';
+import * as migration_20261220_185602_ai_translation from './20261220_185602_ai_translation';
 
 export const migrations = [
   {
@@ -22,6 +23,11 @@ export const migrations = [
   {
     up: migration_20261220_064011_git_auto_backup.up,
     down: migration_20261220_064011_git_auto_backup.down,
-    name: '20261220_064011_git_auto_backup'
+    name: '20261220_064011_git_auto_backup',
+  },
+  {
+    up: migration_20261220_185602_ai_translation.up,
+    down: migration_20261220_185602_ai_translation.down,
+    name: '20261220_185602_ai_translation'
   },
 ];

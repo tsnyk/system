@@ -6,6 +6,7 @@ import {
   LayoutDashboardIcon,
   NotebookTextIcon,
   PaletteIcon,
+  SparklesIcon,
   TagIcon,
   UserRoundPenIcon,
   type LucideIcon,
@@ -45,6 +46,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     items: [
       { title: 'Customization', href: '/admin/customization', icon: PaletteIcon },
       { title: 'Git', href: '/admin/git', icon: GitBranchIcon },
+      { title: 'AI', href: '/admin/ai', icon: SparklesIcon },
     ],
   },
 ]
@@ -65,6 +67,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   authors: 'Authors',
   customization: 'Customization',
   git: 'Git',
+  ai: 'AI',
   new: 'New',
 }
 

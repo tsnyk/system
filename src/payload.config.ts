@@ -5,13 +5,16 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
 
+import { AiKeys } from './collections/AiKeys'
 import { GitRemotes } from './collections/GitRemotes'
 import { Media, getMaxUploadBytes } from './collections/Media'
 import { Pages } from './collections/Pages'
+import { PostTranslations } from './collections/PostTranslations'
 import { Posts } from './collections/Posts'
 import { Authors, Categories, Tags } from './collections/Taxonomies'
 import { Users } from './collections/Users'
 import { contentEditor } from './fields/richText'
+import { AiSettings } from './globals/AiSettings'
 import { Branding } from './globals/Branding'
 import { migrations } from './migrations'
 
@@ -39,8 +42,8 @@ export default buildConfig({
     user: Users.slug,
   },
 
-  collections: [Posts, Pages, Categories, Tags, Authors, Media, Users, GitRemotes],
-  globals: [Branding],
+  collections: [Posts, Pages, Categories, Tags, Authors, Media, Users, GitRemotes, AiKeys, PostTranslations],
+  globals: [Branding, AiSettings],
   editor: contentEditor,
 
   db: postgresAdapter({

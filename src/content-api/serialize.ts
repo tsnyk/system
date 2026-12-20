@@ -275,6 +275,10 @@ export type ApiPost = {
   categories?: ApiCategory[]
   tags?: ApiTag[]
   seo?: ApiSeo
+  /** Only with ?locale=: the language this post is served in. */
+  locale?: string
+  /** Only with ?locale=: every language the post is available in. */
+  locales?: string[]
 }
 
 /** Default fields for list responses (body content is opt-in via ?fields=). */

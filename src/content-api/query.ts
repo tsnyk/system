@@ -56,6 +56,12 @@ const fieldsParam = z
 
 const format = z.enum(['json', 'html', 'both']).default('json')
 
+/** Language to serve; posts without that translation come back in their source language. */
+const localeParam = z
+  .string()
+  .trim()
+  .regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/, 'Use a language code like "de" or "pt-BR"')
+
 const POST_SORTS = ['publishedAt', '-publishedAt', 'title', '-title', 'updatedAt', '-updatedAt', 'createdAt', '-createdAt'] as const
 
 export const postListQuery = z.strictObject({
@@ -68,6 +74,7 @@ export const postListQuery = z.strictObject({
   featured: booleanParam.optional(),
   fields: fieldsParam.optional(),
   format,
+  locale: localeParam.optional(),
 })
 export type PostListQuery = z.infer<typeof postListQuery>
 
@@ -76,6 +83,7 @@ export const featuredPostsQuery = postListQuery.omit({ featured: true }).extend(
 export const postDetailQuery = z.strictObject({
   fields: fieldsParam.optional(),
   format,
+  locale: localeParam.optional(),
   preview: booleanParam.optional(),
 })
 

@@ -19,7 +19,14 @@ import { SKIP_GIT_BACKUP } from '@/lib/git-backup-hooks'
 
 type Doc = Record<string, unknown> & { id?: number | string }
 type IdMap = Map<number, number>
-type Collection = 'media' | 'categories' | 'tags' | 'authors' | 'posts' | 'pages'
+type Collection =
+  | 'media'
+  | 'categories'
+  | 'tags'
+  | 'authors'
+  | 'posts'
+  | 'pages'
+  | 'post-translations'
 
 export interface RestoreSummary {
   created: Partial<Record<Collection | 'settings', number>>
@@ -138,6 +145,7 @@ export async function importContent(payload: Payload, dir: string): Promise<Rest
     authors: new Map() as IdMap,
     posts: new Map() as IdMap,
     pages: new Map() as IdMap,
+    'post-translations': new Map() as IdMap,
   }
   const bump = (kind: 'created' | 'updated', key: Collection | 'settings') => {
     summary[kind][key] = (summary[kind][key] ?? 0) + 1
@@ -298,7 +306,39 @@ export async function importContent(payload: Payload, dir: string): Promise<Rest
     }
   }
 
-  // 4. Settings.
+  // 4. Post translations, matched by (post, locale).
+  const translations =
+    (await readJson<Doc[]>(path.join(dir, 'translations', 'posts.json'))) ?? []
+  for (const doc of translations) {
+    const postId = mapRef(doc.post, maps.posts)
+    const label = `translation "${String(doc.locale)}" of post ${String(doc.post)}`
+    if (postId === null) {
+      summary.warnings.push(`Skipped ${label}: the post is not in the backup.`)
+      continue
+    }
+    try {
+      const data = { ...omit(doc, SYSTEM_FIELDS), post: postId, content: remapRichText(doc.content, maps) }
+      const { docs } = await payload.find({
+        collection: 'post-translations',
+        where: { and: [{ post: { equals: postId } }, { locale: { equals: doc.locale } }] },
+        limit: 1,
+        ...common,
+      })
+      if (docs[0]) {
+        await payload.update({ collection: 'post-translations', id: docs[0].id, data: data as never, ...common })
+        bump('updated', 'post-translations')
+      } else {
+        await payload.create({ collection: 'post-translations', data: data as never, ...common })
+        bump('created', 'post-translations')
+      }
+    } catch (error) {
+      summary.warnings.push(
+        `Could not restore ${label}: ${error instanceof Error ? error.message : String(error)}`,
+      )
+    }
+  }
+
+  // 5. Settings.
   const branding = await readJson<Doc>(path.join(dir, 'settings', 'branding.json'))
   if (branding) {
     try {
