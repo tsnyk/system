@@ -43,7 +43,9 @@ const safeUrl = z
   .string()
   .trim()
   .max(2000)
-  .refine((value) => value === '' || /^https?:\/\//i.test(value), { message: 'Use an http(s):// URL' })
+  .refine((value) => value === '' || /^https?:\/\//i.test(value), {
+    message: 'Use an http(s):// URL',
+  })
   .refine(
     (value) => {
       if (value === '') return true
@@ -159,9 +161,51 @@ export const listParamsSchema = z.object({
 })
 export type ListParams = z.infer<typeof listParamsSchema>
 
-export function parseListParams(searchParams: Record<string, string | string[] | undefined>): ListParams {
+export function parseListParams(
+  searchParams: Record<string, string | string[] | undefined>,
+): ListParams {
   const flat = Object.fromEntries(
-    Object.entries(searchParams).map(([key, value]) => [key, Array.isArray(value) ? value[0] : value]),
+    Object.entries(searchParams).map(([key, value]) => [
+      key,
+      Array.isArray(value) ? value[0] : value,
+    ]),
   )
   return listParamsSchema.parse(flat)
 }
+
+/** A git remote. HTTPS only: backups run in-process with isomorphic-git, which has no SSH transport. */
+export const gitRemoteFormSchema = z.object({
+  name: z.string().trim().min(1, 'Name is required').max(40, 'Keep it under 40 characters'),
+  url: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((value) => {
+      try {
+        const url = new URL(value)
+        return (
+          (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password
+        )
+      } catch {
+        return false
+      }
+    }, 'Use an https:// URL without credentials in it'),
+  branch: z
+    .string()
+    .trim()
+    .min(1, 'Branch is required')
+    .max(100)
+    .regex(/^(?!\/|.*\/$|.*\.\.|.*\/\/|.*@\{)[A-Za-z0-9._\/-]+$/, 'Not a valid branch name'),
+  username: trimmed(200),
+  /** Leave empty to keep the stored token. */
+  token: z.string().trim().max(1000).default(''),
+  clearToken: z.boolean().default(false),
+  authorName: trimmed(100),
+  authorEmail: z.union([z.literal(''), z.email('Not a valid email').max(200)]).default(''),
+  includePosts: z.boolean().default(true),
+  includePages: z.boolean().default(true),
+  includeTaxonomies: z.boolean().default(true),
+  includeMedia: z.boolean().default(false),
+  includeSettings: z.boolean().default(true),
+})
+export type GitRemoteFormValues = z.input<typeof gitRemoteFormSchema>
