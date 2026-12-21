@@ -1,0 +1,69 @@
+'use server'
+
+import { revalidatePath } from 'next/cache'
+
+import { adminAction, type ActionResult } from '@/admin/result'
+import { idSchema, localeSchema } from '@/admin/schemas'
+import { listModels, type GeminiModel } from '@/admin/services/ai/gemini'
+import { deleteAiKey, saveAiKey, withAiKey, type AiKeySummary } from '@/admin/services/ai/keys'
+import { saveAiSettings, type AiSettingsValues } from '@/admin/services/ai/settings'
+import { translatePost } from '@/admin/services/ai/translate'
+import {
+  deletePostTranslation,
+  savePostTranslation,
+  toTranslationSummary,
+  type TranslationSummary,
+} from '@/admin/services/ai/translations'
+
+export async function saveAiKeyAction(id: number | null, values: unknown): Promise<ActionResult<AiKeySummary>> {
+  return adminAction(async (ctx) => {
+    const key = await saveAiKey(ctx, id === null ? null : idSchema.parse(id), values)
+    revalidatePath('/admin/ai')
+    return key
+  })
+}
+
+export async function deleteAiKeyAction(id: number): Promise<ActionResult> {
+  return adminAction(async (ctx) => {
+    await deleteAiKey(ctx, idSchema.parse(id))
+    revalidatePath('/admin/ai')
+    return undefined
+  })
+}
+
+export async function saveAiSettingsAction(values: unknown): Promise<ActionResult<AiSettingsValues>> {
+  return adminAction(async (ctx) => {
+    const settings = await saveAiSettings(ctx.payload, values)
+    revalidatePath('/admin', 'layout')
+    return settings
+  })
+}
+
+/** Models available to the first working key. */
+export async function listAiModelsAction(): Promise<ActionResult<GeminiModel[]>> {
+  return adminAction((ctx) => withAiKey(ctx.payload, (key) => listModels(key)))
+}
+
+export async function translatePostAction(
+  postId: number,
+  locale: string,
+): Promise<ActionResult<TranslationSummary>> {
+  return adminAction(async (ctx) =>
+    toTranslationSummary(await translatePost(ctx.payload, idSchema.parse(postId), localeSchema.parse(locale))),
+  )
+}
+
+export async function savePostTranslationAction(
+  postId: number,
+  locale: string,
+  values: unknown,
+): Promise<ActionResult<TranslationSummary>> {
+  return adminAction((ctx) => savePostTranslation(ctx, idSchema.parse(postId), locale, values))
+}
+
+export async function deletePostTranslationAction(id: number): Promise<ActionResult> {
+  return adminAction(async (ctx) => {
+    await deletePostTranslation(ctx, idSchema.parse(id))
+    return undefined
+  })
+}
