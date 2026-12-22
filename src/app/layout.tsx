@@ -13,7 +13,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { getClerkProviderProps } from '@/lib/clerk'
 import { cn } from '@/lib/utils'
 
-import '../globals.css'
+import './globals.css'
 
 // Clerk keys are read from the runtime environment, so never prerender.
 export const dynamic = 'force-dynamic'
