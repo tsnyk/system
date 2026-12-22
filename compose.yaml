@@ -1,19 +1,19 @@
-# Personal CMS: production stack for ~/containers/personal-cms on host `rn`.
+# System dashboard: production stack.
 #
-#   cloudflared → Caddy (127.0.0.1:80) → cms (127.0.0.1:${CMS_PORT}) → db (internal network only)
+#   cloudflared → Caddy (127.0.0.1:80) → app (127.0.0.1:${SYSTEM_PORT}) → db (internal network only)
 #
 # The server needs only this file and a filled-in `.env` (see .env.example);
 # the application image is pulled from GHCR, never built here.
 
-name: personal-cms
+name: system
 
 services:
-  cms:
-    image: ${CMS_IMAGE:-ghcr.io/tsundereyuki/cms:latest}
+  app:
+    image: ${SYSTEM_IMAGE:-ghcr.io/tsundereyuki/system:latest}
     restart: unless-stopped
     init: true # forwards SIGTERM and reaps zombies (graceful shutdown)
     # Runs as the host user that owns ./data/media, so no root-owned files on the host.
-    user: '${CMS_UID:-1000}:${CMS_GID:-1000}'
+    user: '${SYSTEM_UID:-1000}:${SYSTEM_GID:-1000}'
     env_file: .env
     environment:
       NODE_ENV: production
@@ -21,7 +21,7 @@ services:
       DATABASE_URL: postgres://${POSTGRES_USER:-cms}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-cms}
     ports:
       # Loopback only: reachable by Caddy on this host, never from the LAN or internet.
-      - '127.0.0.1:${CMS_PORT:-9567}:3000'
+      - '127.0.0.1:${SYSTEM_PORT:-9568}:3000'
     volumes:
       - ./data/media:/app/media
     depends_on:
@@ -38,8 +38,8 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
-    mem_limit: ${CMS_MEMORY_LIMIT:-1g}
-    cpus: ${CMS_CPU_LIMIT:-2}
+    mem_limit: ${SYSTEM_MEMORY_LIMIT:-1g}
+    cpus: ${SYSTEM_CPU_LIMIT:-2}
     pids_limit: 512
     stop_grace_period: 20s
     healthcheck:
@@ -69,7 +69,7 @@ services:
     volumes:
       # PostgreSQL 18 images keep data under /var/lib/postgresql/<major>/docker.
       - ./data/postgres:/var/lib/postgresql
-    # No `ports:`: the database is reachable only from the cms container.
+    # No `ports:`: the database is reachable only from the app container.
     networks:
       - backend
     shm_size: 256m

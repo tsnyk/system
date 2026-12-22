@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Back up the CMS database and media. Run from ~/containers/personal-cms on the server.
+# Back up the database and media. Run from the deployment folder on the server.
 #
 #   ./backup.sh                 # writes ./backups/<timestamp>/{database.dump,media.tar.gz}
 #   KEEP_DAYS=30 ./backup.sh    # also prune backups older than 30 days (default 14)
