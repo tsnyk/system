@@ -4,12 +4,13 @@ import { SearchIcon, XIcon } from '@/components/icons'
 import { useEffect, useRef, useState } from 'react'
 
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group'
+import { Spinner } from '@/components/ui/spinner'
 import { useListParams } from '@/hooks/use-list-params'
 import { cn } from '@/lib/utils'
 
 /** Debounced search box bound to the `q` URL parameter. */
 export function SearchInput({ placeholder = 'Search…', className }: { placeholder?: string; className?: string }) {
-  const { searchParams, setParams } = useListParams()
+  const { searchParams, setParams, isPending } = useListParams()
   const current = searchParams.get('q') ?? ''
   const [value, setValue] = useState(current)
   const latest = useRef(current)
@@ -34,7 +35,7 @@ export function SearchInput({ placeholder = 'Search…', className }: { placehol
   return (
     <InputGroup className={cn('w-full sm:w-64', className)}>
       <InputGroupAddon>
-        <SearchIcon />
+        {isPending ? <Spinner /> : <SearchIcon className="animate-pop" />}
       </InputGroupAddon>
       <InputGroupInput
         type="search"
@@ -45,7 +46,7 @@ export function SearchInput({ placeholder = 'Search…', className }: { placehol
         onChange={(event) => setValue(event.target.value)}
       />
       {value && (
-        <InputGroupAddon align="inline-end">
+        <InputGroupAddon align="inline-end" className="animate-pop">
           <InputGroupButton size="icon-xs" aria-label="Clear search" onClick={() => setValue('')}>
             <XIcon />
           </InputGroupButton>

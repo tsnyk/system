@@ -15,9 +15,9 @@ export default function AdminError({ error, reset }: { error: Error & { digest?:
 
   return (
     <PageContainer className="justify-center">
-      <Empty>
+      <Empty className="stagger *:animate-item">
         <EmptyHeader>
-          <EmptyMedia variant="icon">
+          <EmptyMedia variant="icon" className="animate-shake">
             <CircleAlertIcon />
           </EmptyMedia>
           <EmptyTitle>Something went wrong</EmptyTitle>

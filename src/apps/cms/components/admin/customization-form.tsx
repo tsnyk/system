@@ -71,7 +71,13 @@ function IconPicker({
           <ImagePlusIcon /> {media ? 'Replace' : 'Choose'}
         </Button>
         {media && (
-          <Button type="button" variant="ghost" size="sm" onClick={() => onChange(null)}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="animate-pop"
+            onClick={() => onChange(null)}
+          >
             <RotateCcwIcon /> Use default
           </Button>
         )}
@@ -115,7 +121,7 @@ export function CustomizationForm({ initial }: { initial: BrandingData }) {
   })
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-6">
+    <form onSubmit={submit} className="flex flex-col gap-6 stagger *:animate-item">
       <Card>
         <CardHeader>
           <CardTitle>Sidebar</CardTitle>
@@ -126,7 +132,9 @@ export function CustomizationForm({ initial }: { initial: BrandingData }) {
         <CardContent className="flex flex-col gap-6">
           {/* Live preview */}
           <div className="flex items-center gap-2 rounded-xl bg-sidebar p-3 ring-1 ring-foreground/10">
-            <BrandIcon src={icon?.thumbnailUrl ?? icon?.url} />
+            <span key={icon?.id ?? 'default'} className="flex shrink-0 animate-pop">
+              <BrandIcon src={icon?.thumbnailUrl ?? icon?.url} />
+            </span>
             <span className="grid min-w-0 flex-1 text-left text-sm leading-tight">
               <motion.span layout className="truncate font-semibold">
                 {name?.trim() || 'Untitled'}

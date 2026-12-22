@@ -102,7 +102,7 @@ export function DateTimePicker({
         </PopoverContent>
       </Popover>
       {clearable && valid && !disabled && (
-        <Button variant="ghost" size="icon" onClick={() => onChange(null)}>
+        <Button variant="ghost" size="icon" className="animate-pop" onClick={() => onChange(null)}>
           <XIcon />
           <span className="sr-only">Clear date</span>
         </Button>

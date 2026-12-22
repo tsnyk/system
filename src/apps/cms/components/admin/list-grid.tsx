@@ -18,6 +18,7 @@ import { DataGridScrollArea } from '@/components/reui/data-grid/data-grid-scroll
 import { DataGridTable, DataGridTableRowSelect, DataGridTableRowSelectAll } from '@/components/reui/data-grid/data-grid-table'
 import { Button } from '@/components/ui/button'
 import { useListParams } from '@/hooks/use-list-params'
+import { cn } from '@/lib/utils'
 
 export type GridColumn<T extends RowData> = ColumnDef<DataGridFeatures, T>
 
@@ -46,6 +47,7 @@ export function ListGrid<T extends RowData & { id: number }>({
   emptyMessage,
   onRowClick,
   selectable = true,
+  pending = false,
 }: {
   columns: GridColumn<T>[]
   rows: T[]
@@ -58,6 +60,8 @@ export function ListGrid<T extends RowData & { id: number }>({
   emptyMessage?: ReactNode
   onRowClick?: (row: T) => void
   selectable?: boolean
+  /** Dims the rows while a filter outside the grid is loading. */
+  pending?: boolean
 }) {
   const { setParams, isPending } = useListParams()
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
@@ -123,13 +127,25 @@ export function ListGrid<T extends RowData & { id: number }>({
       isLoading={isPending}
       emptyMessage={emptyMessage}
       onRowClick={onRowClick}
+      // Rows animate when they enter; the skeleton that replaces them while sorting does not.
+      // They come from the side: moving down would make the scroll area show a scrollbar.
+      tableClassNames={{
+        body: isPending
+          ? ''
+          : 'stagger *:animate-in *:duration-300 *:fade-in-0 *:slide-in-from-left-2 *:fill-mode-backwards',
+      }}
       tableLayout={{ headerSticky: true, rowBorder: true, headerBackground: true, width: 'auto' }}
     >
       <div className="overflow-hidden rounded-xl border bg-card">
-        <div className="flex min-h-14 flex-wrap items-center gap-2 border-b px-3 py-2.5">
+        <div className="flex min-h-14 flex-wrap items-center gap-2 border-b px-3 py-2.5 *:animate-pop">
           {selectedIds.length > 0 && bulkActions ? (
-            <div className="flex w-full flex-wrap items-center gap-2">
-              <span className="text-sm font-medium">{selectedIds.length} selected</span>
+            <div key="bulk" className="flex w-full flex-wrap items-center gap-2">
+              <span className="text-sm font-medium">
+                <span key={selectedIds.length} className="inline-block animate-pop tabular-nums">
+                  {selectedIds.length}
+                </span>{' '}
+                selected
+              </span>
               <Button variant="ghost" size="sm" onClick={clear}>
                 <XIcon /> Clear
               </Button>
@@ -139,9 +155,11 @@ export function ListGrid<T extends RowData & { id: number }>({
             toolbar
           )}
         </div>
-        <DataGridScrollArea>
-          <DataGridTable />
-        </DataGridScrollArea>
+        <div className={cn('transition-opacity duration-200', pending && 'opacity-60')}>
+          <DataGridScrollArea>
+            <DataGridTable />
+          </DataGridScrollArea>
+        </div>
         <div className="border-t px-3 py-2">
           <DataGridPagination sizes={[10, 25, 50, 100]} />
         </div>

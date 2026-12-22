@@ -1,6 +1,7 @@
 'use client'
 
 import { KeyRoundIcon, PencilIcon, PlusIcon, RefreshCwIcon, Trash2Icon, XIcon } from '@/components/icons'
+import { AnimatePresence, motion } from 'motion/react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
@@ -141,40 +142,53 @@ function KeysCard({ keys, maxKeys }: { keys: AiKeySummary[]; maxKeys: number }) 
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-col divide-y">
-        {keys.length === 0 && <p className="text-sm text-muted-foreground">No keys yet. Add one to start translating.</p>}
-        {keys.map((key) => (
-          <div key={key.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-            <KeyRoundIcon className="size-4 shrink-0 text-muted-foreground" />
-            <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-2 text-sm font-medium">
-                {key.name}
-                <span className="font-mono text-xs text-muted-foreground">••••{key.hint}</span>
-                {!key.enabled && (
-                  <Badge variant="secondary" size="sm">
-                    Off
-                  </Badge>
-                )}
-              </p>
-              <p className="truncate text-xs text-muted-foreground">
-                {key.lastError ? (
-                  <span className="text-destructive">{key.lastError}</span>
-                ) : key.lastUsedAt ? (
-                  <>
-                    Last used <LocalTime value={key.lastUsedAt} relative />
-                  </>
-                ) : (
-                  'Not used yet'
-                )}
-              </p>
-            </div>
-            <Button variant="ghost" size="icon-sm" aria-label="Edit key" onClick={() => open(key)}>
-              <PencilIcon />
-            </Button>
-            <Button variant="ghost" size="icon-sm" aria-label="Delete key" onClick={() => setDeleting(key)}>
-              <Trash2Icon />
-            </Button>
-          </div>
-        ))}
+        {keys.length === 0 && <p className="animate-pop text-sm text-muted-foreground">No keys yet. Add one to start translating.</p>}
+        <AnimatePresence>
+          {keys.map((key, index) => (
+            <motion.div
+              key={key.id}
+              layout
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0, transition: { delay: index * 0.035 } }}
+              exit={{ opacity: 0, scale: 0.97 }}
+              transition={{ duration: 0.25 }}
+              className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
+            >
+              <KeyRoundIcon className="size-4 shrink-0 text-muted-foreground" />
+              <div className="min-w-0 flex-1">
+                <p className="flex items-center gap-2 text-sm font-medium">
+                  {key.name}
+                  <span className="font-mono text-xs text-muted-foreground">••••{key.hint}</span>
+                  {!key.enabled && (
+                    <Badge variant="secondary" size="sm" className="animate-pop">
+                      Off
+                    </Badge>
+                  )}
+                </p>
+                <p
+                  key={key.lastError ?? key.lastUsedAt ?? 'unused'}
+                  className="animate-pop truncate text-xs text-muted-foreground"
+                >
+                  {key.lastError ? (
+                    <span className="text-destructive">{key.lastError}</span>
+                  ) : key.lastUsedAt ? (
+                    <>
+                      Last used <LocalTime value={key.lastUsedAt} relative />
+                    </>
+                  ) : (
+                    'Not used yet'
+                  )}
+                </p>
+              </div>
+              <Button variant="ghost" size="icon-sm" aria-label="Edit key" onClick={() => open(key)}>
+                <PencilIcon />
+              </Button>
+              <Button variant="ghost" size="icon-sm" aria-label="Delete key" onClick={() => setDeleting(key)}>
+                <Trash2Icon />
+              </Button>
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </CardContent>
       <KeyDialog
         key={`${dialogOpen}-${editing?.id ?? 'new'}`}
@@ -308,14 +322,26 @@ function SettingsCard({ settings, hasKeys }: { settings: AiSettingsValues; hasKe
           <Field data-invalid={Boolean(errors.locales) || undefined}>
             <FieldLabel htmlFor="ai-locale">Translate into</FieldLabel>
             <div className="flex flex-wrap gap-1.5">
-              {locales.map((code) => (
-                <Badge key={code} variant="secondary" className="gap-1">
-                  {code}
-                  <button type="button" aria-label={`Remove ${code}`} onClick={() => setLocales(locales.filter((l) => l !== code))}>
-                    <XIcon className="size-3" />
-                  </button>
-                </Badge>
-              ))}
+              <AnimatePresence initial={false} mode="popLayout">
+                {locales.map((code) => (
+                  <motion.span
+                    key={code}
+                    layout
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                    transition={{ duration: 0.2 }}
+                    className="inline-flex"
+                  >
+                    <Badge variant="secondary" className="gap-1">
+                      {code}
+                      <button type="button" aria-label={`Remove ${code}`} onClick={() => setLocales(locales.filter((l) => l !== code))}>
+                        <XIcon className="size-3" />
+                      </button>
+                    </Badge>
+                  </motion.span>
+                ))}
+              </AnimatePresence>
             </div>
             <div className="flex gap-2">
               <Input
@@ -358,7 +384,7 @@ export function AiSettingsPanel({
   maxKeys: number
 }) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 stagger *:animate-item">
       <KeysCard keys={keys} maxKeys={maxKeys} />
       <SettingsCard settings={settings} hasKeys={keys.some((k) => k.enabled)} />
     </div>

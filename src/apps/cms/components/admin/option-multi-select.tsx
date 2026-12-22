@@ -98,7 +98,9 @@ export function OptionMultiSelect({
           {(items: Item[]) => (
             <Fragment>
               {items.map((item) => (
-                <ComboboxChip key={item.id}>{item.name}</ComboboxChip>
+                <ComboboxChip key={item.id} className="animate-pop">
+                  {item.name}
+                </ComboboxChip>
               ))}
               <ComboboxChipsInput
                 id={id}

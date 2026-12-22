@@ -9,9 +9,11 @@ export default function AdminLoading() {
         <Skeleton className="h-4 w-72" />
       </div>
       <Skeleton className="h-9 w-full max-w-md" />
-      <div className="grid gap-2">
+      <div className="grid gap-2 stagger *:animate-item">
         {Array.from({ length: 8 }, (_, i) => (
-          <Skeleton key={i} className="h-12 w-full" />
+          <div key={i}>
+            <Skeleton className="h-12 w-full" />
+          </div>
         ))}
       </div>
     </PageContainer>

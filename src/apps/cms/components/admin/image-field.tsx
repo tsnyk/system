@@ -36,7 +36,7 @@ export function ImageField({
           type="button"
           onClick={() => setOpen(true)}
           className={cn(
-            'flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground transition-colors outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50',
+            'flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground animate-pop press outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50',
             invalid && 'border-destructive',
           )}
         >
@@ -44,10 +44,15 @@ export function ImageField({
           Choose {label}
         </button>
       ) : (
-        <div className="group relative overflow-hidden rounded-lg bg-muted ring-1 ring-foreground/10">
+        <div className="group relative animate-pop overflow-hidden rounded-lg bg-muted ring-1 ring-foreground/10">
           {current?.thumbnailUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- same-origin Payload file route
-            <img src={current.thumbnailUrl} alt={current.alt} className="aspect-video w-full object-cover" />
+            <img
+              key={value}
+              src={current.thumbnailUrl}
+              alt={current.alt}
+              className="aspect-video w-full animate-in object-cover duration-300 fade-in-0"
+            />
           ) : (
             <div className="flex aspect-video items-center justify-center text-sm text-muted-foreground">
               <ImageIcon className="mr-2 size-4" />

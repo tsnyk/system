@@ -57,17 +57,17 @@ export default async function DashboardPage() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 stagger *:animate-item sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => (
           <Link key={stat.label} href={stat.href} className="group rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
-            <Card className="h-full transition-colors group-hover:bg-muted/40">
+            <Card className="h-full lift group-hover:bg-muted/40">
               <CardHeader>
                 <CardDescription className="flex items-center gap-2">
                   <stat.icon className="size-4" /> {stat.label}
                 </CardDescription>
                 <CardTitle className="text-3xl font-semibold tabular-nums">{stat.value}</CardTitle>
                 <CardAction>
-                  <ArrowUpRightIcon className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                  <ArrowUpRightIcon className="size-4 text-muted-foreground opacity-0 transition duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
                 </CardAction>
               </CardHeader>
               <CardContent className="text-xs text-muted-foreground">{stat.hint}</CardContent>
@@ -76,7 +76,7 @@ export default async function DashboardPage() {
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid gap-4 stagger *:animate-item lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Card>
           <CardHeader>
             <CardTitle>Recent posts</CardTitle>
@@ -102,7 +102,7 @@ export default async function DashboardPage() {
                 </EmptyContent>
               </Empty>
             ) : (
-              <ul className="divide-y">
+              <ul className="divide-y stagger *:animate-item">
                 {data.recentPosts.map((post) => (
                   <li key={post.id}>
                     <Link
@@ -140,7 +140,7 @@ export default async function DashboardPage() {
               {data.upcoming.length === 0 ? (
                 <p className="text-sm text-muted-foreground">Nothing scheduled.</p>
               ) : (
-                <ul className="grid gap-3">
+                <ul className="grid gap-3 stagger *:animate-item">
                   {data.upcoming.map((item) => (
                     <li key={item.id} className="flex items-start gap-3">
                       <CalendarClockIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
@@ -166,12 +166,12 @@ export default async function DashboardPage() {
             <CardHeader>
               <CardTitle>Library</CardTitle>
             </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-2">
+            <CardContent className="grid grid-cols-2 gap-2 stagger *:animate-item">
               {library.map((item) => (
                 <Link
                   key={item.label}
                   href={item.href}
-                  className="flex items-center gap-2.5 rounded-lg border p-3 transition-colors hover:bg-muted/40"
+                  className="flex items-center gap-2.5 rounded-lg border p-3 press hover:bg-muted/40"
                 >
                   <item.icon className="size-4 text-muted-foreground" />
                   <span className="grid leading-tight">

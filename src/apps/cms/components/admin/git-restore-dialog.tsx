@@ -89,7 +89,7 @@ export function GitRestoreDialog({
         </DialogHeader>
 
         {warnings.length > 0 ? (
-          <div className="flex max-h-72 flex-col gap-2 overflow-y-auto rounded-lg bg-muted p-3 text-sm">
+          <div className="flex max-h-72 animate-pop flex-col gap-2 overflow-y-auto rounded-lg bg-muted p-3 text-sm">
             <p className="flex items-center gap-2 font-medium">
               <AlertTriangleIcon className="size-4 text-warning" /> Restored, with {warnings.length}{' '}
               warning(s)
@@ -101,7 +101,7 @@ export function GitRestoreDialog({
             </ul>
           </div>
         ) : error ? (
-          <p className="text-sm text-destructive">{error}</p>
+          <p className="animate-shake text-sm text-destructive">{error}</p>
         ) : commits === null ? (
           <div className="flex flex-col gap-2">
             {[0, 1, 2].map((key) => (
@@ -109,11 +109,11 @@ export function GitRestoreDialog({
             ))}
           </div>
         ) : commits.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="animate-pop text-sm text-muted-foreground">
             There are no backups on branch “{remote?.branch}” yet.
           </p>
         ) : (
-          <div role="radiogroup" className="flex max-h-80 flex-col gap-1 overflow-y-auto">
+          <div role="radiogroup" className="flex max-h-80 flex-col gap-1 overflow-y-auto stagger *:animate-pop">
             {commits.map((commit, index) => (
               <button
                 key={commit.oid}
@@ -122,7 +122,7 @@ export function GitRestoreDialog({
                 aria-checked={selected === commit.oid}
                 onClick={() => setSelected(commit.oid)}
                 className={cn(
-                  'flex items-center gap-3 rounded-lg px-3 py-2 text-left text-sm ring-1 ring-transparent transition-colors hover:bg-muted',
+                  'flex items-center gap-3 rounded-lg px-3 py-2 text-left text-sm ring-1 ring-transparent press hover:bg-muted',
                   selected === commit.oid && 'bg-muted ring-foreground/15',
                 )}
               >
@@ -139,7 +139,7 @@ export function GitRestoreDialog({
                     <span className="font-mono">{commit.oid.slice(0, 7)}</span>
                   </span>
                 </span>
-                {selected === commit.oid && <CheckIcon className="size-4 shrink-0" />}
+                {selected === commit.oid && <CheckIcon className="size-4 shrink-0 animate-pop" />}
               </button>
             ))}
           </div>

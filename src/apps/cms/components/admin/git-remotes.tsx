@@ -90,7 +90,12 @@ function RemoteCard({
         <CardTitle className="flex items-center gap-2">
           {remote.name}
           {status && (
-            <Badge variant={status.variant} size="sm">
+            <Badge
+              key={`${remote.lastStatus}-${remote.lastBackupAt}`}
+              variant={status.variant}
+              size="sm"
+              className="animate-pop"
+            >
               {status.label}
             </Badge>
           )}
@@ -113,7 +118,10 @@ function RemoteCard({
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0 text-xs text-muted-foreground">
+        <div
+          key={remote.lastBackupAt ?? 'never'}
+          className="min-w-0 animate-pop text-xs text-muted-foreground"
+        >
           {remote.lastBackupAt ? (
             <>
               Last backup <LocalTime value={remote.lastBackupAt} relative />
@@ -171,7 +179,7 @@ export function GitRemotes({ remotes, max }: { remotes: GitRemoteSummary[]; max:
       </div>
 
       {remotes.length === 0 ? (
-        <Empty className="border">
+        <Empty className="animate-pop border">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <GitForkIcon />
@@ -189,14 +197,15 @@ export function GitRemotes({ remotes, max }: { remotes: GitRemoteSummary[]; max:
         </Empty>
       ) : (
         <div className="flex flex-col gap-3">
-          <AnimatePresence initial={false}>
-            {remotes.map((remote) => (
+          <AnimatePresence>
+            {remotes.map((remote, index) => (
               <motion.div
                 key={remote.id}
                 layout
                 initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
+                animate={{ opacity: 1, y: 0, transition: { delay: index * 0.035 } }}
                 exit={{ opacity: 0, scale: 0.97 }}
+                transition={{ duration: 0.25 }}
               >
                 <RemoteCard
                   remote={remote}

@@ -60,13 +60,14 @@ function OptionFilter({
   label,
   options,
   value,
+  setParams,
 }: {
   param: string
   label: string
   options: Option[]
   value: number | undefined
+  setParams: ReturnType<typeof useListParams>['setParams']
 }) {
-  const { setParams } = useListParams()
   const selected = options.find((o) => o.id === value)
   return (
     <Select
@@ -104,7 +105,7 @@ export function DocumentsTable({
   tags?: Option[]
 }) {
   const router = useRouter()
-  const { setParams } = useListParams()
+  const { setParams, isPending } = useListParams()
   const [pendingDelete, setPendingDelete] = useState<{ ids: number[]; clear?: () => void } | null>(null)
   const isPosts = collection === 'posts'
   const noun = isPosts ? 'post' : 'page'
@@ -275,6 +276,7 @@ export function DocumentsTable({
         page={params.page}
         limit={params.limit}
         sort={params.sort}
+        pending={isPending}
         onRowClick={(row) => router.push(editHref(row.id))}
         emptyMessage={
           <div className="grid justify-items-center gap-1 py-10 text-center">
@@ -297,9 +299,23 @@ export function DocumentsTable({
             </Tabs>
             <div className="ml-auto flex flex-wrap items-center gap-2">
               {isPosts && categories.length > 0 && (
-                <OptionFilter param="category" label="Categories" options={categories} value={params.category} />
+                <OptionFilter
+                  param="category"
+                  label="Categories"
+                  options={categories}
+                  value={params.category}
+                  setParams={setParams}
+                />
               )}
-              {isPosts && tags.length > 0 && <OptionFilter param="tag" label="Tags" options={tags} value={params.tag} />}
+              {isPosts && tags.length > 0 && (
+                <OptionFilter
+                  param="tag"
+                  label="Tags"
+                  options={tags}
+                  value={params.tag}
+                  setParams={setParams}
+                />
+              )}
               <SearchInput placeholder={`Search ${noun}s`} />
             </div>
           </>

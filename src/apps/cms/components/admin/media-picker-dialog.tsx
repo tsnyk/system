@@ -148,13 +148,15 @@ function PickerBody({
           </InputGroup>
           <div className="-mx-1 min-h-64 overflow-y-auto px-1">
             {rows.length === 0 && loading ? (
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+              <div className="grid grid-cols-3 gap-2 stagger *:animate-pop sm:grid-cols-4">
                 {Array.from({ length: 8 }, (_, i) => (
-                  <Skeleton key={i} className="aspect-4/3 rounded-lg" />
+                  <div key={i}>
+                    <Skeleton className="aspect-4/3 rounded-lg" />
+                  </div>
                 ))}
               </div>
             ) : rows.length === 0 ? (
-              <Empty className="border">
+              <Empty className="animate-pop border">
                 <EmptyHeader>
                   <EmptyMedia variant="icon">
                     <ImageIcon />
@@ -170,8 +172,13 @@ function PickerBody({
                 </Button>
               </Empty>
             ) : (
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                {rows.map((media) => {
+              <div
+                className={cn(
+                  'grid grid-cols-3 gap-2 transition-opacity duration-200 sm:grid-cols-4',
+                  loading && 'opacity-60',
+                )}
+              >
+                {rows.map((media, index) => {
                   const isSelected = selected?.id === media.id
                   return (
                     <button
@@ -180,9 +187,11 @@ function PickerBody({
                       onClick={() => setSelected(media)}
                       onDoubleClick={() => choose(media)}
                       className={cn(
-                        'group relative overflow-hidden rounded-lg bg-muted text-left ring-1 ring-foreground/10 outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                        'group relative animate-pop overflow-hidden rounded-lg bg-muted text-left press ring-1 ring-foreground/10 outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
                         isSelected && 'ring-2 ring-primary',
                       )}
+                      // Counted per page, so "Load more" starts at once too.
+                      style={{ animationDelay: `${Math.min(index % PAGE_SIZE, 12) * 20}ms` }}
                       aria-pressed={isSelected}
                       title={media.alt || media.filename}
                     >
@@ -192,7 +201,7 @@ function PickerBody({
                           src={media.thumbnailUrl}
                           alt={media.alt}
                           loading="lazy"
-                          className="aspect-4/3 w-full object-cover transition-transform group-hover:scale-[1.02]"
+                          className="aspect-4/3 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                         />
                       ) : (
                         <div className="flex aspect-4/3 items-center justify-center">
@@ -203,7 +212,7 @@ function PickerBody({
                         {media.alt || media.filename}
                       </span>
                       {isSelected && (
-                        <span className="absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                        <span className="absolute top-1.5 right-1.5 flex size-5 animate-pop items-center justify-center rounded-full bg-primary text-primary-foreground">
                           <CheckIcon className="size-3.5" />
                         </span>
                       )}
@@ -312,7 +321,12 @@ function UploadForm({ onUploaded }: { onUploaded: (media: MediaSummary) => void 
           />
         ) : (
           <>
-            <div className="flex size-10 items-center justify-center rounded-full bg-muted">
+            <div
+              className={cn(
+                'flex size-10 items-center justify-center rounded-full bg-muted transition-transform duration-200',
+                dragging && '-translate-y-1 scale-110',
+              )}
+            >
               <ImageUpIcon className="size-5 text-muted-foreground" />
             </div>
             <p className="font-medium">Drop an image here or click to browse</p>
@@ -320,7 +334,7 @@ function UploadForm({ onUploaded }: { onUploaded: (media: MediaSummary) => void 
           </>
         )}
         {file && (
-          <p className="text-xs text-muted-foreground">
+          <p className="animate-pop text-xs text-muted-foreground">
             {file.name} · {formatBytes(file.size)}
           </p>
         )}
@@ -341,7 +355,10 @@ function UploadForm({ onUploaded }: { onUploaded: (media: MediaSummary) => void 
           aria-invalid={Boolean(error) || undefined}
           placeholder="Describe the image for screen readers"
         />
-        <FieldDescription className={cn(error && 'text-destructive')}>
+        <FieldDescription
+          key={error ?? 'hint'}
+          className={cn(error && 'animate-shake text-destructive')}
+        >
           {error ?? 'Required. Describe what the image shows.'}
         </FieldDescription>
       </Field>

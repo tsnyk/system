@@ -231,17 +231,22 @@ export function MediaLibrary({
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-2">
         {selected.size > 0 ? (
-          <>
-            <span className="text-sm font-medium">{selected.size} selected</span>
+          <div key="selection" className="flex animate-pop flex-wrap items-center gap-2">
+            <span className="text-sm font-medium">
+              <span key={selected.size} className="inline-block animate-pop tabular-nums">
+                {selected.size}
+              </span>{' '}
+              selected
+            </span>
             <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
               <XIcon /> Clear
             </Button>
             <Button variant="destructive" size="sm" onClick={() => setPendingDelete([...selected])}>
               <Trash2Icon /> Delete
             </Button>
-          </>
+          </div>
         ) : (
-          <>
+          <div key="filters" className="flex animate-pop flex-wrap items-center gap-2">
             <Select
               items={TYPE_ITEMS}
               value={type || 'all'}
@@ -274,7 +279,7 @@ export function MediaLibrary({
                 ))}
               </SelectContent>
             </Select>
-          </>
+          </div>
         )}
         <div className="ml-auto flex items-center gap-2">
           {isPending && <Spinner className="text-muted-foreground" />}
@@ -356,7 +361,7 @@ export function MediaLibrary({
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="ml-auto"
+                    className="ml-auto animate-pop"
                     onClick={() => setQueue([])}
                   >
                     Dismiss
@@ -434,7 +439,7 @@ export function MediaLibrary({
 
       {/* Grid */}
       {rows.length === 0 ? (
-        <Empty className={cn('border border-dashed', dragging && 'border-primary bg-primary/5')}>
+        <Empty className={cn('animate-pop border border-dashed transition-colors', dragging && 'border-primary bg-primary/5')}>
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <ImageIcon />
@@ -455,7 +460,7 @@ export function MediaLibrary({
       ) : (
         <div
           className={cn(
-            'grid grid-cols-2 gap-3 rounded-xl transition-colors sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6',
+            'grid grid-cols-2 gap-3 rounded-xl transition duration-200 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6',
             dragging && 'outline-2 outline-offset-4 outline-primary outline-dashed',
             isPending && 'opacity-60',
           )}
@@ -485,14 +490,14 @@ export function MediaLibrary({
                   className="block w-full text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                   onClick={() => setEditing(media)}
                 >
-                  <div className="aspect-4/3 bg-muted">
+                  <div className="aspect-4/3 overflow-hidden bg-muted">
                     {media.thumbnailUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element -- same-origin Payload file route
                       <img
                         src={media.thumbnailUrl}
                         alt={media.alt}
                         loading="lazy"
-                        className="size-full object-cover"
+                        className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                       />
                     ) : (
                       <div className="flex size-full items-center justify-center">
@@ -653,7 +658,7 @@ function MediaSheet({
                 · Uploaded <LocalTime value={media.createdAt} />
               </SheetDescription>
             </SheetHeader>
-            <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-4">
+            <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-4 stagger *:animate-item">
               {media.url && (
                 <a
                   href={media.url}
@@ -691,7 +696,7 @@ function MediaSheet({
                       setTimeout(() => setCopied(false), 1500)
                     }}
                   >
-                    {copied ? <CheckIcon /> : <CopyIcon />}
+                    {copied ? <CheckIcon className="animate-pop text-success" /> : <CopyIcon />}
                   </Button>
                 </div>
               )}

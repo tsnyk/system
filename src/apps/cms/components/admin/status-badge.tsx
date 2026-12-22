@@ -24,12 +24,21 @@ export function StatusBadge({ status, showDetail = false }: { status: DocumentSt
   const hydrated = useHydrated()
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5">
-      <Badge variant={VARIANTS[status.state]} title={when && hydrated ? `Goes live ${formatDate(when)}` : undefined}>
+      <Badge
+        key={status.state}
+        variant={VARIANTS[status.state]}
+        className="animate-pop"
+        title={when && hydrated ? `Goes live ${formatDate(when)}` : undefined}
+      >
         <span aria-hidden className="size-1.5 rounded-full bg-current opacity-80" />
         {LABELS[status.state]}
       </Badge>
       {status.hasUnpublishedChanges && (
-        <Badge variant="warning-light" title="This document has edits that are not published yet">
+        <Badge
+          variant="warning-light"
+          className="animate-pop"
+          title="This document has edits that are not published yet"
+        >
           Changes
         </Badge>
       )}
