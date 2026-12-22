@@ -247,7 +247,7 @@ export function ItemEditor({ item, facets }: { item?: Item; facets: ItemFacets }
   const working = phase !== 'idle'
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       {!item && (
         <div inert={working}>
           <ItemLookup

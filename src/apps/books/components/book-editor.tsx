@@ -224,7 +224,7 @@ export function BookEditor({
   const [titleField, ...otherFields] = MAIN_FIELDS
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <BookLookup
         key={round}
         isbn={isbn}

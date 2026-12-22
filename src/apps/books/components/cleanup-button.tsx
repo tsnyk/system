@@ -85,18 +85,25 @@ export function CleanupButton() {
                   checked={!skipped.has(id)}
                   onCheckedChange={(on) => toggle(id, on)}
                 />
-                <dl className="grid min-w-0 gap-2">
-                  {changes.map(({ field, from, to }) => (
-                    <div key={field} className="wrap-anywhere">
-                      <dt className="text-xs text-muted-foreground">{FIELD_LABEL[field]}</dt>
-                      <dd>
-                        {from && <span className="text-muted-foreground line-through">{from}</span>}{' '}
-                        <ArrowRightIcon aria-label="becomes" className="inline size-3.5" />{' '}
-                        {field === 'language' ? languageName(to) : to}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
+                <div className="grid min-w-0 gap-2">
+                  {!changes.some(({ field }) => field === 'title') && (
+                    <p className="font-medium wrap-anywhere">{title}</p>
+                  )}
+                  <dl className="grid gap-2">
+                    {changes.map(({ field, from, to }) => (
+                      <div key={field} className="wrap-anywhere">
+                        <dt className="text-xs text-muted-foreground">{FIELD_LABEL[field]}</dt>
+                        <dd>
+                          {from && (
+                            <span className="text-muted-foreground line-through">{from}</span>
+                          )}{' '}
+                          <ArrowRightIcon aria-label="becomes" className="inline size-3.5" />{' '}
+                          {field === 'language' ? languageName(to) : to}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
               </li>
             ))}
           </ul>
