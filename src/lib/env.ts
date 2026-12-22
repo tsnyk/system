@@ -56,6 +56,10 @@ const envSchema = z
     SYSTEM_API_RATE_LIMIT_PER_MINUTE: intFromEnv(600, 1, 100_000),
     SYSTEM_API_AUTH_FAILURES_PER_MINUTE: intFromEnv(20, 1, 10_000),
 
+    SYSTEM_API_WRITE_KEYS: csv.pipe(
+      z.array(z.string().min(32, 'Each write key must be at least 32 characters')),
+    ),
+
     // CMS
     CMS_API_CACHE_MAX_AGE: intFromEnv(60, 0, 86_400),
 
@@ -72,6 +76,13 @@ const envSchema = z
         code: 'custom',
         path: ['CLERK_ALLOWED_USER_IDS'],
         message: 'At least one allowed Clerk user ID is required in production',
+      })
+    }
+    if (env.SYSTEM_API_WRITE_KEYS.some((key) => [...env.SYSTEM_API_KEYS, ...env.SYSTEM_API_PREVIEW_KEYS].includes(key))) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SYSTEM_API_WRITE_KEYS'],
+        message: 'Write keys must differ from read and preview keys',
       })
     }
     const overlap = env.SYSTEM_API_PREVIEW_KEYS.filter((s) => env.SYSTEM_API_KEYS.includes(s))

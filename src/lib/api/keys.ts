@@ -7,7 +7,9 @@ import { getEnv } from '@/lib/env'
  *
  * One set of keys works for all apps: call `authenticateSystemRequest(request)`.
  *
- * - Secrets come only from the environment (SYSTEM_API_KEYS, SYSTEM_API_PREVIEW_KEYS).
+ * - Secrets come only from the environment (SYSTEM_API_KEYS, SYSTEM_API_PREVIEW_KEYS,
+ *   SYSTEM_API_WRITE_KEYS). Reading works with any of them; an app that lets API clients
+ *   change data must require the `write` scope for it.
  *   Several comma-separated values may be active at once to allow zero-downtime rotation.
  * - Comparison hashes both sides to a fixed length and uses `timingSafeEqual`, and every
  *   configured secret is always compared (no early exit), so timing reveals neither the
@@ -15,7 +17,7 @@ import { getEnv } from '@/lib/env'
  * - The provided token is never logged or echoed.
  */
 
-export type ApiKeyScope = 'read' | 'preview'
+export type ApiKeyScope = 'read' | 'preview' | 'write'
 
 const BEARER = /^Bearer[ ]+([\x21-\x7e]{1,512})$/
 
@@ -40,16 +42,18 @@ export function matchesAnySecret(provided: string, secrets: readonly string[]): 
 
 /**
  * Resolve the scope granted by an Authorization header, or null if invalid.
- * Preview secrets also grant read access.
+ * Preview and write secrets also grant read access.
  */
 export function authenticateApiKey(
   authorization: string | null,
-  secrets: { read: readonly string[]; preview: readonly string[] },
+  secrets: { read: readonly string[]; preview: readonly string[]; write?: readonly string[] },
 ): ApiKeyScope | null {
   const token = extractBearerToken(authorization)
   if (!token) return null
   const isPreview = matchesAnySecret(token, secrets.preview)
   const isRead = matchesAnySecret(token, secrets.read)
+  const isWrite = matchesAnySecret(token, secrets.write ?? [])
+  if (isWrite) return 'write'
   if (isPreview) return 'preview'
   if (isRead) return 'read'
   return null
@@ -58,7 +62,7 @@ export function authenticateApiKey(
 /** The configured central keys. */
 export function getSystemApiKeys() {
   const env = getEnv()
-  return { read: env.SYSTEM_API_KEYS, preview: env.SYSTEM_API_PREVIEW_KEYS }
+  return { read: env.SYSTEM_API_KEYS, preview: env.SYSTEM_API_PREVIEW_KEYS, write: env.SYSTEM_API_WRITE_KEYS }
 }
 
 /** Scope granted to a request by the central API key, or null when it must be rejected. */

@@ -11,7 +11,7 @@ function getContentApiConfig(): ContentApiConfig {
   const keys = getSystemApiKeys()
   return {
     baseUrl: env.PUBLIC_SERVER_URL,
-    readSecrets: keys.read,
+    readSecrets: [...keys.read, ...keys.write],
     previewSecrets: keys.preview,
     rateLimitPerMinute: env.SYSTEM_API_RATE_LIMIT_PER_MINUTE,
     authFailuresPerMinute: env.SYSTEM_API_AUTH_FAILURES_PER_MINUTE,
