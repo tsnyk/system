@@ -44,17 +44,19 @@ const envSchema = z
       z.array(z.string().regex(/^user_[A-Za-z0-9]+$/, 'Clerk user IDs look like user_XXXXXXXX')),
     ),
 
-    // Content API
-    CMS_API_SECRETS: csv.pipe(
+    // Central API keys, shared by every app's /<app>/api
+    SYSTEM_API_KEYS: csv.pipe(
       z
-        .array(z.string().min(32, 'Each CMS API secret must be at least 32 characters'))
-        .min(1, 'At least one CMS_API_SECRETS value is required'),
+        .array(z.string().min(32, 'Each API key must be at least 32 characters'))
+        .min(1, 'At least one SYSTEM_API_KEYS value is required'),
     ),
-    CMS_API_PREVIEW_SECRETS: csv.pipe(
-      z.array(z.string().min(32, 'Each preview secret must be at least 32 characters')),
+    SYSTEM_API_PREVIEW_KEYS: csv.pipe(
+      z.array(z.string().min(32, 'Each preview key must be at least 32 characters')),
     ),
-    CMS_API_RATE_LIMIT_PER_MINUTE: intFromEnv(600, 1, 100_000),
-    CMS_API_AUTH_FAILURES_PER_MINUTE: intFromEnv(20, 1, 10_000),
+    SYSTEM_API_RATE_LIMIT_PER_MINUTE: intFromEnv(600, 1, 100_000),
+    SYSTEM_API_AUTH_FAILURES_PER_MINUTE: intFromEnv(20, 1, 10_000),
+
+    // CMS
     CMS_API_CACHE_MAX_AGE: intFromEnv(60, 0, 86_400),
 
     // Media
@@ -72,12 +74,12 @@ const envSchema = z
         message: 'At least one allowed Clerk user ID is required in production',
       })
     }
-    const overlap = env.CMS_API_PREVIEW_SECRETS.filter((s) => env.CMS_API_SECRETS.includes(s))
+    const overlap = env.SYSTEM_API_PREVIEW_KEYS.filter((s) => env.SYSTEM_API_KEYS.includes(s))
     if (overlap.length > 0) {
       ctx.addIssue({
         code: 'custom',
-        path: ['CMS_API_PREVIEW_SECRETS'],
-        message: 'Preview secrets must differ from read secrets',
+        path: ['SYSTEM_API_PREVIEW_KEYS'],
+        message: 'Preview keys must differ from read keys',
       })
     }
   })

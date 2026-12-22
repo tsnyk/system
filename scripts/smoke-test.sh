@@ -44,7 +44,7 @@ POSTGRES_DB=cms
 CLERK_PUBLISHABLE_KEY=pk_live_$(printf 'clerk.smoke.test$' | base64 | tr -d '=\n')
 CLERK_SECRET_KEY=sk_live_smoke_test_placeholder
 CLERK_ALLOWED_USER_IDS=user_smoketest
-CMS_API_SECRETS=${API_KEY}
+SYSTEM_API_KEYS=${API_KEY}
 CMS_IMAGE=${IMAGE}
 CMS_PORT=${PORT}
 CMS_UID=$(id -u)

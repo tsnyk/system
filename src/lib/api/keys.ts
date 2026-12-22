@@ -1,9 +1,13 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 
+import { getEnv } from '@/lib/env'
+
 /**
- * API-key authentication for the Content API.
+ * Central API-key authentication, shared by every app's /<app>/api routes.
  *
- * - Secrets come only from the environment (CMS_API_SECRETS, CMS_API_PREVIEW_SECRETS).
+ * One set of keys works for all apps: call `authenticateSystemRequest(request)`.
+ *
+ * - Secrets come only from the environment (SYSTEM_API_KEYS, SYSTEM_API_PREVIEW_KEYS).
  *   Several comma-separated values may be active at once to allow zero-downtime rotation.
  * - Comparison hashes both sides to a fixed length and uses `timingSafeEqual`, and every
  *   configured secret is always compared (no early exit), so timing reveals neither the
@@ -49,4 +53,15 @@ export function authenticateApiKey(
   if (isPreview) return 'preview'
   if (isRead) return 'read'
   return null
+}
+
+/** The configured central keys. */
+export function getSystemApiKeys() {
+  const env = getEnv()
+  return { read: env.SYSTEM_API_KEYS, preview: env.SYSTEM_API_PREVIEW_KEYS }
+}
+
+/** Scope granted to a request by the central API key, or null when it must be rejected. */
+export function authenticateSystemRequest(request: Request): ApiKeyScope | null {
+  return authenticateApiKey(request.headers.get('authorization'), getSystemApiKeys())
 }

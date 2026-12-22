@@ -1,18 +1,20 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { getSystemApiKeys } from '@/lib/api/keys'
 import { getEnv } from '@/lib/env'
 
 import { createContentApi, type ContentApiConfig } from './router'
 
 function getContentApiConfig(): ContentApiConfig {
   const env = getEnv()
+  const keys = getSystemApiKeys()
   return {
     baseUrl: env.PUBLIC_SERVER_URL,
-    readSecrets: env.CMS_API_SECRETS,
-    previewSecrets: env.CMS_API_PREVIEW_SECRETS,
-    rateLimitPerMinute: env.CMS_API_RATE_LIMIT_PER_MINUTE,
-    authFailuresPerMinute: env.CMS_API_AUTH_FAILURES_PER_MINUTE,
+    readSecrets: keys.read,
+    previewSecrets: keys.preview,
+    rateLimitPerMinute: env.SYSTEM_API_RATE_LIMIT_PER_MINUTE,
+    authFailuresPerMinute: env.SYSTEM_API_AUTH_FAILURES_PER_MINUTE,
     cacheMaxAge: env.CMS_API_CACHE_MAX_AGE,
   }
 }
