@@ -36,6 +36,8 @@ export interface FetchOptions {
   maxBytes?: number
   /** sends a form POST instead of a GET; redirects are then refused */
   form?: Record<string, string>
+  /** also refuses plain http */
+  httpsOnly?: boolean
 }
 
 export function parseRetryAfter(value: string | null, nowMs = Date.now()): number | undefined {
@@ -45,21 +47,35 @@ export function parseRetryAfter(value: string | null, nowMs = Date.now()): numbe
   return Number.isFinite(time) ? Math.max(0, Math.ceil((time - nowMs) / 1000)) : undefined
 }
 
+type FetchContext = Pick<ProviderContext, 'fetch' | 'timeoutMs' | 'pace'>
+
 /**
  * Request with the provider's request pacing, a timeout per hop (body included), a size limit,
  * manual redirects (each hop must be allow-listed) and failures classified as ErrorCategory.
  */
 export async function safeFetch(
-  ctx: Pick<ProviderContext, 'fetch' | 'timeoutMs' | 'pace'>,
+  ctx: FetchContext,
   rawUrl: string,
   opts: FetchOptions,
 ): Promise<HttpResponse> {
+  const { data, ...response } = await safeFetchBytes(ctx, rawUrl, opts)
+  return { ...response, text: new TextDecoder().decode(data) }
+}
+
+/** The same for files that are not text. */
+export async function safeFetchBytes(
+  ctx: FetchContext,
+  rawUrl: string,
+  opts: FetchOptions,
+): Promise<Omit<HttpResponse, 'text'> & { data: Buffer }> {
   await ctx.pace?.()
   let current = rawUrl
   const maxRedirects = opts.form ? 0 : (opts.maxRedirects ?? 3)
   for (let hop = 0; hop <= maxRedirects; hop++) {
     const check = validateExternalUrl(current, opts.allowHosts)
     if (!check.ok) throw new ProviderError('access_denied', `URL rejected (${check.reason})`)
+    if (opts.httpsOnly && check.url.protocol !== 'https:')
+      throw new ProviderError('access_denied', 'URL rejected (https_required)')
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), ctx.timeoutMs)
     try {
@@ -78,8 +94,8 @@ export async function safeFetch(
         continue
       }
       if (opts.passStatuses?.includes(res.status) || res.ok) {
-        const text = await readLimited(res, opts.maxBytes ?? 3_000_000)
-        return { status: res.status, url: check.url.toString(), text, cookies: res.headers.getSetCookie() }
+        const data = await readLimited(res, opts.maxBytes ?? 3_000_000)
+        return { status: res.status, url: check.url.toString(), data, cookies: res.headers.getSetCookie() }
       }
       await res.body?.cancel()
       throw statusError(res)
@@ -107,21 +123,20 @@ function statusError({ status, headers }: Response): ProviderError {
 }
 
 /** Stops reading as soon as the limit is passed, instead of buffering an endless body. */
-async function readLimited(res: Response, maxBytes: number): Promise<string> {
-  if (!res.body) return ''
-  const decoder = new TextDecoder()
+async function readLimited(res: Response, maxBytes: number): Promise<Buffer> {
+  if (!res.body) return Buffer.alloc(0)
+  const chunks: Uint8Array[] = []
   let size = 0
-  let text = ''
   const reader = res.body.getReader()
   for (;;) {
     const { done, value } = await reader.read()
-    if (done) return text + decoder.decode()
+    if (done) return Buffer.concat(chunks)
     size += value.byteLength
     if (size > maxBytes) {
       await reader.cancel()
       throw new ProviderError('unexpected_response', 'Response too large')
     }
-    text += decoder.decode(value, { stream: true })
+    chunks.push(value)
   }
 }
 

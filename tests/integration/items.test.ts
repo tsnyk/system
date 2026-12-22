@@ -8,6 +8,7 @@ import sharp from 'sharp'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createItemAction, deleteItemAction, updateItemAction } from '@/apps/items/actions'
+import { LookupStore } from '@/apps/items/db/lookup'
 import { migrateItems } from '@/apps/items/db/migrations'
 import { closeItemsPool, getItemsPool } from '@/apps/items/db/pool'
 import { ImageError, openImage, saveImage, sweepImages } from '@/apps/items/images'
@@ -49,7 +50,7 @@ describe('migrations', () => {
   it('are safe to run twice, also at the same time', async () => {
     await Promise.all([migrateItems(pool), migrateItems(pool)])
     const { rows } = await pool.query('SELECT version FROM items.schema_migrations')
-    expect(rows).toEqual([{ version: 1 }])
+    expect(rows).toEqual([{ version: 1 }, { version: 2 }])
   })
 })
 
@@ -236,5 +237,28 @@ describe('actions', () => {
     })
     expect(await deleteItemAction(id)).toEqual({ ok: true, data: true })
     expect(await deleteItemAction(id)).toEqual({ ok: false, error: 'This item no longer exists.' })
+  })
+})
+
+describe('lookups', () => {
+  const store = new LookupStore(getItemsPool)
+
+  it('are remembered until they expire', async () => {
+    await store.set('a', 'one', 60)
+    await store.set('a', 'two', 60)
+    await store.set('b', 'old', 0)
+    expect(await store.get('a')).toBe('two')
+    expect(await store.get('b')).toBeNull()
+  })
+
+  it('find an item by its barcode, however that was typed', async () => {
+    await repo.create({ name: 'First', barcode: '4 582819 850473' })
+    await repo.create({ name: 'Second', barcode: '4582819850473' })
+    await repo.create({ name: 'UPC', barcode: '036000291452' })
+    await repo.create({ name: 'Other', barcode: 'ABC' })
+    await repo.create({ name: 'None' })
+    expect(await store.findItem('4582819850473')).toMatchObject({ name: 'Second' })
+    expect(await store.findItem('0036000291452')).toMatchObject({ name: 'UPC' })
+    expect(await store.findItem('4901234567894')).toBeNull()
   })
 })

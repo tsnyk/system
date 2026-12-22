@@ -43,9 +43,20 @@ import {
   type FieldKey,
   type ItemForm,
 } from '../form'
-import { CATEGORY_CHOICES, CONDITION_CHOICES, STATUS_CHOICES, type Choice } from '../labels'
-import type { Item, ItemFacets } from '../types'
+import {
+  CATEGORY_CHOICES,
+  CATEGORY_LABEL,
+  CONDITION_CHOICES,
+  STATUS_CHOICES,
+  type Choice,
+} from '../labels'
+import type { Item, ItemCategory, ItemFacets } from '../types'
 
+import { useShopPhoto } from '../lookup/choices'
+import { applyOffer, conflicts, fieldText, offerFrom, type Offer } from '../lookup/offer'
+import type { LookupProduct } from '../lookup/types'
+
+import { ItemLookup } from './item-lookup'
 import { PhotoField } from './photo-field'
 import { ListInput, SuggestInput } from '@/components/suggest-input'
 import { useLeaveGuard } from './use-leave-guard'
@@ -54,6 +65,9 @@ import { usePhotos } from './use-photos'
 /** `at` tells apart two errors with the same message, so that each one shakes. */
 type SaveError = { at: number; message: string; field?: FieldKey }
 type Phase = 'idle' | 'photos' | 'saving' | 'saved'
+type Found = { offer: Offer; photoUrl: string | null }
+/** A product waiting for an answer: `fields` were typed and would be replaced. */
+type Pending = Found & { fields: FieldKey[] }
 
 const CONDITIONS: Choice[] = [{ value: '', label: 'Not set' }, ...CONDITION_CHOICES]
 const PHOTOS_FAILED = 'Some photos were not uploaded. Try them again or remove them, then save.'
@@ -75,6 +89,12 @@ export function ItemEditor({ item, facets }: { item?: Item; facets: ItemFacets }
   const [phase, setPhase] = useState<Phase>('idle')
   const [error, setError] = useState<SaveError | null>(null)
   const [dragging, setDragging] = useState(false)
+  /** fields a lookup filled in and nobody changed since */
+  const [filled, setFilled] = useState<ReadonlySet<FieldKey>>(new Set())
+  const [pending, setPending] = useState<Pending | null>(null)
+  /** counts the items added in a row: each starts with a fresh lookup */
+  const [round, setRound] = useState(0)
+  const shopPhoto = useShopPhoto()
   const formRef = useRef<HTMLFormElement>(null)
   const busy = useRef(false)
   const open = useRef(true)
@@ -92,8 +112,28 @@ export function ItemEditor({ item, facets }: { item?: Item; facets: ItemFacets }
   const uploading = photos.photos.some((photo) => !photo.image && !photo.error)
   const guard = useLeaveGuard(changed && phase !== 'saved')
 
-  const set = <K extends FieldKey>(key: K, value: ItemForm[K]) =>
+  const set = <K extends FieldKey>(key: K, value: ItemForm[K]) => {
     setForm((current) => ({ ...current, [key]: value }))
+    setFilled((current) => new Set([...current].filter((other) => other !== key)))
+  }
+
+  const apply = ({ offer, photoUrl }: Found, keep?: ReadonlySet<FieldKey>) => {
+    const next = applyOffer(form, filled, offer, keep)
+    setForm(next.form)
+    setFilled(next.filled)
+    setPending(null)
+    photos.setShopPhoto(shopPhoto ? photoUrl : null)
+    toast.success('Details filled in. Check them, then save.')
+  }
+  const requestApply = (product: LookupProduct, { show = false } = {}) => {
+    // Found while the item before it is still being saved.
+    if (busy.current) return
+    const found: Found = { offer: offerFrom(product), photoUrl: product.photoUrl ?? null }
+    if (show) formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    const fields = conflicts(form, initial, filled, found.offer)
+    if (fields.length > 0) setPending({ ...found, fields })
+    else apply(found)
+  }
 
   const refuse = (message: string, field?: FieldKey) => {
     setError({ at: Date.now(), message, field })
@@ -112,7 +152,7 @@ export function ItemEditor({ item, facets }: { item?: Item; facets: ItemFacets }
     }
     const built = buildItemInput(form)
     if (!built.ok) return refuse(built.error, built.field)
-    if (photos.photos.some((photo) => photo.error)) return refuse(PHOTOS_FAILED)
+    if (photos.photos.some((photo) => photo.error && !photo.shopUrl)) return refuse(PHOTOS_FAILED)
 
     busy.current = true
     setError(null)
@@ -154,10 +194,12 @@ export function ItemEditor({ item, facets }: { item?: Item; facets: ItemFacets }
     flushSync(() => {
       setInitial(next)
       setForm(next)
+      setFilled(new Set())
+      setRound((count) => count + 1)
       photos.clear()
       setPhase('idle')
     })
-    document.getElementById('add-photos')?.focus()
+    document.getElementById('scan-barcode')?.focus()
   }
 
   const field = (
@@ -205,168 +247,211 @@ export function ItemEditor({ item, facets }: { item?: Item; facets: ItemFacets }
   const working = phase !== 'idle'
 
   return (
-    <form
-      ref={formRef}
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault()
-        void save(false)
-      }}
-      onDragOver={(event) => {
-        if (!event.dataTransfer.types.includes('Files')) return
-        event.preventDefault()
-        setDragging(!working)
-      }}
-      onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false)
-      }}
-      onDrop={(event) => {
-        if (!event.dataTransfer.types.includes('Files')) return
-        event.preventDefault()
-        setDragging(false)
-        if (!working) photos.add(event.dataTransfer.files)
-      }}
-    >
-      <Card>
-        <CardContent className="grid gap-6" inert={working}>
-          <PhotoField {...photos} dragging={dragging} />
-          <div className="grid gap-4 sm:grid-cols-2">
-            {field('name', input('name', { maxLength: 300 }), { wide: true })}
-            {field(
-              'category',
-              <ChoiceInput
-                id="category"
-                choices={CATEGORY_CHOICES}
-                placeholder="Choose a category"
-                value={form.category}
-                onChange={(value) => set('category', value as ItemForm['category'])}
-              />,
-            )}
-            {field(
-              'status',
-              <ChoiceInput
-                id="status"
-                choices={STATUS_CHOICES}
-                value={form.status}
-                onChange={(value) => set('status', value as ItemForm['status'])}
-              />,
-            )}
-            {field('series', suggest('series', facets.series))}
-            {field(
-              'characters',
-              <ListInput
-                id="characters"
-                value={form.characters}
-                onChange={(value) => set('characters', value)}
-                suggestions={facets.characters}
-              />,
-              { hint: 'separate with a comma' },
-            )}
-            {field('store', suggest('store', [...new Set([...facets.stores, DEFAULT_STORE])]))}
-            <div className="grid grid-cols-[1fr_6rem] gap-2">
-              {field('price', input('price', { inputMode: 'decimal' }), { hint: 'for one' })}
-              {field(
-                'currency',
-                <ChoiceInput
-                  id="currency"
-                  choices={[...new Set([...CURRENCIES, form.currency])].map((value) => ({
-                    value,
-                    label: value,
-                  }))}
-                  value={form.currency}
-                  onChange={(value) => set('currency', value)}
-                />,
-              )}
-            </div>
-            {field('quantity', input('quantity', { inputMode: 'numeric' }))}
-            {field('purchasedOn', input('purchasedOn', { type: 'date' }))}
-            {preordered && releaseDate}
-          </div>
-          {/* The extra room keeps focus rings from being cut off. */}
-          <SmoothDetails open={Boolean(item)} className="-mx-1">
-            <summary className="cursor-pointer px-1 text-sm font-medium">More details</summary>
-            <div className="grid gap-4 px-1 pt-4 pb-1 sm:grid-cols-2">
-              {field('brand', suggest('brand', facets.brands))}
-              {field(
-                'condition',
-                <ChoiceInput
-                  id="condition"
-                  choices={CONDITIONS}
-                  value={form.condition}
-                  onChange={(value) => set('condition', value as ItemForm['condition'])}
-                />,
-              )}
-              {!preordered && releaseDate}
-              {field('location', suggest('location', facets.locations), { hint: 'shelf, box…' })}
-              {field('orderNumber', input('orderNumber'))}
-              {field('barcode', input('barcode', { inputMode: 'numeric' }))}
-              {field(
-                'storeUrl',
-                input('storeUrl', { type: 'url', inputMode: 'url', placeholder: 'https://…' }),
-                { wide: true },
-              )}
-              {field(
-                'tags',
-                <ListInput
-                  id="tags"
-                  value={form.tags}
-                  onChange={(value) => set('tags', value)}
-                  suggestions={facets.tags}
-                />,
-                { wide: true, hint: 'separate with a comma' },
-              )}
-              {field(
-                'notes',
-                <Textarea
-                  id="notes"
-                  rows={4}
-                  value={form.notes}
-                  onChange={(event) => set('notes', event.target.value)}
-                />,
-                { wide: true },
-              )}
-            </div>
-          </SmoothDetails>
-        </CardContent>
-        <CardFooter className="flex-wrap justify-end gap-2">
-          {error && (
-            <p
-              key={error.at}
-              role="alert"
-              className="mr-auto animate-shake text-sm text-destructive"
-            >
-              {error.message}
-            </p>
-          )}
-          {phase === 'photos' && (
-            <p role="status" className="mr-auto animate-pop text-sm text-muted-foreground">
-              Saving as soon as the photos are uploaded…
-            </p>
-          )}
-          <Button
-            variant="ghost"
-            nativeButton={false}
-            render={<Link href={item ? `/-/items/${item.id}` : '/-/items'} />}
-          >
-            Cancel
-          </Button>
-          {!item && (
-            <Button
-              type="button"
-              variant="outline"
-              disabled={working}
-              onClick={() => void save(true)}
-            >
-              Save and add another
-            </Button>
-          )}
-          <Button type="submit" disabled={working}>
-            {phase === 'saved' ? <CheckIcon className="animate-pop" /> : working && <Spinner />}
-            {item ? 'Save changes' : 'Save item'}
-          </Button>
-        </CardFooter>
-      </Card>
+    <div className="grid gap-6">
+      {!item && (
+        <div inert={working}>
+          <ItemLookup
+            key={round}
+            barcode={form.barcode}
+            onBarcodeChange={(value) => set('barcode', value)}
+            onApply={requestApply}
+          />
+        </div>
+      )}
 
+      <form
+        ref={formRef}
+        noValidate
+        className="scroll-mt-20"
+        onSubmit={(event) => {
+          event.preventDefault()
+          void save(false)
+        }}
+        onDragOver={(event) => {
+          if (!event.dataTransfer.types.includes('Files')) return
+          event.preventDefault()
+          setDragging(!working)
+        }}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false)
+        }}
+        onDrop={(event) => {
+          if (!event.dataTransfer.types.includes('Files')) return
+          event.preventDefault()
+          setDragging(false)
+          if (!working) photos.add(event.dataTransfer.files)
+        }}
+      >
+        <Card>
+          <CardContent className="grid gap-6" inert={working}>
+            <PhotoField {...photos} dragging={dragging} />
+            <div className="grid gap-4 sm:grid-cols-2">
+              {field('name', input('name', { maxLength: 300 }), { wide: true })}
+              {field(
+                'category',
+                <ChoiceInput
+                  id="category"
+                  choices={CATEGORY_CHOICES}
+                  placeholder="Choose a category"
+                  value={form.category}
+                  onChange={(value) => set('category', value as ItemForm['category'])}
+                />,
+              )}
+              {field(
+                'status',
+                <ChoiceInput
+                  id="status"
+                  choices={STATUS_CHOICES}
+                  value={form.status}
+                  onChange={(value) => set('status', value as ItemForm['status'])}
+                />,
+              )}
+              {field('series', suggest('series', facets.series))}
+              {field(
+                'characters',
+                <ListInput
+                  id="characters"
+                  value={form.characters}
+                  onChange={(value) => set('characters', value)}
+                  suggestions={facets.characters}
+                />,
+                { hint: 'separate with a comma' },
+              )}
+              {field('store', suggest('store', [...new Set([...facets.stores, DEFAULT_STORE])]))}
+              <div className="grid grid-cols-[1fr_6rem] gap-2">
+                {field('price', input('price', { inputMode: 'decimal' }), { hint: 'for one' })}
+                {field(
+                  'currency',
+                  <ChoiceInput
+                    id="currency"
+                    choices={[...new Set([...CURRENCIES, form.currency])].map((value) => ({
+                      value,
+                      label: value,
+                    }))}
+                    value={form.currency}
+                    onChange={(value) => set('currency', value)}
+                  />,
+                )}
+              </div>
+              {field('quantity', input('quantity', { inputMode: 'numeric' }))}
+              {field('purchasedOn', input('purchasedOn', { type: 'date' }))}
+              {preordered && releaseDate}
+            </div>
+            {/* The extra room keeps focus rings from being cut off. */}
+            <SmoothDetails open={Boolean(item)} className="-mx-1">
+              <summary className="cursor-pointer px-1 text-sm font-medium">More details</summary>
+              <div className="grid gap-4 px-1 pt-4 pb-1 sm:grid-cols-2">
+                {field('brand', suggest('brand', facets.brands))}
+                {field(
+                  'condition',
+                  <ChoiceInput
+                    id="condition"
+                    choices={CONDITIONS}
+                    value={form.condition}
+                    onChange={(value) => set('condition', value as ItemForm['condition'])}
+                  />,
+                )}
+                {!preordered && releaseDate}
+                {field('location', suggest('location', facets.locations), { hint: 'shelf, box…' })}
+                {field('orderNumber', input('orderNumber'))}
+                {item && field('barcode', input('barcode', { inputMode: 'numeric' }))}
+                {field(
+                  'storeUrl',
+                  input('storeUrl', { type: 'url', inputMode: 'url', placeholder: 'https://…' }),
+                  { wide: true },
+                )}
+                {field(
+                  'tags',
+                  <ListInput
+                    id="tags"
+                    value={form.tags}
+                    onChange={(value) => set('tags', value)}
+                    suggestions={facets.tags}
+                  />,
+                  { wide: true, hint: 'separate with a comma' },
+                )}
+                {field(
+                  'notes',
+                  <Textarea
+                    id="notes"
+                    rows={4}
+                    value={form.notes}
+                    onChange={(event) => set('notes', event.target.value)}
+                  />,
+                  { wide: true },
+                )}
+              </div>
+            </SmoothDetails>
+          </CardContent>
+          <CardFooter className="flex-wrap justify-end gap-2">
+            {error && (
+              <p
+                key={error.at}
+                role="alert"
+                className="mr-auto animate-shake text-sm text-destructive"
+              >
+                {error.message}
+              </p>
+            )}
+            {phase === 'photos' && (
+              <p role="status" className="mr-auto animate-pop text-sm text-muted-foreground">
+                Saving as soon as the photos are uploaded…
+              </p>
+            )}
+            <Button
+              variant="ghost"
+              nativeButton={false}
+              render={<Link href={item ? `/-/items/${item.id}` : '/-/items'} />}
+            >
+              Cancel
+            </Button>
+            {!item && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={working}
+                onClick={() => void save(true)}
+              >
+                Save and add another
+              </Button>
+            )}
+            <Button type="submit" disabled={working}>
+              {phase === 'saved' ? <CheckIcon className="animate-pop" /> : working && <Spinner />}
+              {item ? 'Save changes' : 'Save item'}
+            </Button>
+          </CardFooter>
+        </Card>
+      </form>
+
+      <AlertDialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
+        {pending && (
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Replace what you entered?</AlertDialogTitle>
+              <AlertDialogDescription render={<div />}>
+                <ul className="grid gap-2 text-left">
+                  {pending.fields.map((key) => (
+                    <li key={key} className="wrap-anywhere">
+                      <strong className="font-medium text-foreground">{FIELD_LABEL[key]}</strong>
+                      <span className="line-clamp-2">
+                        {key === 'category'
+                          ? CATEGORY_LABEL[pending.offer.category as ItemCategory]
+                          : fieldText(pending.offer[key as keyof Offer])}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <Button variant="outline" onClick={() => apply(pending, new Set(pending.fields))}>
+                Keep mine
+              </Button>
+              <Button onClick={() => apply(pending)}>Replace all</Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        )}
+      </AlertDialog>
       <AlertDialog open={guard.href !== null} onOpenChange={(next) => !next && guard.stay()}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -391,7 +476,7 @@ export function ItemEditor({ item, facets }: { item?: Item; facets: ItemFacets }
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </form>
+    </div>
   )
 }
 

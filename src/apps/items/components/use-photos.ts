@@ -15,6 +15,8 @@ export interface Photo {
   error?: string
   /** kept to try again after a failure */
   file?: File
+  /** the shop's photo: copied by the server */
+  shopUrl?: string
 }
 
 type Outcome = { image: ItemImage } | { error: string }
@@ -34,6 +36,23 @@ async function upload(file: File, signal: AbortSignal): Promise<Outcome> {
     return result.ok ? { image: result.data } : { error: result.error || NETWORK_ERROR }
   } catch {
     return { error: NETWORK_ERROR }
+  }
+}
+
+async function copyShopPhoto(url: string, signal: AbortSignal): Promise<Outcome> {
+  const failed = { error: 'The shop’s photo could not be loaded.' }
+  try {
+    const response = await fetch('/-/items/lookup/photo', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url }),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
+    })
+    const result: { ok: true; data: { image: ItemImage | null } } | { ok: false } =
+      await response.json()
+    return result.ok && result.data.image ? { image: result.data.image } : failed
+  } catch {
+    return failed
   }
 }
 
@@ -63,12 +82,14 @@ export function usePhotos(initial: ItemImage[]) {
     if (previews.current.delete(url)) URL.revokeObjectURL(url)
   }
 
-  const start = ({ key, src, file }: Photo) => {
-    if (!file) return
+  const start = ({ key, src, file, shopUrl }: Photo) => {
+    if (!file && !shopUrl) return
+    const send = (signal: AbortSignal) =>
+      file ? upload(file, signal) : copyShopPhoto(shopUrl!, signal)
     const controller = new AbortController()
     const lane = lanes.current.shift()!
     const done = lane.then(() =>
-      controller.signal.aborted ? { error: NETWORK_ERROR } : upload(file, controller.signal),
+      controller.signal.aborted ? { error: NETWORK_ERROR } : send(controller.signal),
     )
     lanes.current.push(done)
     uploads.current.set(key, { done, abort: () => controller.abort() })
@@ -78,12 +99,19 @@ export function usePhotos(initial: ItemImage[]) {
         all.map((photo) => {
           if (photo.key !== key) return photo
           return 'image' in outcome
-            ? { key, image: outcome.image, src: photoSrc(outcome.image.file) }
+            ? { key, image: outcome.image, src: photoSrc(outcome.image.file), shopUrl }
             : { ...photo, error: outcome.error }
         }),
       )
       if ('image' in outcome) dropPreview(src)
     })
+  }
+
+  const remove = ({ key, src }: Photo) => {
+    uploads.current.get(key)?.abort()
+    uploads.current.delete(key)
+    dropPreview(src)
+    setPhotos((all) => all.filter((photo) => photo.key !== key))
   }
 
   return {
@@ -101,11 +129,16 @@ export function usePhotos(initial: ItemImage[]) {
       setPhotos((all) => all.map((p) => (p.key === photo.key ? { ...p, error: undefined } : p)))
       start(photo)
     },
-    remove({ key, src }: Photo) {
-      uploads.current.get(key)?.abort()
-      uploads.current.delete(key)
-      dropPreview(src)
-      setPhotos((all) => all.filter((photo) => photo.key !== key))
+    remove,
+    /** The photo of the product that was looked up, in place of the one before. */
+    setShopPhoto(url: string | null) {
+      const before = photos.filter((photo) => photo.shopUrl)
+      if (url && before.some((photo) => photo.shopUrl === url && !photo.error)) return
+      before.forEach(remove)
+      if (!url) return
+      const photo: Photo = { key: crypto.randomUUID(), src: '', shopUrl: url }
+      setPhotos((all) => [...all, photo])
+      start(photo)
     },
     move(index: number, by: -1 | 1) {
       setPhotos((all) => {
@@ -120,16 +153,20 @@ export function usePhotos(initial: ItemImage[]) {
       uploads.current.clear()
       setPhotos([])
     },
-    /** Waits for running uploads. The files in order, or null when a photo failed. */
+    /**
+     * Waits for running uploads. The files in order, or null when a photo failed. The shop's photo
+     * is only an extra: without it the item is saved all the same.
+     */
     async finished(): Promise<string[] | null> {
       const files = await Promise.all(
-        photos.map(async ({ key, image }) => {
+        photos.map(async ({ key, image, shopUrl }) => {
           if (image) return image.file
           const outcome = await uploads.current.get(key)?.done
-          return outcome && 'image' in outcome ? outcome.image.file : null
+          if (outcome && 'image' in outcome) return outcome.image.file
+          return shopUrl ? undefined : null
         }),
       )
-      return files.every((file) => file !== null) ? files : null
+      return files.includes(null) ? null : files.filter((file) => typeof file === 'string')
     },
   }
 }

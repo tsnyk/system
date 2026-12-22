@@ -45,6 +45,15 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX images_item_id_idx ON items.images (item_id, position);
   `,
+  `
+  -- What product lookups found, and which sources are paused. Can be emptied at any time.
+  CREATE TABLE items.lookups (
+    key text PRIMARY KEY,
+    value text NOT NULL,
+    expires_at timestamptz NOT NULL
+  );
+  CREATE INDEX lookups_expires_at_idx ON items.lookups (expires_at);
+  `,
 ]
 
 /** Differs from the lock of the books app. */

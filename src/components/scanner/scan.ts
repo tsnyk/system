@@ -1,7 +1,5 @@
 import type { ZXingModuleOverrides } from 'zxing-wasm/reader'
 
-import { validateIsbn } from './isbn'
-
 /** Width / height of the camera picture in the dialog. Only what is visible there is read. */
 export const VIEW_ASPECT = 4 / 3
 
@@ -11,8 +9,17 @@ const MAX_PHOTO_SIDE = 2400
 
 export type ScanProblem = 'denied' | 'no-camera' | 'busy' | 'insecure' | 'reader' | 'unknown'
 
-/** Finds the EAN-13 numbers in a picture. */
-export type BarcodeReader = (image: ImageData) => Promise<string[]>
+export type BarcodeFormat = 'EAN13' | 'EAN8' | 'UPCA'
+
+/** What a scan looks for. */
+export interface ScanTarget {
+  formats: BarcodeFormat[]
+  /** the number to hand over for a code that was read, or null to refuse it */
+  accept: (code: string) => string | null
+}
+
+/** Finds the numbers in a picture; EAN-13 unless told otherwise. */
+export type BarcodeReader = (image: ImageData, formats?: BarcodeFormat[]) => Promise<string[]>
 
 let reader: Promise<BarcodeReader> | null = null
 
@@ -34,31 +41,31 @@ export function loadReader(overrides: () => ZXingModuleOverrides = ownWasm) {
 async function importReader(overrides: () => ZXingModuleOverrides): Promise<BarcodeReader> {
   const { prepareZXingModule, readBarcodes } = await import('zxing-wasm/reader')
   await prepareZXingModule({ overrides: overrides(), fireImmediately: true })
-  return async (image) => {
+  return async (image, formats = ['EAN13']) => {
     // The price code next to an ISBN (5 more digits) is ignored by default.
-    const results = await readBarcodes(image, { formats: ['EAN13'], maxNumberOfSymbols: 4 })
+    const results = await readBarcodes(image, { formats, maxNumberOfSymbols: 4 })
     return results.filter((result) => result.isValid).map((result) => result.text)
   }
 }
 
-export type Verdict = { isbn13: string } | 'not-a-book' | null
+export type Verdict = { code: string } | 'refused' | null
 
-/** The book's number among the codes read. Never guesses: anything but a valid ISBN is refused. */
-export function judge(codes: string[]): Verdict {
-  const isbn13 = codes.map((code) => validateIsbn(code).isbn13).find(Boolean)
-  if (isbn13) return { isbn13 }
-  return codes.length > 0 ? 'not-a-book' : null
+/** The wanted number among the codes read. Never guesses: `accept` decides. */
+export function judge(codes: string[], accept: ScanTarget['accept']): Verdict {
+  const code = codes.map(accept).find(Boolean)
+  if (code) return { code }
+  return codes.length > 0 ? 'refused' : null
 }
 
 /** For moving pictures: a code only counts once two readings in a row contain it. */
-export function createConfirmer() {
+export function createConfirmer(accept: ScanTarget['accept']) {
   let previous: string[] = []
   return (codes: string[]): Verdict => {
     // A blurred frame without any code is not a reading.
     if (codes.length === 0) return null
     const confirmed = codes.filter((code) => previous.includes(code))
     previous = codes
-    return judge(confirmed)
+    return judge(confirmed, accept)
   }
 }
 
@@ -87,13 +94,13 @@ function pixels(
 }
 
 /** Reads the barcode in a photo. Rejects when the file is not a picture this browser can open. */
-export async function scanPhoto(file: Blob): Promise<Verdict> {
+export async function scanPhoto(file: Blob, { formats, accept }: ScanTarget): Promise<Verdict> {
   const [read, bitmap] = await Promise.all([loadReader(), createImageBitmap(file)])
   const { width, height } = bitmap
   const scale = Math.min(1, MAX_PHOTO_SIDE / Math.max(width, height))
   const image = pixels(bitmap, { x: 0, y: 0, width, height }, scale)
   bitmap.close()
-  return judge(await read(image))
+  return judge(await read(image, formats), accept)
 }
 
 function problemOf(error: unknown): ScanProblem {
@@ -114,18 +121,22 @@ function problemOf(error: unknown): ScanProblem {
 
 export interface ScanEvents {
   /** called once; the camera is already off */
-  onFound: (isbn13: string) => void
-  /** a barcode that is not an ISBN; scanning goes on */
-  onNotABook: () => void
+  onFound: (code: string) => void
+  /** a barcode that is not accepted; scanning goes on */
+  onRefused: () => void
   /** the camera is off and stays off */
   onProblem: (problem: ScanProblem) => void
 }
 
 /**
- * Shows the rear camera in `video` and looks for an ISBN until one is found or the returned
+ * Shows the rear camera in `video` and looks for a barcode until one is found or the returned
  * function is called. The camera is off while the page is hidden.
  */
-export function scanCamera(video: HTMLVideoElement, events: ScanEvents): () => void {
+export function scanCamera(
+  video: HTMLVideoElement,
+  events: ScanEvents,
+  target: ScanTarget,
+): () => void {
   let stopRun = () => {}
   const stop = () => {
     document.removeEventListener('visibilitychange', restart)
@@ -134,24 +145,32 @@ export function scanCamera(video: HTMLVideoElement, events: ScanEvents): () => v
   const restart = () => {
     stopRun()
     if (document.hidden) return
-    stopRun = runCamera(video, {
-      ...events,
-      onFound: (isbn13) => {
-        stop()
-        events.onFound(isbn13)
+    stopRun = runCamera(
+      video,
+      {
+        ...events,
+        onFound: (code) => {
+          stop()
+          events.onFound(code)
+        },
+        onProblem: (problem) => {
+          stop()
+          events.onProblem(problem)
+        },
       },
-      onProblem: (problem) => {
-        stop()
-        events.onProblem(problem)
-      },
-    })
+      target,
+    )
   }
   document.addEventListener('visibilitychange', restart)
   restart()
   return stop
 }
 
-function runCamera(video: HTMLVideoElement, events: ScanEvents): () => void {
+function runCamera(
+  video: HTMLVideoElement,
+  events: ScanEvents,
+  { formats, accept }: ScanTarget,
+): () => void {
   let stopped = false
   let stream: MediaStream | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -189,16 +208,16 @@ function runCamera(video: HTMLVideoElement, events: ScanEvents): () => void {
 
   const readFrames = (read: BarcodeReader) => {
     const canvas = document.createElement('canvas')
-    const confirm = createConfirmer()
+    const confirm = createConfirmer(accept)
     // The next frame is only taken once this one is done, so readings never overlap.
     const next = async () => {
       if (video.readyState >= video.HAVE_CURRENT_DATA && video.videoWidth > 0) {
         const part = visiblePart(video.videoWidth, video.videoHeight)
         const scale = Math.min(1, MAX_FRAME_WIDTH / part.width)
-        const verdict = confirm(await read(pixels(video, part, scale, canvas)))
+        const verdict = confirm(await read(pixels(video, part, scale, canvas), formats))
         if (stopped) return
-        if (verdict === 'not-a-book') events.onNotABook()
-        else if (verdict) return events.onFound(verdict.isbn13)
+        if (verdict === 'refused') events.onRefused()
+        else if (verdict) return events.onFound(verdict.code)
       }
       timer = setTimeout(() => next().catch(() => fail('reader')), PAUSE_MS)
     }

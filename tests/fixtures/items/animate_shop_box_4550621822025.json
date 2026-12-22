@@ -1,0 +1,79 @@
+{
+  "product": {
+    "id": 9853725802585,
+    "title": "(1BOX=6)(Goods - Badge) Attack on Titan Acrylic Badge Collection / Glasses style",
+    "handle": "4550621822025",
+    "body_html": "<p>Release Date: 03/20/2027</p>\n\n<p>※Pre-orders close: 01/28/2027 (JST)<br/>\n※Pre-orders may close before the above date if stocks run out.</p> \n\n<p>Acrylic Badge Collection feat. \"Glasses Style,\" a stylish coordination of glasses + casual wear, from the anime \"Attack on Titan\" is here! There is a clip attached to the back of the badge. The illustration for the design is new art by Yamabukiiro.</p>\n\n<p>1 Pack=1 Badge, 6 Types Total<br/>\nAcrylic<br/>\nApprox.5×5cm</p>\n\n<p>1BOX=6<br/>\n※Please note, the release, specifications, etc. may be subject to change, postponement, or cancellation due to various circumstances.<br/>\n※1BOX not guaranteed to contain the complete set.</p>\n\n<p>©諫山創・講談社／「進撃の巨人」The Final Season製作委員会</p>",
+    "published_at": "2026-12-22T18:41:06+09:00",
+    "created_at": "2026-12-22T18:36:08+09:00",
+    "updated_at": "2026-12-22T21:12:01+09:00",
+    "vendor": "Attack on Titan",
+    "product_type": "GOODS",
+    "tags": [
+      "261204w",
+      "__label2:Pre-order",
+      "coo_JP",
+      "GMC_OK",
+      "HS_badge",
+      "MV270128"
+    ],
+    "variants": [
+      {
+        "id": 48552923463769,
+        "title": "Default Title",
+        "option1": "Default Title",
+        "option2": null,
+        "option3": null,
+        "sku": "4550621822025",
+        "requires_shipping": true,
+        "taxable": true,
+        "featured_image": {
+          "id": 38810789412953,
+          "product_id": 9853725802585,
+          "position": 1,
+          "created_at": "2026-12-22T18:39:02+09:00",
+          "updated_at": "2026-12-22T18:39:03+09:00",
+          "alt": null,
+          "width": 600,
+          "height": 600,
+          "src": "https://cdn.shopify.com/s/files/1/1615/2845/files/4550621822025_1.jpg?v=1797932343",
+          "variant_ids": [
+            48552923463769
+          ]
+        },
+        "available": true,
+        "price": "3600",
+        "grams": 90,
+        "compare_at_price": null,
+        "position": 1,
+        "product_id": 9853725802585,
+        "created_at": "2026-12-22T18:36:08+09:00",
+        "updated_at": "2026-12-22T21:12:01+09:00"
+      }
+    ],
+    "images": [
+      {
+        "id": 38810789412953,
+        "created_at": "2026-12-22T18:39:02+09:00",
+        "position": 1,
+        "updated_at": "2026-12-22T18:39:03+09:00",
+        "product_id": 9853725802585,
+        "variant_ids": [
+          48552923463769
+        ],
+        "src": "https://cdn.shopify.com/s/files/1/1615/2845/files/4550621822025_1.jpg?v=1797932343",
+        "width": 600,
+        "height": 600
+      }
+    ],
+    "options": [
+      {
+        "name": "Title",
+        "position": 1,
+        "values": [
+          "Default Title"
+        ]
+      }
+    ]
+  }
+}

@@ -5,12 +5,12 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { checkIsbnAction } from '@/apps/books/actions'
 import { IsbnCheck } from '@/apps/books/components/isbn-check'
-import { scanCamera } from '@/apps/books/scan'
+import { scanCamera } from '@/components/scanner/scan'
 
 vi.setConfig({ testTimeout: 30_000 })
 vi.mock('@/apps/books/actions', () => ({ checkIsbnAction: vi.fn() }))
-vi.mock('@/apps/books/scan', async (original) => ({
-  ...(await original<typeof import('@/apps/books/scan')>()),
+vi.mock('@/components/scanner/scan', async (original) => ({
+  ...(await original<typeof import('@/components/scanner/scan')>()),
   scanCamera: vi.fn(() => () => undefined),
 }))
 

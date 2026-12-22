@@ -1,0 +1,82 @@
+{
+  "product": {
+    "id": 9852873703513,
+    "title": "(Action Figure) Cosmic Princess Kaguya! Nendoroid Yachiyo Runami",
+    "body_html": "<p>Release Date: May 2027 (TBA)</p>\n\n<p>※Pre-orders close: January 5, 2027 (JST)<br>\n※Pre-orders may close before the above date if stocks run out.<br>\n※Please consider carefully as we do not offer cancellations or refund for this item.<br>\n※Limited to 3 units per customer.</p>\n\n<p>\"Tonight I'm taking you all on a spectacular adventure!\"<br>\nFrom the anime \"Cosmic Princess Kaguya!\" comes a Nendoroid of Yachiyo Runami!</p>\n\n<p>Face plates:<br>\n· Smiling face<br>\n· Winking face<br>\n· Ecstatic face</p>\n\n<p>Optional parts:<br>\n· FUSHI<br>\n· Other optional parts for different poses.</p>\n\n<p>Specifications: Painted plastic non-scale articulated figure with stand included. <br>\nHeight: Approximately 100mm<br>\nSculptor: Nendoron</p>\n\n<p>Images shown are sample prototypes. Some specifications may differ from the actual product.<br>\nPaintwork is done partially by hand and therefore final products may vary.<br>\nThis product does not balance on its own. Please use the included stand.</p>\n\n<p>Manufacturer: Good Smile Company<br>\nDistributor: Good Smile Company</p>\n\n <p>(C)コロリド・ツインエンジンパートナーズ</p>",
+    "vendor": "Cosmic Princess Kaguya!",
+    "product_type": "Figure",
+    "created_at": "2026-12-22T13:44:03+09:00",
+    "handle": "11164061",
+    "updated_at": "2026-12-22T21:12:27+09:00",
+    "published_at": "2026-12-22T15:01:26+09:00",
+    "template_suffix": null,
+    "published_scope": "web",
+    "tags": "261204w, __label2:Pre-order, coo_JP, GMC_OK, HS_acrylic, MAX3, size_figure, tasha20270105",
+    "variants": [
+      {
+        "id": 48546945466457,
+        "product_id": 9852873703513,
+        "title": "Default Title",
+        "price": "6382",
+        "sku": "4570232597693",
+        "position": 1,
+        "inventory_policy": "deny",
+        "compare_at_price": "7091",
+        "fulfillment_service": "manual",
+        "inventory_management": null,
+        "option1": "Default Title",
+        "option2": null,
+        "option3": null,
+        "created_at": "2026-12-22T13:44:03+09:00",
+        "updated_at": "2026-12-22T21:12:27+09:00",
+        "taxable": true,
+        "barcode": "4570232597693",
+        "grams": 400,
+        "image_id": 38805506523225,
+        "weight": 0.4,
+        "weight_unit": "kg",
+        "inventory_quantity": 0,
+        "old_inventory_quantity": 0,
+        "requires_shipping": true,
+        "quantity_rule": {
+          "min": 1,
+          "max": null,
+          "increment": 1
+        },
+        "price_currency": "JPY",
+        "compare_at_price_currency": "JPY",
+        "quantity_price_breaks": []
+      }
+    ],
+    "images": [
+      {
+        "id": 38805506523225,
+        "product_id": 9852873703513,
+        "position": 1,
+        "created_at": "2026-12-22T14:08:02+09:00",
+        "updated_at": "2026-12-22T14:08:03+09:00",
+        "alt": null,
+        "width": 750,
+        "height": 750,
+        "src": "https://cdn.shopify.com/s/files/1/1615/2845/files/4570232597693_1.jpg?v=1797916083",
+        "variant_ids": [
+          48546945466457
+        ]
+      }
+    ],
+    "image": {
+      "id": 38805506523225,
+      "product_id": 9852873703513,
+      "position": 1,
+      "created_at": "2026-12-22T14:08:02+09:00",
+      "updated_at": "2026-12-22T14:08:03+09:00",
+      "alt": null,
+      "width": 750,
+      "height": 750,
+      "src": "https://cdn.shopify.com/s/files/1/1615/2845/files/4570232597693_1.jpg?v=1797916083",
+      "variant_ids": [
+        48546945466457
+      ]
+    }
+  }
+}

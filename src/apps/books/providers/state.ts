@@ -22,9 +22,9 @@ const HISTORY_TTL_SEC = 30 * 24 * 3600
  * Per-provider limits. Cooldowns and the last success/error live in the cache store, so a
  * restart does not forget a "back off". Request pacing is per process (one container).
  */
-export class ProviderStateManager {
+export class ProviderStateManager<Id extends string = StateId> {
   private readonly windows = new Map<
-    StateId,
+    Id,
     { minute: number; count: number; nextAt: number }
   >()
 
@@ -34,16 +34,16 @@ export class ProviderStateManager {
     private readonly maxWaitMs = 5000,
   ) {}
 
-  private key(id: StateId, field: string) {
+  private key(id: Id, field: string) {
     return `state:${id}:${field}`
   }
 
-  private async number(id: StateId, field: string) {
+  private async number(id: Id, field: string) {
     const value = await this.store.get(this.key(id, field))
     return value ? Number(value) : undefined
   }
 
-  private async cooldown(id: StateId): Promise<SlotResult | null> {
+  private async cooldown(id: Id): Promise<SlotResult | null> {
     const until = await this.number(id, 'cooldown')
     const left = (until ?? 0) - this.clock.now()
     return left > 0
@@ -51,7 +51,7 @@ export class ProviderStateManager {
       : null
   }
 
-  private window(id: StateId, now: number) {
+  private window(id: Id, now: number) {
     const minute = Math.floor(now / 60_000)
     const existing = this.windows.get(id)
     if (existing?.minute === minute) return existing
@@ -60,7 +60,7 @@ export class ProviderStateManager {
     return window
   }
 
-  async snapshot(id: StateId): Promise<ProviderStateSnapshot> {
+  async snapshot(id: Id): Promise<ProviderStateSnapshot> {
     const [cooldownUntil, lastSuccessAt, errorJson] = await Promise.all([
       this.number(id, 'cooldown'),
       this.number(id, 'lastSuccess'),
@@ -78,7 +78,7 @@ export class ProviderStateManager {
   }
 
   /** Slot for the first request of a lookup: refused while cooling down or over the limit. */
-  async acquire(id: StateId, policy: RateLimitPolicy): Promise<SlotResult> {
+  async acquire(id: Id, policy: RateLimitPolicy): Promise<SlotResult> {
     const cooling = await this.cooldown(id)
     if (cooling) return cooling
 
@@ -103,7 +103,7 @@ export class ProviderStateManager {
   }
 
   /** Follow-up requests of a lookup that already has a slot: spaced out and counted, never refused. */
-  async pace(id: StateId, policy: RateLimitPolicy): Promise<void> {
+  async pace(id: Id, policy: RateLimitPolicy): Promise<void> {
     const now = this.clock.now()
     const window = this.window(id, now)
     const wait = window.nextAt - now
@@ -112,11 +112,11 @@ export class ProviderStateManager {
     if (wait > 0) await this.clock.sleep(wait)
   }
 
-  async recordSuccess(id: StateId) {
+  async recordSuccess(id: Id) {
     await this.store.set(this.key(id, 'lastSuccess'), String(this.clock.now()), HISTORY_TTL_SEC)
   }
 
-  async recordError(id: StateId, category: ErrorCategory, cooldownSec: number) {
+  async recordError(id: Id, category: ErrorCategory, cooldownSec: number) {
     const now = this.clock.now()
     await this.store.set(
       this.key(id, 'lastError'),

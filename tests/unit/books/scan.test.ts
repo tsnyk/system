@@ -12,15 +12,19 @@ import {
   loadReader,
   scanCamera,
   visiblePart,
+  type BarcodeFormat,
   type BarcodeReader,
   type ScanEvents,
-} from '@/apps/books/scan'
+} from '@/components/scanner/scan'
+import { ISBN_SCAN } from '@/apps/books/isbn-scan'
+import { PRODUCT_SCAN } from '@/apps/items/lookup/barcode'
 
 // Drawing and decoding are slow on a busy machine.
 vi.setConfig({ testTimeout: 30_000 })
 
 const ISBN = '9786161843441'
 const STORE = '8850999320007'
+const { accept } = ISBN_SCAN
 
 const require = createRequire(import.meta.url)
 const wasm = (name: string) => {
@@ -37,9 +41,14 @@ beforeAll(async () => {
 /** A drawn barcode on a white page, as the camera would see it. */
 async function picture(
   text: string,
-  { rotate = 0, width = 500, blur = 0 }: { rotate?: number; width?: number; blur?: number } = {},
+  {
+    rotate = 0,
+    width = 500,
+    blur = 0,
+    format = 'EAN13',
+  }: { rotate?: number; width?: number; blur?: number; format?: BarcodeFormat } = {},
 ) {
-  const { svg, error } = await writeBarcode(text, { format: 'EAN13', addQuietZones: true })
+  const { svg, error } = await writeBarcode(text, { format, addQuietZones: true })
   if (error) throw new Error(error)
   const white = { r: 255, g: 255, b: 255, alpha: 1 }
   const code = await sharp(Buffer.from(svg), { density: 600 })
@@ -81,7 +90,18 @@ describe('reading barcodes', () => {
   it('reads a store barcode, which is not accepted as a book', async () => {
     const codes = await read(await picture(STORE))
     expect(codes).toEqual([STORE])
-    expect(judge(codes)).toBe('not-a-book')
+    expect(judge(codes, accept)).toBe('refused')
+  })
+
+  it.each([
+    ['EAN13', '4582819850473', '4582819850473'],
+    ['EAN8', '49123456', '49123456'],
+    ['UPCA', '036000291452', '0036000291452'],
+  ] as const)('reads %s for items', async (format, text, barcode) => {
+    const image = await picture(text, { format })
+    const codes = await read(image, PRODUCT_SCAN.formats)
+    expect(judge(codes, PRODUCT_SCAN.accept)).toEqual({ code: barcode })
+    expect(judge(await read(image, ISBN_SCAN.formats), accept)).not.toEqual({ code: barcode })
   })
 
   it('finds nothing on an empty page', async () => {
@@ -92,21 +112,21 @@ describe('reading barcodes', () => {
 
 describe('accepting a code', () => {
   it('needs the same ISBN twice in a row', () => {
-    const confirm = createConfirmer()
+    const confirm = createConfirmer(accept)
     expect(confirm([ISBN])).toBeNull()
     expect(confirm(['9784088725093'])).toBeNull()
     expect(confirm([ISBN])).toBeNull()
     expect(confirm([])).toBeNull()
-    expect(confirm([ISBN])).toEqual({ isbn13: ISBN })
+    expect(confirm([ISBN])).toEqual({ code: ISBN })
   })
 
   it('prefers the ISBN when a store barcode is next to it', () => {
-    expect(judge([STORE, ISBN])).toEqual({ isbn13: ISBN })
+    expect(judge([STORE, ISBN], accept)).toEqual({ code: ISBN })
   })
 
   it('refuses wrong check digits and printed music', () => {
-    expect(judge(['9786161843448'])).toBe('not-a-book')
-    expect(judge(['9790260000438'])).toBe('not-a-book')
+    expect(judge(['9786161843448'], accept)).toBe('refused')
+    expect(judge(['9790260000438'], accept)).toBe('refused')
   })
 })
 
@@ -118,7 +138,7 @@ it('reads only the part of the camera picture that is visible', () => {
 describe('the camera', () => {
   const tracks: { stop: ReturnType<typeof vi.fn>; addEventListener: () => void }[] = []
   const events = () =>
-    ({ onFound: vi.fn(), onNotABook: vi.fn(), onProblem: vi.fn() }) satisfies ScanEvents
+    ({ onFound: vi.fn(), onRefused: vi.fn(), onProblem: vi.fn() }) satisfies ScanEvents
   const openCamera = async () => {
     const track = { stop: vi.fn(), addEventListener: () => undefined }
     tracks.push(track)
@@ -127,7 +147,7 @@ describe('the camera', () => {
   let getUserMedia: ReturnType<typeof vi.fn>
   let stop = () => {}
   const start = (element: HTMLVideoElement, on: ScanEvents) => {
-    stop = scanCamera(element, on)
+    stop = scanCamera(element, on, ISBN_SCAN)
   }
   let hidden = false
   let frame: ImageData
@@ -179,7 +199,7 @@ describe('the camera', () => {
     frame = await picture(STORE)
     const on = events()
     start(video(), on)
-    await vi.waitFor(() => expect(on.onNotABook).toHaveBeenCalled(), 15_000)
+    await vi.waitFor(() => expect(on.onRefused).toHaveBeenCalled(), 15_000)
     expect(tracks[0].stop).not.toHaveBeenCalled()
     frame = await picture(ISBN)
     await vi.waitFor(() => expect(on.onFound).toHaveBeenCalledWith(ISBN), 15_000)

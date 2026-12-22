@@ -82,6 +82,10 @@ const envSchema = z
 
     // Items: where the photos are kept
     ITEMS_DIR: z.string().default('items'),
+    // Items: sources for product lookups
+    ITEMS_ANIMATE_BANGKOK_ENABLED: flagFromEnv(true),
+    ITEMS_ANIMATE_SHOP_ENABLED: flagFromEnv(true),
+    ITEMS_UPCITEMDB_ENABLED: flagFromEnv(true),
 
     // Infrastructure: the helper that reads this machine's state
     INFRASTRUCTURE_HELPER_URL: z.preprocess(

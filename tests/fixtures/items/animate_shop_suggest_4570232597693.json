@@ -1,0 +1,41 @@
+{
+  "resources": {
+    "results": {
+      "products": [
+        {
+          "available": true,
+          "compare_at_price_max": "7091",
+          "compare_at_price_min": "7091",
+          "handle": "11164061",
+          "id": 9852873703513,
+          "image": "https://cdn.shopify.com/s/files/1/1615/2845/files/4570232597693_1.jpg?v=1797916083",
+          "price": "6382",
+          "price_max": "6382",
+          "price_min": "6382",
+          "tags": [
+            "261204w",
+            "__label2:Pre-order",
+            "coo_JP",
+            "GMC_OK",
+            "HS_acrylic",
+            "MAX3",
+            "size_figure",
+            "tasha20270105"
+          ],
+          "title": "(Action Figure) Cosmic Princess Kaguya! Nendoroid Yachiyo Runami",
+          "type": "Figure",
+          "url": "/products/11164061?_pos=1&_psq=4570232597693&_psid=deaf6156b&_ss=e",
+          "variants": [],
+          "vendor": "Cosmic Princess Kaguya!",
+          "featured_image": {
+            "alt": "(Action Figure) Cosmic Princess Kaguya! Nendoroid Yachiyo Runami",
+            "aspect_ratio": 1.0,
+            "height": 750,
+            "url": "https://cdn.shopify.com/s/files/1/1615/2845/files/4570232597693_1.jpg?v=1797916083",
+            "width": 750
+          }
+        }
+      ]
+    }
+  }
+}
