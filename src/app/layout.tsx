@@ -1,9 +1,8 @@
 import { ClerkProvider } from '@clerk/nextjs'
 import { shadcn } from '@clerk/ui/themes'
 import { GeistMono } from 'geist/font/mono'
-import { GeistSans } from 'geist/font/sans'
 import type { Metadata, Viewport } from 'next'
-
+import { Poppins } from 'next/font/google'
 import type React from 'react'
 
 import { SYSTEM_NAME } from '@/components/system-brand'
@@ -14,6 +13,8 @@ import { getClerkProviderProps } from '@/lib/clerk'
 import { cn } from '@/lib/utils'
 
 import './globals.css'
+
+const poppins = Poppins({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-poppins' })
 
 // Clerk keys are read from the runtime environment, so never prerender.
 export const dynamic = 'force-dynamic'
@@ -37,7 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <html
         lang="en"
         suppressHydrationWarning
-        className={cn(GeistSans.variable, GeistMono.variable)}
+        className={cn(poppins.variable, GeistMono.variable)}
       >
         <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
           <ThemeProvider
