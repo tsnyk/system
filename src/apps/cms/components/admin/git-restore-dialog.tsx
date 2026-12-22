@@ -1,6 +1,6 @@
 'use client'
 
-import { AlertTriangleIcon, CheckIcon, HistoryIcon } from 'lucide-react'
+import { AlertTriangleIcon, CheckIcon, HistoryIcon } from '@/components/icons'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'

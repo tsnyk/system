@@ -1,6 +1,6 @@
 'use client'
 
-import { ImageIcon, ImagePlusIcon, RefreshCwIcon, XIcon } from 'lucide-react'
+import { ImageIcon, ImagePlusIcon, RefreshCwIcon, XIcon } from '@/components/icons'
 import { useState } from 'react'
 
 import type { MediaSummary } from '@/apps/cms/admin/services/media'

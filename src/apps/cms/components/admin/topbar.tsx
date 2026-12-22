@@ -1,6 +1,6 @@
 'use client'
 
-import { ImageUpIcon, PenSquareIcon, PlusIcon, SearchIcon, SquareUserRoundIcon } from 'lucide-react'
+import { ImageUpIcon, PenSquareIcon, PlusIcon, SearchIcon, SquareUserRoundIcon } from '@/components/icons'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { Fragment, useEffect, useState } from 'react'

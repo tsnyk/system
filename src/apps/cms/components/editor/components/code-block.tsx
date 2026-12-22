@@ -2,7 +2,7 @@
 
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable'
 import type { LexicalNode, NodeKey } from 'lexical'
-import { CheckIcon, CopyIcon, Trash2Icon } from 'lucide-react'
+import { CheckIcon, CopyIcon, Trash2Icon } from '@/components/icons'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'

@@ -1,4 +1,4 @@
-import { PenSquareIcon } from 'lucide-react'
+import { PenSquareIcon } from '@/components/icons'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 

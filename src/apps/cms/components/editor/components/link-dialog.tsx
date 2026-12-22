@@ -1,6 +1,6 @@
 'use client'
 
-import { CheckIcon, FileTextIcon, NewspaperIcon, SearchIcon } from 'lucide-react'
+import { CheckIcon, FileTextIcon, NewspaperIcon, SearchIcon } from '@/components/icons'
 import { useEffect, useId, useRef, useState } from 'react'
 
 import { searchLinkTargetsAction } from '@/apps/cms/admin/actions/documents'

@@ -1,6 +1,6 @@
 'use client'
 
-import { PlusIcon } from 'lucide-react'
+import { PlusIcon } from '@/components/icons'
 import { Fragment, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 

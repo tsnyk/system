@@ -1,6 +1,6 @@
 'use client'
 
-import { KeyRoundIcon, PencilIcon, PlusIcon, RefreshCwIcon, Trash2Icon, XIcon } from 'lucide-react'
+import { KeyRoundIcon, PencilIcon, PlusIcon, RefreshCwIcon, Trash2Icon, XIcon } from '@/components/icons'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'

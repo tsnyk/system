@@ -1,6 +1,6 @@
 'use client'
 
-import { CheckIcon, ImageIcon, ImageUpIcon, SearchIcon } from 'lucide-react'
+import { CheckIcon, ImageIcon, ImageUpIcon, SearchIcon } from '@/components/icons'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition } from 'react'
 import { toast } from 'sonner'
 

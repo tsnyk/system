@@ -1,4 +1,4 @@
-import { FileQuestionIcon } from 'lucide-react'
+import { FileQuestionIcon } from '@/components/icons'
 import Link from 'next/link'
 
 import { PageContainer } from '@/components/page-header'

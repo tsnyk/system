@@ -1,6 +1,6 @@
 'use client'
 
-import { LanguagesIcon, PencilIcon, SparklesIcon, Trash2Icon } from 'lucide-react'
+import { LanguagesIcon, PencilIcon, SparklesIcon, Trash2Icon } from '@/components/icons'
 import Link from 'next/link'
 import { useState } from 'react'
 import { toast } from 'sonner'

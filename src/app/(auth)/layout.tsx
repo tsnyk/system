@@ -1,4 +1,4 @@
-import { FileTextIcon, ImageIcon, ShieldCheckIcon } from 'lucide-react'
+import { FileTextIcon, ImageIcon, ShieldCheckIcon } from '@/components/icons'
 import type React from 'react'
 
 import { getBranding } from '@/apps/cms/admin/services/branding'

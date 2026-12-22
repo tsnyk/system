@@ -1,5 +1,5 @@
 import { SignOutButton } from '@clerk/nextjs'
-import { ShieldAlertIcon } from 'lucide-react'
+import { ShieldAlertIcon } from '@/components/icons'
 import type { Metadata } from 'next'
 
 import { Button } from '@/components/ui/button'

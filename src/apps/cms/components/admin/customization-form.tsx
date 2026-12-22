@@ -1,7 +1,7 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ImagePlusIcon, RotateCcwIcon } from 'lucide-react'
+import { ImagePlusIcon, RotateCcwIcon } from '@/components/icons'
 import { AnimatePresence, motion } from 'motion/react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'

@@ -8,7 +8,7 @@ import {
   PenSquareIcon,
   PlusIcon,
   SquareUserRoundIcon,
-} from 'lucide-react'
+} from '@/components/icons'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 

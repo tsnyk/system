@@ -1,6 +1,6 @@
 'use client'
 
-import { CircleAlertIcon, RotateCcwIcon } from 'lucide-react'
+import { CircleAlertIcon, RotateCcwIcon } from '@/components/icons'
 import Link from 'next/link'
 import { useEffect } from 'react'
 

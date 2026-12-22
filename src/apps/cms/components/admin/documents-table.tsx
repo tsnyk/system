@@ -9,7 +9,7 @@ import {
   PencilIcon,
   StarIcon,
   Trash2Icon,
-} from 'lucide-react'
+} from '@/components/icons'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'

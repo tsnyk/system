@@ -9,13 +9,13 @@ import {
   SparklesIcon,
   TagIcon,
   UserRoundPenIcon,
-  type LucideIcon,
-} from 'lucide-react'
+  type IconType,
+} from '@/components/icons'
 
 export interface NavItem {
   title: string
   href: string
-  icon: LucideIcon
+  icon: IconType
   /** Exact match only (for the dashboard). */
   exact?: boolean
 }

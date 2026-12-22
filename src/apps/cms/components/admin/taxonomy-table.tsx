@@ -1,7 +1,7 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { EllipsisIcon, PencilIcon, PlusIcon, Trash2Icon, UserIcon } from 'lucide-react'
+import { EllipsisIcon, PencilIcon, PlusIcon, Trash2Icon, UserIcon } from '@/components/icons'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'

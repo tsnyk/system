@@ -12,7 +12,7 @@ import {
   SendIcon,
   Trash2Icon,
   XIcon,
-} from 'lucide-react'
+} from '@/components/icons'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useTransition } from 'react'

@@ -9,7 +9,7 @@ import {
   type SortingState,
   type Updater,
 } from '@tanstack/react-table'
-import { XIcon } from 'lucide-react'
+import { XIcon } from '@/components/icons'
 import { useMemo, useState, type ReactNode } from 'react'
 
 import { DataGrid, dataGridFeatures, type DataGridFeatures } from '@/components/reui/data-grid/data-grid'

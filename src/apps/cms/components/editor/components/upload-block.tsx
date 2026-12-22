@@ -2,7 +2,7 @@
 
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable'
 import type { LexicalNode, NodeKey } from 'lexical'
-import { ImageIcon, RefreshCwIcon, Trash2Icon } from 'lucide-react'
+import { ImageIcon, RefreshCwIcon, Trash2Icon } from '@/components/icons'
 import { useState } from 'react'
 
 import { MediaPickerDialog } from '@/apps/cms/components/admin/media-picker-dialog'

@@ -1,6 +1,6 @@
 'use client'
 
-import { HistoryIcon, RotateCcwIcon } from 'lucide-react'
+import { HistoryIcon, RotateCcwIcon } from '@/components/icons'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 

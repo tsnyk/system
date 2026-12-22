@@ -9,7 +9,7 @@ import {
   PlugZapIcon,
   PlusIcon,
   Trash2Icon,
-} from 'lucide-react'
+} from '@/components/icons'
 import { AnimatePresence, motion } from 'motion/react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'

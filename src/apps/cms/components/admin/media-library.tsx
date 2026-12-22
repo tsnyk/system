@@ -10,7 +10,7 @@ import {
   ImageUpIcon,
   Trash2Icon,
   XIcon,
-} from 'lucide-react'
+} from '@/components/icons'
 import { useRouter } from 'next/navigation'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'

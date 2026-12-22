@@ -48,8 +48,8 @@ import {
   StrikethroughIcon,
   UnderlineIcon,
   Undo2Icon,
-  type LucideIcon,
-} from 'lucide-react'
+  type IconType,
+} from '@/components/icons'
 import { useCallback, useEffect, useState } from 'react'
 
 import { MediaPickerDialog } from '@/apps/cms/components/admin/media-picker-dialog'
@@ -66,7 +66,7 @@ import { $createUploadNode } from '../nodes/upload-node'
 
 type BlockType = 'paragraph' | 'h2' | 'h3' | 'h4' | 'quote' | 'bullet' | 'number' | 'check'
 
-const BLOCK_TYPES: { value: BlockType; label: string; icon: LucideIcon }[] = [
+const BLOCK_TYPES: { value: BlockType; label: string; icon: IconType }[] = [
   { value: 'paragraph', label: 'Paragraph', icon: PilcrowIcon },
   { value: 'h2', label: 'Heading 2', icon: Heading2Icon },
   { value: 'h3', label: 'Heading 3', icon: Heading3Icon },
@@ -77,7 +77,7 @@ const BLOCK_TYPES: { value: BlockType; label: string; icon: LucideIcon }[] = [
   { value: 'check', label: 'Checklist', icon: ListChecksIcon },
 ]
 
-const FORMATS: { format: TextFormatType; label: string; shortcut: string; icon: LucideIcon }[] = [
+const FORMATS: { format: TextFormatType; label: string; shortcut: string; icon: IconType }[] = [
   { format: 'bold', label: 'Bold', shortcut: '⌘B', icon: BoldIcon },
   { format: 'italic', label: 'Italic', shortcut: '⌘I', icon: ItalicIcon },
   { format: 'underline', label: 'Underline', shortcut: '⌘U', icon: UnderlineIcon },

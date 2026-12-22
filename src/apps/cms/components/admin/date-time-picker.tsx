@@ -1,7 +1,7 @@
 'use client'
 
 import { format } from 'date-fns'
-import { CalendarIcon, XIcon } from 'lucide-react'
+import { CalendarIcon, XIcon } from '@/components/icons'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
