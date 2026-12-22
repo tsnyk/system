@@ -118,11 +118,13 @@ export const APPS: SystemApp[] = [
   },
   {
     slug: 'files',
-    name: 'Files',
-    description: 'Your files and folders, uploaded here and reachable with the API key.',
+    name: 'Explorer',
+    description:
+      'Your stored files and folders, reachable with the API key, and the home folder of this computer.',
     icon: FolderIcon,
     links: [
       { title: 'Search', href: '/-/files/search' },
+      { title: 'This computer', href: '/-/files/disk' },
     ],
     nav: FILES_NAV,
     accentHue: 190,

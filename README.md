@@ -4,7 +4,7 @@ Private dashboard for all my apps: one Next.js project, one Clerk sign-in, one A
 
 | Path | What | Access |
 | --- | --- | --- |
-| `/` | Public page: status of this machine and number of posts, books and items. Filtered by `src/public/redact.ts` | Public |
+| `/` | Public page: status of this machine and number of posts, books, items, photos and stored files. Filtered by `src/public/redact.ts` | Public |
 | `/-` | Dashboard: every app | Clerk session + allowlist |
 | `/-/<app>/…` | An app's pages | Clerk session + allowlist |
 | `/-/<app>/api/…` | An app's API | Central API key (`Authorization: Bearer …`) |
@@ -26,7 +26,7 @@ Addresses without `/-`, such as `/cms/…`, `/books/…` and `/public`, are the 
 | Items | `/-/items` | `/-/items/api/v1` | [docs/items](docs/items/README.md) |
 | Finance | `/-/finance` | `/-/finance/api/v1` | [docs/finance](docs/finance/README.md) |
 | Infrastructure | `/-/infrastructure` | `/-/infrastructure/api/v1` | [docs/infrastructure](docs/infrastructure/README.md) |
-| Files | `/-/files` | `/-/files/api/v1` | [docs/files](docs/files/README.md) |
+| Explorer (Files) | `/-/files` | `/-/files/api/v1` | [docs/files](docs/files/README.md) |
 | Devices | `/-/devices` | `/-/devices/api/v1` | [docs/devices](docs/devices/README.md) |
 | Immich | `/-/immich` | — (uses Immich's own API) | [docs/immich](docs/immich/README.md) |
 
@@ -45,7 +45,7 @@ src/
 │   ├── items/      Merch collection: photos, own database schema, UI, API
 │   ├── finance/    Bank statements and what books and items cost, own database schema, UI, API
 │   ├── infrastructure/  Live state of the machine, read through its helper
-│   ├── files/      Files and folders: bytes on disk, tree in its own database schema, UI, API
+│   ├── files/      Explorer: stored files (bytes on disk, tree in its own schema, API) and a read-only view of this computer's home folder
 │   ├── devices/    Computers, phones and other devices, self-reporting by key, own database schema, UI, API
 │   └── immich/     UI for the Immich photo server on this machine; no tables of its own
 ├── auth/           Clerk allowlist and session guard, shared

@@ -117,3 +117,18 @@ curl -H "Authorization: Bearer $KEY" -X PATCH -H 'Content-Type: application/json
 curl -H "Authorization: Bearer $KEY" -X DELETE "$BASE/tree/Photos/2023"          # delete
 curl -H "Authorization: Bearer $KEY" -o photos.zip "$BASE/zip/Photos"            # folder as zip
 ```
+
+## This computer (Explorer)
+
+The app is called **Explorer** in the sidebar. A dropdown at the top of a folder switches between
+**Stored files** (everything above) and **This computer**: one folder of this machine, browsed
+**read only** at `/-/files/disk` (view, preview and download; nothing can be changed there).
+
+- The folder is `EXPLORER_ROOT`, or else the home folder of the user the system runs as. If that user
+  is root and `EXPLORER_ROOT` is not set, browsing is off.
+- In Docker, Compose mounts `EXPLORER_HOST_DIR` (default: `$HOME` of the user running
+  `docker compose`) read only at `/explorer` and sets `EXPLORER_ROOT=/explorer`.
+- Every address is resolved with its links and must stay inside that folder: `..` is refused, and a
+  link that points outside is not listed and cannot be opened.
+- Hidden files (names starting with a dot) are shown only with the "Hidden files" switch.
+- Only the signed-in session can browse it; the API key gives no access to this computer.

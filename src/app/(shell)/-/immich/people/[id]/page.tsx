@@ -36,6 +36,7 @@ export default async function ImmichPersonPage({ params }: Props) {
   const born = shortDateLabel(person.birthDate)
   return (
     <ImmichPage
+      wide
       title={
         <span className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element -- our own proxy */}

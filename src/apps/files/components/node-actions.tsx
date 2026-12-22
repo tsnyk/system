@@ -46,7 +46,13 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/in
 import { Spinner } from '@/components/ui/spinner'
 import { cn } from '@/lib/utils'
 
-import { createFolderAction, deleteAction, listFoldersAction, moveAction, renameAction } from '../actions'
+import {
+  createFolderAction,
+  deleteAction,
+  listFoldersAction,
+  moveAction,
+  renameAction,
+} from '../actions'
 import { browseHref, isWithin, nameProblem, parentPath, rawHref, viewHref, zipHref } from '../paths'
 import type { FileNode } from '../types'
 
@@ -57,8 +63,16 @@ function useNodeDialogs(node: FileNode, { afterDelete }: { afterDelete?: string 
   const [open, setOpen] = useState<Dialogs>(null)
   const dialogs = (
     <>
-      <RenameDialog node={node} open={open === 'rename'} onOpenChange={(o) => setOpen(o ? 'rename' : null)} />
-      <MoveDialog node={node} open={open === 'move'} onOpenChange={(o) => setOpen(o ? 'move' : null)} />
+      <RenameDialog
+        node={node}
+        open={open === 'rename'}
+        onOpenChange={(o) => setOpen(o ? 'rename' : null)}
+      />
+      <MoveDialog
+        node={node}
+        open={open === 'move'}
+        onOpenChange={(o) => setOpen(o ? 'move' : null)}
+      />
       <DeleteDialog
         node={node}
         open={open === 'delete'}
@@ -123,7 +137,9 @@ export function NodeMenu({ node, className }: { node: FileNode; className?: stri
 
 /** The same actions as buttons, for a file's own page. */
 export function NodeButtons({ node }: { node: FileNode }) {
-  const { setOpen, dialogs } = useNodeDialogs(node, { afterDelete: browseHref(parentPath(node.path)) })
+  const { setOpen, dialogs } = useNodeDialogs(node, {
+    afterDelete: browseHref(parentPath(node.path)),
+  })
   return (
     <>
       <Button variant="outline" onClick={() => setOpen('rename')}>
@@ -331,7 +347,9 @@ function MoveDialog({ node, open, onOpenChange }: DialogProps) {
       (folder) => node.kind !== 'folder' || !isWithin(folder, node.path),
     )
     const words = filter.toLowerCase().split(/\s+/).filter(Boolean)
-    return all.filter((folder) => words.every((word) => (folder || 'all files').toLowerCase().includes(word)))
+    return all.filter((folder) =>
+      words.every((word) => (folder || 'all files').toLowerCase().includes(word)),
+    )
   }, [folders, filter, node])
 
   const move = () =>
@@ -397,12 +415,20 @@ function MoveDialog({ node, open, onOpenChange }: DialogProps) {
                   onClick={() => setTarget(folder)}
                   className={cn(
                     'flex min-h-10 min-w-0 items-center gap-2 rounded-[10px] px-3 py-2 text-left transition-colors duration-150 outline-none hover:bg-foreground/5 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50',
-                    target === folder && 'bg-primary/10 text-foreground ring-1 ring-primary/40 hover:bg-primary/12',
+                    target === folder &&
+                      'bg-primary/10 text-foreground ring-1 ring-primary/40 hover:bg-primary/12',
                   )}
                 >
-                  <FolderIcon className={cn('size-4 shrink-0', target === folder ? 'text-primary' : 'text-muted-foreground')} />
+                  <FolderIcon
+                    className={cn(
+                      'size-4 shrink-0',
+                      target === folder ? 'text-primary' : 'text-muted-foreground',
+                    )}
+                  />
                   <span className="min-w-0 flex-1 truncate">{folder || 'All files'}</span>
-                  {here && <span className="type-caption shrink-0 text-muted-foreground">Here now</span>}
+                  {here && (
+                    <span className="type-caption shrink-0 text-muted-foreground">Here now</span>
+                  )}
                 </button>
               )
             })}
@@ -423,7 +449,12 @@ function MoveDialog({ node, open, onOpenChange }: DialogProps) {
   )
 }
 
-function DeleteDialog({ node, open, onOpenChange, afterDelete }: DialogProps & { afterDelete?: string }) {
+function DeleteDialog({
+  node,
+  open,
+  onOpenChange,
+  afterDelete,
+}: DialogProps & { afterDelete?: string }) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const isFolder = node.kind === 'folder'
@@ -449,7 +480,9 @@ function DeleteDialog({ node, open, onOpenChange, afterDelete }: DialogProps & {
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{isFolder ? 'Delete this folder?' : 'Delete this file?'}</AlertDialogTitle>
+          <AlertDialogTitle>
+            {isFolder ? 'Delete this folder?' : 'Delete this file?'}
+          </AlertDialogTitle>
           <AlertDialogDescription>
             {isFolder
               ? `“${node.name}” and everything in it are deleted. This cannot be undone.`

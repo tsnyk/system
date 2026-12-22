@@ -34,7 +34,7 @@ export default async function ImmichAlbumPage({ params }: Props) {
   const album = result.data
   const people = album.albumUsers.map(({ user }) => user.name?.trim() || user.email)
   return (
-    <ImmichPage title={album.albumName} description={album.description?.trim() || undefined}>
+    <ImmichPage wide title={album.albumName} description={album.description?.trim() || undefined}>
       <Facts
         items={[
           { icon: ImagesIcon, label: 'Items', value: formatCount(album.assetCount, 'item') },

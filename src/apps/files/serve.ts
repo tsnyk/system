@@ -57,7 +57,16 @@ function etagMatches(header: string | null, etag: string): boolean {
 export function fileResponse(
   request: Request,
   file: StoredFile,
-  { download = false, cache = 'private, no-cache' }: { download?: boolean; cache?: string } = {},
+  {
+    download = false,
+    cache = 'private, no-cache',
+    read = (range) => readBlob(file.blob, range),
+  }: {
+    download?: boolean
+    cache?: string
+    /** Where the bytes come from; a stored file's blob by default. */
+    read?: (range?: { start: number; end: number }) => ReadableStream
+  } = {},
 ): Response {
   const { type, inline } = servedAs(file.name, file.mime)
   const etag = `"${file.sha256}"`
@@ -93,7 +102,7 @@ export function fileResponse(
   }
   const head = request.method === 'HEAD'
   if (range) {
-    return new Response(head ? null : readBlob(file.blob, range), {
+    return new Response(head ? null : read(range), {
       status: 206,
       headers: {
         ...headers,
@@ -102,7 +111,7 @@ export function fileResponse(
       },
     })
   }
-  return new Response(head || file.size === 0 ? null : readBlob(file.blob), {
+  return new Response(head || file.size === 0 ? null : read(), {
     status: 200,
     headers: { ...headers, 'Content-Length': String(file.size) },
   })

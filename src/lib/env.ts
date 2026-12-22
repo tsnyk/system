@@ -91,6 +91,9 @@ const envSchema = z
     // (below the global 100 MB request limit in next.config.ts)
     FILES_DIR: z.string().default('files'),
     FILES_MAX_FILE_SIZE_MB: intFromEnv(100, 1, 100),
+    // Explorer: the folder of this machine that can be browsed (read only). Empty: the home
+    // folder of the user the system runs as, unless that is root.
+    EXPLORER_ROOT: optionalText,
 
     // Infrastructure: the helper that reads this machine's state
     INFRASTRUCTURE_HELPER_URL: z.preprocess(

@@ -15,9 +15,7 @@ export const storageDir = () => path.resolve(/* turbopackIgnore: true */ getEnv(
 /** The file of a blob. Only names that look like our own random names are ever joined on. */
 export function blobPath(blob: string, { temporary = false } = {}): string {
   if (!BLOB_NAME.test(blob)) throw new Error('Invalid blob name')
-  return temporary
-    ? path.join(storageDir(), '.tmp', blob)
-    : path.join(storageDir(), blob)
+  return temporary ? path.join(storageDir(), '.tmp', blob) : path.join(storageDir(), blob)
 }
 
 export const maxFileBytes = () => getEnv().FILES_MAX_FILE_SIZE_MB * 1024 * 1024
@@ -78,7 +76,9 @@ export async function removeBlob(blob: string): Promise<void> {
 export const blobChunks = (blob: string) => createReadStream(blobPath(blob))
 
 /** A request body as chunks. Stopping early (a file that is too large) cancels the upload. */
-export async function* streamChunks(stream: ReadableStream<Uint8Array>): AsyncGenerator<Uint8Array> {
+export async function* streamChunks(
+  stream: ReadableStream<Uint8Array>,
+): AsyncGenerator<Uint8Array> {
   const reader = stream.getReader()
   let done = false
   try {
@@ -97,11 +97,15 @@ export async function* streamChunks(stream: ReadableStream<Uint8Array>): AsyncGe
 }
 
 /** The start of a blob as text, for previews. `truncated` if there is more. */
-export async function readTextStart(
-  blob: string,
+export const readTextStart = (blob: string, maxBytes: number) =>
+  readTextStartAt(blobPath(blob), maxBytes)
+
+/** The same for any file on disk, by its absolute path. */
+export async function readTextStartAt(
+  file: string,
   maxBytes: number,
 ): Promise<{ text: string; truncated: boolean; binary: boolean }> {
-  const handle = await open(blobPath(blob), 'r')
+  const handle = await open(file, 'r')
   try {
     const buffer = Buffer.alloc(maxBytes + 1)
     const { bytesRead } = await handle.read(buffer, 0, maxBytes + 1, 0)

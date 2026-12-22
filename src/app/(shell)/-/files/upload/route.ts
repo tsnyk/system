@@ -15,7 +15,9 @@ export const runtime = 'nodejs'
  */
 export async function PUT(request: Request): Promise<Response> {
   const allowedOrigin = new URL(getEnv().PUBLIC_SERVER_URL).origin
-  if (!isTrustedRequestOrigin({ allowedOrigin, headers: request.headers, method: request.method })) {
+  if (
+    !isTrustedRequestOrigin({ allowedOrigin, headers: request.headers, method: request.method })
+  ) {
     return fail(403, 'Cross-origin request rejected.')
   }
   const session = await getSession()

@@ -3,6 +3,8 @@ import { getPayload } from 'payload'
 import { booksRepo } from '@/apps/books/service'
 import { publishedWhere } from '@/apps/cms/content-api/router'
 import config from '@/apps/cms/payload.config'
+import { filesRepo } from '@/apps/files/service'
+import { getAssetStats } from '@/apps/immich/service'
 import { fetchTopic } from '@/apps/infrastructure/client'
 import type { LiveResult, Topic } from '@/apps/infrastructure/types'
 import { itemsRepo } from '@/apps/items/service'
@@ -40,6 +42,8 @@ export interface Counts {
   posts: number | null
   books: number | null
   items: number | null
+  photos: number | null
+  files: number | null
 }
 
 const orNull = (count: Promise<number>) =>
@@ -57,11 +61,20 @@ async function countPosts(): Promise<number> {
   return totalDocs
 }
 
+async function countPhotos(): Promise<number> {
+  // Only the timeline: archived and trashed photos are not counted.
+  const result = await getAssetStats({ visibility: 'timeline' })
+  if (!result.ok) throw new Error(result.error.message)
+  return result.data.images
+}
+
 export const publicCounts = cached(60_000, async (): Promise<Counts> => {
-  const [posts, books, items] = await Promise.all([
+  const [posts, books, items, photos, files] = await Promise.all([
     orNull(countPosts()),
     orNull(booksRepo.list({ limit: 1 }).then(({ total }) => total)),
     orNull(itemsRepo.list({ status: 'owned', limit: 1 }).then(({ total }) => total)),
+    orNull(countPhotos()),
+    orNull(filesRepo.stats().then(({ files }) => files)),
   ])
-  return { posts, books, items }
+  return { posts, books, items, photos, files }
 })

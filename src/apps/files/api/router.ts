@@ -159,7 +159,13 @@ export function createFilesApi(deps: FilesApiDeps) {
     if (kind === 'search' && segments.length === 0) {
       const q = (url.searchParams.get('q') ?? '').slice(0, 200)
       const within = normalizePath(url.searchParams.get('path') ?? '')
-      const limit = z.coerce.number().int().min(1).max(500).catch(100).parse(url.searchParams.get('limit') ?? 100)
+      const limit = z.coerce
+        .number()
+        .int()
+        .min(1)
+        .max(500)
+        .catch(100)
+        .parse(url.searchParams.get('limit') ?? 100)
       return ok(request, (await repo.search(q, within, limit)).map(withLinks))
     }
     if (kind === 'stats' && segments.length === 0) return ok(request, await repo.stats())
@@ -187,13 +193,16 @@ function toApiError(error: unknown, request: Request): ApiError {
   if (error instanceof ApiError) return error
   if (error instanceof PathError) return new ApiError(400, 'BAD_REQUEST', error.message)
   if (error instanceof FilesError) {
-    const code = ({ 400: 'BAD_REQUEST', 404: 'NOT_FOUND', 409: 'CONFLICT', 413: 'BAD_REQUEST' } as const)[
-      error.status
-    ]
+    const code = (
+      { 400: 'BAD_REQUEST', 404: 'NOT_FOUND', 409: 'CONFLICT', 413: 'BAD_REQUEST' } as const
+    )[error.status]
     return new ApiError(error.status, code, error.message)
   }
   if (error instanceof z.ZodError) {
-    const details = error.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message }))
+    const details = error.issues.map((issue) => ({
+      path: issue.path.join('.'),
+      message: issue.message,
+    }))
     return new ApiError(400, 'BAD_REQUEST', 'Invalid request', details)
   }
   const path = new URL(request.url).pathname

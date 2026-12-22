@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { ImmichPage, UploadButton } from '@/apps/immich/components/page'
+import { ImmichPage } from '@/apps/immich/components/page'
 import { Timeline } from '@/apps/immich/components/timeline'
 import { requireSession } from '@/auth/session'
 
@@ -9,11 +9,7 @@ export const metadata: Metadata = { title: 'Photos' }
 export default async function ImmichPhotosPage() {
   await requireSession()
   return (
-    <ImmichPage
-      title="Photos"
-      description="Every photo and video on your Immich server, newest first."
-      actions={<UploadButton />}
-    >
+    <ImmichPage wide>
       <Timeline
         mode="timeline"
         filter={{ visibility: 'timeline' }}

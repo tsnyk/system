@@ -17,6 +17,8 @@ export interface AppNav {
   groups: { label: string; items: NavItem[] }[]
   /** Shortcuts behind the button at the top of the sidebar. */
   create?: NavItem[]
+  /** The app's main action, shown as a button in the header bar while the app is open. */
+  headerAction?: NavItem
   /** Breadcrumb for a single item's page, such as /-/books/12. */
   itemLabel?: string
 }
@@ -67,6 +69,7 @@ export function breadcrumbsFor(
       items.find((item) => item.href === href)?.title ??
       { new: 'New', edit: 'Edit' }[segments[i]] ??
       app.nav.create?.find((item) => item.href === href)?.title ??
+      (app.nav.headerAction?.href === href ? app.nav.headerAction.title : null) ??
       (/^\d+$/.test(segments[i]) ? (app.nav.itemLabel ?? 'Edit') : null)
     if (label) crumbs.push({ label, href })
   }

@@ -7,13 +7,14 @@ import {
   ImagesIcon,
   LayersIcon,
   SearchIcon,
+  Settings2Icon,
   Trash2Icon,
   UsersIcon,
 } from '@/components/icons'
 import type { AppNav } from '@/components/shell/nav'
 
 export const IMMICH_NAV: AppNav = {
-  create: [{ title: 'Upload', href: '/-/immich/upload', icon: CloudUploadIcon }],
+  headerAction: { title: 'Upload', href: '/-/immich/upload', icon: CloudUploadIcon },
   groups: [
     {
       label: 'Library',
@@ -35,7 +36,10 @@ export const IMMICH_NAV: AppNav = {
     },
     {
       label: 'Server',
-      items: [{ title: 'Storage', href: '/-/immich/server', icon: HardDriveIcon }],
+      items: [
+        { title: 'Storage', href: '/-/immich/server', icon: HardDriveIcon },
+        { title: 'Settings', href: '/-/immich/settings', icon: Settings2Icon },
+      ],
     },
   ],
 }

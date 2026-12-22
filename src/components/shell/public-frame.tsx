@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { LEGAL_PAGES } from '@/legal/pages'
 import { cn } from '@/lib/utils'
 
-import { SystemMotif } from './system-motif'
+import { SystemBackdrop } from './backdrop'
 
 /**
  * Frame of the pages outside the shell (public page, sign-in, legal pages): the system's motif
@@ -12,16 +12,9 @@ import { SystemMotif } from './system-motif'
  * They use the system's own accent (285).
  */
 
-/** The system motif, very faint and fixed behind the page. Decorative only. */
+/** The system motif, very faint, fixed behind the page and drifting. Decorative only. */
 export function PublicBackdrop() {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-1 overflow-hidden text-primary opacity-[0.07] [mask-image:radial-gradient(ellipse_at_center,transparent_15%,black_75%)] dark:opacity-[0.09]"
-    >
-      <SystemMotif className="size-full" />
-    </div>
-  )
+  return <SystemBackdrop />
 }
 
 /**

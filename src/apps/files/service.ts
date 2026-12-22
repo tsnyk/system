@@ -100,7 +100,9 @@ export function sweepFiles(): Promise<void> {
         await filesRepo.forget(blob)
       }
     } catch (error) {
-      console.error(JSON.stringify({ level: 'error', msg: 'files_cleanup_failed', err: String(error) }))
+      console.error(
+        JSON.stringify({ level: 'error', msg: 'files_cleanup_failed', err: String(error) }),
+      )
     } finally {
       sweeping = null
     }
@@ -111,11 +113,15 @@ export function sweepFiles(): Promise<void> {
 /** A folder ("" for everything) as a zip archive, streamed. */
 export async function zipFolder(path: string): Promise<{ name: string; body: ReadableStream }> {
   const folder = path === '' ? null : await filesRepo.get(path)
-  if (path !== '' && folder?.kind !== 'folder') throw new FilesError(404, 'This folder does not exist.')
+  if (path !== '' && folder?.kind !== 'folder')
+    throw new FilesError(404, 'This folder does not exist.')
   const nodes = await filesRepo.descendants(path)
   const bytes = nodes.reduce((sum, node) => sum + (node.size ?? 0), 0)
   if (bytes > ZIP_MAX_BYTES || nodes.length > ZIP_MAX_ENTRIES) {
-    throw new FilesError(413, 'This folder is too large to download as one zip. Download its folders one by one.')
+    throw new FilesError(
+      413,
+      'This folder is too large to download as one zip. Download its folders one by one.',
+    )
   }
   const prefix = path === '' ? 0 : path.length + 1
   const entries = nodes.map((node) => ({

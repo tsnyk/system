@@ -84,6 +84,7 @@ services:
       MEDIA_DIR: /app/media
       ITEMS_DIR: /app/items
       FILES_DIR: /app/files
+      EXPLORER_ROOT: /explorer
       # Immich runs on this machine, outside this project (docs/immich/README.md).
       IMMICH_URL: ${IMMICH_URL:-http://host.docker.internal:2283}
       DATABASE_URL: *database-url
@@ -97,6 +98,8 @@ services:
       - ${SYSTEM_DATA_DIR:-./data}/cms/media:/app/media
       - ${SYSTEM_DATA_DIR:-./data}/items/images:/app/items
       - ${SYSTEM_DATA_DIR:-./data}/files/storage:/app/files
+      # Explorer: the home folder of the user running Compose, read only.
+      - ${EXPLORER_HOST_DIR:-${HOME}}:/explorer:ro
     depends_on:
       db:
         condition: service_healthy

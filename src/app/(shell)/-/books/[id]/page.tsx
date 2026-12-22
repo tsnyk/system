@@ -12,6 +12,7 @@ import type { Book, BookQuery } from '@/apps/books/types'
 import { ArrowLeftIcon, PencilIcon } from '@/components/icons'
 import { LocalTime } from '@/components/local-time'
 import { Badge } from '@/components/reui/badge'
+import { CrumbLabel } from '@/components/shell/crumbs'
 import { DetailLayout, FactList, PageContainer, PageHeader } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
 import { formatDay, formatMoney } from '@/lib/format'
@@ -56,6 +57,7 @@ export default async function BookPage({ params }: Props) {
 
   return (
     <PageContainer>
+      <CrumbLabel href={`/-/books/${book.id}`} label={book.title} />
       <Button
         variant="ghost"
         size="sm"

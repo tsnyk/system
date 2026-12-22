@@ -20,7 +20,10 @@ export interface PickedFolder {
  * Files from `<input webkitdirectory>`, grouped by the folder that was picked. Their
  * `webkitRelativePath` starts with that folder's name.
  */
-export function groupByTopFolder(files: Iterable<File>): { loose: File[]; folders: PickedFolder[] } {
+export function groupByTopFolder(files: Iterable<File>): {
+  loose: File[]
+  folders: PickedFolder[]
+} {
   const folders = new Map<string, PickedFolder>()
   const loose: File[] = []
   for (const file of files) {
@@ -64,7 +67,9 @@ async function readAll(entry: DirectoryEntry): Promise<Entry[]> {
   const reader = entry.createReader()
   const all: Entry[] = []
   for (;;) {
-    const batch = await new Promise<Entry[]>((resolve, reject) => reader.readEntries(resolve, reject))
+    const batch = await new Promise<Entry[]>((resolve, reject) =>
+      reader.readEntries(resolve, reject),
+    )
     if (batch.length === 0) return all
     all.push(...batch)
   }
@@ -88,12 +93,16 @@ async function walk(entry: DirectoryEntry, prefix: string, into: PickedFolder): 
  * be taken from the DataTransfer synchronously, in the drop handler; this function does that
  * first and reads them afterwards.
  */
-export async function readDrop(transfer: DataTransfer): Promise<{ loose: File[]; folders: PickedFolder[] }> {
+export async function readDrop(
+  transfer: DataTransfer,
+): Promise<{ loose: File[]; folders: PickedFolder[] }> {
   const entries: (Entry | null)[] = []
   const fallback: File[] = []
   for (const item of Array.from(transfer.items)) {
     if (item.kind !== 'file') continue
-    const entry = (item as DataTransferItem & { webkitGetAsEntry?: () => Entry | null }).webkitGetAsEntry?.()
+    const entry = (
+      item as DataTransferItem & { webkitGetAsEntry?: () => Entry | null }
+    ).webkitGetAsEntry?.()
     if (entry) entries.push(entry)
     else {
       const file = item.getAsFile()
@@ -118,7 +127,12 @@ export async function readDrop(transfer: DataTransfer): Promise<{ loose: File[];
 
 /** Sends one file with progress. Resolves with the server's answer; rejects only if offline. */
 export function sendFile(
-  { folder, name, file, conflict = 'rename' }: { folder: string; name: string; file: File; conflict?: string },
+  {
+    folder,
+    name,
+    file,
+    conflict = 'rename',
+  }: { folder: string; name: string; file: File; conflict?: string },
   onProgress: (sent: number) => void,
   signal?: AbortSignal,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
@@ -136,7 +150,8 @@ export function sendFile(
         // Not JSON: a proxy in between answered, for example with "413 Request Entity Too Large".
       }
       if (xhr.status >= 200 && xhr.status < 300) resolve({ ok: true })
-      else if (xhr.status === 413) resolve({ ok: false, error: body.error ?? 'This file is too large.' })
+      else if (xhr.status === 413)
+        resolve({ ok: false, error: body.error ?? 'This file is too large.' })
       else resolve({ ok: false, error: body.error ?? `The upload failed (${xhr.status}).` })
     }
     xhr.onerror = () => reject(new Error('Could not reach the server.'))

@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Favorites' }
 export default async function ImmichFavoritesPage() {
   await requireSession()
   return (
-    <ImmichPage title="Favorites" description="The photos and videos you marked with a heart.">
+    <ImmichPage wide title="Favorites" description="The photos and videos you marked with a heart.">
       <Timeline
         mode="favorites"
         filter={{ isFavorite: true }}

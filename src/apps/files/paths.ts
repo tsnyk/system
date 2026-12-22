@@ -23,7 +23,8 @@ export function nameProblem(name: string): string | null {
   if (name === '.' || name === '..') return 'A name cannot be "." or "..".'
   if (/[/\\]/.test(name)) return 'A name cannot contain "/" or "\\".'
   // Control characters, including NUL, and the Unicode line and paragraph separators.
-  if (/[\u0000-\u001f\u007f\u2028\u2029]/.test(name)) return 'A name cannot contain control characters.'
+  if (/[\u0000-\u001f\u007f\u2028\u2029]/.test(name))
+    return 'A name cannot contain control characters.'
   if (new TextEncoder().encode(name).length > MAX_NAME_BYTES) {
     return `A name can be at most ${MAX_NAME_BYTES} bytes long.`
   }
@@ -66,7 +67,12 @@ export function pathFromSegments(segments: string[]): string {
       throw new PathError('This path is not encoded correctly.')
     }
   })
-  return parsePath(names.filter((name) => name !== '').map(checkName).join('/')).join('/')
+  return parsePath(
+    names
+      .filter((name) => name !== '')
+      .map(checkName)
+      .join('/'),
+  ).join('/')
 }
 
 export const joinPath = (...parts: string[]) => parts.filter((part) => part !== '').join('/')
@@ -120,4 +126,21 @@ export const zipHref = (path: string) => `/-/files/zip?${new URLSearchParams({ p
 export function apiPath(kind: 'raw' | 'tree' | 'zip', path: string): string {
   const encoded = path.split('/').filter(Boolean).map(encodeURIComponent).join('/')
   return `/-/files/api/v1/${kind}${encoded ? `/${encoded}` : ''}`
+}
+
+/** Explorer's addresses: the folder of this machine (read only). */
+export const DISK_PATH = '/-/files/disk'
+
+export function diskBrowseHref(path: string, { hidden = false } = {}): string {
+  const params = new URLSearchParams({
+    ...(path ? { path } : {}),
+    ...(hidden ? { hidden: '1' } : {}),
+  })
+  return params.size ? `${DISK_PATH}?${params}` : DISK_PATH
+}
+
+export const diskViewHref = (path: string) => `${DISK_PATH}/view?${new URLSearchParams({ path })}`
+
+export function diskRawHref(path: string, download = false): string {
+  return `${DISK_PATH}/raw?${new URLSearchParams({ path, ...(download ? { download: '1' } : {}) })}`
 }

@@ -16,6 +16,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
+import { applyCrumbOverrides, useCrumbOverrides } from '@/components/shell/crumbs'
 import { Button } from '@/components/ui/button'
 import {
   Command,
@@ -88,18 +89,20 @@ function CommandMenu({
           </CommandGroup>
           {apps.map((app) => (
             <CommandGroup key={app.slug} heading={app.name}>
-              {[...(app.nav.create ?? []), ...app.nav.groups.flatMap((group) => group.items)].map(
-                (item) => (
-                  <CommandItem
-                    key={item.href}
-                    value={`${app.name} ${item.title}`}
-                    onSelect={() => go(item.href)}
-                  >
-                    <item.icon />
-                    {item.title}
-                  </CommandItem>
-                ),
-              )}
+              {[
+                ...(app.nav.headerAction ? [app.nav.headerAction] : []),
+                ...(app.nav.create ?? []),
+                ...app.nav.groups.flatMap((group) => group.items),
+              ].map((item) => (
+                <CommandItem
+                  key={item.href}
+                  value={`${app.name} ${item.title}`}
+                  onSelect={() => go(item.href)}
+                >
+                  <item.icon />
+                  {item.title}
+                </CommandItem>
+              ))}
             </CommandGroup>
           ))}
         </CommandList>
@@ -110,7 +113,9 @@ function CommandMenu({
 
 export function Topbar() {
   const pathname = usePathname()
-  const crumbs = breadcrumbsFor(findApp(APPS, pathname), pathname)
+  const app = findApp(APPS, pathname)
+  const crumbs = applyCrumbOverrides(breadcrumbsFor(app, pathname), useCrumbOverrides())
+  const action = app?.nav.headerAction
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -127,7 +132,7 @@ export function Topbar() {
   return (
     // One floating glass pill: 8px from the edges on phones, 12px on desktop (where the sidebar
     // already keeps 12px on its left).
-    <header className="glass sticky top-2 z-20 mx-2 mt-2 flex h-14 shrink-0 items-center gap-1.5 rounded-full px-2 md:top-3 md:mt-3 md:mr-3 md:ml-0">
+    <header className="glass animate-header-in sticky top-2 z-20 mx-2 mt-2 flex h-14 shrink-0 items-center gap-1.5 rounded-full px-2 md:top-3 md:mt-3 md:mr-3 md:ml-0">
       <SidebarTrigger size="icon" />
       <Separator orientation="vertical" className="mr-1.5 data-[orientation=vertical]:h-5" />
       <Breadcrumb className="min-w-0 flex-1">
@@ -149,6 +154,18 @@ export function Topbar() {
         </BreadcrumbList>
       </Breadcrumb>
       <div className="ml-auto flex shrink-0 items-center gap-1.5">
+        {action && pathname !== action.href && (
+          <Button
+            key={action.href}
+            size="sm"
+            className="animate-pop max-sm:size-10 max-sm:px-0"
+            nativeButton={false}
+            render={<Link href={action.href} aria-label={action.title} />}
+          >
+            <action.icon />
+            <span className="max-sm:sr-only">{action.title}</span>
+          </Button>
+        )}
         <Button
           variant="ghost"
           className="hidden w-44 animate-pop justify-start gap-2 border border-foreground/8 bg-foreground/4 pr-2 pl-3.5 font-normal text-muted-foreground hover:bg-foreground/8 sm:flex md:w-64"

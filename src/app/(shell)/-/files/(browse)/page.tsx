@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 
 import { FolderBreadcrumbs, FolderBrowser } from '@/apps/files/components/folder-browser'
+import { SourceSwitch } from '@/apps/files/components/source-switch'
+import { diskRoot } from '@/apps/files/disk'
 import { normalizePath, PathError, viewHref } from '@/apps/files/paths'
 import { filesRepo } from '@/apps/files/service'
 import { maxFileBytes } from '@/apps/files/storage'
@@ -11,7 +13,8 @@ import { formatBytes } from '@/lib/format'
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
-const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? ''
+const one = (value: string | string[] | undefined) =>
+  (Array.isArray(value) ? value[0] : value) ?? ''
 
 function folderPath(raw: string): string | null {
   try {
@@ -58,7 +61,12 @@ export default async function FilesPage({ searchParams }: Props) {
         path={path}
         title={node?.name ?? 'All files'}
         description={description}
-        breadcrumbs={path ? <FolderBreadcrumbs path={path} /> : null}
+        breadcrumbs={
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
+            <SourceSwitch current="stored" disk={diskRoot() ? { label: 'This computer' } : null} />
+            {path && <FolderBreadcrumbs path={path} />}
+          </div>
+        }
         nodes={nodes}
         maxFileBytes={maxFileBytes()}
       />

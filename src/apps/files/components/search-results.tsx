@@ -24,7 +24,11 @@ export function SearchResults({ query, results }: { query: string; results: File
       <div className="flex justify-end">
         <LayoutToggle />
       </div>
-      {layout === 'list' ? <NodeTable nodes={results} showLocation /> : <NodeGrid nodes={results} showLocation />}
+      {layout === 'list' ? (
+        <NodeTable nodes={results} showLocation />
+      ) : (
+        <NodeGrid nodes={results} showLocation />
+      )}
     </div>
   )
 }

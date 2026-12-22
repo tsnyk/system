@@ -6,13 +6,16 @@ import { CircleAlertIcon, ImagesIcon, RotateCcwIcon } from '@/components/icons'
 import { EmptyState, ErrorState } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { cn } from '@/lib/utils'
 
 import { dayLabel, formatCount, localDay, monthLabel } from '../format'
 import { bucketsUrl, bucketUrl, type TimelineFilter } from '../href'
 import { estimateHeight } from '../layout'
+import { SIZES } from '../view'
 import type { TimeBucket, TimeBucketAssets } from '../types'
 import { useCollection, type CollectionMode } from './collection'
 import { RELOAD_EVENT } from './trash-actions'
+import { useImmichView } from './view-context'
 import {
   GAP,
   JustifiedRows,
@@ -200,35 +203,57 @@ function MonthSection({
     return () => observer.disconnect()
   }, [bucket.timeBucket, month, onVisible])
 
-  const rowHeight = rowHeightFor(width)
+  const view = useImmichView()
+  const rowHeight = rowHeightFor(width, SIZES[view.size].scale)
   const days = useMemo(() => {
     if (month?.status !== 'ok') return []
+    const items = apply(month.items) as (GridAsset & { day: string })[]
+    // Grouped by month only: the whole month is one block.
+    if (view.group === 'month') return items.length ? [['', items] as const] : []
     const groups = new Map<string, GridAsset[]>()
-    for (const item of apply(month.items) as (GridAsset & { day: string })[]) {
+    for (const item of items) {
       const list = groups.get(item.day) ?? []
       list.push(item)
       groups.set(item.day, list)
     }
     return [...groups]
-  }, [month, apply])
+  }, [month, apply, view.group])
 
   const label = monthLabel(bucket.timeBucket)
   if (month?.status === 'ok' && days.length === 0) return null
+  const byDay = view.group === 'day'
 
   return (
-    <section ref={ref} aria-label={label} className="grid gap-3">
-      <h2 className="glass sticky top-20 z-10 w-fit rounded-full px-3.5 py-1 type-card-title">
-        {label}
-        <span className="ml-2 type-caption text-muted-foreground">
-          {formatCount(bucket.count, 'item')}
-        </span>
-      </h2>
+    <section ref={ref} aria-label={label} className={cn('grid', byDay ? 'gap-5' : 'gap-3')}>
+      {byDay ? (
+        // Days stand on their own; the month is only named for screen readers.
+        <h2 className="sr-only">{label}</h2>
+      ) : (
+        <h2 className="glass sticky top-20 z-10 w-fit rounded-full px-3.5 py-1 type-card-title">
+          {label}
+          <span className="ml-2 type-caption text-muted-foreground">
+            {formatCount(bucket.count, 'item')}
+          </span>
+        </h2>
+      )}
       {month?.status === 'ok' ? (
-        <div className="grid gap-4">
+        <div className={cn('grid', byDay ? 'gap-6' : 'gap-4')}>
           {days.map(([day, items]) => (
-            <div key={day} className="grid gap-2">
-              <h3 className="type-caption font-medium text-muted-foreground">{dayLabel(day)}</h3>
-              <JustifiedRows items={items} width={width} handlers={handlers} />
+            <div key={day || 'month'} className="grid gap-2">
+              {day &&
+                (byDay ? (
+                  <h3 className="glass sticky top-20 z-10 w-fit rounded-full px-3.5 py-1 type-card-title">
+                    {dayLabel(day)}
+                    <span className="ml-2 type-caption text-muted-foreground">
+                      {formatCount(items.length, 'item')}
+                    </span>
+                  </h3>
+                ) : (
+                  <h3 className="type-caption font-medium text-muted-foreground">
+                    {dayLabel(day)}
+                  </h3>
+                ))}
+              <JustifiedRows items={[...items]} width={width} handlers={handlers} />
             </div>
           ))}
         </div>

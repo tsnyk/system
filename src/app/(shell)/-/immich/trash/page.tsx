@@ -11,6 +11,7 @@ export default async function ImmichTrashPage() {
   await requireSession()
   return (
     <ImmichPage
+      wide
       title="Trash"
       description="Deleted photos and videos. Immich removes them for good after a while."
       actions={<TrashActions />}

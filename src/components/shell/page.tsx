@@ -46,6 +46,8 @@ export function PageContainer({ className, ...props }: React.ComponentProps<'div
     <div
       className={cn(
         'mx-auto flex w-full max-w-[1280px] min-w-0 flex-1 flex-col gap-6 px-4 pt-6 pb-12 md:px-6',
+        // Title, filters and content come in one after another (not on loading placeholders).
+        '[&:not([data-loading])]:stagger',
         className,
       )}
       {...props}
@@ -165,7 +167,7 @@ export function CardGrid({
   ...props
 }: React.ComponentProps<'div'> & { min?: keyof typeof GRID_MIN; list?: boolean }) {
   const Tag = (list ? 'ul' : 'div') as 'div'
-  return <Tag className={cn('grid gap-4', GRID_MIN[min], className)} {...props} />
+  return <Tag className={cn('stagger grid gap-4', GRID_MIN[min], className)} {...props} />
 }
 
 /* ------------------------------------------------------------------------------------------ */

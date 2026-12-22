@@ -10,6 +10,7 @@ export default async function ImmichArchivePage() {
   await requireSession()
   return (
     <ImmichPage
+      wide
       title="Archive"
       description="Kept, but out of the timeline: screenshots, receipts and the like."
     >

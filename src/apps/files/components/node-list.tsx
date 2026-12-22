@@ -10,13 +10,20 @@ import type { FileNode } from '../types'
 import { NodeMenu } from './node-actions'
 import { NodeIcon, NodeThumb, nodeSummary } from './node-visual'
 
-const hrefOf = (node: FileNode) => (node.kind === 'folder' ? browseHref(node.path) : viewHref(node.path))
+const hrefOf = (node: FileNode) =>
+  node.kind === 'folder' ? browseHref(node.path) : viewHref(node.path)
 
 /** Where a search result is: its folder, or "All files". */
 const locationOf = (node: FileNode) => parentPath(node.path) || 'All files'
 
 /** Folders and files as a card grid: a thumbnail or icon, the name, and a short summary. */
-export function NodeGrid({ nodes, showLocation = false }: { nodes: FileNode[]; showLocation?: boolean }) {
+export function NodeGrid({
+  nodes,
+  showLocation = false,
+}: {
+  nodes: FileNode[]
+  showLocation?: boolean
+}) {
   return (
     <CardGrid min="xs" list className="sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]">
       {nodes.map((node) => (
@@ -49,7 +56,13 @@ export function NodeGrid({ nodes, showLocation = false }: { nodes: FileNode[]; s
 }
 
 /** The same as rows in one solid card: name, size and last change, for long folders. */
-export function NodeTable({ nodes, showLocation = false }: { nodes: FileNode[]; showLocation?: boolean }) {
+export function NodeTable({
+  nodes,
+  showLocation = false,
+}: {
+  nodes: FileNode[]
+  showLocation?: boolean
+}) {
   return (
     <div className="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/8 dark:ring-foreground/10">
       <div
@@ -72,7 +85,10 @@ export function NodeTable({ nodes, showLocation = false }: { nodes: FileNode[]; 
               className="flex min-h-10 min-w-0 items-center gap-3 rounded-[10px] outline-none after:absolute after:inset-0 focus-visible:ring-3 focus-visible:ring-ring/60"
             >
               <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-muted text-muted-foreground">
-                <NodeIcon node={node} className={node.kind === 'folder' ? 'size-5 text-primary' : 'size-5'} />
+                <NodeIcon
+                  node={node}
+                  className={node.kind === 'folder' ? 'size-5 text-primary' : 'size-5'}
+                />
               </span>
               <span className="grid min-w-0">
                 <span className="truncate font-medium" title={node.name}>
@@ -91,7 +107,10 @@ export function NodeTable({ nodes, showLocation = false }: { nodes: FileNode[]; 
             <span className="hidden text-right text-muted-foreground tabular-nums sm:block">
               {nodeSummary(node)}
             </span>
-            <LocalTime value={node.updatedAt} className="hidden truncate text-muted-foreground sm:block" />
+            <LocalTime
+              value={node.updatedAt}
+              className="hidden truncate text-muted-foreground sm:block"
+            />
             <NodeMenu node={node} className="relative z-10 justify-self-end" />
           </li>
         ))}

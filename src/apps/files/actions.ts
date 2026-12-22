@@ -26,7 +26,9 @@ async function filesAction<T>(
       return { ok: false, error: error.message }
     }
     if (error instanceof z.ZodError) return { ok: false, error: 'Invalid request.' }
-    console.error(JSON.stringify({ level: 'error', msg: 'files_action_failed', err: String(error) }))
+    console.error(
+      JSON.stringify({ level: 'error', msg: 'files_action_failed', err: String(error) }),
+    )
     return { ok: false, error: 'Something went wrong. Please try again.' }
   }
 }
@@ -61,19 +63,28 @@ export async function createFoldersAction(
     for (const relative of list) {
       const names = normalizePath(relative).split('/').filter(Boolean)
       if (names.length === 0) continue
-      await filesRepo.createFolder([base, ...names.slice(0, -1)].filter(Boolean).join('/'), names.at(-1)!)
+      await filesRepo.createFolder(
+        [base, ...names.slice(0, -1)].filter(Boolean).join('/'),
+        names.at(-1)!,
+      )
     }
     return list.length
   })
 }
 
-export async function renameAction(path: unknown, name: unknown): Promise<FilesActionResult<FileNode>> {
+export async function renameAction(
+  path: unknown,
+  name: unknown,
+): Promise<FilesActionResult<FileNode>> {
   return filesAction(() =>
     filesRepo.move(normalizePath(text.parse(path)), { name: checkName(text.parse(name).trim()) }),
   )
 }
 
-export async function moveAction(path: unknown, folder: unknown): Promise<FilesActionResult<FileNode>> {
+export async function moveAction(
+  path: unknown,
+  folder: unknown,
+): Promise<FilesActionResult<FileNode>> {
   return filesAction(() =>
     filesRepo.move(normalizePath(text.parse(path)), { folder: normalizePath(text.parse(folder)) }),
   )

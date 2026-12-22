@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { cookies } from 'next/headers'
 import { z } from 'zod'
 
 import { getSession } from '@/auth/session'
@@ -8,6 +9,7 @@ import { getSession } from '@/auth/session'
 import { isUuid, type ImmichResult } from './client'
 import { IMMICH_PATH } from './href'
 import * as service from './service'
+import { parseView, VIEW_COOKIE } from './view'
 
 export type ImmichActionResult = { ok: true; count?: number } | { ok: false; error: string }
 
@@ -80,4 +82,20 @@ export async function restoreTrashAction() {
 
 export async function emptyTrashAction() {
   return run(() => service.emptyTrash())
+}
+
+/** Saves how the timelines look, for this browser. */
+export async function saveViewAction(view: unknown): Promise<ImmichActionResult> {
+  const session = await getSession()
+  if (session.status !== 'ok') return { ok: false, error: 'Your session has ended. Sign in again.' }
+  const parsed = parseView(typeof view === 'object' ? JSON.stringify(view) : undefined)
+  ;(await cookies()).set(VIEW_COOKIE, JSON.stringify(parsed), {
+    path: IMMICH_PATH,
+    maxAge: 60 * 60 * 24 * 365,
+    sameSite: 'lax',
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+  })
+  revalidatePath(IMMICH_PATH, 'layout')
+  return { ok: true }
 }

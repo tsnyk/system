@@ -267,16 +267,29 @@ export function FolderBrowser({
         </div>
       </div>
 
-      <NewFolderDialog parent={path} open={newFolder || newFolderOpen} onOpenChange={setNewFolderOpen} />
+      <NewFolderDialog
+        parent={path}
+        open={newFolder || newFolderOpen}
+        onOpenChange={setNewFolderOpen}
+      />
       <UploadPanel jobs={jobs} onCancel={cancel} onClear={clear} />
     </div>
   )
 }
 
 /** Breadcrumbs of a folder: All files › Photos › 2024. Each is a link but the last. */
-export function FolderBreadcrumbs({ path, linkLast = false }: { path: string; linkLast?: boolean }) {
+export function FolderBreadcrumbs({
+  path,
+  linkLast = false,
+}: {
+  path: string
+  linkLast?: boolean
+}) {
   const names = path ? path.split('/') : []
-  const crumbs = [{ label: 'All files', path: '' }, ...names.map((name, i) => ({ label: name, path: names.slice(0, i + 1).join('/') }))]
+  const crumbs = [
+    { label: 'All files', path: '' },
+    ...names.map((name, i) => ({ label: name, path: names.slice(0, i + 1).join('/') })),
+  ]
   return (
     <nav aria-label="Folder" className="min-w-0">
       <ol className="flex min-w-0 flex-wrap items-center gap-1 text-muted-foreground">
@@ -291,7 +304,11 @@ export function FolderBreadcrumbs({ path, linkLast = false }: { path: string; li
                 </span>
               ) : (
                 <Link
-                  href={crumb.path ? `/-/files?${new URLSearchParams({ path: crumb.path })}` : '/-/files'}
+                  href={
+                    crumb.path
+                      ? `/-/files?${new URLSearchParams({ path: crumb.path })}`
+                      : '/-/files'
+                  }
                   className="max-w-[16rem] truncate rounded-md px-1 transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/60"
                 >
                   {crumb.label}

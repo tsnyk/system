@@ -8,6 +8,8 @@ import { cn } from '@/lib/utils'
 import { formatDuration } from '../format'
 import { thumbnailSrc } from '../href'
 import { justify } from '../layout'
+import { SIZES } from '../view'
+import { useImmichView } from './view-context'
 
 /** What a tile needs to know about a photo or video. */
 export interface GridAsset {
@@ -20,10 +22,10 @@ export interface GridAsset {
 
 export const GAP = 4
 
-export function rowHeightFor(width: number): number {
-  if (width < 480) return 112
-  if (width < 900) return 160
-  return 220
+/** Target row height for this width; `scale` is the photo size chosen in Settings. */
+export function rowHeightFor(width: number, scale = 1): number {
+  const base = width < 480 ? 112 : width < 900 ? 160 : 220
+  return Math.round(base * scale)
 }
 
 /** The width of an element, kept up to date (the observer reports it once at the start). Pass the returned ref to the element. */
@@ -57,13 +59,14 @@ export function JustifiedRows({
   width: number
   handlers: TileHandlers
 }) {
+  const scale = SIZES[useImmichView().size].scale
   const rows = useMemo(
     () =>
       justify(
         items.map((item) => item.ratio),
-        { width, rowHeight: rowHeightFor(width), gap: GAP },
+        { width, rowHeight: rowHeightFor(width, scale), gap: GAP },
       ),
-    [items, width],
+    [items, width, scale],
   )
   return (
     <div className="flex flex-col" style={{ gap: GAP }}>

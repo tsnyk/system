@@ -78,7 +78,11 @@ describe('sidebar navigation', () => {
 
   it('keeps every menu link inside its app', () => {
     for (const app of APPS) {
-      const items = [...(app.nav.create ?? []), ...app.nav.groups.flatMap((group) => group.items)]
+      const items = [
+        ...(app.nav.headerAction ? [app.nav.headerAction] : []),
+        ...(app.nav.create ?? []),
+        ...app.nav.groups.flatMap((group) => group.items),
+      ]
       for (const item of items)
         expect(
           isActive(item.href.split('?')[0], { href: `/-/${app.slug}` }) ||

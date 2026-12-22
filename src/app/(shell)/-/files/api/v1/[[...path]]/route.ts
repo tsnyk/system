@@ -4,7 +4,13 @@ import { deletePath, filesRepo, openStoredFile, uploadFile, zipFolder } from '@/
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
-const handle = createFilesApi({ repo: filesRepo, uploadFile, deletePath, openStoredFile, zipFolder })
+const handle = createFilesApi({
+  repo: filesRepo,
+  uploadFile,
+  deletePath,
+  openStoredFile,
+  zipFolder,
+})
 
 /** All methods share one handler, so unknown paths and methods are authenticated too. */
 async function handler(request: Request) {

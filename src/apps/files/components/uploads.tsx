@@ -78,14 +78,16 @@ export function useUploads({ maxFileBytes }: { maxFileBytes: number }) {
     [maxFileBytes, router, update],
   )
 
-  const enqueue = useCallback(
-    (items: { folder: string; name: string; file: File }[]) => {
-      const batch = items.map((item): Job => ({ ...item, id: nextId.current++, sent: 0, status: 'waiting' }))
-      setJobs((current) => [...current, ...batch])
-      return batch
-    },
-    [],
-  )
+  const enqueue = useCallback((items: { folder: string; name: string; file: File }[]) => {
+    const batch = items.map((item): Job => ({
+      ...item,
+      id: nextId.current++,
+      sent: 0,
+      status: 'waiting',
+    }))
+    setJobs((current) => [...current, ...batch])
+    return batch
+  }, [])
 
   /**
    * Uploads into `folder`: loose files keep their names (a taken name gets a number), and each
@@ -103,9 +105,17 @@ export function useUploads({ maxFileBytes }: { maxFileBytes: number }) {
         const base = created.data.path
         if (picked.emptyFolders.length > 0) await createFoldersAction(base, picked.emptyFolders)
         if (picked.files.length === 0) continue
-        items.push(...picked.files.map(({ file, relativePath }) => ({ folder: base, name: relativePath, file })))
+        items.push(
+          ...picked.files.map(({ file, relativePath }) => ({
+            folder: base,
+            name: relativePath,
+            file,
+          })),
+        )
         if (created.data.name !== picked.name) {
-          toast.info(`“${picked.name}” is already here, so this upload went into “${created.data.name}”.`)
+          toast.info(
+            `“${picked.name}” is already here, so this upload went into “${created.data.name}”.`,
+          )
         }
       }
       if (items.length === 0) {
@@ -130,7 +140,9 @@ export function useUploads({ maxFileBytes }: { maxFileBytes: number }) {
   }, [])
 
   const clear = useCallback(() => {
-    setJobs((current) => current.filter((job) => job.status === 'waiting' || job.status === 'sending'))
+    setJobs((current) =>
+      current.filter((job) => job.status === 'waiting' || job.status === 'sending'),
+    )
   }, [])
 
   return { jobs, upload, cancel, clear }
@@ -150,12 +162,13 @@ export function UploadPanel({
   const active = jobs.filter((job) => job.status === 'waiting' || job.status === 'sending')
   const failed = jobs.filter((job) => job.status === 'failed')
   const total = jobs.reduce((sum, job) => sum + job.file.size, 0)
-  const sent = jobs.reduce((sum, job) => sum + (job.status === 'failed' ? job.file.size : job.sent), 0)
+  const sent = jobs.reduce(
+    (sum, job) => sum + (job.status === 'failed' ? job.file.size : job.sent),
+    0,
+  )
   const percent = total === 0 ? 100 : Math.min(100, Math.round((sent / total) * 100))
   // Failures first, then what is moving, then the rest; long queues show only the top.
-  const shown = [...jobs]
-    .sort((a, b) => rank(a) - rank(b))
-    .slice(0, 50)
+  const shown = [...jobs].sort((a, b) => rank(a) - rank(b)).slice(0, 50)
 
   return (
     <section
@@ -188,7 +201,10 @@ export function UploadPanel({
       <Progress value={percent} aria-label="Upload progress" />
       <ul className="-mx-1 grid gap-1 overflow-y-auto px-1">
         {shown.map((job) => (
-          <li key={job.id} className="flex min-w-0 items-center gap-2 rounded-[10px] bg-card/70 px-3 py-2">
+          <li
+            key={job.id}
+            className="flex min-w-0 items-center gap-2 rounded-[10px] bg-card/70 px-3 py-2"
+          >
             <span className="shrink-0" aria-hidden="true">
               {job.status === 'done' ? (
                 <CircleCheckIcon className="size-4 text-primary" />
