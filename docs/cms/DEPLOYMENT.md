@@ -4,10 +4,10 @@
 Internet ──HTTPS──▶ Cloudflare (DNS, TLS, Zero Trust)
                        │  existing cloudflared tunnel (systemd, token-managed)
                        ▼
-                 Caddy on rn  (http://cms.yuki.in.th, bound to 127.0.0.1:80)
-                       │  reverse_proxy 127.0.0.1:9567
+                 Caddy on rn  (http://system.example.com, bound to 127.0.0.1:80)
+                       │  reverse_proxy 127.0.0.1:9568
                        ▼
-          personal-cms container  (published on 127.0.0.1:9567 only)
+          system-app container    (published on 127.0.0.1:9568 only)
                        │  internal Docker network "backend" (no internet route)
                        ▼
                PostgreSQL 18 container (no published port)
@@ -24,7 +24,7 @@ Existing setup on `rn`, as inspected:
 - **cloudflared** runs as a systemd service using a **token** (`/etc/cloudflared/token`),
   so the tunnel's ingress rules are managed in the Cloudflare Zero Trust dashboard, not in a
   local `config.yml`.
-- Apps publish ports on `127.0.0.1:<port>`. Port **9567** is free and used here.
+- Apps publish ports on `127.0.0.1:<port>`. Port **9568** is free and used here.
 
 Nothing below replaces existing configuration. Caddy gets one appended site block, and the
 existing tunnel gets one additional public hostname.
@@ -34,12 +34,12 @@ existing tunnel gets one additional public hostname.
 ## 1. One-time: Clerk
 
 See the README section [Clerk configuration](../README.md#5-clerk-configuration). You need a
-**production** Clerk instance for `cms.yuki.in.th` (keys `pk_live_…`/`sk_live_…`), sign-ups
+**production** Clerk instance for `system.example.com` (keys `pk_live_…`/`sk_live_…`), sign-ups
 restricted, and your Clerk user ID for `CLERK_ALLOWED_USER_IDS`.
 
 ## 2. One-time: GHCR access
 
-If the package `ghcr.io/tsundereyuki/cms` is **public**, skip this step.
+If the package `ghcr.io/tsundereyuki/system` is **public**, skip this step.
 
 If it is **private**, create a classic Personal Access Token with only the `read:packages`
 scope (GitHub → Settings → Developer settings → Personal access tokens), then on `rn`:
@@ -86,12 +86,12 @@ chmod 600 .env
 gen() { openssl rand -base64 48 | tr -d '\n/+=' | cut -c1-48; }
 sed -i "s|^PAYLOAD_SECRET=.*|PAYLOAD_SECRET=$(gen)|" .env
 sed -i "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 24)|" .env
-sed -i "s|^CMS_API_SECRETS=.*|CMS_API_SECRETS=$(gen)|" .env
-sed -i "s|^CMS_UID=.*|CMS_UID=$(id -u)|; s|^CMS_GID=.*|CMS_GID=$(id -g)|" .env
+sed -i "s|^SYSTEM_API_KEYS=.*|SYSTEM_API_KEYS=$(gen)|" .env
+sed -i "s|^SYSTEM_UID=.*|SYSTEM_UID=$(id -u)|; s|^SYSTEM_GID=.*|SYSTEM_GID=$(id -g)|" .env
 nano .env   # fill CLERK_PUBLISHABLE_KEY, CLERK_SECRET_KEY, CLERK_ALLOWED_USER_IDS (and CLERK_JWT_KEY)
 ```
 
-Copy the generated `CMS_API_SECRETS` value into your website's server-side environment.
+Copy the generated `SYSTEM_API_KEYS` value into your website's server-side environment.
 
 The container refuses to start if anything required is missing or malformed. The startup log
 names the offending variable but never prints its value.
@@ -104,7 +104,7 @@ docker compose pull
 docker compose up -d
 docker compose ps            # both services should become "healthy"
 docker compose logs -f cms   # look for "Payload initialized; migrations applied"
-curl -s http://127.0.0.1:9567/api/health   # {"status":"ok","checks":{"database":"ok"},...}
+curl -s http://127.0.0.1:9568/api/health   # {"status":"ok","checks":{"database":"ok"},...}
 ```
 
 On first start the CMS applies all database migrations automatically. On later starts only
@@ -112,7 +112,7 @@ new migrations run. Migrations never drop or recreate the database.
 
 ## 6. Caddy: add the site block
 
-Append the block from [`deploy/Caddyfile.cms`](../deploy/Caddyfile.cms) to the existing file.
+Append the block from [`deploy/Caddyfile.system`](../deploy/Caddyfile.system) to the existing file.
 Don't replace the file.
 
 ```bash
@@ -120,7 +120,7 @@ sudo cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.bak.$(date +%F)
 sudo tee -a /etc/caddy/Caddyfile >/dev/null <<'EOF'
 
 # Personal CMS
-http://cms.yuki.in.th {
+http://system.example.com {
 	bind 127.0.0.1
 
 	# Media uploads: matches MEDIA_MAX_FILE_SIZE_MB plus multipart overhead.
@@ -128,7 +128,7 @@ http://cms.yuki.in.th {
 		max_size 25MB
 	}
 
-	reverse_proxy 127.0.0.1:9567 {
+	reverse_proxy 127.0.0.1:9568 {
 		# Traffic only ever arrives through Cloudflare over HTTPS.
 		header_up X-Forwarded-Proto https
 		# Real client IP for the Content API rate limiter.
@@ -145,7 +145,7 @@ http://cms.yuki.in.th {
 EOF
 sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 sudo systemctl reload caddy
-curl -s -H 'Host: cms.yuki.in.th' http://127.0.0.1/api/health
+curl -s -H 'Host: system.example.com' http://127.0.0.1/api/health
 ```
 
 Notes:
@@ -169,7 +169,7 @@ create a second cloudflared instance and don't add a local `config.yml`.
    - **Subdomain:** `cms` · **Domain:** `yuki.in.th`
    - **Service:** `HTTP` · **URL:** `localhost:80`, the same Caddy endpoint your other hostnames use
    - **Additional application settings → HTTP Settings → HTTP Host Header:** leave empty.
-     The original `Host: cms.yuki.in.th` is forwarded, which is what Caddy matches on.
+     The original `Host: system.example.com` is forwarded, which is what Caddy matches on.
 3. Save. Cloudflare creates the proxied `CNAME cms → <tunnel-id>.cfargotunnel.com` DNS record
    automatically.
 
@@ -177,7 +177,7 @@ For reference, the equivalent locally managed ingress rule would be:
 
 ```yaml
 ingress:
-  - hostname: cms.yuki.in.th
+  - hostname: system.example.com
     service: http://localhost:80
   # ... existing rules ...
   - service: http_status:404
@@ -188,25 +188,25 @@ Recommended Cloudflare settings for this hostname:
 - **SSL/TLS** mode "Full" isn't required, since the tunnel is already encrypted end to end;
   keep **Always Use HTTPS** on.
 - **Caching:** the defaults are fine. API responses are `private`, admin pages are dynamic,
-  and `/api/media/file/*` images may be cached by Cloudflare.
-- **Optional extra layer:** a Cloudflare Access application on `cms.yuki.in.th/admin*` only.
-  Never put it on `/api/v1/*`, which your website calls with its API key.
+  and `/cms/api/media/file/*` images may be cached by Cloudflare.
+- **Optional extra layer:** a Cloudflare Access application on `system.example.com/cms*` only.
+  Never put it on `/cms/api/v1/*`, which your website calls with its API key.
 
 ## 8. Verify end to end
 
 ```bash
-curl -s https://cms.yuki.in.th/api/health
-curl -s -o /dev/null -w '%{http_code}\n' https://cms.yuki.in.th/api/v1/posts          # 401
-curl -s -H "Authorization: Bearer $KEY" https://cms.yuki.in.th/api/v1/posts | jq .success   # true
-curl -s -o /dev/null -w '%{http_code}\n' https://cms.yuki.in.th/api/posts             # 403
-curl -sI https://cms.yuki.in.th/admin | grep -i location                                # → /sign-in
+curl -s https://system.example.com/api/health
+curl -s -o /dev/null -w '%{http_code}\n' https://system.example.com/cms/api/v1/posts          # 401
+curl -s -H "Authorization: Bearer $KEY" https://system.example.com/cms/api/v1/posts | jq .success   # true
+curl -s -o /dev/null -w '%{http_code}\n' https://system.example.com/cms/api/posts             # 403
+curl -sI https://system.example.com/cms | grep -i location                                # → /sign-in
 ```
 
-Then open `https://cms.yuki.in.th/admin` in a browser, sign in with your Clerk account, and
+Then open `https://system.example.com/cms` in a browser, sign in with your Clerk account, and
 confirm the dashboard loads. Signing in with any other Clerk account must land on
 "Access denied".
 
-From another machine on your LAN, `curl http://rn:9567` must fail, because the port is loopback-only.
+From another machine on your LAN, `curl http://rn:9568` must fail, because the port is loopback-only.
 
 ---
 
@@ -215,31 +215,31 @@ From another machine on your LAN, `curl http://rn:9567` must fail, because the p
 ```bash
 cd ~/containers/_own/cms
 ./backup.sh                        # always back up before upgrading
-docker compose pull cms
-docker compose up -d cms           # migrations run automatically on start
+docker compose pull app
+docker compose up -d app           # migrations run automatically on start
 docker compose logs -f cms
 docker image prune -f
 ```
 
-To pin versions, set `CMS_IMAGE=ghcr.io/tsundereyuki/cms:v1.2.0` in `.env`
+To pin versions, set `SYSTEM_IMAGE=ghcr.io/tsundereyuki/system:v1.2.0` in `.env`
 (recommended) and change it deliberately for each upgrade.
 
 ## Rolling back
 
 1. Find the previous tag (`v1.1.0` or `sha-abc1234`) in GHCR or in the GitHub Actions run summary.
-2. If the newer version **did not** add migrations, set `CMS_IMAGE` to the old tag and run
-   `docker compose up -d cms`.
+2. If the newer version **did not** add migrations, set `SYSTEM_IMAGE` to the old tag and run
+   `docker compose up -d app`.
 3. If it **did** add migrations, the old code may not understand the new schema. Restore the
    pre-upgrade backup, then start the old image:
 
 ```bash
 docker compose stop cms
 # restore database (see "Restore" below), then:
-sed -i 's|^CMS_IMAGE=.*|CMS_IMAGE=ghcr.io/tsundereyuki/cms:v1.1.0|' .env
-docker compose up -d cms
+sed -i 's|^SYSTEM_IMAGE=.*|SYSTEM_IMAGE=ghcr.io/tsundereyuki/system:v1.1.0|' .env
+docker compose up -d app
 ```
 
-The release notes / commit history show whether a release contains a new file in `src/migrations/`.
+The release notes / commit history show whether a release contains a new file in `src/apps/cms/migrations/`.
 
 ---
 
@@ -281,7 +281,7 @@ mv data/media "data/media.before-restore.$(date +%s)"
 mkdir -p data/media && tar -C data -xzf "$B/media.tar.gz"
 
 docker compose start cms
-curl -s http://127.0.0.1:9567/api/health
+curl -s http://127.0.0.1:9568/api/health
 ```
 
 Restoring onto a fresh machine follows the same steps after section 5 (`docker compose up -d db`
@@ -301,21 +301,21 @@ restore with the `pg_restore` command above, and start `cms`.
 docker compose ps                         # status + health
 docker compose logs -f --since 10m cms    # JSON logs (pino); pipe through `jq` if you like
 docker compose exec db psql -U cms cms    # SQL shell (local only)
-docker compose restart cms                # after editing .env
-docker stats personal-cms-cms-1 personal-cms-db-1
+docker compose restart app                # after editing .env
+docker stats system-app-1 system-db-1
 ```
 
 ### Rotating secrets
 
 | Secret | How |
 | --- | --- |
-| `CMS_API_SECRETS` | Append new key → restart CMS → update website → remove old key → restart. See [API.md](API.md#rotating-a-key-zero-downtime). |
-| `CLERK_SECRET_KEY` | Create a new key in Clerk → update `.env` → `docker compose up -d cms` → revoke the old key in Clerk. |
+| `SYSTEM_API_KEYS` | Append new key → restart CMS → update website → remove old key → restart. See [API.md](API.md#rotating-a-key-zero-downtime). |
+| `CLERK_SECRET_KEY` | Create a new key in Clerk → update `.env` → `docker compose up -d app` → revoke the old key in Clerk. |
 | `PAYLOAD_SECRET` | Change and restart. This only invalidates Payload-internal tokens; admin sign-in is unaffected. |
 | `POSTGRES_PASSWORD` | `docker compose exec db psql -U cms -c "ALTER USER cms PASSWORD '<new>'"`, update `.env`, then `docker compose up -d`. |
 
 ### Adding or removing an admin
 
-Edit `CLERK_ALLOWED_USER_IDS` and run `docker compose up -d cms`. Removal takes effect on the
+Edit `CLERK_ALLOWED_USER_IDS` and run `docker compose up -d app`. Removal takes effect on the
 very next request. The user's Payload record stays, so you can delete it from **Settings → Admins**
 if you wish.

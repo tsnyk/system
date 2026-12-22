@@ -2,12 +2,12 @@
 
 Read-only HTTP API that your website uses to fetch published content.
 
-- **Base URL:** `https://cms.yuki.in.th/api/v1`
+- **Base URL:** `https://system.example.com/cms/api/v1`
 - **Format:** JSON (`application/json; charset=utf-8`)
 - **Methods:** `GET` and `HEAD` only. Every other method returns `405`.
-- **Versioning:** breaking changes will ship under a new prefix (`/api/v2`); `/api/v1` stays stable.
+- **Versioning:** breaking changes will ship under a new prefix (`/cms/api/v2`); `/cms/api/v1` stays stable.
 
-> Payload's REST API under `/api/<collection>` is also mounted (the admin UI itself uses
+> Payload's REST API under `/cms/api/<collection>` is also mounted (the admin UI itself uses
 > server actions). That API is **not** for your website: it requires an admin Clerk session and
 > rejects API keys.
 
@@ -18,19 +18,19 @@ Read-only HTTP API that your website uses to fetch published content.
 Every endpoint requires a bearer secret:
 
 ```
-Authorization: Bearer <CMS_API_SECRET>
+Authorization: Bearer <SYSTEM_API_KEY>
 ```
 
 | Key type | Env var | Grants |
 | --- | --- | --- |
-| Read key | `CMS_API_SECRETS` | Published content only |
-| Preview key (optional) | `CMS_API_PREVIEW_SECRETS` | Everything a read key can do, plus `?preview=true` on single-item endpoints to see drafts |
+| Read key | `SYSTEM_API_KEYS` | Published content only |
+| Preview key (optional) | `SYSTEM_API_PREVIEW_KEYS` | Everything a read key can do, plus `?preview=true` on single-item endpoints to see drafts |
 
 - Secrets are compared in constant time; several may be active at once (comma-separated) for rotation.
 - The key is accepted **only** in the `Authorization` header (never in the query string).
 - Keep keys server-side. Never ship them to browsers: call the API from your website's server, build step or edge function.
 - No key, a malformed header or an unknown key returns `401` with `WWW-Authenticate: Bearer`.
-- After `CMS_API_AUTH_FAILURES_PER_MINUTE` failures (default 20) from one client IP, that IP receives `429` for the rest of the minute, even with a valid key.
+- After `SYSTEM_API_AUTH_FAILURES_PER_MINUTE` failures (default 20) from one client IP, that IP receives `429` for the rest of the minute, even with a valid key.
 
 ### Generating a key
 
@@ -42,9 +42,9 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 
 ### Rotating a key (zero downtime)
 
-1. Generate a new key and **append** it: `CMS_API_SECRETS=<old>,<new>`; restart the CMS (`docker compose up -d`).
+1. Generate a new key and **append** it: `SYSTEM_API_KEYS=<old>,<new>`; restart the CMS (`docker compose up -d`).
 2. Deploy your website with the new key.
-3. Remove the old key: `CMS_API_SECRETS=<new>`; restart the CMS.
+3. Remove the old key: `SYSTEM_API_KEYS=<new>`; restart the CMS.
 
 ---
 
@@ -123,7 +123,7 @@ edits, the API keeps serving the **published** version.
 
 ## Rate limiting
 
-`CMS_API_RATE_LIMIT_PER_MINUTE` requests per client IP per minute (default 600).
+`SYSTEM_API_RATE_LIMIT_PER_MINUTE` requests per client IP per minute (default 600).
 Successful responses include `X-RateLimit-Limit` and `X-RateLimit-Remaining`.
 
 ---
@@ -236,7 +236,7 @@ Fallbacks are the consumer's choice: e.g. use `seo.title ?? title`, `seo.descrip
 ```jsonc
 {
   "id": 7,
-  "url": "https://cms.yuki.in.th/api/media/file/cover-3f9c1a2b4d5e.jpg",
+  "url": "https://system.example.com/cms/api/media/file/cover-3f9c1a2b4d5e.jpg",
   "alt": "Description for screen readers",
   "caption": null, "credit": null,
   "filename": "cover-3f9c1a2b4d5e.jpg",
@@ -296,48 +296,48 @@ for posts and `/<slug>` for pages.
 ## Examples
 
 ```bash
-export CMS=https://cms.yuki.in.th
-export KEY=...   # CMS_API_SECRETS value
+export CMS=https://system.example.com
+export KEY=...   # SYSTEM_API_KEYS value
 
 # Latest 10 posts
-curl -s -H "Authorization: Bearer $KEY" "$CMS/api/v1/posts" | jq
+curl -s -H "Authorization: Bearer $KEY" "$CMS/cms/api/v1/posts" | jq
 
 # Page 2, 5 per page, oldest first
-curl -s -H "Authorization: Bearer $KEY" "$CMS/api/v1/posts?page=2&limit=5&sort=publishedAt"
+curl -s -H "Authorization: Bearer $KEY" "$CMS/cms/api/v1/posts?page=2&limit=5&sort=publishedAt"
 
 # Search + filter
-curl -s -H "Authorization: Bearer $KEY" "$CMS/api/v1/posts?q=docker&category=technology&tag=homelab"
+curl -s -H "Authorization: Bearer $KEY" "$CMS/cms/api/v1/posts?q=docker&category=technology&tag=homelab"
 
 # Titles and slugs only (e.g. for a sitemap)
-curl -s -H "Authorization: Bearer $KEY" "$CMS/api/v1/posts?limit=100&fields=title,updatedAt"
+curl -s -H "Authorization: Bearer $KEY" "$CMS/cms/api/v1/posts?limit=100&fields=title,updatedAt"
 
 # One post with rendered HTML
-curl -s -H "Authorization: Bearer $KEY" "$CMS/api/v1/posts/hello-world?format=html"
+curl -s -H "Authorization: Bearer $KEY" "$CMS/cms/api/v1/posts/hello-world?format=html"
 
 # Draft preview (preview key)
-curl -s -H "Authorization: Bearer $PREVIEW_KEY" "$CMS/api/v1/posts/my-draft?preview=true"
+curl -s -H "Authorization: Bearer $PREVIEW_KEY" "$CMS/cms/api/v1/posts/my-draft?preview=true"
 
 # Conditional request
-ETAG=$(curl -sI -H "Authorization: Bearer $KEY" "$CMS/api/v1/posts" | awk -F': ' 'tolower($1)=="etag"{print $2}' | tr -d '\r')
-curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $KEY" -H "If-None-Match: $ETAG" "$CMS/api/v1/posts"   # 304
+ETAG=$(curl -sI -H "Authorization: Bearer $KEY" "$CMS/cms/api/v1/posts" | awk -F': ' 'tolower($1)=="etag"{print $2}' | tr -d '\r')
+curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $KEY" -H "If-None-Match: $ETAG" "$CMS/cms/api/v1/posts"   # 304
 
 # Pages, categories, tags, media
-curl -s -H "Authorization: Bearer $KEY" "$CMS/api/v1/pages/about"
-curl -s -H "Authorization: Bearer $KEY" "$CMS/api/v1/categories"
-curl -s -H "Authorization: Bearer $KEY" "$CMS/api/v1/tags/typescript"
-curl -s -H "Authorization: Bearer $KEY" "$CMS/api/v1/media/7"
+curl -s -H "Authorization: Bearer $KEY" "$CMS/cms/api/v1/pages/about"
+curl -s -H "Authorization: Bearer $KEY" "$CMS/cms/api/v1/categories"
+curl -s -H "Authorization: Bearer $KEY" "$CMS/cms/api/v1/tags/typescript"
+curl -s -H "Authorization: Bearer $KEY" "$CMS/cms/api/v1/media/7"
 ```
 
 ### TypeScript client sketch (server-side only)
 
 ```ts
-const CMS_URL = process.env.CMS_URL!            // https://cms.yuki.in.th
-const CMS_API_SECRET = process.env.CMS_API_SECRET! // never NEXT_PUBLIC_*
+const CMS_URL = process.env.CMS_URL!            // https://system.example.com
+const SYSTEM_API_KEY = process.env.SYSTEM_API_KEY! // never NEXT_PUBLIC_*
 
 export async function cms<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${CMS_URL}/api/v1/${path}`, {
+  const res = await fetch(`${CMS_URL}/cms/api/v1/${path}`, {
     ...init,
-    headers: { Authorization: `Bearer ${CMS_API_SECRET}`, ...init?.headers },
+    headers: { Authorization: `Bearer ${SYSTEM_API_KEY}`, ...init?.headers },
   })
   const body = await res.json()
   if (!res.ok || !body.success) throw new Error(`${res.status} ${body.error?.code}: ${body.error?.message}`)
