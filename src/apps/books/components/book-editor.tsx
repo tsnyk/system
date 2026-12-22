@@ -43,7 +43,7 @@ import type { Book, ProviderInfo } from '../types'
 
 import { BookCover } from './book-cover'
 import { BookLookup } from './book-lookup'
-import { SmoothDetails } from './smooth-details'
+import { SmoothDetails } from '@/components/smooth-details'
 
 /** `at` tells apart two errors with the same message, so that each one shakes. */
 type SaveError = { at: number; message: string; existing?: { id: number; title: string } }

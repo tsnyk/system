@@ -9,7 +9,7 @@ import { EDITION_LABEL, MATCH } from '../labels'
 import type { AggregatedMetadata, Candidate } from '../types'
 
 import { BookCover } from './book-cover'
-import { SmoothDetails } from './smooth-details'
+import { SmoothDetails } from '@/components/smooth-details'
 
 const label = (field: string) => FIELD_LABEL[field] ?? field
 
