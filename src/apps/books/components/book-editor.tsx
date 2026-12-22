@@ -81,6 +81,7 @@ export function BookEditor({
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const savingRef = useRef(false)
+  const details = useRef<HTMLFormElement>(null)
   const [highlighted, setHighlighted] = useState<FieldKey[]>([])
 
   useEffect(() => {
@@ -98,7 +99,8 @@ export function BookEditor({
     if (!isbn.trim() && next.isbn13) setIsbn(next.isbn13)
     toast.success('Details filled in. Check them, then save.')
   }
-  const requestApply = (next: MetadataOffer) => {
+  const requestApply = (next: MetadataOffer, { show = false } = {}) => {
+    if (show) details.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     const conflicts = overwriteConflicts(form, next)
     if (conflicts.length > 0) setPending({ offer: next, conflicts })
     else apply(next)
@@ -198,7 +200,7 @@ export function BookEditor({
         bookId={book?.id}
       />
 
-      <form onSubmit={save} noValidate>
+      <form ref={details} onSubmit={save} noValidate className="scroll-mt-20">
         <Card>
           <CardHeader>
             <CardTitle>Details</CardTitle>

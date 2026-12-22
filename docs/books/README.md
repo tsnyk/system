@@ -17,6 +17,9 @@ groups the books of a series. The library can be searched, sorted and filtered b
   needs HTTPS (or localhost) and is off as soon as a code is found, the dialog closes or the page is
   hidden. Only ISBNs (978/979) are accepted, after two equal readings.
 - An invalid ISBN is refused before any source is contacted, and never "corrected".
+- "Auto-use" on Add book (on by default, remembered per browser) fills in the form with the best exact
+  match. It never saves by itself, asks before replacing typed values, and leaves approximate matches
+  and books already in the library to the user.
 - SE-ED is asked first, Naiin only if SE-ED does not have the book, then the international sources.
 - If nothing matches, or Naiin refuses the search, the user can paste the link of the book's page on
   Naiin or SE-ED instead.

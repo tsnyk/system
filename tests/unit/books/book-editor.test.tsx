@@ -5,6 +5,7 @@ import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createBookAction } from '@/apps/books/actions'
+import { setAutoUse } from '@/apps/books/auto-use'
 import { BookEditor } from '@/apps/books/components/book-editor'
 import type { BookOptions } from '@/apps/books/form'
 import { scanCamera } from '@/apps/books/scan'
@@ -83,6 +84,7 @@ const found = (over?: Partial<MetadataSearchResponse>, existing: unknown = null)
   json({ result: response(over), existing })
 
 beforeEach(() => {
+  setAutoUse(false)
   calls = []
   answer = async () => found()
   vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
@@ -261,6 +263,90 @@ describe('scanning with the camera', () => {
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(screen.queryByRole('alert')).toBeNull()
     expect(scanCamera).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('auto-use', () => {
+  const OTHER = '9780306406157'
+  const search = async (over?: Partial<MetadataSearchResponse>, existing?: unknown) => {
+    answer = async () => found(over, existing)
+    const view = setup(true)
+    await view.user.type(view.isbn, VALID)
+    await view.user.click(view.button())
+    await screen.findByRole('button', { name: 'Search again' })
+    await settle()
+    return { ...view, title: () => view.field(/^Title\*/).value }
+  }
+
+  it('is on until it is switched off, and remembers that', async () => {
+    localStorage.clear()
+    act(() => setAutoUse(true))
+    localStorage.clear()
+    const { user } = setup()
+    const toggle = screen.getByRole('switch', { name: 'Auto-use' })
+    expect(toggle.getAttribute('aria-checked')).toBe('true')
+    await user.click(toggle)
+    expect(toggle.getAttribute('aria-checked')).toBe('false')
+    expect(localStorage.getItem('books-auto-use')).toBe('false')
+  })
+
+  it('fills in an exact match without a click', async () => {
+    setAutoUse(true)
+    const { title } = await search()
+    expect(title()).toBe('Provider Title')
+    expect(createBookAction).not.toHaveBeenCalled()
+  })
+
+  it('shows the filled in form after a scan', async () => {
+    setAutoUse(true)
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView')
+    const { user, field, container } = setup()
+    await user.click(screen.getByRole('button', { name: 'Scan' }))
+    await screen.findByRole('dialog', { name: 'Scan the barcode' })
+    act(() => vi.mocked(scanCamera).mock.lastCall![1].onFound(VALID))
+    await waitFor(() => expect(field(/^Title\*/).value).toBe('Provider Title'))
+    expect(scrolled.mock.contexts).toEqual([container.querySelector('form')])
+  })
+
+  it('does nothing when switched off', async () => {
+    expect((await search()).title()).toBe('')
+  })
+
+  it('leaves approximate matches to the user', async () => {
+    setAutoUse(true)
+    const { title } = await search({ candidates: [{ ...candidate, matchType: 'title_only' }] })
+    expect(title()).toBe('')
+  })
+
+  it('does not fill in a book that is already in the library', async () => {
+    setAutoUse(true)
+    expect((await search({}, { id: 3, title: 'My copy' })).title()).toBe('')
+  })
+
+  it('still asks before replacing typed values', async () => {
+    setAutoUse(true)
+    const { user, isbn, button, field } = setup()
+    await user.type(field(/^Title/), 'My Title')
+    await user.type(isbn, VALID)
+    await user.click(button())
+    expect(await screen.findByRole('alertdialog')).toBeTruthy()
+  })
+
+  it.each([
+    ['the same book', VALID, 'Provider Title'],
+    ['another book', OTHER, ''],
+  ])('with a pasted link to %s', async (_, isbn13, expected) => {
+    setAutoUse(true)
+    const { user, title } = await search({ candidates: [] })
+    const link = screen.getByRole('region', { name: 'Use a link' })
+    await user.type(within(link).getByLabelText('Link to the book'), 'https://www.naiin.com/1')
+    const matchType = isbn13 === VALID ? 'exact_isbn' : 'different_edition'
+    const record = { ...candidate.record, isbn13, isbns: [isbn13] }
+    answer = async () => json(response({ candidates: [{ ...candidate, matchType, record }] }))
+    await user.click(within(link).getByRole('button', { name: 'Get details' }))
+    await within(link).findByRole('button', { name: 'Use' })
+    await settle()
+    expect(title()).toBe(expected)
   })
 })
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useSyncExternalStore } from 'react'
+import { createStoredChoice } from '@/lib/stored-choice'
 
 /** How often the live pages ask, chosen next to "Refresh" and remembered in this browser. */
 export const INTERVAL_CHOICES = [
@@ -10,38 +10,10 @@ export const INTERVAL_CHOICES = [
   { value: 60_000, label: '1 min' },
   { value: 300_000, label: '5 min' },
 ]
-export const DEFAULT_INTERVAL = 1_000
+export const DEFAULT_INTERVAL: number = 1_000
 
-const KEY = 'infrastructure-interval'
-const listeners = new Set<() => void>()
-let fallback = DEFAULT_INTERVAL // when the browser refuses storage
-
-function read(): number {
-  try {
-    const stored = Number(localStorage.getItem(KEY))
-    return INTERVAL_CHOICES.some(({ value }) => value === stored) ? stored : fallback
-  } catch {
-    return fallback
-  }
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener)
-  window.addEventListener('storage', listener)
-  return () => {
-    listeners.delete(listener)
-    window.removeEventListener('storage', listener)
-  }
-}
-
-export const useChosenInterval = () => useSyncExternalStore(subscribe, read, () => DEFAULT_INTERVAL)
-
-export function chooseInterval(value: number) {
-  fallback = value
-  try {
-    localStorage.setItem(KEY, String(value))
-  } catch {
-    // Kept for this page only.
-  }
-  for (const listener of listeners) listener()
-}
+export const { useChoice: useChosenInterval, choose: chooseInterval } = createStoredChoice(
+  'infrastructure-interval',
+  INTERVAL_CHOICES.map(({ value }) => value),
+  DEFAULT_INTERVAL,
+)

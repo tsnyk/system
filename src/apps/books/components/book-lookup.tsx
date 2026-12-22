@@ -1,16 +1,26 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import { ScanBarcodeIcon, SearchIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
+import { Label } from '@/components/ui/label'
 import { Spinner } from '@/components/ui/spinner'
+import { Switch } from '@/components/ui/switch'
 
+import { setAutoUse, useAutoUse } from '../auto-use'
 import { isExact, offerFromAggregated, offerFromCandidate, type MetadataOffer } from '../form'
 import { validateIsbn } from '../isbn'
 import { statusText } from '../labels'
@@ -30,6 +40,18 @@ import { SourceStatus } from './source-status'
 
 type IsbnLookup = { result: MetadataSearchResponse; existing: { id: number; title: string } | null }
 
+/** `show`: bring the filled in form into view. */
+type Apply = (offer: MetadataOffer, options?: { show?: boolean }) => void
+
+/** The best result that is certainly this book, or null: approximate ones are for the user to pick. */
+function bestOffer({ candidates, aggregated, normalizedIsbn }: MetadataSearchResponse) {
+  const exact = candidates.filter((candidate) => isExact(candidate.matchType))
+  if (exact.length === 0) return null
+  return aggregated && aggregated.sourceProviders.length > 1
+    ? offerFromAggregated(aggregated, exact, normalizedIsbn)
+    : offerFromCandidate(exact[0], normalizedIsbn)
+}
+
 export function BookLookup({
   isbn,
   onIsbnChange,
@@ -39,12 +61,14 @@ export function BookLookup({
 }: {
   isbn: string
   onIsbnChange: (isbn: string) => void
-  onApply: (offer: MetadataOffer) => void
+  onApply: Apply
   providers: ProviderInfo[]
   /** the book being edited: finding it in the library is no surprise */
   bookId?: number
 }) {
   const validation = validateIsbn(isbn)
+  // Editing a book: what is saved is only replaced on request.
+  const autoUse = useAutoUse() && !bookId
   const searchButton = useRef<HTMLButtonElement>(null)
   const lookup = useLookup<Omit<MetadataSearchRequest, 'requestId'>, IsbnLookup>(
     '/books/metadata/isbn',
@@ -85,14 +109,21 @@ export function BookLookup({
     search(isbn13, { replace: true })
   }
 
-  // On a phone the results are below the screen: after a scan, bring the one to use into view.
-  useEffect(() => {
-    if (lookup.running || !scanned.current) return
+  const onSettled = useEffectEvent(() => {
+    const show = scanned.current
     scanned.current = false
+    // A book that is already in the library is probably not going to be added again.
+    const offer = autoUse && found && !existing ? bestOffer(found.result) : null
+    if (offer) return onApply(offer, { show })
+    // On a phone the results are below the screen: after a scan, bring the one to use into view.
+    if (!show) return
     if (existing) notice.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     else if (exact.length === 1)
       results.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }, [lookup.running, existing, exact.length])
+  })
+  useEffect(() => {
+    if (lookup.state.phase === 'done' || lookup.state.phase === 'error') onSettled()
+  }, [lookup.state])
 
   return (
     <Card>
@@ -102,6 +133,14 @@ export function BookLookup({
           Scan the barcode on the back of the book, or type the ISBN and press Search. Or skip this
           and fill in the details yourself.
         </CardDescription>
+        {!bookId && (
+          <CardAction>
+            <Label title="Fill in the details as soon as the book is found">
+              Auto-use
+              <Switch checked={autoUse} onCheckedChange={setAutoUse} />
+            </Label>
+          </CardAction>
+        )}
       </CardHeader>
       <CardContent className="grid gap-5">
         <Field data-invalid={isbn.trim() !== '' && !validation.valid}>
@@ -218,6 +257,7 @@ export function BookLookup({
             key={found.result.normalizedIsbn}
             isbn={found.result.normalizedIsbn}
             blocked={naiin?.errorCategory !== undefined}
+            autoUse={autoUse}
             onApply={onApply}
           />
         )}
@@ -242,11 +282,13 @@ export function BookLookup({
 function LinkSearch({
   isbn,
   blocked,
+  autoUse,
   onApply,
 }: {
   isbn: string
   blocked: boolean
-  onApply: (offer: MetadataOffer) => void
+  autoUse: boolean
+  onApply: Apply
 }) {
   const lookup = useLookup<Omit<LinkSearchRequest, 'requestId'>, TitleSearchResponse>(
     '/books/metadata/link',
@@ -254,6 +296,16 @@ function LinkSearch({
   const [url, setUrl] = useState('')
   const found = lookup.state.phase === 'done' ? lookup.state.data : null
   const failure = found?.providers.find((provider) => provider.errorCategory)
+
+  const onFound = useEffectEvent(({ candidates }: TitleSearchResponse) => {
+    if (!autoUse || candidates.length !== 1) return
+    const offer = offerFromCandidate(candidates[0], isbn)
+    // The page of another book was pasted: show it, but leave the choice to the user.
+    if (offer.isbn13 === null || offer.isbn13 === isbn) onApply(offer)
+  })
+  useEffect(() => {
+    if (lookup.state.phase === 'done') onFound(lookup.state.data)
+  }, [lookup.state])
 
   return (
     <section aria-label="Use a link" className="grid animate-item gap-3 border-t pt-5">
@@ -324,13 +376,7 @@ const TITLE_FIELDS = [
   { key: 'publisher', label: 'Publisher' },
 ] as const
 
-function TitleSearch({
-  isbn,
-  onApply,
-}: {
-  isbn: string | null
-  onApply: (offer: MetadataOffer) => void
-}) {
+function TitleSearch({ isbn, onApply }: { isbn: string | null; onApply: Apply }) {
   const lookup = useLookup<Omit<TitleSearchRequest, 'requestId'>, TitleSearchResponse>(
     '/books/metadata/title',
   )
