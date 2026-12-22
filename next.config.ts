@@ -32,6 +32,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
+  // Never copy local data or secrets into the build output.
+  outputFileTracingExcludes: { '/**': ['./data/**', './.env*', './.git/**'] },
   reactStrictMode: true,
   experimental: {
     serverActions: {

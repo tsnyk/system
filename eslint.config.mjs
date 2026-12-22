@@ -22,6 +22,7 @@ const eslintConfig = [
     ignores: [
       '.next/',
       'node_modules/',
+      'data/',
       'src/apps/cms/payload-types.ts',
       'src/apps/cms/migrations/*.ts',
       'next-env.d.ts',
