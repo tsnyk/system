@@ -1,5 +1,5 @@
-import { adminAction } from '@/admin/result'
-import { uploadFromFormData } from '@/admin/upload'
+import { adminAction } from '@/apps/cms/admin/result'
+import { uploadFromFormData } from '@/apps/cms/admin/upload'
 
 /**
  * Media upload endpoint for the admin UI. Same logic as `uploadMediaAction`, but as a

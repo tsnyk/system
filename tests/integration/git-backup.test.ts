@@ -1,10 +1,10 @@
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { runAutoBackups } from '@/admin/services/git/auto'
-import { backupToRemote, testGitRemote } from '@/admin/services/git/backup'
-import { listBackupCommits, restoreFromRemote } from '@/admin/services/git/restore'
-import { MAX_GIT_REMOTES } from '@/collections/GitRemotes'
+import { runAutoBackups } from '@/apps/cms/admin/services/git/auto'
+import { backupToRemote, testGitRemote } from '@/apps/cms/admin/services/git/backup'
+import { listBackupCommits, restoreFromRemote } from '@/apps/cms/admin/services/git/restore'
+import { MAX_GIT_REMOTES } from '@/apps/cms/collections/GitRemotes'
 import { encryptSecret } from '@/lib/secret-box'
 
 import { startGitServer } from '../helpers/git-server'

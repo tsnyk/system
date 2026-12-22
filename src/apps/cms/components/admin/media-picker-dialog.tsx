@@ -6,8 +6,8 @@ import { toast } from 'sonner'
 
 import { AnimatePresence, motion } from 'motion/react'
 
-import { listMediaAction } from '@/admin/actions/media'
-import type { MediaSummary } from '@/admin/services/media'
+import { listMediaAction } from '@/apps/cms/admin/actions/media'
+import type { MediaSummary } from '@/apps/cms/admin/services/media'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -26,7 +26,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { Progress, ProgressTrack } from '@/components/animate-ui/components/base/progress'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { formatBytes } from '@/lib/format'
-import { uploadMediaWithProgress } from '@/lib/upload-with-progress'
+import { uploadMediaWithProgress } from '@/apps/cms/lib/upload-with-progress'
 import { cn } from '@/lib/utils'
 
 const PAGE_SIZE = 24

@@ -1,7 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
-import { isAdmin } from '@/access'
-import { gitBackupAfterGlobalChange } from '@/lib/git-backup-hooks'
+import { isAdmin } from '@/apps/cms/access'
+import { gitBackupAfterGlobalChange } from '@/apps/cms/lib/git-backup-hooks'
 
 export const BRANDING_DEFAULTS = {
   name: 'Personal CMS',

@@ -4,8 +4,8 @@ import { addHours, startOfHour } from 'date-fns'
 import { useState, useTransition } from 'react'
 import { toast } from 'sonner'
 
-import { scheduleDocumentAction } from '@/admin/actions/documents'
-import type { DocumentCollection } from '@/admin/schemas'
+import { scheduleDocumentAction } from '@/apps/cms/admin/actions/documents'
+import type { DocumentCollection } from '@/apps/cms/admin/schemas'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,

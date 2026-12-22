@@ -19,9 +19,9 @@ let payload: Payload
 let draftId: number
 
 const actions = async () => ({
-  documents: await import('@/admin/actions/documents'),
-  media: await import('@/admin/actions/media'),
-  taxonomies: await import('@/admin/actions/taxonomies'),
+  documents: await import('@/apps/cms/admin/actions/documents'),
+  media: await import('@/apps/cms/admin/actions/media'),
+  taxonomies: await import('@/apps/cms/admin/actions/taxonomies'),
 })
 
 beforeAll(async () => {

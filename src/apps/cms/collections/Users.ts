@@ -1,8 +1,8 @@
 import type { CollectionConfig } from 'payload'
 
-import { isAdmin, isSelf, nobody } from '@/access'
+import { isAdmin, isSelf, nobody } from '@/apps/cms/access'
 import { isAllowedClerkUser } from '@/auth/allowlist'
-import { clerkAuthStrategy } from '@/auth/clerk-strategy'
+import { clerkAuthStrategy } from '@/apps/cms/auth/clerk-strategy'
 
 /**
  * Admin accounts. Authentication is delegated entirely to Clerk:

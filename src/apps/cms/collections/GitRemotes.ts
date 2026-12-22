@@ -1,7 +1,7 @@
 import type { CollectionBeforeOperationHook, CollectionConfig } from 'payload'
 import { APIError } from 'payload'
 
-import { isAdmin } from '@/access'
+import { isAdmin } from '@/apps/cms/access'
 
 const closed = () => false
 

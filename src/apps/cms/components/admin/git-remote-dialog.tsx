@@ -5,9 +5,9 @@ import { useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
-import { saveGitRemoteAction } from '@/admin/actions/git'
-import { gitRemoteFormSchema, type GitRemoteFormValues } from '@/admin/schemas'
-import type { GitRemoteSummary } from '@/admin/services/git/remotes'
+import { saveGitRemoteAction } from '@/apps/cms/admin/actions/git'
+import { gitRemoteFormSchema, type GitRemoteFormValues } from '@/apps/cms/admin/schemas'
+import type { GitRemoteSummary } from '@/apps/cms/admin/services/git/remotes'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,

@@ -1,10 +1,10 @@
 import type { Payload } from 'payload'
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import type { AdminContext } from '@/admin/context'
-import { UserFacingError } from '@/admin/result'
-import type { ListParams, PageFormValues, PostFormValues } from '@/admin/schemas'
-import { getDashboardData } from '@/admin/services/dashboard'
+import type { AdminContext } from '@/apps/cms/admin/context'
+import { UserFacingError } from '@/apps/cms/admin/result'
+import type { ListParams, PageFormValues, PostFormValues } from '@/apps/cms/admin/schemas'
+import { getDashboardData } from '@/apps/cms/admin/services/dashboard'
 import {
   cancelScheduledJob,
   deleteDocuments,
@@ -16,11 +16,11 @@ import {
   scheduleDocument,
   setArchived,
   unpublishDocument,
-} from '@/admin/services/documents'
-import { searchLinkTargets } from '@/admin/services/links'
-import { richTextToHtml, sanitizeRichText } from '@/content-api/serialize'
-import { deleteMedia, listMedia, updateMedia, uploadMedia } from '@/admin/services/media'
-import { deleteTaxonomy, listOptions, listTaxonomy, saveTaxonomy } from '@/admin/services/taxonomies'
+} from '@/apps/cms/admin/services/documents'
+import { searchLinkTargets } from '@/apps/cms/admin/services/links'
+import { richTextToHtml, sanitizeRichText } from '@/apps/cms/content-api/serialize'
+import { deleteMedia, listMedia, updateMedia, uploadMedia } from '@/apps/cms/admin/services/media'
+import { deleteTaxonomy, listOptions, listTaxonomy, saveTaxonomy } from '@/apps/cms/admin/services/taxonomies'
 
 import { bootPayload, lexical, pngFile } from '../helpers/payload'
 

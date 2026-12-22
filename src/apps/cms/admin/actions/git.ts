@@ -2,16 +2,16 @@
 
 import { revalidatePath } from 'next/cache'
 
-import { adminAction, type ActionResult } from '@/admin/result'
-import { idSchema } from '@/admin/schemas'
-import { backupToRemote, testGitRemote, type BackupResult } from '@/admin/services/git/backup'
-import type { RestoreSummary } from '@/admin/services/git/import'
-import { deleteGitRemote, saveGitRemote, type GitRemoteSummary } from '@/admin/services/git/remotes'
+import { adminAction, type ActionResult } from '@/apps/cms/admin/result'
+import { idSchema } from '@/apps/cms/admin/schemas'
+import { backupToRemote, testGitRemote, type BackupResult } from '@/apps/cms/admin/services/git/backup'
+import type { RestoreSummary } from '@/apps/cms/admin/services/git/import'
+import { deleteGitRemote, saveGitRemote, type GitRemoteSummary } from '@/apps/cms/admin/services/git/remotes'
 import {
   listBackupCommits,
   restoreFromRemote,
   type BackupCommit,
-} from '@/admin/services/git/restore'
+} from '@/apps/cms/admin/services/git/restore'
 import { z } from 'zod'
 
 const oidSchema = z.string().regex(/^[0-9a-f]{40}$/, 'Not a commit id')

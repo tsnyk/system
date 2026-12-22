@@ -4,8 +4,8 @@ import { PlusIcon } from 'lucide-react'
 import { Fragment, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 
-import { saveTaxonomyAction } from '@/admin/actions/taxonomies'
-import type { Option } from '@/admin/services/taxonomies'
+import { saveTaxonomyAction } from '@/apps/cms/admin/actions/taxonomies'
+import type { Option } from '@/apps/cms/admin/services/taxonomies'
 import {
   Combobox,
   ComboboxChip,

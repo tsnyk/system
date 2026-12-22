@@ -9,7 +9,7 @@ import {
 } from 'lexical'
 import type { JSX } from 'react'
 
-import type { MediaSummary } from '@/admin/services/media'
+import type { MediaSummary } from '@/apps/cms/admin/services/media'
 
 import { UploadBlock } from '../components/upload-block'
 import { newNodeId } from './ids'

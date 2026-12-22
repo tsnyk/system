@@ -1,6 +1,6 @@
 import type { Payload } from 'payload'
 
-import { UserFacingError } from '@/admin/result'
+import { UserFacingError } from '@/apps/cms/admin/result'
 
 import { importContent, type RestoreSummary } from './import'
 import {

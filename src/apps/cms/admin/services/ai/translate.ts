@@ -1,7 +1,7 @@
 import type { Payload } from 'payload'
 
-import { UserFacingError } from '@/admin/result'
-import type { Post, PostTranslation } from '@/payload-types'
+import { UserFacingError } from '@/apps/cms/admin/result'
+import type { Post, PostTranslation } from '@/apps/cms/payload-types'
 
 import { generateJson } from './gemini'
 import { withAiKey } from './keys'

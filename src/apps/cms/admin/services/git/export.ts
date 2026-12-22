@@ -3,7 +3,7 @@ import path from 'node:path'
 
 import type { Payload } from 'payload'
 
-import { richTextToHtml } from '@/content-api/serialize'
+import { richTextToHtml } from '@/apps/cms/content-api/serialize'
 
 export interface ExportOptions {
   includePosts: boolean

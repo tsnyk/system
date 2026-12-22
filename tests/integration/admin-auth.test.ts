@@ -1,7 +1,7 @@
 import { handleEndpoints, type Payload } from 'payload'
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { authenticateWithClerk } from '@/auth/clerk-strategy'
+import { authenticateWithClerk } from '@/apps/cms/auth/clerk-strategy'
 
 import { sessionCookie } from '../helpers/clerk-token'
 import { bootPayload, lexical } from '../helpers/payload'
@@ -21,7 +21,7 @@ async function rest(
   const headers = new Headers({ 'content-type': 'application/json' })
   if (cookie) headers.set('cookie', cookie)
   if (origin !== null) headers.set('origin', origin ?? ORIGIN)
-  const { default: config } = await import('@/payload.config')
+  const { default: config } = await import('@/apps/cms/payload.config')
   return handleEndpoints({
     config,
     request: new Request(`${ORIGIN}/api${path}`, {

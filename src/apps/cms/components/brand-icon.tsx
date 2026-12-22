@@ -1,4 +1,4 @@
-import { BrandMark } from '@/components/brand'
+import { BrandMark } from '@/apps/cms/components/brand'
 import { cn } from '@/lib/utils'
 
 /** The sidebar/app icon tile: a custom image when set, otherwise the default mark. */

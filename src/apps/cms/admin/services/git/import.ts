@@ -4,7 +4,7 @@ import path from 'node:path'
 
 import type { Payload } from 'payload'
 
-import { SKIP_GIT_BACKUP } from '@/lib/git-backup-hooks'
+import { SKIP_GIT_BACKUP } from '@/apps/cms/lib/git-backup-hooks'
 
 /*
  * Reads a backup working copy (the layout written by export.ts) back into the CMS.

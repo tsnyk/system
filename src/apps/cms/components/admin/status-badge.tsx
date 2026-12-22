@@ -1,7 +1,7 @@
 'use client'
 
 import { Badge } from '@/components/reui/badge'
-import type { DocumentStatus } from '@/admin/services/documents'
+import type { DocumentStatus } from '@/apps/cms/admin/services/documents'
 import { LocalTime, useHydrated } from '@/components/local-time'
 import { formatDate } from '@/lib/format'
 

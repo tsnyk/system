@@ -1,8 +1,8 @@
 import type { Payload } from 'payload'
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { translatePost } from '@/admin/services/ai/translate'
-import { createContentApi } from '@/content-api/router'
+import { translatePost } from '@/apps/cms/admin/services/ai/translate'
+import { createContentApi } from '@/apps/cms/content-api/router'
 
 import { bootPayload, create, lexical } from '../helpers/payload'
 

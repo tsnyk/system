@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 
-import { requireAdminPage } from '@/admin/context'
-import { parseListParams } from '@/admin/schemas'
-import { listTaxonomy } from '@/admin/services/taxonomies'
-import { PageContainer, PageHeader } from '@/components/admin/page-header'
-import { TaxonomyTable } from '@/components/admin/taxonomy-table'
+import { requireAdminPage } from '@/apps/cms/admin/context'
+import { parseListParams } from '@/apps/cms/admin/schemas'
+import { listTaxonomy } from '@/apps/cms/admin/services/taxonomies'
+import { PageContainer, PageHeader } from '@/components/page-header'
+import { TaxonomyTable } from '@/apps/cms/components/admin/taxonomy-table'
 
 export const metadata: Metadata = { title: 'Tags' }
 

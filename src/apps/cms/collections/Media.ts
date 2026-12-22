@@ -3,9 +3,9 @@ import path from 'node:path'
 
 import { APIError, type CollectionBeforeOperationHook, type CollectionConfig } from 'payload'
 
-import { isAdmin } from '@/access'
-import { slugify } from '@/lib/slug'
-import { gitBackupAfterChange, gitBackupAfterDelete } from '@/lib/git-backup-hooks'
+import { isAdmin } from '@/apps/cms/access'
+import { slugify } from '@/apps/cms/lib/slug'
+import { gitBackupAfterChange, gitBackupAfterDelete } from '@/apps/cms/lib/git-backup-hooks'
 
 /** Raster formats only. SVG is excluded on purpose: it can carry script. */
 export const ALLOWED_IMAGE_MIME_TYPES = [

@@ -1,7 +1,7 @@
 import type { Where } from 'payload'
 
-import type { AdminContext } from '@/admin/context'
-import type { DocumentCollection } from '@/admin/schemas'
+import type { AdminContext } from '@/apps/cms/admin/context'
+import type { DocumentCollection } from '@/apps/cms/admin/schemas'
 
 export interface LinkTarget {
   relationTo: DocumentCollection

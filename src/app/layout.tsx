@@ -4,7 +4,7 @@ import { GeistMono } from 'geist/font/mono'
 import { GeistSans } from 'geist/font/sans'
 import type { Metadata, Viewport } from 'next'
 
-import { getBranding } from '@/admin/services/branding'
+import { getBranding } from '@/apps/cms/admin/services/branding'
 import type React from 'react'
 
 import { ThemeProvider } from '@/components/theme-provider'

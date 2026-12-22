@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { authenticateApiKey, extractBearerToken, matchesAnySecret } from '@/content-api/auth'
+import { authenticateApiKey, extractBearerToken, matchesAnySecret } from '@/lib/api/keys'
 
 const READ = ['read-secret-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'read-secret-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb']
 const PREVIEW = ['preview-secret-cccccccccccccccccccccccccccccc']

@@ -3,10 +3,10 @@
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
-import { adminAction, type ActionResult } from '@/admin/result'
-import { idSchema } from '@/admin/schemas'
-import { deleteMedia, listMedia, updateMedia, type MediaSummary } from '@/admin/services/media'
-import { uploadFromFormData } from '@/admin/upload'
+import { adminAction, type ActionResult } from '@/apps/cms/admin/result'
+import { idSchema } from '@/apps/cms/admin/schemas'
+import { deleteMedia, listMedia, updateMedia, type MediaSummary } from '@/apps/cms/admin/services/media'
+import { uploadFromFormData } from '@/apps/cms/admin/upload'
 
 const listInput = z.object({
   page: z.number().int().min(1).max(10_000).default(1),

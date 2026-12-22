@@ -1,13 +1,13 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
-import { requireAdminPage } from '@/admin/context'
-import { idSchema } from '@/admin/schemas'
-import { getAiSettings } from '@/admin/services/ai/settings'
-import { listPostTranslations } from '@/admin/services/ai/translations'
-import { getDocumentForEdit } from '@/admin/services/documents'
-import { listOptions } from '@/admin/services/taxonomies'
-import { DocumentForm } from '@/components/admin/document-editor/document-form'
+import { requireAdminPage } from '@/apps/cms/admin/context'
+import { idSchema } from '@/apps/cms/admin/schemas'
+import { getAiSettings } from '@/apps/cms/admin/services/ai/settings'
+import { listPostTranslations } from '@/apps/cms/admin/services/ai/translations'
+import { getDocumentForEdit } from '@/apps/cms/admin/services/documents'
+import { listOptions } from '@/apps/cms/admin/services/taxonomies'
+import { DocumentForm } from '@/apps/cms/components/admin/document-editor/document-form'
 
 export const metadata: Metadata = { title: 'Edit post' }
 

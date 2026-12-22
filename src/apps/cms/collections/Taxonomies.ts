@@ -1,8 +1,8 @@
 import type { CollectionConfig } from 'payload'
 
-import { isAdmin } from '@/access'
-import { uniqueSlugField } from '@/fields/slug'
-import { gitBackupAfterChange, gitBackupAfterDelete } from '@/lib/git-backup-hooks'
+import { isAdmin } from '@/apps/cms/access'
+import { uniqueSlugField } from '@/apps/cms/fields/slug'
+import { gitBackupAfterChange, gitBackupAfterDelete } from '@/apps/cms/lib/git-backup-hooks'
 
 const adminOnly = {
   read: isAdmin,

@@ -2,8 +2,8 @@
 
 import { revalidatePath } from 'next/cache'
 
-import { adminAction, type ActionResult } from '@/admin/result'
-import { updateBranding, type BrandingData } from '@/admin/services/branding'
+import { adminAction, type ActionResult } from '@/apps/cms/admin/result'
+import { updateBranding, type BrandingData } from '@/apps/cms/admin/services/branding'
 
 export async function updateBrandingAction(values: unknown): Promise<ActionResult<BrandingData>> {
   return adminAction(async (ctx) => {

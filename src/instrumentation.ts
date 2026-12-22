@@ -23,7 +23,7 @@ export async function register() {
 
   if (process.env.NODE_ENV !== 'production') return
 
-  const [{ getPayload }, { default: config }] = await Promise.all([import('payload'), import('./payload.config')])
+  const [{ getPayload }, { default: config }] = await Promise.all([import('payload'), import('./apps/cms/payload.config')])
   const payload = await getPayload({ config })
   payload.logger.info({ msg: 'Payload initialized; migrations applied' })
 

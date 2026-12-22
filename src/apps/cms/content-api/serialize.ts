@@ -1,8 +1,8 @@
 import { convertLexicalToHTML } from '@payloadcms/richtext-lexical/html'
 
-import type { Author, Category, Media, Page, Post, Tag } from '@/payload-types'
-import { derivePublicStatus, type PublicStatus } from '@/fields/publishing'
-import { isLexicalRoot, type LexicalNode } from '@/lib/richtext'
+import type { Author, Category, Media, Page, Post, Tag } from '@/apps/cms/payload-types'
+import { derivePublicStatus, type PublicStatus } from '@/apps/cms/fields/publishing'
+import { isLexicalRoot, type LexicalNode } from '@/apps/cms/lib/richtext'
 
 import type { PostField } from './query'
 

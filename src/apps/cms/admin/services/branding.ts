@@ -1,8 +1,8 @@
 import { cache } from 'react'
 
-import { getPayloadClient, type AdminContext } from '@/admin/context'
-import { brandingFormSchema } from '@/admin/schemas'
-import { BRANDING_DEFAULTS } from '@/globals/Branding'
+import { getPayloadClient, type AdminContext } from '@/apps/cms/admin/context'
+import { brandingFormSchema } from '@/apps/cms/admin/schemas'
+import { BRANDING_DEFAULTS } from '@/apps/cms/globals/Branding'
 
 import { toMediaSummary, type MediaSummary } from './media'
 

@@ -12,9 +12,9 @@ import {
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-import { useAccountDialog } from '@/components/admin/account-dialog'
-import { NAV_GROUPS, isActive } from '@/components/admin/nav'
-import { BrandIcon } from '@/components/brand-icon'
+import { useAccountDialog } from '@/components/account-dialog'
+import { NAV_GROUPS, isActive } from '@/apps/cms/components/admin/nav'
+import { BrandIcon } from '@/apps/cms/components/brand-icon'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
   DropdownMenu,

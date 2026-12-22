@@ -1,6 +1,6 @@
-import type { AdminContext } from '@/admin/context'
-import { findScheduledJobs, listDocuments, type DocumentRow } from '@/admin/services/documents'
-import type { DocumentCollection } from '@/admin/schemas'
+import type { AdminContext } from '@/apps/cms/admin/context'
+import { findScheduledJobs, listDocuments, type DocumentRow } from '@/apps/cms/admin/services/documents'
+import type { DocumentCollection } from '@/apps/cms/admin/schemas'
 
 export interface DashboardData {
   counts: {

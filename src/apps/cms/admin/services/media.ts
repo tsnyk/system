@@ -1,10 +1,10 @@
 import type { Where } from 'payload'
 
-import type { AdminContext } from '@/admin/context'
-import { UserFacingError } from '@/admin/result'
-import { mediaFormSchema } from '@/admin/schemas'
-import { ALLOWED_IMAGE_MIME_TYPES, getMaxUploadBytes } from '@/collections/Media'
-import type { Media } from '@/payload-types'
+import type { AdminContext } from '@/apps/cms/admin/context'
+import { UserFacingError } from '@/apps/cms/admin/result'
+import { mediaFormSchema } from '@/apps/cms/admin/schemas'
+import { ALLOWED_IMAGE_MIME_TYPES, getMaxUploadBytes } from '@/apps/cms/collections/Media'
+import type { Media } from '@/apps/cms/payload-types'
 
 export interface MediaSummary {
   id: number

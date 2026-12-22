@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { derivePublicStatus } from '@/fields/publishing'
-import { countWords, estimateReadingTime, lexicalToPlainText } from '@/lib/richtext'
-import { slugify, validateSlug } from '@/lib/slug'
+import { derivePublicStatus } from '@/apps/cms/fields/publishing'
+import { countWords, estimateReadingTime, lexicalToPlainText } from '@/apps/cms/lib/richtext'
+import { slugify, validateSlug } from '@/apps/cms/lib/slug'
 
 describe('slugify', () => {
   it.each([

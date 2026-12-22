@@ -1,7 +1,7 @@
-import type { AdminContext } from '@/admin/context'
-import { localeSchema, richTextSchema, translationFormSchema } from '@/admin/schemas'
-import { normalizeRichTextForSave, richTextForEditor } from '@/admin/services/rich-text'
-import type { PostTranslation } from '@/payload-types'
+import type { AdminContext } from '@/apps/cms/admin/context'
+import { localeSchema, richTextSchema, translationFormSchema } from '@/apps/cms/admin/schemas'
+import { normalizeRichTextForSave, richTextForEditor } from '@/apps/cms/admin/services/rich-text'
+import type { PostTranslation } from '@/apps/cms/payload-types'
 
 export interface TranslationSummary {
   id: number

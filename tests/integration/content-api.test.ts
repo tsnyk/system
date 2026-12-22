@@ -1,7 +1,7 @@
 import type { Payload } from 'payload'
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { createContentApi, type ContentApiConfig } from '@/content-api/router'
+import { createContentApi, type ContentApiConfig } from '@/apps/cms/content-api/router'
 
 import { bootPayload, create, lexical, pngFile } from '../helpers/payload'
 

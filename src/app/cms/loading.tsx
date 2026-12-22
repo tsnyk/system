@@ -1,4 +1,4 @@
-import { PageContainer } from '@/components/admin/page-header'
+import { PageContainer } from '@/components/page-header'
 import { Skeleton } from '@/components/ui/skeleton'
 
 export default function AdminLoading() {

@@ -5,7 +5,7 @@ import type { LexicalNode, NodeKey } from 'lexical'
 import { ImageIcon, RefreshCwIcon, Trash2Icon } from 'lucide-react'
 import { useState } from 'react'
 
-import { MediaPickerDialog } from '@/components/admin/media-picker-dialog'
+import { MediaPickerDialog } from '@/apps/cms/components/admin/media-picker-dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'

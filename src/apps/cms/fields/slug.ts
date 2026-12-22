@@ -1,6 +1,6 @@
 import { slugField, type RowField, type TextField } from 'payload'
 
-import { slugify, validateSlug } from '@/lib/slug'
+import { slugify, validateSlug } from '@/apps/cms/lib/slug'
 
 /**
  * Payload's slug field (auto-generated from `useAsSlug`, manually editable via the

@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { gitRemoteFormSchema } from '@/admin/schemas'
+import { gitRemoteFormSchema } from '@/apps/cms/admin/schemas'
 import { decryptSecret, encryptSecret } from '@/lib/secret-box'
 
-vi.mock('@/content-api/serialize', () => ({ richTextToHtml: () => '<p>Body</p>' }))
+vi.mock('@/apps/cms/content-api/serialize', () => ({ richTextToHtml: () => '<p>Body</p>' }))
 
 const { describeGitError, fileSegment, toMarkdown } = await (async () => {
-  const exp = await import('@/admin/services/git/export')
-  const { describeGitError } = await import('@/admin/services/git/backup')
+  const exp = await import('@/apps/cms/admin/services/git/export')
+  const { describeGitError } = await import('@/apps/cms/admin/services/git/backup')
   return { ...exp, describeGitError }
 })()
 
@@ -81,7 +81,7 @@ describe('export helpers', () => {
 })
 
 describe('restore remapping', async () => {
-  const { mapRefs, remapRichText } = await import('@/admin/services/git/import')
+  const { mapRefs, remapRichText } = await import('@/apps/cms/admin/services/git/import')
   const maps = {
     media: new Map([[1, 11]]),
     posts: new Map<number, number>(),
@@ -124,8 +124,8 @@ describe('restore remapping', async () => {
 
 describe('auto backup debounce', async () => {
   const backup = vi.fn(async () => ({ status: 'success' as const, commit: null, message: '' }))
-  vi.doMock('@/admin/services/git/backup', () => ({ backupToRemote: backup }))
-  const { queueAutoBackup, QUIET_MS, MAX_WAIT_MS } = await import('@/admin/services/git/auto')
+  vi.doMock('@/apps/cms/admin/services/git/backup', () => ({ backupToRemote: backup }))
+  const { queueAutoBackup, QUIET_MS, MAX_WAIT_MS } = await import('@/apps/cms/admin/services/git/auto')
   const payload = {
     find: vi.fn(async () => ({ docs: [{ id: 1 }, { id: 2 }] })),
     logger: { error: vi.fn() },

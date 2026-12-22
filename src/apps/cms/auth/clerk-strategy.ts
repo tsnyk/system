@@ -3,8 +3,8 @@ import type { AuthStrategy, AuthStrategyFunctionArgs, Payload } from 'payload'
 
 import { getEnv } from '@/lib/env'
 
-import { isAllowedClerkUser } from './allowlist'
-import { isTrustedRequestOrigin } from './origin'
+import { isAllowedClerkUser } from '@/auth/allowlist'
+import { isTrustedRequestOrigin } from '@/auth/origin'
 
 /**
  * Payload custom auth strategy backed by Clerk.

@@ -1,5 +1,5 @@
-import type { ActionResult } from '@/admin/result'
-import type { MediaSummary } from '@/admin/services/media'
+import type { ActionResult } from '@/apps/cms/admin/result'
+import type { MediaSummary } from '@/apps/cms/admin/services/media'
 
 export const MEDIA_UPLOAD_URL = '/admin/media/upload'
 

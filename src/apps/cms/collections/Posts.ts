@@ -1,12 +1,12 @@
 import type { CollectionBeforeDeleteHook, CollectionBeforeChangeHook, CollectionConfig } from 'payload'
 
-import { isAdmin } from '@/access'
-import { publishingFields, setPublishedAt } from '@/fields/publishing'
-import { contentEditor } from '@/fields/richText'
-import { seoField } from '@/fields/seo'
-import { uniqueSlugField } from '@/fields/slug'
-import { estimateReadingTime, lexicalToPlainText } from '@/lib/richtext'
-import { gitBackupAfterChange, gitBackupAfterDelete } from '@/lib/git-backup-hooks'
+import { isAdmin } from '@/apps/cms/access'
+import { publishingFields, setPublishedAt } from '@/apps/cms/fields/publishing'
+import { contentEditor } from '@/apps/cms/fields/richText'
+import { seoField } from '@/apps/cms/fields/seo'
+import { uniqueSlugField } from '@/apps/cms/fields/slug'
+import { estimateReadingTime, lexicalToPlainText } from '@/apps/cms/lib/richtext'
+import { gitBackupAfterChange, gitBackupAfterDelete } from '@/apps/cms/lib/git-backup-hooks'
 
 /** Derive the search index text and reading time from the rich-text body. */
 const deriveContentMetadata: CollectionBeforeChangeHook = ({ data }) => {

@@ -2,12 +2,12 @@ import { PenSquareIcon } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
-import { requireAdminPage } from '@/admin/context'
-import { parseListParams } from '@/admin/schemas'
-import { listDocuments } from '@/admin/services/documents'
-import { listOptions } from '@/admin/services/taxonomies'
-import { DocumentsTable } from '@/components/admin/documents-table'
-import { PageContainer, PageHeader } from '@/components/admin/page-header'
+import { requireAdminPage } from '@/apps/cms/admin/context'
+import { parseListParams } from '@/apps/cms/admin/schemas'
+import { listDocuments } from '@/apps/cms/admin/services/documents'
+import { listOptions } from '@/apps/cms/admin/services/taxonomies'
+import { DocumentsTable } from '@/apps/cms/components/admin/documents-table'
+import { PageContainer, PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 
 export const metadata: Metadata = { title: 'Posts' }

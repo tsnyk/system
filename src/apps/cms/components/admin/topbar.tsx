@@ -5,8 +5,8 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { Fragment, useEffect, useState } from 'react'
 
-import { useAccountDialog } from '@/components/admin/account-dialog'
-import { NAV_GROUPS, breadcrumbsFor } from '@/components/admin/nav'
+import { useAccountDialog } from '@/components/account-dialog'
+import { NAV_GROUPS, breadcrumbsFor } from '@/apps/cms/components/admin/nav'
 import { ThemeToggle } from '@/components/theme-toggle'
 import {
   Breadcrumb,

@@ -5,9 +5,9 @@ import { getPayload, type Payload } from 'payload'
 import { cache } from 'react'
 
 import { isAllowedClerkUser } from '@/auth/allowlist'
-import { findOrProvisionUser } from '@/auth/clerk-strategy'
+import { findOrProvisionUser } from '@/apps/cms/auth/clerk-strategy'
 import { SIGN_IN_PATH, UNAUTHORIZED_PATH } from '@/lib/clerk'
-import type { User } from '@/payload-types'
+import type { User } from '@/apps/cms/payload-types'
 
 /**
  * Authorization for the custom admin UI

@@ -3,7 +3,7 @@ import { rm } from 'node:fs/promises'
 
 import type { Payload } from 'payload'
 
-import { UserFacingError } from '@/admin/result'
+import { UserFacingError } from '@/apps/cms/admin/result'
 
 import { exportContent, MANAGED_PATHS } from './export'
 import {

@@ -1,7 +1,7 @@
 import { FileQuestionIcon } from 'lucide-react'
 import Link from 'next/link'
 
-import { PageContainer } from '@/components/admin/page-header'
+import { PageContainer } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 

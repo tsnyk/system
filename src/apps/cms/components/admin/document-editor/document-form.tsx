@@ -25,19 +25,19 @@ import {
   saveDocumentAction,
   setArchivedAction,
   unpublishDocumentAction,
-} from '@/admin/actions/documents'
-import type { ActionResult } from '@/admin/result'
+} from '@/apps/cms/admin/actions/documents'
+import type { ActionResult } from '@/apps/cms/admin/result'
 import {
   pageFormSchema,
   postFormSchema,
   type DocumentCollection,
   type PageFormValues,
   type PostFormValues,
-} from '@/admin/schemas'
-import type { DocumentForEdit } from '@/admin/services/documents'
-import type { MediaSummary } from '@/admin/services/media'
-import type { Option } from '@/admin/services/taxonomies'
-import { RichTextEditor } from '@/components/editor/rich-text-editor'
+} from '@/apps/cms/admin/schemas'
+import type { DocumentForEdit } from '@/apps/cms/admin/services/documents'
+import type { MediaSummary } from '@/apps/cms/admin/services/media'
+import type { Option } from '@/apps/cms/admin/services/taxonomies'
+import { RichTextEditor } from '@/apps/cms/components/editor/rich-text-editor'
 import { Badge } from '@/components/reui/badge'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
@@ -58,7 +58,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
-import { slugify } from '@/lib/slug'
+import { slugify } from '@/apps/cms/lib/slug'
 import { cn } from '@/lib/utils'
 import { LocalTime } from '@/components/local-time'
 
@@ -70,7 +70,7 @@ import { StatusBadge } from '../status-badge'
 import { ScheduleDialog, type ScheduleType } from './schedule-dialog'
 import { TranslationsPanel } from './translations-panel'
 import { VersionsSheet } from './versions-sheet'
-import type { TranslationSummary } from '@/admin/services/ai/translations'
+import type { TranslationSummary } from '@/apps/cms/admin/services/ai/translations'
 
 /** One form shape for both collections; the schema strips the fields a collection does not have. */
 type FormShape = PostFormValues & Pick<PageFormValues, 'summary' | 'heroImage'>

@@ -3,8 +3,8 @@
 import { CheckIcon, FileTextIcon, NewspaperIcon, SearchIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 
-import { searchLinkTargetsAction } from '@/admin/actions/documents'
-import type { LinkTarget } from '@/admin/services/links'
+import { searchLinkTargetsAction } from '@/apps/cms/admin/actions/documents'
+import type { LinkTarget } from '@/apps/cms/admin/services/links'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,

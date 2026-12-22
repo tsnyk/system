@@ -1,11 +1,11 @@
 import { cookies } from 'next/headers'
 import type React from 'react'
 
-import { requireAdminPage } from '@/admin/context'
-import { getBranding } from '@/admin/services/branding'
-import { AccountDialogProvider } from '@/components/admin/account-dialog'
-import { AppSidebar } from '@/components/admin/app-sidebar'
-import { Topbar } from '@/components/admin/topbar'
+import { requireAdminPage } from '@/apps/cms/admin/context'
+import { getBranding } from '@/apps/cms/admin/services/branding'
+import { AccountDialogProvider } from '@/components/account-dialog'
+import { AppSidebar } from '@/apps/cms/components/admin/app-sidebar'
+import { Topbar } from '@/apps/cms/components/admin/topbar'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

@@ -2,18 +2,18 @@
 
 import { revalidatePath } from 'next/cache'
 
-import { adminAction, type ActionResult } from '@/admin/result'
-import { idSchema, localeSchema } from '@/admin/schemas'
-import { listModels, type GeminiModel } from '@/admin/services/ai/gemini'
-import { deleteAiKey, saveAiKey, withAiKey, type AiKeySummary } from '@/admin/services/ai/keys'
-import { saveAiSettings, type AiSettingsValues } from '@/admin/services/ai/settings'
-import { translatePost } from '@/admin/services/ai/translate'
+import { adminAction, type ActionResult } from '@/apps/cms/admin/result'
+import { idSchema, localeSchema } from '@/apps/cms/admin/schemas'
+import { listModels, type GeminiModel } from '@/apps/cms/admin/services/ai/gemini'
+import { deleteAiKey, saveAiKey, withAiKey, type AiKeySummary } from '@/apps/cms/admin/services/ai/keys'
+import { saveAiSettings, type AiSettingsValues } from '@/apps/cms/admin/services/ai/settings'
+import { translatePost } from '@/apps/cms/admin/services/ai/translate'
 import {
   deletePostTranslation,
   savePostTranslation,
   toTranslationSummary,
   type TranslationSummary,
-} from '@/admin/services/ai/translations'
+} from '@/apps/cms/admin/services/ai/translations'
 
 export async function saveAiKeyAction(id: number | null, values: unknown): Promise<ActionResult<AiKeySummary>> {
   return adminAction(async (ctx) => {

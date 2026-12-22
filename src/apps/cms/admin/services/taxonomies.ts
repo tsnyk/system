@@ -1,7 +1,7 @@
 import type { Where } from 'payload'
 
-import type { AdminContext } from '@/admin/context'
-import { UserFacingError } from '@/admin/result'
+import type { AdminContext } from '@/apps/cms/admin/context'
+import { UserFacingError } from '@/apps/cms/admin/result'
 import {
   authorFormSchema,
   categoryFormSchema,
@@ -10,10 +10,10 @@ import {
   type CategoryFormValues,
   type TagFormValues,
   type TaxonomyCollection,
-} from '@/admin/schemas'
-import { toMediaSummary, type MediaSummary } from '@/admin/services/media'
-import { slugify } from '@/lib/slug'
-import type { Author, Category, Tag } from '@/payload-types'
+} from '@/apps/cms/admin/schemas'
+import { toMediaSummary, type MediaSummary } from '@/apps/cms/admin/services/media'
+import { slugify } from '@/apps/cms/lib/slug'
+import type { Author, Category, Tag } from '@/apps/cms/payload-types'
 
 export interface TaxonomyRow {
   id: number

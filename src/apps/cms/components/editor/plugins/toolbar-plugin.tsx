@@ -52,7 +52,7 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 
-import { MediaPickerDialog } from '@/components/admin/media-picker-dialog'
+import { MediaPickerDialog } from '@/apps/cms/components/admin/media-picker-dialog'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'

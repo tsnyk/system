@@ -3,7 +3,7 @@
 import { ImageIcon, ImagePlusIcon, RefreshCwIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
 
-import type { MediaSummary } from '@/admin/services/media'
+import type { MediaSummary } from '@/apps/cms/admin/services/media'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 

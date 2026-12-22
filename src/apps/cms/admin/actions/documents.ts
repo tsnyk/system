@@ -3,8 +3,8 @@
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
-import { adminAction, type ActionResult } from '@/admin/result'
-import { documentCollectionSchema, idSchema } from '@/admin/schemas'
+import { adminAction, type ActionResult } from '@/apps/cms/admin/result'
+import { documentCollectionSchema, idSchema } from '@/apps/cms/admin/schemas'
 import {
   cancelScheduledJob,
   deleteDocuments,
@@ -16,8 +16,8 @@ import {
   unpublishDocument,
   type SaveIntent,
   type VersionSummary,
-} from '@/admin/services/documents'
-import { searchLinkTargets, type LinkTarget } from '@/admin/services/links'
+} from '@/apps/cms/admin/services/documents'
+import { searchLinkTargets, type LinkTarget } from '@/apps/cms/admin/services/links'
 
 const intentSchema = z.enum(['draft', 'publish'])
 

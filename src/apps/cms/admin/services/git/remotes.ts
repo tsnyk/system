@@ -1,11 +1,11 @@
 import type { Payload } from 'payload'
 
-import type { AdminContext } from '@/admin/context'
-import { UserFacingError } from '@/admin/result'
-import { gitRemoteFormSchema } from '@/admin/schemas'
-import { MAX_GIT_REMOTES } from '@/collections/GitRemotes'
+import type { AdminContext } from '@/apps/cms/admin/context'
+import { UserFacingError } from '@/apps/cms/admin/result'
+import { gitRemoteFormSchema } from '@/apps/cms/admin/schemas'
+import { MAX_GIT_REMOTES } from '@/apps/cms/collections/GitRemotes'
 import { encryptSecret } from '@/lib/secret-box'
-import type { GitRemote } from '@/payload-types'
+import type { GitRemote } from '@/apps/cms/payload-types'
 
 /** A remote as the admin UI sees it: never includes the token itself. */
 export interface GitRemoteSummary {

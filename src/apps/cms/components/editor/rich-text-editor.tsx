@@ -18,7 +18,7 @@ import { mergeRegister } from '@lexical/utils'
 import { $getRoot, type EditorState, type SerializedEditorState } from 'lexical'
 import { useEffect, useMemo, useState } from 'react'
 
-import type { MediaSummary } from '@/admin/services/media'
+import type { MediaSummary } from '@/apps/cms/admin/services/media'
 import { cn } from '@/lib/utils'
 
 import { EditorMediaProvider } from './components/editor-media-context'

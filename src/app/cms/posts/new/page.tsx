@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 
-import { requireAdminPage } from '@/admin/context'
-import { listOptions } from '@/admin/services/taxonomies'
-import { DocumentForm } from '@/components/admin/document-editor/document-form'
+import { requireAdminPage } from '@/apps/cms/admin/context'
+import { listOptions } from '@/apps/cms/admin/services/taxonomies'
+import { DocumentForm } from '@/apps/cms/components/admin/document-editor/document-form'
 
 export const metadata: Metadata = { title: 'New post' }
 

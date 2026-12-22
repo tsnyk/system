@@ -2,7 +2,7 @@
 
 import { createContext, useContext, type ReactNode } from 'react'
 
-import type { MediaSummary } from '@/admin/services/media'
+import type { MediaSummary } from '@/apps/cms/admin/services/media'
 
 /** Media summaries the server resolved for this document, keyed by ID, so image nodes stored as IDs can preview. */
 const EditorMediaContext = createContext<ReadonlyMap<number, MediaSummary>>(new Map())

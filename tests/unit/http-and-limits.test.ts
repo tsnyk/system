@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 
 import { isAllowedClerkUser } from '@/auth/allowlist'
 import { isTrustedRequestOrigin } from '@/auth/origin'
-import { ApiError, computeETag, errorResponse, jsonResponse } from '@/content-api/http'
-import { parseQuery, postListQuery } from '@/content-api/query'
-import { FixedWindowRateLimiter, getClientKey } from '@/content-api/rate-limit'
+import { ApiError, computeETag, errorResponse, jsonResponse } from '@/lib/api/http'
+import { parseQuery, postListQuery } from '@/apps/cms/content-api/query'
+import { FixedWindowRateLimiter, getClientKey } from '@/lib/api/rate-limit'
 import { EnvValidationError, parseEnv } from '@/lib/env'
 
 describe('rate limiter', () => {

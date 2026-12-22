@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
-import { SLUG_MAX_LENGTH, SLUG_PATTERN } from '@/lib/slug'
+import { SLUG_MAX_LENGTH, SLUG_PATTERN } from '@/apps/cms/lib/slug'
 
-import { ApiError } from './http'
+import { ApiError } from '@/lib/api/http'
 
 /**
  * Query-parameter schemas. All schemas are strict: unknown parameters are

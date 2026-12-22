@@ -10,10 +10,10 @@ import {
   listAiModelsAction,
   saveAiKeyAction,
   saveAiSettingsAction,
-} from '@/admin/actions/ai'
-import type { GeminiModel } from '@/admin/services/ai/gemini'
-import type { AiKeySummary } from '@/admin/services/ai/keys'
-import type { AiSettingsValues } from '@/admin/services/ai/settings'
+} from '@/apps/cms/admin/actions/ai'
+import type { GeminiModel } from '@/apps/cms/admin/services/ai/gemini'
+import type { AiKeySummary } from '@/apps/cms/admin/services/ai/keys'
+import type { AiSettingsValues } from '@/apps/cms/admin/services/ai/settings'
 import { LocalTime } from '@/components/local-time'
 import { Badge } from '@/components/reui/badge'
 import { Button } from '@/components/ui/button'

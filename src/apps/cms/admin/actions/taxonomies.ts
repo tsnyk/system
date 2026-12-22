@@ -3,9 +3,9 @@
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
-import { adminAction, type ActionResult } from '@/admin/result'
-import { idSchema, TAXONOMY_COLLECTIONS } from '@/admin/schemas'
-import { deleteTaxonomy, saveTaxonomy, type Option } from '@/admin/services/taxonomies'
+import { adminAction, type ActionResult } from '@/apps/cms/admin/result'
+import { idSchema, TAXONOMY_COLLECTIONS } from '@/apps/cms/admin/schemas'
+import { deleteTaxonomy, saveTaxonomy, type Option } from '@/apps/cms/admin/services/taxonomies'
 
 const collectionSchema = z.enum(TAXONOMY_COLLECTIONS)
 

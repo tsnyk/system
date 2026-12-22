@@ -1,8 +1,8 @@
 import { revalidatePath } from 'next/cache'
 
-import type { AdminContext } from '@/admin/context'
-import { UserFacingError } from '@/admin/result'
-import { uploadMedia, type MediaSummary } from '@/admin/services/media'
+import type { AdminContext } from '@/apps/cms/admin/context'
+import { UserFacingError } from '@/apps/cms/admin/result'
+import { uploadMedia, type MediaSummary } from '@/apps/cms/admin/services/media'
 
 /** Shared by the upload server action and the progress-reporting upload route. */
 export async function uploadFromFormData(

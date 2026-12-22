@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
-import { requireAdminPage } from '@/admin/context'
-import { idSchema } from '@/admin/schemas'
-import { getDocumentForEdit } from '@/admin/services/documents'
-import { DocumentForm } from '@/components/admin/document-editor/document-form'
+import { requireAdminPage } from '@/apps/cms/admin/context'
+import { idSchema } from '@/apps/cms/admin/schemas'
+import { getDocumentForEdit } from '@/apps/cms/admin/services/documents'
+import { DocumentForm } from '@/apps/cms/components/admin/document-editor/document-form'
 
 export const metadata: Metadata = { title: 'Edit page' }
 

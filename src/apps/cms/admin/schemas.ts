@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { SLUG_MAX_LENGTH, validateSlug } from '@/lib/slug'
+import { SLUG_MAX_LENGTH, validateSlug } from '@/apps/cms/lib/slug'
 
 /*
  * Form schemas shared by the admin UI (client-side validation) and the server

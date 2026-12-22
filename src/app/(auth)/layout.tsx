@@ -1,8 +1,8 @@
 import { FileTextIcon, ImageIcon, ShieldCheckIcon } from 'lucide-react'
 import type React from 'react'
 
-import { getBranding } from '@/admin/services/branding'
-import { BrandLockup } from '@/components/brand'
+import { getBranding } from '@/apps/cms/admin/services/branding'
+import { BrandLockup } from '@/apps/cms/components/brand'
 import { ThemeToggle } from '@/components/theme-toggle'
 
 const HIGHLIGHTS = [

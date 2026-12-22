@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { GeminiError, generateJson, listModels } from '@/admin/services/ai/gemini'
-import { batchStrings, collectTextNodes } from '@/admin/services/ai/translate'
+import { GeminiError, generateJson, listModels } from '@/apps/cms/admin/services/ai/gemini'
+import { batchStrings, collectTextNodes } from '@/apps/cms/admin/services/ai/translate'
 
 describe('collectTextNodes', () => {
   it('finds text in nested nodes but skips inline code and blocks', () => {

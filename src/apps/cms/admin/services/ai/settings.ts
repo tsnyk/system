@@ -1,7 +1,7 @@
 import type { Payload } from 'payload'
 
-import { aiSettingsFormSchema } from '@/admin/schemas'
-import { DEFAULT_AI_MODEL } from '@/globals/AiSettings'
+import { aiSettingsFormSchema } from '@/apps/cms/admin/schemas'
+import { DEFAULT_AI_MODEL } from '@/apps/cms/globals/AiSettings'
 
 export { DEFAULT_AI_MODEL }
 

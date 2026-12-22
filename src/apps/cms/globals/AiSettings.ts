@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload'
 
-import { isAdmin } from '@/access'
+import { isAdmin } from '@/apps/cms/access'
 
 export const DEFAULT_AI_MODEL = 'gemini-4-hydrogen'
 

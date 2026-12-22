@@ -1,4 +1,4 @@
-import { handleContentApiRequest } from '@/content-api'
+import { handleContentApiRequest } from '@/apps/cms/content-api'
 
 /**
  * Single entry point for the versioned, read-only Content API.

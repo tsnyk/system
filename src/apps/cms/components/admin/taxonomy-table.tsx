@@ -8,16 +8,16 @@ import { useMemo, useState } from 'react'
 import { Controller, useForm, useWatch, type Path, type Resolver } from 'react-hook-form'
 import { toast } from 'sonner'
 
-import { deleteTaxonomyAction, saveTaxonomyAction } from '@/admin/actions/taxonomies'
+import { deleteTaxonomyAction, saveTaxonomyAction } from '@/apps/cms/admin/actions/taxonomies'
 import {
   authorFormSchema,
   categoryFormSchema,
   tagFormSchema,
   type ListParams,
   type TaxonomyCollection,
-} from '@/admin/schemas'
-import type { MediaSummary } from '@/admin/services/media'
-import type { TaxonomyRow } from '@/admin/services/taxonomies'
+} from '@/apps/cms/admin/schemas'
+import type { MediaSummary } from '@/apps/cms/admin/services/media'
+import type { TaxonomyRow } from '@/apps/cms/admin/services/taxonomies'
 import { DataGridColumnHeader } from '@/components/reui/data-grid/data-grid-column-header'
 import { Badge } from '@/components/reui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -42,7 +42,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
-import { slugify } from '@/lib/slug'
+import { slugify } from '@/apps/cms/lib/slug'
 import { LocalTime } from '@/components/local-time'
 
 import { ConfirmDialog } from './confirm-dialog'

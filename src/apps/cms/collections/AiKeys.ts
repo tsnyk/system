@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { isAdmin } from '@/access'
+import { isAdmin } from '@/apps/cms/access'
 
 const closed = () => false
 

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 
-import { requireAdminPage } from '@/admin/context'
-import { listGitRemotes, MAX_GIT_REMOTES } from '@/admin/services/git/remotes'
-import { GitRemotes } from '@/components/admin/git-remotes'
-import { PageContainer, PageHeader } from '@/components/admin/page-header'
+import { requireAdminPage } from '@/apps/cms/admin/context'
+import { listGitRemotes, MAX_GIT_REMOTES } from '@/apps/cms/admin/services/git/remotes'
+import { GitRemotes } from '@/apps/cms/components/admin/git-remotes'
+import { PageContainer, PageHeader } from '@/components/page-header'
 
 export const metadata: Metadata = { title: 'Git' }
 

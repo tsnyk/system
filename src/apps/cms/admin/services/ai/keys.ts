@@ -1,11 +1,11 @@
 import type { Payload } from 'payload'
 
-import type { AdminContext } from '@/admin/context'
-import { UserFacingError } from '@/admin/result'
-import { aiKeyFormSchema } from '@/admin/schemas'
-import { MAX_AI_KEYS } from '@/collections/AiKeys'
+import type { AdminContext } from '@/apps/cms/admin/context'
+import { UserFacingError } from '@/apps/cms/admin/result'
+import { aiKeyFormSchema } from '@/apps/cms/admin/schemas'
+import { MAX_AI_KEYS } from '@/apps/cms/collections/AiKeys'
 import { decryptSecret, encryptSecret } from '@/lib/secret-box'
-import type { AiKey } from '@/payload-types'
+import type { AiKey } from '@/apps/cms/payload-types'
 
 import { GeminiError } from './gemini'
 

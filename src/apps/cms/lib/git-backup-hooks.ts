@@ -12,7 +12,7 @@ function trigger(req: PayloadRequest) {
   if (req.context?.[SKIP_GIT_BACKUP]) return
   if (process.env.NEXT_PHASE === 'phase-production-build') return
   // Loaded lazily: the backup service imports admin modules that import the Payload config.
-  void import('@/admin/services/git/auto')
+  void import('@/apps/cms/admin/services/git/auto')
     .then(({ queueAutoBackup }) => queueAutoBackup(req.payload))
     .catch((error) =>
       req.payload.logger.error({ msg: 'Auto backup could not be queued', err: error }),

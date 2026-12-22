@@ -4,12 +4,12 @@ import { HeadingNode, QuoteNode } from '@lexical/rich-text'
 import { createEditor } from 'lexical'
 import { describe, expect, it, vi } from 'vitest'
 
-import { normalizeRichTextForSave, richTextForEditor } from '@/admin/services/rich-text'
-import { richTextToHtml } from '@/content-api/serialize'
+import { normalizeRichTextForSave, richTextForEditor } from '@/apps/cms/admin/services/rich-text'
+import { richTextToHtml } from '@/apps/cms/content-api/serialize'
 
 // The decorator components pull in server actions; the JSON round-trip never renders them.
-vi.mock('@/components/editor/components/upload-block', () => ({ UploadBlock: () => null }))
-vi.mock('@/components/editor/components/code-block', () => ({ CodeBlock: () => null }))
+vi.mock('@/apps/cms/components/editor/components/upload-block', () => ({ UploadBlock: () => null }))
+vi.mock('@/apps/cms/components/editor/components/code-block', () => ({ CodeBlock: () => null }))
 
 const text = (value: string, format = 0) => ({
   type: 'text',
@@ -117,9 +117,9 @@ const payloadDocument = {
 }
 
 async function roundTrip(json: unknown) {
-  const { CodeBlockNode } = await import('@/components/editor/nodes/code-block-node')
-  const { AutoLinkNode, LinkNode } = await import('@/components/editor/nodes/link-node')
-  const { UploadNode } = await import('@/components/editor/nodes/upload-node')
+  const { CodeBlockNode } = await import('@/apps/cms/components/editor/nodes/code-block-node')
+  const { AutoLinkNode, LinkNode } = await import('@/apps/cms/components/editor/nodes/link-node')
+  const { UploadNode } = await import('@/apps/cms/components/editor/nodes/upload-node')
   const editor = createEditor({
     namespace: 'test',
     nodes: [HeadingNode, QuoteNode, ListNode, ListItemNode, LinkNode, AutoLinkNode, HorizontalRuleNode, UploadNode, CodeBlockNode],

@@ -8,8 +8,8 @@ import sharp from 'sharp'
  */
 export async function bootPayload(): Promise<Payload> {
   const [{ default: config }, { migrations }] = await Promise.all([
-    import('@/payload.config'),
-    import('@/migrations'),
+    import('@/apps/cms/payload.config'),
+    import('@/apps/cms/migrations'),
   ])
   const payload = await getPayload({ config })
   await payload.db.drizzle.execute(sql.raw('DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;'))

@@ -1,9 +1,9 @@
 import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
 import { APIError } from 'payload'
 
-import { isAdmin } from '@/access'
-import { contentEditor } from '@/fields/richText'
-import { gitBackupAfterChange, gitBackupAfterDelete } from '@/lib/git-backup-hooks'
+import { isAdmin } from '@/apps/cms/access'
+import { contentEditor } from '@/apps/cms/fields/richText'
+import { gitBackupAfterChange, gitBackupAfterDelete } from '@/apps/cms/lib/git-backup-hooks'
 
 /** One translation per (post, locale). */
 const enforceUnique: CollectionBeforeChangeHook = async ({ data, originalDoc, req, operation }) => {

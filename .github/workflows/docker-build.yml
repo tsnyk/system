@@ -69,9 +69,9 @@ jobs:
           PAYLOAD_SECRET: ci-only-secret-ci-only-secret-ci-only
         run: |
           pnpm payload migrate:create --skip-empty ci_check
-          if [ -n "$(git status --porcelain src/migrations)" ]; then
+          if [ -n "$(git status --porcelain src/apps/cms/migrations)" ]; then
             echo "::error::Collection config changed without a migration. Run 'pnpm migrate:create <name>' and commit it."
-            git status --porcelain src/migrations
+            git status --porcelain src/apps/cms/migrations
             exit 1
           fi
 

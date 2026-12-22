@@ -19,8 +19,8 @@ import {
   backupGitRemoteAction,
   deleteGitRemoteAction,
   testGitRemoteAction,
-} from '@/admin/actions/git'
-import type { GitRemoteSummary } from '@/admin/services/git/remotes'
+} from '@/apps/cms/admin/actions/git'
+import type { GitRemoteSummary } from '@/apps/cms/admin/services/git/remotes'
 import { LocalTime } from '@/components/local-time'
 import { Badge } from '@/components/reui/badge'
 import { Button } from '@/components/ui/button'

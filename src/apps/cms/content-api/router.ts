@@ -1,9 +1,9 @@
 import type { Payload, Where } from 'payload'
 
-import type { Page, Post } from '@/payload-types'
+import type { Page, Post } from '@/apps/cms/payload-types'
 
-import { authenticateApiKey, type ApiKeyScope } from './auth'
-import { ApiError, errorResponse, jsonResponse, type Pagination } from './http'
+import { authenticateApiKey, type ApiKeyScope } from '@/lib/api/keys'
+import { ApiError, errorResponse, jsonResponse, type Pagination } from '@/lib/api/http'
 import {
   emptyQuery,
   featuredPostsQuery,
@@ -18,7 +18,7 @@ import {
   taxonomyListQuery,
   type PostListQuery,
 } from './query'
-import { FixedWindowRateLimiter, getClientKey } from './rate-limit'
+import { FixedWindowRateLimiter, getClientKey } from '@/lib/api/rate-limit'
 import {
   POST_DETAIL_FIELDS,
   POST_SUMMARY_FIELDS,
