@@ -157,6 +157,10 @@
   html {
     @apply font-sans;
   }
+  /* The browser's own clear button (×) in search fields is blue. */
+  ::-webkit-search-cancel-button {
+    filter: grayscale(1);
+  }
 }
 
 /*
