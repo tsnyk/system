@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { BookCover } from '@/apps/books/components/book-cover'
 import { CleanupButton } from '@/apps/books/components/cleanup-button'
 import { LibraryToolbar } from '@/apps/books/components/library-toolbar'
+import { languageName } from '@/apps/books/language'
 import { addBookHref, libraryHref, type LibraryQuery } from '@/apps/books/library-href'
 import { bookListSchema } from '@/apps/books/schema'
 import { booksRepo } from '@/apps/books/service'
@@ -166,14 +167,6 @@ function languageChoices(languages: string[], { language }: Filters) {
   const known = languages.some((value) => value.toLowerCase() === language?.toLowerCase())
   const values = language && !known ? [...languages, language] : languages
   return values.map((value) => ({ value, label: languageName(value) }))
-}
-
-function languageName(code: string) {
-  try {
-    return new Intl.DisplayNames('en', { type: 'language' }).of(code) ?? code
-  } catch {
-    return code // free text, not a language code
-  }
 }
 
 function BookCard({

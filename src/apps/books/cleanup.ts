@@ -1,4 +1,5 @@
 import { guessCategory, guessSeries } from './guess'
+import { isbnLanguage } from './language'
 import type { Book } from './types'
 
 /**
@@ -20,9 +21,18 @@ export function stripPlace(text: string): string {
 
 export type CleanableBook = Pick<
   Book,
-  'id' | 'title' | 'series' | 'volumeNumber' | 'category' | 'genres' | 'subjects' | 'format'
+  | 'id'
+  | 'title'
+  | 'series'
+  | 'volumeNumber'
+  | 'category'
+  | 'language'
+  | 'isbn13'
+  | 'genres'
+  | 'subjects'
+  | 'format'
 >
-export type CleanupField = 'title' | 'series' | 'category'
+export type CleanupField = 'title' | 'series' | 'category' | 'language'
 export interface Cleanup {
   id: number
   title: string
@@ -51,6 +61,7 @@ export function planCleanup(
       const about = [...book.genres, ...book.subjects, book.format ?? '']
       change('category', guessCategory({ title, about }, options.categories))
     }
+    if (!book.language) change('language', isbnLanguage(book.isbn13) ?? '')
     return changes.length > 0 ? [{ id: book.id, title: book.title, changes }] : []
   })
 }

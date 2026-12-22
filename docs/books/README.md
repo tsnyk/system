@@ -22,13 +22,17 @@ groups the books of a series. The library can be searched, sorted and filtered b
   and books already in the library to the user.
 - SE-ED puts the shop that has a book in front of some titles ("[สตูล] …"). It is removed from lookups;
   "Clean up" in the library does the same for saved books, puts them into the right series and fills in
-  missing categories. It shows every change first.
+  missing categories and languages. It shows every change first.
+- The ISBN tells the language of an edition before any source does: 978-616, 978-611 and 978-974 are Thai
+  (or translated into Thai), 978-4 is Japanese. For other languages it only fills in what a source
+  leaves out (`language.ts`).
 - SE-ED is asked first, Naiin only if SE-ED does not have the book, then the international sources.
 - If nothing matches, or Naiin refuses the search, the user can paste the link of the book's page on
   Naiin or SE-ED instead.
 - Only records with exactly the searched ISBN (or its ISBN-10/13 twin) are combined. Every field
   keeps its source, and disagreements are shown. Title results are approximate and never combined.
-- An ISBN can be in the library once.
+- An ISBN can be in the library once. `/-/books/check` tells whether a scanned or typed one already is; it
+  asks only our own database.
 
 ## AI tags
 

@@ -150,9 +150,9 @@ export function validateIsbn(input: string): IsbnValidationResult {
   return fail('INVALID_LENGTH', `ISBN must be 10 or 13 characters; got ${s.length}.`)
 }
 
-/** Thai registration group: 978-616 and 978-974 (and 979-... none assigned yet). */
+/** Thai registration group: 978-616, 978-611 and the older 978-974. */
 export function isThaiIsbn(isbn13: string): boolean {
-  return isbn13.startsWith('978616') || isbn13.startsWith('978974')
+  return /^978(?:616|611|974)/.test(isbn13)
 }
 
 /** True when two ISBN strings (10 or 13) identify the same book number. */

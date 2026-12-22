@@ -65,7 +65,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             disableTransitionOnChange
           >
             <TooltipProvider>{children}</TooltipProvider>
-            <Toaster position="bottom-right" />
+            {/* At the top, below the header: at the bottom they cover the buttons of forms. */}
+            <Toaster position="top-center" offset={{ top: 64 }} mobileOffset={{ top: 64 }} />
           </ThemeProvider>
         </body>
       </html>

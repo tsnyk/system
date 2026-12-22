@@ -17,6 +17,7 @@ import { setAutoUse, useAutoUse } from '../auto-use'
 import { isExact, offerFromAggregated, offerFromCandidate, type MetadataOffer } from '../form'
 import { validateIsbn } from '../isbn'
 import { statusText } from '../labels'
+import { isbnLanguage, languageName } from '../language'
 import type {
   LinkSearchRequest,
   MetadataSearchRequest,
@@ -45,6 +46,8 @@ function bestOffer({ candidates, aggregated, normalizedIsbn }: MetadataSearchRes
     : offerFromCandidate(exact[0], normalizedIsbn)
 }
 
+const LANGUAGE_NOTE: Record<string, string> = { th: 'Thai or Thai translation' }
+
 export function BookLookup({
   isbn,
   onIsbnChange,
@@ -60,6 +63,7 @@ export function BookLookup({
   bookId?: number
 }) {
   const validation = validateIsbn(isbn)
+  const language = isbnLanguage(validation.isbn13)
   // Editing a book: what is saved is only replaced on request.
   const autoUse = useAutoUse() && !bookId
   const searchButton = useRef<HTMLButtonElement>(null)
@@ -177,6 +181,7 @@ export function BookLookup({
             {validation.valid && (
               <FieldDescription className="animate-pop">
                 Valid {validation.format}
+                {language && ` · ${LANGUAGE_NOTE[language] ?? languageName(language)}`}
                 {validation.format === 'ISBN-10' && (
                   <>
                     {' '}

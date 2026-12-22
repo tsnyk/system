@@ -196,7 +196,8 @@ export class BooksRepo {
     const pool = await this.getPool()
     const { rows } = await pool.query<BookRow>(
       `SELECT ${SELECT} FROM books.books
-       WHERE title ~ '^\\s*[[【]' OR series ~ '^\\s*[[【]' OR category_id IS NULL ORDER BY id`,
+       WHERE title ~ '^\\s*[[【]' OR series ~ '^\\s*[[【]' OR category_id IS NULL
+         OR (language IS NULL AND isbn13 IS NOT NULL) ORDER BY id`,
     )
     return rows.map(fromRow)
   }

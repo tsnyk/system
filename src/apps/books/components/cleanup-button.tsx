@@ -19,6 +19,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { applyCleanupAction, planCleanupAction } from '../actions'
 import type { Cleanup } from '../cleanup'
 import { FIELD_LABEL } from '../form'
+import { languageName } from '../language'
 
 const OFFLINE = 'Could not reach the server. Try again.'
 
@@ -90,7 +91,8 @@ export function CleanupButton() {
                       <dt className="text-xs text-muted-foreground">{FIELD_LABEL[field]}</dt>
                       <dd>
                         {from && <span className="text-muted-foreground line-through">{from}</span>}{' '}
-                        <ArrowRightIcon aria-label="becomes" className="inline size-3.5" /> {to}
+                        <ArrowRightIcon aria-label="becomes" className="inline size-3.5" />{' '}
+                        {field === 'language' ? languageName(to) : to}
                       </dd>
                     </div>
                   ))}

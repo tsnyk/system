@@ -70,17 +70,20 @@ function newForm(series: string): FormState {
 export function BookEditor({
   book,
   series = '',
+  isbn: givenIsbn = '',
   providers,
   options,
 }: {
   book?: Book
   /** the series a new book is added to */
   series?: string
+  /** the number a new book starts with */
+  isbn?: string
   providers: ProviderInfo[]
   options: BookOptions
 }) {
   const router = useRouter()
-  const [isbn, setIsbn] = useState(book?.isbn13 ?? '')
+  const [isbn, setIsbn] = useState(book?.isbn13 ?? givenIsbn)
   const [form, setForm] = useState<FormState>(() => (book ? formFromBook(book) : newForm(series)))
   /** counts the books added with "Add again": each starts with a fresh lookup */
   const [round, setRound] = useState(0)

@@ -28,6 +28,8 @@ describe('cleanup', () => {
     series: NAME,
     volumeNumber: '3',
     category: 'Manga',
+    language: 'th',
+    isbn13: '9786166240979',
     genres: [],
     subjects: [],
     format: null,
@@ -53,6 +55,11 @@ describe('cleanup', () => {
     expect(changes({ title: '[สตูล] การ์ตูน A เล่ม 1', series: 'Mine', category: 'Art' })).toEqual({
       title: 'การ์ตูน A เล่ม 1',
     })
+  })
+
+  it('fills in the language from the ISBN', () => {
+    expect(changes({ language: null })).toEqual({ language: 'th' })
+    expect(changes({ language: null, isbn13: null })).toEqual({})
   })
 
   it('fills in a missing category', () => {

@@ -2,6 +2,7 @@ import { addToList, type ListValue } from '@/lib/list-value'
 
 import { guessCategory, guessSeries } from './guess'
 import { validateIsbn } from './isbn'
+import { editionLanguage, isbnLanguage } from './language'
 import type {
   AggregatedMetadata,
   Book,
@@ -131,6 +132,15 @@ export function editField(form: FormState, key: FieldKey, value: string): FormSt
   return { ...form, values: { ...form.values, [key]: value }, sources, filled }
 }
 
+/** Shops rarely name the language; the ISBN usually tells. */
+function withLanguage(offer: MetadataOffer): MetadataOffer {
+  const language = editionLanguage(offer.isbn13, offer.values.language)
+  if (!language || language === offer.values.language) return offer
+  const sources = { ...offer.sources }
+  delete sources.language
+  return { ...offer, values: { ...offer.values, language }, sources }
+}
+
 /** `searchedIsbn`: the ISBN of the search that found the candidate, if it was an ISBN search. */
 export function offerFromCandidate(
   { record, matchType, score }: Candidate,
@@ -154,7 +164,7 @@ export function offerFromCandidate(
       ...(record.providerUrl ? { url: record.providerUrl } : {}),
     }
   }
-  return offer
+  return withLanguage(offer)
 }
 
 /** `exact` are the candidates the aggregation was built from, best first. */
@@ -183,7 +193,7 @@ export function offerFromAggregated(
       ...(url ? { url } : {}),
     }
   }
-  return offer
+  return withLanguage(offer)
 }
 
 /** For a book that is added to a series: its name there wins over the sources' spelling. */
@@ -221,7 +231,9 @@ export function applyOffer(
     const next = offer.values[key]
     if (!next || keep.has(key)) continue
     values[key] = next
-    sources[key] = offer.sources[key]
+    // What comes from the ISBN has no source.
+    if (offer.sources[key]) sources[key] = offer.sources[key]
+    else delete sources[key]
     filled.add(key)
   }
   return { ...form, values, sources, filled }
@@ -305,7 +317,7 @@ export function buildBookInput({
       translators: splitList(values.translators),
       publisher: text('publisher'),
       originalPublisher: text('originalPublisher'),
-      language: text('language'),
+      language: text('language') ?? (book ? null : isbnLanguage(isbn.isbn13)),
       originalLanguage: text('originalLanguage'),
       publicationDate: text('publicationDate'),
       edition: text('edition'),

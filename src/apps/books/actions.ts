@@ -21,7 +21,8 @@ import {
 } from './schema'
 import { booksRepo, termsRepo } from './service'
 import { FIELD_LABEL } from './form'
-import type { Term, TermKind } from './types'
+import { validateIsbn } from './isbn'
+import type { Book, Term, TermKind } from './types'
 
 export type BookActionResult<T> =
   { ok: true; data: T } | { ok: false; error: string; existing?: { id: number; title: string } }
@@ -76,6 +77,24 @@ export async function updateBookAction(
 /** The caller leaves the book's page and refreshes; revalidating here would first flash its 404. */
 export async function deleteBookAction(id: number): Promise<BookActionResult<true>> {
   return bookAction(async () => (await booksRepo.delete(bookIdSchema.parse(id))) || null)
+}
+
+export interface IsbnCheckResult {
+  isbn13: string
+  book: Pick<Book, 'id' | 'title' | 'series' | 'volumeNumber' | 'coverImageUrl'> | null
+}
+
+/** Whether the book is in the library. Contacts no other website. */
+export async function checkIsbnAction(isbn: string): Promise<BookActionResult<IsbnCheckResult>> {
+  return bookAction(async () => {
+    const isbn13 = validateIsbn(String(isbn)).isbn13
+    if (!isbn13) return null
+    const found = await booksRepo.findByIsbn(isbn13)
+    const book = found && (await booksRepo.get(found.id))
+    if (!book) return { isbn13, book: null }
+    const { id, title, series, volumeNumber, coverImageUrl } = book
+    return { isbn13, book: { id, title, series, volumeNumber, coverImageUrl } }
+  }, 'This is not a valid ISBN.')
 }
 
 async function cleanupPlan(): Promise<Cleanup[]> {

@@ -11,6 +11,7 @@ import type {
   ProviderId,
 } from '../types'
 import { isbn10To13, isThaiIsbn } from '../isbn'
+import { isbnLanguage } from '../language'
 import { SOURCE_PRIORITY, type SourceKind } from '../providers/types'
 import { extractVolume, JAPANESE_SCRIPT, normKey, similarity, THAI_SCRIPT } from './text'
 
@@ -43,13 +44,16 @@ export function identifyEdition(r: NormalizedRecord): EditionInfo {
   const signals: string[] = []
   const isbn = primaryIsbn(r)
   const thaiIsbn = !!isbn && isThaiIsbn(isbn)
-  const jpIsbn = !!isbn && isbn.startsWith('9784')
-  const enIsbn = !!isbn && (isbn.startsWith('9780') || isbn.startsWith('9781'))
+  const isbnLang = isbnLanguage(isbn)
+  const jpIsbn = isbnLang === 'ja'
+  const enIsbn = isbnLang === 'en'
   const thaiTitle = !!r.title && THAI_SCRIPT.test(r.title)
   const lang = r.language
-  if (thaiIsbn) signals.push('Thai ISBN group (978-616/978-974)')
+  if (thaiIsbn) signals.push('Thai ISBN group (978-616/611/974)')
   if (jpIsbn) signals.push('Japanese ISBN group (978-4)')
-  if (enIsbn) signals.push('English-language ISBN group (978-0/978-1)')
+  if (enIsbn) signals.push('English-language ISBN group (978-0/978-1/979-8)')
+  if (isbnLang && !thaiIsbn && !jpIsbn && !enIsbn)
+    signals.push(`ISBN group of language: ${isbnLang}`)
   if (lang) signals.push(`language field: ${lang}`)
   if (thaiTitle) signals.push('Thai script in title')
   if (r.translators?.length) signals.push('translator listed')
@@ -61,7 +65,8 @@ export function identifyEdition(r: NormalizedRecord): EditionInfo {
   if (translatedTag) signals.push('tagged as translated/foreign work')
   if (thaiOriginTag) signals.push('tagged as Thai work')
 
-  const isThai = thaiIsbn || lang === 'th' || (thaiTitle && !lang)
+  // The ISBN is checked first: a Japanese number is a Japanese book, also in a Thai shop.
+  const isThai = thaiIsbn || (!jpIsbn && (lang === 'th' || (thaiTitle && !lang)))
   const translated = !!(
     r.translators?.length ||
     r.originalTitle ||

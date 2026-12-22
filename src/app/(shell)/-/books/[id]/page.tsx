@@ -6,6 +6,7 @@ import { AiTagButton } from '@/apps/books/components/ai-tag-button'
 import { BookCover } from '@/apps/books/components/book-cover'
 import { DeleteBookButton } from '@/apps/books/components/delete-book-button'
 import { getBookOr404 } from '@/apps/books/get-book'
+import { languageName } from '@/apps/books/language'
 import { libraryHref } from '@/apps/books/library-href'
 import type { Book, BookQuery } from '@/apps/books/types'
 import { ArrowLeftIcon, PencilIcon } from '@/components/icons'
@@ -39,12 +40,12 @@ export default async function BookPage({ params }: Props) {
     ['ISBN', isbnText(book)],
     ['Published', book.publicationDate],
     ['Pages', book.pageCount],
-    ['Language', languageName(book.language)],
+    ['Language', book.language && languageName(book.language)],
     ['Format', book.format],
     ['Edition', book.edition],
     ['Original title', book.originalTitle],
     ['Original publisher', book.originalPublisher],
-    ['Original language', languageName(book.originalLanguage)],
+    ['Original language', book.originalLanguage && languageName(book.originalLanguage)],
     ['Also known as', book.alternativeTitles.join('; ')],
     ['Country', book.country],
   ]
@@ -181,13 +182,4 @@ function isbnText({ isbn13, isbn10 }: Book) {
       {isbn10 && <span className="text-muted-foreground"> / {isbn10}</span>}
     </span>
   )
-}
-
-function languageName(code: string | null) {
-  if (!code) return null
-  try {
-    return new Intl.DisplayNames('en', { type: 'language' }).of(code) ?? code
-  } catch {
-    return code // free text, not a language code
-  }
 }
