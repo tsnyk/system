@@ -25,10 +25,7 @@ export default async function SeriesPage() {
 
   return (
     <PageContainer>
-      <PageHeader
-        title="Series"
-        description="Books that belong together, and the volumes you have"
-      />
+      <PageHeader title="Series" />
       {series.length > 0 ? (
         <SeriesList series={series} />
       ) : (

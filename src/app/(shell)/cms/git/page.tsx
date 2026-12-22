@@ -12,7 +12,7 @@ export default async function GitPage() {
   const remotes = await listGitRemotes(ctx)
   return (
     <PageContainer className="max-w-3xl">
-      <PageHeader title="Git" description="Back up your writing and settings to git repositories." />
+      <PageHeader title="Git" />
       <GitRemotes remotes={remotes} max={MAX_GIT_REMOTES} />
     </PageContainer>
   )

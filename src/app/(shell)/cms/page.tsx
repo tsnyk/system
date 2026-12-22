@@ -44,7 +44,6 @@ export default async function DashboardPage() {
     <PageContainer>
       <PageHeader
         title={firstName ? `Welcome back, ${firstName}` : 'Welcome back'}
-        description="Here is what is happening with your content."
         actions={
           <>
             <Button variant="outline" render={<Link href="/cms/media?upload=1" />}>
@@ -80,7 +79,6 @@ export default async function DashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle>Recent posts</CardTitle>
-            <CardDescription>Latest edits across all statuses</CardDescription>
             <CardAction>
               <Button variant="ghost" size="sm" render={<Link href="/cms/posts" />}>
                 View all

@@ -5,14 +5,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import { ScanBarcodeIcon, SearchIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
@@ -129,10 +122,6 @@ export function BookLookup({
     <Card>
       <CardHeader>
         <CardTitle>Look up details</CardTitle>
-        <CardDescription>
-          Scan the barcode on the back of the book, or type the ISBN and press Search. Or skip this
-          and fill in the details yourself.
-        </CardDescription>
         {!bookId && (
           <CardAction>
             <Label title="Fill in the details as soon as the book is found">

@@ -102,7 +102,7 @@ export function LivePage<T>({
   children,
 }: {
   title: string
-  description: ReactNode
+  description?: ReactNode
   live: Live<T>
   skeleton: ReactNode
   children: (data: T) => ReactNode

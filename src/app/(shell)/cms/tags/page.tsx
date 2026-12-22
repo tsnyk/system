@@ -19,7 +19,7 @@ export default async function TagsPage({
   const list = await listTaxonomy(ctx, 'tags', params)
   return (
     <PageContainer>
-      <PageHeader title="Tags" description="Finer-grained labels for posts." />
+      <PageHeader title="Tags" />
       <TaxonomyTable collection="tags" rows={list.rows} total={list.total} params={{ ...params, page: list.page }} openNew={raw.new === '1'} />
     </PageContainer>
   )

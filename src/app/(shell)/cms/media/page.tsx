@@ -30,7 +30,7 @@ export default async function MediaPage({
   const list = await listMedia(ctx, { ...params, limit: PAGE_SIZE })
   return (
     <PageContainer>
-      <PageHeader title="Media" description="Images for posts, pages and authors. Drop files anywhere on this page to upload." />
+      <PageHeader title="Media" />
       <MediaLibrary
         rows={list.rows}
         total={list.total}

@@ -35,7 +35,6 @@ export function DockerView() {
   return (
     <LivePage
       title="Docker"
-      description="Containers on this machine, grouped by Compose project."
       live={live}
       skeleton={
         <>

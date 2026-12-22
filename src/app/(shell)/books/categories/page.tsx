@@ -11,10 +11,7 @@ export default async function CategoriesPage() {
   await requireSession()
   return (
     <PageContainer className="max-w-2xl">
-      <PageHeader
-        title="Categories"
-        description="What kind of book it is. Each book can have one."
-      />
+      <PageHeader title="Categories" />
       <TermManager kind="category" terms={await termsRepo.list('category')} />
     </PageContainer>
   )

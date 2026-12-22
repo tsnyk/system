@@ -14,7 +14,7 @@ import type { BrandingData } from '@/apps/cms/admin/services/branding'
 import type { MediaSummary } from '@/apps/cms/admin/services/media'
 import { BrandIcon } from '@/apps/cms/components/brand-icon'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
@@ -125,9 +125,6 @@ export function CustomizationForm({ initial }: { initial: BrandingData }) {
       <Card>
         <CardHeader>
           <CardTitle>Sidebar</CardTitle>
-          <CardDescription>
-            The icon, name and line of text at the top of the sidebar.
-          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
           {/* Live preview */}
@@ -195,7 +192,6 @@ export function CustomizationForm({ initial }: { initial: BrandingData }) {
       <Card>
         <CardHeader>
           <CardTitle>Favicon</CardTitle>
-          <CardDescription>The icon shown in the browser tab.</CardDescription>
         </CardHeader>
         <CardContent>
           <Controller

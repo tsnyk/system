@@ -18,7 +18,7 @@ export default async function DashboardPage() {
 
   return (
     <PageContainer>
-      <PageHeader title="Apps" description="Everything you run, in one place." />
+      <PageHeader title="Apps" />
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {APPS.map((app) => (
           <li key={app.slug} className="animate-item">

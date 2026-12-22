@@ -11,10 +11,7 @@ export default async function TagsPage() {
   await requireSession()
   return (
     <PageContainer className="max-w-2xl">
-      <PageHeader
-        title="Tags"
-        description="Your own labels. A book can have as many as you like."
-      />
+      <PageHeader title="Tags" />
       <TermManager kind="tag" terms={await termsRepo.list('tag')} />
     </PageContainer>
   )

@@ -19,7 +19,7 @@ export default async function CategoriesPage({
   const list = await listTaxonomy(ctx, 'categories', params)
   return (
     <PageContainer>
-      <PageHeader title="Categories" description="Group posts by topic." />
+      <PageHeader title="Categories" />
       <TaxonomyTable collection="categories" rows={list.rows} total={list.total} params={{ ...params, page: list.page }} openNew={raw.new === '1'} />
     </PageContainer>
   )

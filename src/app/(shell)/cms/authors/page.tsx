@@ -19,7 +19,7 @@ export default async function AuthorsPage({
   const list = await listTaxonomy(ctx, 'authors', params)
   return (
     <PageContainer>
-      <PageHeader title="Authors" description="People credited on posts." />
+      <PageHeader title="Authors" />
       <TaxonomyTable collection="authors" rows={list.rows} total={list.total} params={{ ...params, page: list.page }} openNew={raw.new === '1'} />
     </PageContainer>
   )

@@ -43,7 +43,6 @@ export function ServicesView() {
   return (
     <LivePage
       title="Services"
-      description="What the system (systemd) runs in the background."
       live={live}
       skeleton={
         <>

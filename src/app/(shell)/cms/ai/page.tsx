@@ -13,7 +13,7 @@ export default async function AiPage() {
   const [keys, settings] = await Promise.all([listAiKeys(ctx), getAiSettings(ctx.payload)])
   return (
     <PageContainer className="max-w-3xl">
-      <PageHeader title="AI" description="Gemini keys, model and the languages your posts are translated into." />
+      <PageHeader title="AI" />
       <AiSettingsPanel keys={keys} settings={settings} maxKeys={MAX_AI_KEYS} />
     </PageContainer>
   )

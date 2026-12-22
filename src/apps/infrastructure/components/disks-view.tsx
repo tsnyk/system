@@ -11,12 +11,10 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 import {
   driveHeat,
-  FILLING_PERCENT,
   formatCelsius,
   formatPercent,
   formatPowerOn,
   formatSize,
-  FULL_PERCENT,
   fullness,
   NOT_REPORTED,
 } from '../format'
@@ -37,7 +35,6 @@ export function DisksView() {
   return (
     <LivePage
       title="Disks"
-      description="Space in use, and the health the drives report about themselves (SMART)."
       live={live}
       skeleton={
         <>
@@ -79,9 +76,6 @@ function Filesystems({ filesystems }: Pick<Disks, 'filesystems'>) {
         <CardTitle>
           <h2>Space</h2>
         </CardTitle>
-        <CardDescription>
-          “Filling up” starts at {FILLING_PERCENT}% and “nearly full” at {FULL_PERCENT}%.
-        </CardDescription>
       </CardHeader>
       <CardContent>
         {filesystems.length === 0 ? (

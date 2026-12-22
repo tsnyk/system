@@ -27,7 +27,7 @@ export default async function ItemsOverviewPage() {
 
   return (
     <PageContainer>
-      <PageHeader title="Overview" description="Your collection in numbers" />
+      <PageHeader title="Overview" />
 
       <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {ITEM_STATUSES.map((status) => (

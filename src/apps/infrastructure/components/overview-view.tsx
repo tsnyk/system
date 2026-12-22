@@ -154,7 +154,7 @@ function Headline({ value, note }: { value: string; note?: ReactNode }) {
 }
 
 function CpuCard({ cpu }: { cpu: Metrics['cpu'] }) {
-  const { model, cores, usage, perCore, load, frequencies } = cpu
+  const { model, usage, perCore, load, frequencies } = cpu
   const average = frequencies.length
     ? frequencies.reduce((sum, value) => sum + value, 0) / frequencies.length
     : null
@@ -190,9 +190,6 @@ function CpuCard({ cpu }: { cpu: Metrics['cpu'] }) {
           {load.map((value) => value.toFixed(2)).join(' / ')}
         </Fact>
       </dl>
-      <p className="text-xs text-muted-foreground">
-        A load of {cores} means every core is fully busy. Higher means work is waiting.
-      </p>
     </Panel>
   )
 }
@@ -228,10 +225,6 @@ function MemoryCard({ memory }: { memory: Metrics['memory'] }) {
             : `${formatMemory(swapUsed)} of ${formatMemory(swapTotal)}`}
         </Fact>
       </dl>
-      <p className="text-xs text-muted-foreground">
-        The file cache is given back when programs need it. Swap is disk space used as slow, extra
-        memory.
-      </p>
     </Panel>
   )
 }
@@ -317,12 +310,6 @@ function HeatCard({ temperatures, fans }: Pick<Metrics, 'temperatures' | 'fans'>
             )
           })}
         </ul>
-      )}
-      {temperatures.length > 0 && (
-        <p className="text-xs text-muted-foreground">
-          “Warm” starts 20° below a sensor’s limit and “hot” 5° below it. Sensors without a limit
-          count as warm from 75 °C and hot from 90 °C.
-        </p>
       )}
       {fans.length === 0 ? (
         <Nothing>No fans reported.</Nothing>

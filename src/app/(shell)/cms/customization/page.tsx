@@ -12,7 +12,7 @@ export default async function CustomizationPage() {
   const branding = await getBranding()
   return (
     <PageContainer className="max-w-3xl">
-      <PageHeader title="Customization" description="The name, icon and favicon of this CMS." />
+      <PageHeader title="Customization" />
       <CustomizationForm initial={branding} />
     </PageContainer>
   )

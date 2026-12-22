@@ -7,14 +7,7 @@ import { toast } from 'sonner'
 import { ImagePlusIcon, RotateCcwIcon } from '@/components/icons'
 import { SYSTEM_NAME, SystemIcon } from '@/components/system-brand'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
@@ -77,9 +70,6 @@ export function CustomizationForm({ branding }: { branding: SystemBranding }) {
       <Card>
         <CardHeader>
           <CardTitle>Name and icons</CardTitle>
-          <CardDescription>
-            Shown in the sidebar, on the sign-in page, on the public page and in browser tabs.
-          </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-6">
           <div
@@ -111,7 +101,7 @@ export function CustomizationForm({ branding }: { branding: SystemBranding }) {
           <ImageField
             id="system-icon"
             label="App icon"
-            description="Also used when you add the system to your phone’s home screen. Square, at least 512 pixels."
+            description="Square, at least 512 pixels."
             preview={<SystemIcon key={iconUrl} src={iconUrl} className="size-10 animate-pop" />}
             isDefault={!iconUrl}
             onPick={setIcon}
@@ -119,7 +109,7 @@ export function CustomizationForm({ branding }: { branding: SystemBranding }) {
           <ImageField
             id="system-favicon"
             label="Favicon"
-            description="The small picture in browser tabs. Without one, the app icon is used."
+            description="Without one, the app icon is used."
             preview={<Favicon key={faviconUrl ?? iconUrl} src={faviconUrl ?? iconUrl} large />}
             isDefault={!faviconUrl}
             onPick={setFavicon}

@@ -279,7 +279,6 @@ function SettingsCard({ settings, hasKeys }: { settings: AiSettingsValues; hasKe
     <Card>
       <CardHeader>
         <CardTitle>Translation</CardTitle>
-        <CardDescription>Which model translates, and into which languages.</CardDescription>
       </CardHeader>
       <CardContent>
         <FieldGroup>

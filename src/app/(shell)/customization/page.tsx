@@ -11,10 +11,7 @@ export default async function CustomizationPage() {
   await requireSession()
   return (
     <PageContainer className="max-w-3xl">
-      <PageHeader
-        title="Customization"
-        description="The name and icons of the whole system. The CMS has its own under CMS → Customization."
-      />
+      <PageHeader title="Customization" />
       <CustomizationForm branding={await getSystemBranding()} />
     </PageContainer>
   )
