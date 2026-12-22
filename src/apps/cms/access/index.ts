@@ -6,7 +6,7 @@ import type { Access, FieldAccess } from 'payload'
  * itself enforces the allowlist, so "has a user" means "is an allowlisted admin".
  *
  * Public consumers never use Payload's own REST API: they use the read-only,
- * API-key protected Content API under /cms/api/v1, which reads via the Local API with
+ * API-key protected Content API under /-/cms/api/v1, which reads via the Local API with
  * explicit published-only filters.
  */
 export const isAdmin: Access = ({ req }) => Boolean(req.user && req.user.collection === 'users')

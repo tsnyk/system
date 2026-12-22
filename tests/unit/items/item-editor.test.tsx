@@ -84,7 +84,7 @@ it('uploads at once, and saving waits for it', async () => {
   await answer('b', uploaded('B'))
   expect(createItemAction).not.toHaveBeenCalled()
   await answer('a', uploaded('A'))
-  await waitFor(() => expect(push).toHaveBeenCalledWith('/items/7'))
+  await waitFor(() => expect(push).toHaveBeenCalledWith('/-/items/7'))
   expect(sentImages()).toEqual(['A.webp', 'B.webp'])
 })
 
@@ -153,7 +153,7 @@ it('asks before leaving with unsaved entries, and leaving stops uploads', async 
   expect(await screen.findByText(/Photos are still uploading/)).toBeTruthy()
   expect(push).not.toHaveBeenCalled()
   await user.click(screen.getByRole('button', { name: 'Leave' }))
-  expect(push).toHaveBeenCalledWith('/items')
+  expect(push).toHaveBeenCalledWith('/-/items')
   unmount()
   expect(uploads[0].signal.aborted).toBe(true)
 })

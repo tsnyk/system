@@ -1,7 +1,7 @@
 import { LayoutGridIcon } from '@/components/icons'
 import { cn } from '@/lib/utils'
 
-/** Used until another name is set on /customization. */
+/** Used until another name is set on /-/customization. */
 export const SYSTEM_NAME = 'System'
 
 export interface SystemLook {

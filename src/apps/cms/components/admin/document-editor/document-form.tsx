@@ -186,7 +186,7 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
           // Keep what is on screen and mark it clean; the editor keeps its own state.
           reset(getValues(), { keepValues: true })
           toast.success(intent === 'publish' ? `${isPost ? 'Post' : 'Page'} published` : 'Draft saved')
-          if (id === null) router.replace(`/cms/${collection}/${result.data.id}`)
+          if (id === null) router.replace(`/-/cms/${collection}/${result.data.id}`)
           else router.refresh()
           resolve(true)
         },
@@ -640,7 +640,7 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
                     />
                     {authors.length === 0 && (
                       <FieldDescription>
-                        <Link href="/cms/authors" className="underline underline-offset-4">
+                        <Link href="/-/cms/authors" className="underline underline-offset-4">
                           Create an author
                         </Link>{' '}
                         to credit posts.
@@ -751,7 +751,7 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
                 `${isPost ? 'Post' : 'Page'} deleted`,
                 () => {
                   reset(getValues())
-                  router.push(`/cms/${collection}`)
+                  router.push(`/-/cms/${collection}`)
                 },
               )
             }

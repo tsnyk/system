@@ -1,7 +1,7 @@
 import { beforeEach, afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
-import { GET as getPhoto } from '@/app/(shell)/items/images/[file]/route'
-import { POST as postPhoto } from '@/app/(shell)/items/images/route'
+import { GET as getPhoto } from '@/app/(shell)/-/items/images/[file]/route'
+import { POST as postPhoto } from '@/app/(shell)/-/items/images/route'
 import { createItemsApi } from '@/apps/items/api/router'
 import { ImageError, MAX_IMAGE_BYTES, openImage, saveImage } from '@/apps/items/images'
 import type { Item } from '@/apps/items/types'
@@ -56,9 +56,9 @@ function call(
   path: string,
   { body, key = WRITE }: { body?: BodyInit; key?: string } = {},
 ) {
-  const url = new URL(`https://system.test/items/api/v1/${path}`)
+  const url = new URL(`https://system.test/-/items/api/v1/${path}`)
   const headers = { authorization: `Bearer ${key}` }
-  return api(new Request(url, { method, headers, body }), url.pathname.split('/').slice(4))
+  return api(new Request(url, { method, headers, body }), url.pathname.split('/').slice(5))
 }
 
 function form(data: BlobPart, field = 'file') {
@@ -78,7 +78,7 @@ describe('items API', () => {
     expect(json.pagination).toMatchObject({ totalDocs: 3, hasNextPage: true, hasPrevPage: true })
 
     const { url } = json.data[0].images[0]
-    const image = await call('GET', url.replace('/items/api/v1/', ''), { key: READ })
+    const image = await call('GET', url.replace('/-/items/api/v1/', ''), { key: READ })
     expect(image.status).toBe(200)
     expect(image.headers.get('content-type')).toBe('image/webp')
     expect(Buffer.from(await image.arrayBuffer())).toEqual(PHOTO)
@@ -113,7 +113,7 @@ describe('items API', () => {
     for (const body of [PHOTO, form(PHOTO)]) {
       const response = await call('POST', 'images', { body: body as BodyInit })
       expect(response.status).toBe(201)
-      expect((await response.json()).data.url).toBe(`/items/api/v1/images/${IMAGE.file}`)
+      expect((await response.json()).data.url).toBe(`/-/items/api/v1/images/${IMAGE.file}`)
       expect(saveImage).toHaveBeenLastCalledWith(PHOTO)
     }
   })
@@ -135,9 +135,9 @@ describe('items API', () => {
 
 describe('photos for our own pages', () => {
   const upload = (body: BodyInit, origin = ORIGIN) =>
-    postPhoto(new Request(`${ORIGIN}/items/images`, { method: 'POST', headers: { origin }, body }))
+    postPhoto(new Request(`${ORIGIN}/-/items/images`, { method: 'POST', headers: { origin }, body }))
   const open = (file: string) =>
-    getPhoto(new Request(`${ORIGIN}/items/images/${file}`), { params: Promise.resolve({ file }) })
+    getPhoto(new Request(`${ORIGIN}/-/items/images/${file}`), { params: Promise.resolve({ file }) })
 
   it('saves an upload', async () => {
     const response = await upload(form(PHOTO))

@@ -152,7 +152,7 @@ describe('lookups only start from a click or a camera scan', () => {
     })
     fireEvent.click(target)
     expect(calls).toHaveLength(1)
-    expect(calls[0]).toMatchObject({ url: '/books/metadata/isbn', body: { isbn: VALID } })
+    expect(calls[0]).toMatchObject({ url: '/-/books/metadata/isbn', body: { isbn: VALID } })
     expect(screen.getByTestId('status-seed').textContent).toBe('Searching…')
     await act(async () => release(found()))
     expect(await screen.findByText('Provider Title')).toBeTruthy()
@@ -366,7 +366,7 @@ describe('results', () => {
     await user.type(isbn, VALID)
     await user.click(button())
     expect((await screen.findByRole('link', { name: 'My copy' })).getAttribute('href')).toBe(
-      '/books/3',
+      '/-/books/3',
     )
   })
 
@@ -416,7 +416,7 @@ describe('results', () => {
     await user.click(within(search).getByRole('button', { name: 'Search by title' }))
     expect(await screen.findByText('Title match (approximate)')).toBeTruthy()
     expect(calls[1]).toMatchObject({
-      url: '/books/metadata/title',
+      url: '/-/books/metadata/title',
       body: { title: 'One Piece', isbn: VALID },
     })
   })
@@ -449,7 +449,7 @@ describe('results', () => {
     answer = async () => json(response())
     await user.click(within(link).getByRole('button', { name: 'Get details' }))
     await user.click(await within(link).findByRole('button', { name: 'Use' }))
-    expect(calls[1]).toMatchObject({ url: '/books/metadata/link', body: { url, isbn: VALID } })
+    expect(calls[1]).toMatchObject({ url: '/-/books/metadata/link', body: { url, isbn: VALID } })
     expect(field(/^Title\*/).value).toBe('Provider Title')
   })
 })
@@ -459,7 +459,7 @@ describe('saving', () => {
     const { user, field } = setup()
     await user.type(field(/^Title/), 'หนังสือทดสอบ')
     await user.click(screen.getByRole('button', { name: 'Add book' }))
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/books/7'))
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/-/books/7'))
     expect(vi.mocked(createBookAction).mock.calls[0][0]).toMatchObject({
       title: 'หนังสือทดสอบ',
       isbn13: null,
@@ -493,7 +493,7 @@ describe('saving', () => {
     await user.type(field(/^Title/), 'X')
     await user.click(screen.getByRole('button', { name: 'Add book' }))
     expect((await screen.findByRole('link', { name: 'Open it' })).getAttribute('href')).toBe(
-      '/books/3',
+      '/-/books/3',
     )
     expect(push).not.toHaveBeenCalled()
   })

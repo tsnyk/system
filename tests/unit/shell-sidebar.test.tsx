@@ -8,7 +8,7 @@ import { SidebarProvider } from '@/components/ui/sidebar'
 
 vi.setConfig({ testTimeout: 30_000 })
 
-const location = vi.hoisted(() => ({ pathname: '/' }))
+const location = vi.hoisted(() => ({ pathname: '/-' }))
 vi.mock('next/navigation', () => ({ usePathname: () => location.pathname }))
 vi.mock('next/link', () => ({
   default: ({ href, onClick, ...props }: React.ComponentProps<'a'>) => (
@@ -41,7 +41,7 @@ const back = () => screen.queryByRole('button', { name: 'All apps' })
 
 describe('sidebar', () => {
   it('shows the main menu on the dashboard', () => {
-    render(at('/'))
+    render(at('/-'))
     expect(link('Dashboard')).toBeTruthy()
     expect(link('CMS')).toBeTruthy()
     expect(link('Books')).toBeTruthy()
@@ -50,14 +50,14 @@ describe('sidebar', () => {
 
   it('switches to the menu of the app that is opened, and to another app', async () => {
     const user = userEvent.setup()
-    const { rerender } = render(at('/'))
+    const { rerender } = render(at('/-'))
     await user.click(link('Books')!)
     expect(link('Library')).toBeTruthy()
-    rerender(at('/books'))
+    rerender(at('/-/books'))
     expect(link('Add book')).toBeTruthy()
-    expect(link('Series')!.getAttribute('href')).toBe('/books/series')
+    expect(link('Series')!.getAttribute('href')).toBe('/-/books/series')
     expect(link('Categories')).toBeTruthy()
-    rerender(at('/cms/posts'))
+    rerender(at('/-/cms/posts'))
     expect(link('Posts')).toBeTruthy()
     expect(link('My site')).toBeTruthy()
     expect(link('Library')).toBeNull()
@@ -65,14 +65,14 @@ describe('sidebar', () => {
 
   it('goes back to the main menu without leaving the page, and into the app again', async () => {
     const user = userEvent.setup()
-    const { rerender } = render(at('/cms/posts'))
+    const { rerender } = render(at('/-/cms/posts'))
     await user.click(back()!)
     expect(link('Posts')).toBeNull()
-    expect(link('Dashboard')!.getAttribute('href')).toBe('/')
+    expect(link('Dashboard')!.getAttribute('href')).toBe('/-')
     await user.click(link('CMS')!)
     expect(link('Posts')).toBeTruthy()
     await user.click(back()!)
-    rerender(at('/cms/tags'))
+    rerender(at('/-/cms/tags'))
     expect(link('Tags')).toBeTruthy()
   })
 })

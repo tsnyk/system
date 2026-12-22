@@ -11,7 +11,7 @@ export function itemsHref(query: Partial<Omit<ItemQuery, 'limit'>>): string {
   }
   if (query.sort && query.sort !== 'recent') params.set('sort', query.sort)
   if (query.page && query.page > 1) params.set('page', String(query.page))
-  return params.size ? `/items?${params}` : '/items'
+  return params.size ? `/-/items?${params}` : '/-/items'
 }
 
-export const photoSrc = (file: string) => `/items/images/${encodeURIComponent(file)}`
+export const photoSrc = (file: string) => `/-/items/images/${encodeURIComponent(file)}`

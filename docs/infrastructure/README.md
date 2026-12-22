@@ -1,13 +1,13 @@
 # Infrastructure
 
-Live state of the machine the system runs on, at `/infrastructure`: CPU, GPU, memory, temperatures,
+Live state of the machine the system runs on, at `/-/infrastructure`: CPU, GPU, memory, temperatures,
 network, disks with SMART health, Docker containers and systemd units. It only shows things; nothing
 can be started, stopped or changed from here.
 
 ## How it works
 
 ```
-browser → app (/infrastructure/live/<topic>) → infrastructure-helper:9100 → the machine
+browser → app (/-/infrastructure/live/<topic>) → infrastructure-helper:9100 → the machine
 ```
 
 The app itself has no access to the machine. A separate container, `infrastructure-helper`, reads it
@@ -56,7 +56,7 @@ brings it back.
 
 ## API
 
-Base path: `/infrastructure/api/v1`. Send a central key: `Authorization: Bearer <key>`. Read-only.
+Base path: `/-/infrastructure/api/v1`. Send a central key: `Authorization: Bearer <key>`. Read-only.
 
 | Path | |
 | --- | --- |
@@ -77,11 +77,11 @@ helpers/infrastructure/    The helper: its own program and image
 src/apps/infrastructure/
 ├── types.ts               What the helper answers, shared by both sides
 ├── client.ts              Asks the helper: time limits, one request at a time per topic
-├── api.ts                 /infrastructure/api/v1
+├── api.ts                 /-/infrastructure/api/v1
 └── components/            UI
 ```
 
-`/infrastructure/live/<topic>` is the session-protected route for the pages, separate from the API.
+`/-/infrastructure/live/<topic>` is the session-protected route for the pages, separate from the API.
 
 ## How fresh the pages are
 

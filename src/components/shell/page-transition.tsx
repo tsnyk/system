@@ -7,7 +7,10 @@ import type { ReactNode } from 'react'
  */
 export function PageTransition({ children }: { children: ReactNode }) {
   return (
-    <div data-page="" className="flex flex-1 flex-col not-has-[[data-page],[data-loading]]:animate-page">
+    <div
+      data-page=""
+      className="flex flex-1 flex-col not-has-[[data-page],[data-loading]]:animate-page"
+    >
       {children}
     </div>
   )

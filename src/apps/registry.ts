@@ -6,7 +6,7 @@ import { LibraryIcon, NewspaperIcon, PackageIcon, ServerIcon, type IconType } fr
 import type { AppNav } from '@/components/shell/nav'
 
 export interface SystemApp {
-  /** First URL segment: pages live at /<slug>/…, API routes at /<slug>/api/…. */
+  /** Pages live at /-/<slug>/…, API routes at /-/<slug>/api/…. */
   slug: string
   name: string
   description: string
@@ -27,21 +27,21 @@ export const APPS: SystemApp[] = [
     description: 'Posts, pages and media for your website.',
     icon: NewspaperIcon,
     links: [
-      { title: 'Posts', href: '/cms/posts' },
-      { title: 'Pages', href: '/cms/pages' },
-      { title: 'Media', href: '/cms/media' },
+      { title: 'Posts', href: '/-/cms/posts' },
+      { title: 'Pages', href: '/-/cms/pages' },
+      { title: 'Media', href: '/-/cms/media' },
     ],
     nav: CMS_NAV,
-    api: '/cms/api/v1',
+    api: '/-/cms/api/v1',
   },
   {
     slug: 'books',
     name: 'Books',
     description: 'Your book collection, with details looked up by ISBN.',
     icon: LibraryIcon,
-    links: [{ title: 'Add book', href: '/books/new' }],
+    links: [{ title: 'Add book', href: '/-/books/new' }],
     nav: BOOKS_NAV,
-    api: '/books/api/v1',
+    api: '/-/books/api/v1',
   },
   {
     slug: 'items',
@@ -49,11 +49,11 @@ export const APPS: SystemApp[] = [
     description: 'Your merch: keychains, figures and everything else you collect.',
     icon: PackageIcon,
     links: [
-      { title: 'Add item', href: '/items/new' },
-      { title: 'Overview', href: '/items/overview' },
+      { title: 'Add item', href: '/-/items/new' },
+      { title: 'Overview', href: '/-/items/overview' },
     ],
     nav: ITEMS_NAV,
-    api: '/items/api/v1',
+    api: '/-/items/api/v1',
   },
   {
     slug: 'infrastructure',
@@ -61,11 +61,11 @@ export const APPS: SystemApp[] = [
     description: 'Live state of this machine: hardware, disks, Docker and services.',
     icon: ServerIcon,
     links: [
-      { title: 'Disks', href: '/infrastructure/disks' },
-      { title: 'Docker', href: '/infrastructure/docker' },
-      { title: 'Services', href: '/infrastructure/services' },
+      { title: 'Disks', href: '/-/infrastructure/disks' },
+      { title: 'Docker', href: '/-/infrastructure/docker' },
+      { title: 'Services', href: '/-/infrastructure/services' },
     ],
     nav: INFRASTRUCTURE_NAV,
-    api: '/infrastructure/api/v1',
+    api: '/-/infrastructure/api/v1',
   },
 ]

@@ -8,7 +8,7 @@ import type {
 } from '@/apps/infrastructure/types'
 
 /**
- * What everyone may see of this machine at /public. Each function builds its answer field by field,
+ * What everyone may see of this machine on the public page (/). Each function builds its answer field by field,
  * so something the helper reports in the future stays private until it is added here.
  *
  * Left out, because it says nothing about how the machine is doing but helps someone attack it:

@@ -15,9 +15,9 @@ export interface Problem {
 const ALWAYS_FULL = new Set(['squashfs', 'iso9660', 'erofs', 'udf', 'cramfs'])
 export const canFillUp = (type: string) => !ALWAYS_FULL.has(type)
 
-const DISKS = '/infrastructure/disks'
-const DOCKER = '/infrastructure/docker'
-const SERVICES = '/infrastructure/services'
+const DISKS = '/-/infrastructure/disks'
+const DOCKER = '/-/infrastructure/docker'
+const SERVICES = '/-/infrastructure/services'
 
 function diskProblems({ drives, filesystems }: Disks): Problem[] {
   const found: Problem[] = []

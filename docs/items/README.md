@@ -1,6 +1,6 @@
 # Items
 
-Collection of merch at `/items`: keychains, acrylic stands, badges, figures and everything related,
+Collection of merch at `/-/items`: keychains, acrylic stands, badges, figures and everything related,
 with photos, where it was bought and what it cost. Only the name is required. API: [API.md](API.md).
 
 ## Rules it follows
@@ -18,13 +18,13 @@ with photos, where it was bought and what it cost. Only the name is required. AP
 src/apps/items/
 ├── db/           Tables, migrations and queries (PostgreSQL schema "items")
 ├── images.ts     Checking, converting and storing photos
-├── api/          /items/api/v1, and reading uploads
+├── api/          /-/items/api/v1, and reading uploads
 ├── components/   UI
 ├── schema.ts     Input validation, shared by UI and API
 └── actions.ts    Create, update, delete (Clerk session)
 ```
 
-The pages use `/items/images` (upload) and `/items/images/<file>`: session-protected routes, separate
+The pages use `/-/items/images` (upload) and `/-/items/images/<file>`: session-protected routes, separate
 from the API.
 
 ## Data

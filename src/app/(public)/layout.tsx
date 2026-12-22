@@ -8,6 +8,7 @@ import { SystemBrand } from '@/components/system-brand'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Button } from '@/components/ui/button'
 import { SIGN_IN_PATH } from '@/lib/clerk'
+import { DASHBOARD_PATH } from '@/lib/paths'
 import { LEGAL_PAGES } from '@/legal/pages'
 import { getSystemBranding } from '@/system/branding'
 
@@ -23,7 +24,7 @@ export default async function PublicLayout({ children }: { children: React.React
             <ThemeToggle />
             <Button
               nativeButton={false}
-              render={<Link href={signedIn ? '/' : SIGN_IN_PATH} prefetch={false} />}
+              render={<Link href={signedIn ? DASHBOARD_PATH : SIGN_IN_PATH} prefetch={false} />}
             >
               {signedIn ? 'Dashboard' : 'Sign in'}
               <ArrowRightIcon className="transition-transform group-hover/button:translate-x-0.5" />

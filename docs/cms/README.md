@@ -7,11 +7,11 @@ A self-hosted, headless content management system for a personal website. It is 
 **Payload 3**, **Next.js 16**, **PostgreSQL 18** and **Clerk**, and ships as a single Docker image
 published to GHCR.
 
-- **Admin dashboard** at `/cms`, a custom Next.js app built with shadcn/ui and ReUI, for
+- **Admin dashboard** at `/-/cms`, a custom Next.js app built with shadcn/ui and ReUI, for
   writing, scheduling and publishing posts and pages, and for managing media, categories, tags
   and authors. Sign-in uses Clerk's own components, so every sign-in method enabled in Clerk
   (passkeys, Google, GitHub, …) appears automatically. Only your allowlisted Clerk account can get in.
-- **Content API** at `/cms/api/v1`, a read-only, versioned JSON API. Your website calls it with a
+- **Content API** at `/-/cms/api/v1`, a read-only, versioned JSON API. Your website calls it with a
   bearer secret, and it returns only published content.
 
 The CMS is independent of the website: the website consumes it over HTTP only.
@@ -79,11 +79,11 @@ Inside the `cms` container there is one Next.js server with:
 
 | Path | Purpose | Authentication |
 | --- | --- | --- |
-| `/cms/*` | Admin app (server components + server actions) | Clerk session + allowlist, checked by the proxy **and** by every page and server action |
-| `/cms/api/<collection>` | Payload REST (not used by the admin UI) | Clerk session + allowlist, same-origin for writes |
-| `/cms/api/v1/*` | Public Content API (read-only) | `Authorization: Bearer <SYSTEM_API_KEY>` |
+| `/-/cms/*` | Admin app (server components + server actions) | Clerk session + allowlist, checked by the proxy **and** by every page and server action |
+| `/-/cms/api/<collection>` | Payload REST (not used by the admin UI) | Clerk session + allowlist, same-origin for writes |
+| `/-/cms/api/v1/*` | Public Content API (read-only) | `Authorization: Bearer <SYSTEM_API_KEY>` |
 | `/api/health` | Health probe | None (no sensitive data) |
-| `/cms/api/media/file/*` | Image files | None (public so the website can embed them) |
+| `/-/cms/api/media/file/*` | Image files | None (public so the website can embed them) |
 | `/sign-in`, `/unauthorized` | Clerk sign-in UI | None |
 
 ### Authentication boundaries
@@ -94,7 +94,7 @@ Inside the `cms` container there is one Next.js server with:
  Clerk session cookie (__session)                  Authorization: Bearer <secret>
       │                                                 │
       ▼                                                 ▼
- proxy.ts (clerkMiddleware): verify session          /cms/api/v1 router
+ proxy.ts (clerkMiddleware): verify session          /-/cms/api/v1 router
    (signature, exp, azp), UX redirect                  1. auth-failure lockout per IP
       │                                              2. constant-time key check (rotation)
       ├─ admin pages + server actions                3. rate limit
@@ -119,7 +119,7 @@ run server-side on every admin page, server action and REST call, whether or not
 
 ### Repository layout
 
-See the [main README](../../README.md#layout). CMS code is in `src/apps/cms`, its routes in `src/app/(shell)/cms`.
+See the [main README](../../README.md#layout). CMS code is in `src/apps/cms`, its routes in `src/app/(shell)/-/cms`.
 
 ## 3. Technology stack
 
@@ -207,7 +207,7 @@ Create **two Clerk instances**, Development for local work and Production for
    create your own user from **Users → Create user**. Optional: enable the **Allowlist** with
    your email address (production allowlists are a paid feature; the CMS's own allowlist below
    is what actually enforces access).
-3. **Configure → Paths:** sign-in URL `/sign-in`, after sign-in `/cms`. The app also passes
+3. **Configure → Paths:** sign-in URL `/sign-in`, after sign-in `/-/cms`. The app also passes
    these explicitly.
 4. **Production instance → Domains:** add `system.example.com`, then create the DNS records Clerk
    shows (`clerk.system.example.com`, `accounts.…`, email DKIM CNAMEs) in Cloudflare. Clerk-hosted
@@ -458,7 +458,7 @@ Example response:
       "updatedAt": "2026-12-11T08:00:00.000Z",
       "readingTime": 5,
       "featured": false,
-      "featuredImage": { "id": 7, "url": "https://system.example.com/cms/api/media/file/cover-3f9c1a2b4d5e.jpg", "alt": "…", "sizes": { "…": "…" } },
+      "featuredImage": { "id": 7, "url": "https://system.example.com/-/cms/api/media/file/cover-3f9c1a2b4d5e.jpg", "alt": "…", "sizes": { "…": "…" } },
       "author": { "id": 1, "name": "Yuki", "slug": "yuki", "bio": null, "website": null, "avatar": null },
       "categories": [{ "id": 1, "name": "Technology", "slug": "technology", "description": null }],
       "tags": [{ "id": 4, "name": "TypeScript", "slug": "typescript" }],
@@ -481,7 +481,7 @@ In a post's **Translations** tab, *Translate* sends the last saved version to Ge
 stores the result; translations can be edited by hand afterwards and are flagged as
 outdated when the post changes. They are included in git backups (`translations/posts.json`).
 
-Request a language with `?locale=`: `GET /cms/api/v1/posts/hello-world?locale=de`. Posts
+Request a language with `?locale=`: `GET /-/cms/api/v1/posts/hello-world?locale=de`. Posts
 without that translation come back in the source language; the response then carries
 `locale` (the language served) and `locales` (all languages available).
 
@@ -548,7 +548,7 @@ restore the pre-upgrade backup first. Details: [DEPLOYMENT.md#rolling-back](DEPL
 | Symptom | Cause / fix |
 | --- | --- |
 | Container exits immediately; log says `Invalid environment configuration` | Fix the named variable in `.env` |
-| `/cms` keeps redirecting to `/sign-in` after signing in | `PUBLIC_SERVER_URL` must exactly match the browser origin (scheme + host). Behind Caddy make sure `header_up X-Forwarded-Proto https` is present. Check that the Clerk production domain is `system.example.com` |
+| `/-/cms` keeps redirecting to `/sign-in` after signing in | `PUBLIC_SERVER_URL` must exactly match the browser origin (scheme + host). Behind Caddy make sure `header_up X-Forwarded-Proto https` is present. Check that the Clerk production domain is `system.example.com` |
 | Signed in but "Access denied" | Your Clerk user ID is not in `CLERK_ALLOWED_USER_IDS` (check for typos, then `docker compose up -d app`) |
 | Sign-in widget doesn't render | Wrong `CLERK_PUBLISHABLE_KEY`, or Clerk DNS records (`clerk.cms…`) not verified / proxied (they must be grey-cloud) |
 | Saving in the admin fails ("Invalid Server Actions request" or 403) | The browser's `Origin` doesn't match the `Host` the app sees. Behind Caddy keep the original `Host` header (the default) and make `PUBLIC_SERVER_URL` match the browser origin |
@@ -585,7 +585,7 @@ Authorization headers, cookies and API keys are never logged.
   calls every action family signed out, as a non-allowlisted user, and as the admin.
 - **Content API isolation.** It lives in a separate router (`src/apps/cms/content-api`) that reads through
   the Local API with server-defined publication filters and whitelist serializers. It is a
-  catch-all, so unknown `/cms/api/v1` paths can't fall through to Payload REST.
+  catch-all, so unknown `/-/cms/api/v1` paths can't fall through to Payload REST.
 - **API keys.** SHA-256 digests compared with `timingSafeEqual` across all keys (no early exit),
   header-only, rotation via lists, brute-force lockout, never logged.
 - **Uploads.** Raster images only (no SVG), MIME allowlist plus content sniffing, size limit

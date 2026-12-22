@@ -18,7 +18,7 @@ import {
 export async function saveAiKeyAction(id: number | null, values: unknown): Promise<ActionResult<AiKeySummary>> {
   return adminAction(async (ctx) => {
     const key = await saveAiKey(ctx, id === null ? null : idSchema.parse(id), values)
-    revalidatePath('/cms/ai')
+    revalidatePath('/-/cms/ai')
     return key
   })
 }
@@ -26,7 +26,7 @@ export async function saveAiKeyAction(id: number | null, values: unknown): Promi
 export async function deleteAiKeyAction(id: number): Promise<ActionResult> {
   return adminAction(async (ctx) => {
     await deleteAiKey(ctx, idSchema.parse(id))
-    revalidatePath('/cms/ai')
+    revalidatePath('/-/cms/ai')
     return undefined
   })
 }
@@ -34,7 +34,7 @@ export async function deleteAiKeyAction(id: number): Promise<ActionResult> {
 export async function saveAiSettingsAction(values: unknown): Promise<ActionResult<AiSettingsValues>> {
   return adminAction(async (ctx) => {
     const settings = await saveAiSettings(ctx.payload, values)
-    revalidatePath('/cms', 'layout')
+    revalidatePath('/-/cms', 'layout')
     return settings
   })
 }

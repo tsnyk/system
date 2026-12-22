@@ -23,7 +23,7 @@ let loggerPromise: Promise<{ info: (o: object) => void; error: (o: object) => vo
 
 const getPayloadInstance = () => getPayload({ config })
 
-/** Singleton handler shared by every /cms/api/v1 request. */
+/** Singleton handler shared by every /-/cms/api/v1 request. */
 export const handleContentApiRequest = createContentApi({
   getPayload: getPayloadInstance,
   getConfig: getContentApiConfig,

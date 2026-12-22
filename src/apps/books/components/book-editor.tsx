@@ -126,7 +126,7 @@ export function BookEditor({
       if (result.ok) {
         setSaved(true)
         toast.success(book ? 'Changes saved.' : 'Book added.')
-        router.push(`/books/${result.data.id}`)
+        router.push(`/-/books/${result.data.id}`)
         return
       }
       setError({ at, message: result.error, existing: result.existing })
@@ -252,7 +252,7 @@ export function BookEditor({
                 {error.message}{' '}
                 {error.existing && (
                   <Link
-                    href={`/books/${error.existing.id}`}
+                    href={`/-/books/${error.existing.id}`}
                     className="underline underline-offset-2"
                   >
                     Open it
@@ -263,7 +263,7 @@ export function BookEditor({
             <Button
               variant="ghost"
               nativeButton={false}
-              render={<Link href={book ? `/books/${book.id}` : '/books'} />}
+              render={<Link href={book ? `/-/books/${book.id}` : '/-/books'} />}
             >
               Cancel
             </Button>
@@ -336,7 +336,7 @@ function CategoryField({
         <FieldLabel htmlFor="category">Category</FieldLabel>
         {/* In a new tab, so that what is typed here is not lost. */}
         <Link
-          href="/books/categories"
+          href="/-/books/categories"
           target="_blank"
           onClick={() => window.addEventListener('focus', () => router.refresh(), { once: true })}
           className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"

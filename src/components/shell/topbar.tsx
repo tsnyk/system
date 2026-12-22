@@ -6,12 +6,7 @@ import { Fragment, useEffect, useState } from 'react'
 
 import { APPS } from '@/apps/registry'
 import { useAccountDialog } from '@/components/account-dialog'
-import {
-  LayoutDashboardIcon,
-  PaletteIcon,
-  SearchIcon,
-  SquareUserRoundIcon,
-} from '@/components/icons'
+import { LayoutDashboardIcon, SearchIcon, SquareUserRoundIcon } from '@/components/icons'
 import { ThemeToggle } from '@/components/theme-toggle'
 import {
   Breadcrumb,
@@ -34,9 +29,10 @@ import {
 import { Kbd, KbdGroup } from '@/components/ui/kbd'
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
+import { DASHBOARD_PATH } from '@/lib/paths'
 import { cn } from '@/lib/utils'
 
-import { breadcrumbsFor, findApp } from './nav'
+import { breadcrumbsFor, findApp, SYSTEM_PAGES } from './nav'
 
 /** Crumbs are keyed by address, so only the ones that are new fade in. */
 const CRUMB_IN = 'animate-page'
@@ -69,14 +65,16 @@ function CommandMenu({
         <CommandList>
           <CommandEmpty>No results.</CommandEmpty>
           <CommandGroup heading="System">
-            <CommandItem value="Dashboard" onSelect={() => go('/')}>
+            <CommandItem value="Dashboard" onSelect={() => go(DASHBOARD_PATH)}>
               <LayoutDashboardIcon />
               Dashboard
             </CommandItem>
-            <CommandItem value="Customization" onSelect={() => go('/customization')}>
-              <PaletteIcon />
-              Customization
-            </CommandItem>
+            {SYSTEM_PAGES.map((page) => (
+              <CommandItem key={page.href} value={page.title} onSelect={() => go(page.href)}>
+                <page.icon />
+                {page.title}
+              </CommandItem>
+            ))}
             <CommandItem
               value="Account & connections"
               onSelect={() => {

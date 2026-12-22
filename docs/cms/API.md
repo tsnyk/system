@@ -2,12 +2,12 @@
 
 Read-only HTTP API that your website uses to fetch published content.
 
-- **Base URL:** `https://system.example.com/cms/api/v1`
+- **Base URL:** `https://system.example.com/-/cms/api/v1`
 - **Format:** JSON (`application/json; charset=utf-8`)
 - **Methods:** `GET` and `HEAD` only. Every other method returns `405`.
-- **Versioning:** breaking changes will ship under a new prefix (`/cms/api/v2`); `/cms/api/v1` stays stable.
+- **Versioning:** breaking changes will ship under a new prefix (`/-/cms/api/v2`); `/-/cms/api/v1` stays stable.
 
-> Payload's REST API under `/cms/api/<collection>` is also mounted (the admin UI itself uses
+> Payload's REST API under `/-/cms/api/<collection>` is also mounted (the admin UI itself uses
 > server actions). That API is **not** for your website: it requires an admin Clerk session and
 > rejects API keys.
 
@@ -236,7 +236,7 @@ Fallbacks are the consumer's choice: e.g. use `seo.title ?? title`, `seo.descrip
 ```jsonc
 {
   "id": 7,
-  "url": "https://system.example.com/cms/api/media/file/cover-3f9c1a2b4d5e.jpg",
+  "url": "https://system.example.com/-/cms/api/media/file/cover-3f9c1a2b4d5e.jpg",
   "alt": "Description for screen readers",
   "caption": null, "credit": null,
   "filename": "cover-3f9c1a2b4d5e.jpg",
@@ -335,7 +335,7 @@ const CMS_URL = process.env.CMS_URL!            // https://system.example.com
 const SYSTEM_API_KEY = process.env.SYSTEM_API_KEY! // never NEXT_PUBLIC_*
 
 export async function cms<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${CMS_URL}/cms/api/v1/${path}`, {
+  const res = await fetch(`${CMS_URL}/-/cms/api/v1/${path}`, {
     ...init,
     headers: { Authorization: `Bearer ${SYSTEM_API_KEY}`, ...init?.headers },
   })

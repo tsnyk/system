@@ -22,7 +22,7 @@ export async function saveGitRemoteAction(
 ): Promise<ActionResult<GitRemoteSummary>> {
   return adminAction(async (ctx) => {
     const remote = await saveGitRemote(ctx, id === null ? null : idSchema.parse(id), values)
-    revalidatePath('/cms/git')
+    revalidatePath('/-/cms/git')
     return remote
   })
 }
@@ -30,7 +30,7 @@ export async function saveGitRemoteAction(
 export async function deleteGitRemoteAction(id: number): Promise<ActionResult> {
   return adminAction(async (ctx) => {
     await deleteGitRemote(ctx, idSchema.parse(id))
-    revalidatePath('/cms/git')
+    revalidatePath('/-/cms/git')
     return undefined
   })
 }
@@ -44,7 +44,7 @@ export async function backupGitRemoteAction(id: number): Promise<ActionResult<Ba
     const result = await backupToRemote(ctx.payload, idSchema.parse(id), {
       actor: { name: ctx.user.name, email: ctx.user.email },
     })
-    revalidatePath('/cms/git')
+    revalidatePath('/-/cms/git')
     return result
   })
 }

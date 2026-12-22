@@ -96,7 +96,7 @@ export const Posts: CollectionConfig = {
       type: 'checkbox',
       defaultValue: false,
       index: true,
-      admin: { position: 'sidebar', description: 'Returned by /cms/api/v1/posts/featured.' },
+      admin: { position: 'sidebar', description: 'Returned by /-/cms/api/v1/posts/featured.' },
     },
     {
       name: 'author',

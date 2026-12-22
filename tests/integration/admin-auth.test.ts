@@ -12,7 +12,7 @@ const STRANGER = 'user_stranger99'
 
 let payload: Payload
 
-/** Issue a request through Payload's real REST handler (the one /cms/api/[...slug] uses). */
+/** Issue a request through Payload's real REST handler (the one /-/cms/api/[...slug] uses). */
 async function rest(
   method: string,
   path: string,
@@ -24,7 +24,7 @@ async function rest(
   const { default: config } = await import('@/apps/cms/payload.config')
   return handleEndpoints({
     config,
-    request: new Request(`${ORIGIN}/cms/api${path}`, {
+    request: new Request(`${ORIGIN}/-/cms/api${path}`, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),

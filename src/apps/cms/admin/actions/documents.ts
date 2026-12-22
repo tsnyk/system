@@ -22,7 +22,7 @@ import { searchLinkTargets, type LinkTarget } from '@/apps/cms/admin/services/li
 const intentSchema = z.enum(['draft', 'publish'])
 
 function refresh() {
-  revalidatePath('/cms', 'layout')
+  revalidatePath('/-/cms', 'layout')
 }
 
 export async function saveDocumentAction(

@@ -3,7 +3,7 @@ import { createHash, timingSafeEqual } from 'node:crypto'
 import { getEnv } from '@/lib/env'
 
 /**
- * Central API-key authentication, shared by every app's /<app>/api routes.
+ * Central API-key authentication, shared by every app's /-/<app>/api routes.
  *
  * One set of keys works for all apps: call `authenticateSystemRequest(request)`.
  *

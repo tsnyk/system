@@ -66,8 +66,8 @@ describe('AI translation', () => {
       }),
     })
     const get = async (path: string) => {
-      const url = new URL(`https://cms.test/cms/api/v1/${path}`)
-      const segments = url.pathname.replace(/^\/cms\/api\/v1\/?/, '').split('/').filter(Boolean)
+      const url = new URL(`https://cms.test/-/cms/api/v1/${path}`)
+      const segments = url.pathname.replace(/^\/-\/cms\/api\/v1\/?/, '').split('/').filter(Boolean)
       const res = await api(new Request(url, { headers: { authorization: `Bearer ${READ_KEY}` } }), segments)
       return res.json()
     }

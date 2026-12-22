@@ -4,7 +4,7 @@ import { SYSTEM_NAME } from '@/components/system-brand'
 
 import { getSystemPool } from './db'
 
-/** Server only. Name, app icon and favicon of the system, set on /customization. */
+/** Server only. Name, app icon and favicon of the system, set on /-/customization. */
 export interface SystemBranding {
   name: string
   /** false: the built-in name is used */

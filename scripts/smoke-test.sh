@@ -84,23 +84,23 @@ check "migrations applied (posts table exists)" 1 \
   "$(compose exec -T db psql -U cms -d cms -tAc "select count(*) from information_schema.tables where table_name='posts'")"
 
 echo "==> Content API authentication"
-check "GET /cms/api/v1/posts without key → 401" 401 "$(status "$BASE/cms/api/v1/posts")"
-check "GET /cms/api/v1/posts wrong key → 401" 401 "$(status -H 'Authorization: Bearer wrong-key-wrong-key-wrong-key-00' "$BASE/cms/api/v1/posts")"
-check "GET /cms/api/v1/posts valid key → 200" 200 "$(status -H "Authorization: Bearer ${API_KEY}" "$BASE/cms/api/v1/posts")"
-check "response envelope" '"success":true' "$(curl -s -H "Authorization: Bearer ${API_KEY}" "$BASE/cms/api/v1/posts" | grep -o '"success":true')"
-check "POST /cms/api/v1/posts valid key → 405" 405 "$(status -X POST -H "Authorization: Bearer ${API_KEY}" "$BASE/cms/api/v1/posts")"
-check "DELETE /cms/api/v1/posts/x valid key → 405" 405 "$(status -X DELETE -H "Authorization: Bearer ${API_KEY}" "$BASE/cms/api/v1/posts/x")"
-check "unknown /cms/api/v1 path valid key → 404" 404 "$(status -H "Authorization: Bearer ${API_KEY}" "$BASE/cms/api/v1/nope")"
-check "?status=draft rejected → 400" 400 "$(status -H "Authorization: Bearer ${API_KEY}" "$BASE/cms/api/v1/posts?status=draft")"
+check "GET /-/cms/api/v1/posts without key → 401" 401 "$(status "$BASE/-/cms/api/v1/posts")"
+check "GET /-/cms/api/v1/posts wrong key → 401" 401 "$(status -H 'Authorization: Bearer wrong-key-wrong-key-wrong-key-00' "$BASE/-/cms/api/v1/posts")"
+check "GET /-/cms/api/v1/posts valid key → 200" 200 "$(status -H "Authorization: Bearer ${API_KEY}" "$BASE/-/cms/api/v1/posts")"
+check "response envelope" '"success":true' "$(curl -s -H "Authorization: Bearer ${API_KEY}" "$BASE/-/cms/api/v1/posts" | grep -o '"success":true')"
+check "POST /-/cms/api/v1/posts valid key → 405" 405 "$(status -X POST -H "Authorization: Bearer ${API_KEY}" "$BASE/-/cms/api/v1/posts")"
+check "DELETE /-/cms/api/v1/posts/x valid key → 405" 405 "$(status -X DELETE -H "Authorization: Bearer ${API_KEY}" "$BASE/-/cms/api/v1/posts/x")"
+check "unknown /-/cms/api/v1 path valid key → 404" 404 "$(status -H "Authorization: Bearer ${API_KEY}" "$BASE/-/cms/api/v1/nope")"
+check "?status=draft rejected → 400" 400 "$(status -H "Authorization: Bearer ${API_KEY}" "$BASE/-/cms/api/v1/posts?status=draft")"
 
 echo "==> Books API"
-BOOKS="$BASE/books/api/v1/books"
+BOOKS="$BASE/-/books/api/v1/books"
 check "GET books without key → 401" 401 "$(status "$BOOKS")"
 check "GET books valid key → 200" 200 "$(status -H "Authorization: Bearer ${API_KEY}" "$BOOKS")"
 check "POST books read key → 403" 403 "$(status -X POST -H "Authorization: Bearer ${API_KEY}" -d '{"title":"x"}' "$BOOKS")"
 check "POST books write key → 201" 201 "$(status -X POST -H "Authorization: Bearer ${WRITE_KEY}" -d '{"title":"x"}' "$BOOKS")"
 echo "==> Items API"
-ITEMS="$BASE/items/api/v1"
+ITEMS="$BASE/-/items/api/v1"
 READ=(-H "Authorization: Bearer ${API_KEY}")
 WRITE=(-H "Authorization: Bearer ${WRITE_KEY}")
 # A red square of 8 × 8 pixels.
@@ -116,51 +116,58 @@ check "photo without key → 401" 401 "$(status "$ITEMS/images/$PHOTO")"
 check "photo reads back as WebP" WEBP "$(curl -s "${READ[@]}" "$ITEMS/images/$PHOTO" | head -c 12 | tail -c 4 | tr -d '\0')"
 
 echo "==> Infrastructure API"
-METRICS="$BASE/infrastructure/api/v1/metrics"
+METRICS="$BASE/-/infrastructure/api/v1/metrics"
 check "GET metrics without key → 401" 401 "$(status "$METRICS")"
 for _ in $(seq 1 15); do [ "$(status "${READ[@]}" "$METRICS")" = 200 ] && break; sleep 2; done
 check "GET metrics valid key → 200" 200 "$(status "${READ[@]}" "$METRICS")"
 CORES="$(curl -s "${READ[@]}" "$METRICS" | grep -oE '"cores":[0-9]+' | cut -d: -f2 || true)"
 check "metrics report the CPU cores" 1 "$([ "${CORES:-0}" -ge 1 ] && [ "$CORES" -le "$(nproc --all)" ] && echo 1 || echo 0)"
-check "GET /infrastructure/live/metrics is not public" 0 "$(curl -s "$BASE/infrastructure/live/metrics" | grep -c '"cores"' || true)"
+check "GET /-/infrastructure/live/metrics is not public" 0 "$(curl -s "$BASE/-/infrastructure/live/metrics" | grep -c '"cores"' || true)"
 check "infrastructure helper has no published port" "" "$(docker port "$(compose ps -q infrastructure-helper)" 2>/dev/null || true)"
 compose stop infrastructure-helper >/dev/null 2>&1
 check "metrics without the helper → 503" 503 "$(status "${READ[@]}" "$METRICS")"
 check "the app works without the helper" 200 "$(status "$BASE/api/health")"
 
 echo "==> Pages"
-for page in items infrastructure; do
+for page in -/items -/infrastructure; do
   check "GET /$page → /sign-in" 1 "$(header location "$BASE/$page" | grep -c '/sign-in' || true)"
 done
 for page in terms privacy-policies credits; do
   check "GET /$page → 200 without sign-in" 200 "$(status "$BASE/$page")"
 done
-check "GET /books → /sign-in" 1 "$(header location "$BASE/books" | grep -c '/sign-in' || true)"
+check "GET /-/books → /sign-in" 1 "$(header location "$BASE/-/books" | grep -c '/sign-in' || true)"
 
 echo "==> Payload REST API is closed to anonymous visitors"
-check "GET /cms/api/posts → 403" 403 "$(status "$BASE/cms/api/posts")"
-check "GET /cms/api/posts?draft=true → 403" 403 "$(status "$BASE/cms/api/posts?draft=true")"
-check "POST /cms/api/posts → 403" 403 "$(status -X POST -H 'Content-Type: application/json' -H "Origin: https://system.smoke.test" -d '{"title":"x"}' "$BASE/cms/api/posts")"
-check "GET /cms/api/users → 403" 403 "$(status "$BASE/cms/api/users")"
-check "GET /cms/api/media → 403" 403 "$(status "$BASE/cms/api/media")"
-check "Content API key does not unlock Payload REST" 403 "$(status -H "Authorization: Bearer ${API_KEY}" "$BASE/cms/api/posts")"
-check "POST /cms/api/users/login not available" 1 "$([ "$(status -X POST -H 'Content-Type: application/json' -d '{"email":"a@b.c","password":"x"}' "$BASE/cms/api/users/login")" != 200 ] && echo 1 || echo 0)"
-check "GraphQL disabled" 1 "$([ "$(status -X POST -H 'Content-Type: application/json' -d '{"query":"{__typename}"}' "$BASE/cms/api/graphql")" != 200 ] && echo 1 || echo 0)"
+check "GET /-/cms/api/posts → 403" 403 "$(status "$BASE/-/cms/api/posts")"
+check "GET /-/cms/api/posts?draft=true → 403" 403 "$(status "$BASE/-/cms/api/posts?draft=true")"
+check "POST /-/cms/api/posts → 403" 403 "$(status -X POST -H 'Content-Type: application/json' -H "Origin: https://system.smoke.test" -d '{"title":"x"}' "$BASE/-/cms/api/posts")"
+check "GET /-/cms/api/users → 403" 403 "$(status "$BASE/-/cms/api/users")"
+check "GET /-/cms/api/media → 403" 403 "$(status "$BASE/-/cms/api/media")"
+check "Content API key does not unlock Payload REST" 403 "$(status -H "Authorization: Bearer ${API_KEY}" "$BASE/-/cms/api/posts")"
+check "POST /-/cms/api/users/login not available" 1 "$([ "$(status -X POST -H 'Content-Type: application/json' -d '{"email":"a@b.c","password":"x"}' "$BASE/-/cms/api/users/login")" != 200 ] && echo 1 || echo 0)"
+check "GraphQL disabled" 1 "$([ "$(status -X POST -H 'Content-Type: application/json' -d '{"query":"{__typename}"}' "$BASE/-/cms/api/graphql")" != 200 ] && echo 1 || echo 0)"
 
 echo "==> Admin dashboard requires sign-in"
-ADMIN_STATUS="$(status "$BASE/cms")"
-check "GET /cms redirects (307)" 307 "$ADMIN_STATUS"
-check "GET /cms → /sign-in" 1 "$(header location "$BASE/cms" | grep -c '/sign-in' || true)"
-check "GET /cms/posts/new → /sign-in" 1 "$(header location "$BASE/cms/posts/new" | grep -c '/sign-in' || true)"
-check "forged __session cookie still redirected" 307 "$(status -H 'Cookie: __session=eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1c2VyX3Ntb2tldGVzdCJ9.; __client_uat=9999999999' "$BASE/cms")"
+ADMIN_STATUS="$(status "$BASE/-/cms")"
+check "GET /-/cms redirects (307)" 307 "$ADMIN_STATUS"
+check "GET /-/cms → /sign-in" 1 "$(header location "$BASE/-/cms" | grep -c '/sign-in' || true)"
+check "GET /-/cms/posts/new → /sign-in" 1 "$(header location "$BASE/-/cms/posts/new" | grep -c '/sign-in' || true)"
+check "forged __session cookie still redirected" 307 "$(status -H 'Cookie: __session=eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1c2VyX3Ntb2tldGVzdCJ9.; __client_uat=9999999999' "$BASE/-/cms")"
 check "GET /sign-in → 200" 200 "$(status "$BASE/sign-in")"
 
 echo "==> Public page"
-check "GET /public → 200" 200 "$(status "$BASE/public")"
-check "public live data without a key → 200" 200 "$(status "$BASE/public/live/metrics")"
-check "public live data hides the host name" 0 "$(curl -s "$BASE/public/live/metrics" | grep -c "\"name\":\"$(hostname)\"" || true)"
-check "private live data without sign-in is refused" 307 "$(status "$BASE/infrastructure/live/metrics")"
-check "GET /customization → /sign-in" 1 "$(header location "$BASE/customization" | grep -c '/sign-in' || true)"
+check "GET / → 200 without sign-in" 200 "$(status "$BASE/")"
+check "public live data without a key → 200" 200 "$(status "$BASE/live/metrics")"
+check "public live data hides the host name" 0 "$(curl -s "$BASE/live/metrics" | grep -c "\"name\":\"$(hostname)\"" || true)"
+check "private live data without sign-in is refused" 307 "$(status "$BASE/-/infrastructure/live/metrics")"
+check "GET /- → /sign-in" 1 "$(header location "$BASE/-" | grep -c '/sign-in' || true)"
+check "GET /-/api → /sign-in" 1 "$(header location "$BASE/-/api" | grep -c '/sign-in' || true)"
+for old in cms/api/v1/posts api/v1/posts books/api/v1/books items/api/v1/items; do
+  check "old address /$old still works" 200 "$(status -L -H "Authorization: Bearer ${API_KEY}" "$BASE/$old")"
+done
+check "old address /public → /" / "$(header location "$BASE/public")"
+check "old image address redirects" /-/cms/api/media/file/a.png "$(header location "$BASE/cms/api/media/file/a.png")"
+check "GET /-/customization → /sign-in" 1 "$(header location "$BASE/-/customization" | grep -c '/sign-in' || true)"
 check "GET /manifest.webmanifest → 200" 200 "$(status "$BASE/manifest.webmanifest")"
 check "no own icon → 404" 404 "$(status "$BASE/branding/icon")"
 
@@ -214,7 +221,7 @@ check "photo file is back" "$PHOTO_SUM" "$(sha256sum <"$WORKDIR/data/items/image
 check "file is back" smoke "$(cat "$WORKDIR/data/cms/media/smoke.txt")"
 compose up -d >/dev/null 2>&1
 for _ in $(seq 1 60); do curl -fsS "$BASE/api/health" >/dev/null 2>&1 && break; sleep 2; done
-check "app starts on the restored data" 200 "$(status -H "Authorization: Bearer ${API_KEY}" "$BASE/cms/api/v1/posts")"
+check "app starts on the restored data" 200 "$(status -H "Authorization: Bearer ${API_KEY}" "$BASE/-/cms/api/v1/posts")"
 check "the restored photo opens" 200 "$(status "${READ[@]}" "$ITEMS/images/$PHOTO")"
 
 if [ "$FAILURES" -gt 0 ]; then

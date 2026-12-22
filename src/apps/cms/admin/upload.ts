@@ -17,6 +17,6 @@ export async function uploadFromFormData(
     caption: formData.get('caption') ?? '',
     credit: formData.get('credit') ?? '',
   })
-  revalidatePath('/cms/media')
+  revalidatePath('/-/cms/media')
   return doc
 }

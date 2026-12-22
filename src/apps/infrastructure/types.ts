@@ -173,6 +173,6 @@ export interface TopicData {
   docker: Docker
   services: Services
 }
-/** Answer of GET /infrastructure/live/<topic>, for the pages. */
+/** Answer of GET /-/infrastructure/live/<topic>, for the pages. */
 export type LiveResult<T extends Topic> =
   { ok: true; data: TopicData[T] } | { ok: false; error: string }

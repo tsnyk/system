@@ -27,8 +27,8 @@ function call(
 ) {
   const h = new Headers(headers)
   if (key) h.set('authorization', `Bearer ${key}`)
-  const url = new URL(`https://cms.test/cms/api/v1/${path}`)
-  const segments = url.pathname.replace(/^\/cms\/api\/v1\/?/, '').split('/').filter(Boolean)
+  const url = new URL(`https://cms.test/-/cms/api/v1/${path}`)
+  const segments = url.pathname.replace(/^\/-\/cms\/api\/v1\/?/, '').split('/').filter(Boolean)
   return api(new Request(url, { method, headers: h }), segments)
 }
 
@@ -156,7 +156,7 @@ describe('authentication', () => {
     })
     const attempt = (key: string) =>
       strict(
-        new Request('https://cms.test/cms/api/v1/posts', {
+        new Request('https://cms.test/-/cms/api/v1/posts', {
           headers: { authorization: `Bearer ${key}`, 'cf-connecting-ip': '203.0.113.9' },
         }),
         ['posts'],
@@ -173,7 +173,7 @@ describe('authentication', () => {
       getConfig: () => ({ ...baseConfig, rateLimitPerMinute: 2 }),
     })
     const req = () =>
-      strict(new Request('https://cms.test/cms/api/v1/tags', { headers: { authorization: `Bearer ${READ_KEY}` } }), ['tags'])
+      strict(new Request('https://cms.test/-/cms/api/v1/tags', { headers: { authorization: `Bearer ${READ_KEY}` } }), ['tags'])
     expect((await req()).status).toBe(200)
     expect((await req()).status).toBe(200)
     const limited = await req()
@@ -373,7 +373,7 @@ describe('response shape', () => {
       seo: { title: null, description: null, image: null, canonicalUrl: null },
     })
     expect(body.data.content.root.children[0].children[0].text).toBe('Body of post 2.')
-    expect(body.data.featuredImage.url).toMatch(/^https:\/\/cms\.test\/cms\/api\/media\/file\/.+\.png$/)
+    expect(body.data.featuredImage.url).toMatch(/^https:\/\/cms\.test\/-\/cms\/api\/media\/file\/.+\.png$/)
     expect(body.data.featuredImage.alt).toBe('A blue rectangle')
     expect(body.data.featuredImage.sizes.thumbnail.url).toMatch(/^https:\/\/cms\.test\//)
   })

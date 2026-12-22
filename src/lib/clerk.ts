@@ -1,4 +1,5 @@
 import { getEnv } from './env'
+import { DASHBOARD_PATH } from './paths'
 
 export const SIGN_IN_PATH = '/sign-in'
 export const UNAUTHORIZED_PATH = '/unauthorized'
@@ -12,7 +13,7 @@ export function getClerkProviderProps() {
   return {
     publishableKey: env.CLERK_PUBLISHABLE_KEY,
     signInUrl: SIGN_IN_PATH,
-    signInFallbackRedirectUrl: '/',
+    signInFallbackRedirectUrl: DASHBOARD_PATH,
     afterSignOutUrl: SIGN_IN_PATH,
   }
 }

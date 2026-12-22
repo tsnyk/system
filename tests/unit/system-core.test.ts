@@ -10,22 +10,23 @@ const matches = (path: string) => new RegExp(`^${config.matcher[0]}$`).test(path
 describe('proxy matcher', () => {
   it.each([
     '/',
-    '/cms',
-    '/cms/posts/12',
-    '/cms/media/upload',
-    '/books',
-    '/books/metadata/isbn',
-    '/cms/posts/a.png',
-    '/new-app',
+    '/-/cms',
+    '/-/cms/posts/12',
+    '/-/cms/media/upload',
+    '/-/books',
+    '/-/books/metadata/isbn',
+    '/-/cms/posts/a.png',
+    '/-/new-app',
+    '/-/api',
     '/sign-in',
-    '/cms/apiary',
+    '/-/cms/apiary',
   ])('covers the page %s', (path) => expect(matches(path)).toBe(true))
 
   it.each([
     '/api/health',
-    '/cms/api/v1/posts',
-    '/books/api/v1/books',
-    '/new-app/api/items',
+    '/-/cms/api/v1/posts',
+    '/-/books/api/v1/books',
+    '/-/new-app/api/items',
     '/_next/static/a.js',
     '/favicon.svg',
   ])('leaves %s alone', (path) => expect(matches(path)).toBe(false))
@@ -33,7 +34,7 @@ describe('proxy matcher', () => {
 
 describe('central API key', () => {
   const request = (authorization?: string) =>
-    new Request('https://system.test/any-app/api/items', {
+    new Request('https://system.test/-/any-app/api/items', {
       headers: authorization ? { authorization } : {},
     })
 
@@ -51,8 +52,8 @@ describe('central API key', () => {
 
 it('registry links and APIs stay under their app path', () => {
   for (const app of APPS) {
-    for (const link of app.links) expect(link.href.startsWith(`/${app.slug}/`)).toBe(true)
-    if (app.api) expect(app.api.startsWith(`/${app.slug}/api`)).toBe(true)
+    for (const link of app.links) expect(link.href.startsWith(`/-/${app.slug}/`)).toBe(true)
+    if (app.api) expect(app.api.startsWith(`/-/${app.slug}/api`)).toBe(true)
   }
 })
 
@@ -61,16 +62,17 @@ describe('sidebar navigation', () => {
     breadcrumbsFor(findApp(APPS, path), path).map((crumb) => crumb.label)
 
   it('knows which app a page belongs to', () => {
-    expect(findApp(APPS, '/')).toBeUndefined()
-    expect(findApp(APPS, '/books/12')?.slug).toBe('books')
-    expect(findApp(APPS, '/bookshelf')).toBeUndefined()
+    expect(findApp(APPS, '/-')).toBeUndefined()
+    expect(findApp(APPS, '/-/books/12')?.slug).toBe('books')
+    expect(findApp(APPS, '/-/bookshelf')).toBeUndefined()
   })
 
   it('builds breadcrumbs from the menus', () => {
-    expect(crumbs('/')).toEqual(['Dashboard'])
-    expect(crumbs('/cms/posts/12')).toEqual(['CMS', 'Posts', 'Edit'])
-    expect(crumbs('/books/series')).toEqual(['Books', 'Series'])
-    expect(crumbs('/books/12/edit')).toEqual(['Books', 'Book', 'Edit'])
+    expect(crumbs('/-')).toEqual(['Dashboard'])
+    expect(crumbs('/-/api')).toEqual(['Dashboard', 'API'])
+    expect(crumbs('/-/cms/posts/12')).toEqual(['CMS', 'Posts', 'Edit'])
+    expect(crumbs('/-/books/series')).toEqual(['Books', 'Series'])
+    expect(crumbs('/-/books/12/edit')).toEqual(['Books', 'Book', 'Edit'])
   })
 
   it('keeps every menu link inside its app', () => {
@@ -78,7 +80,8 @@ describe('sidebar navigation', () => {
       const items = [...(app.nav.create ?? []), ...app.nav.groups.flatMap((group) => group.items)]
       for (const item of items)
         expect(
-          isActive(item.href, { href: `/${app.slug}` }) || item.href.startsWith(`/${app.slug}/`),
+          isActive(item.href, { href: `/-/${app.slug}` }) ||
+            item.href.startsWith(`/-/${app.slug}/`),
         ).toBe(true)
     }
   })

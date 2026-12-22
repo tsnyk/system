@@ -19,7 +19,7 @@ export interface ItemsApiDeps {
   openImage: typeof openImage
 }
 
-/** `/items/api/v1/…`: see docs/items/API.md. Every route needs the central API key. */
+/** `/-/items/api/v1/…`: see docs/items/API.md. Every route needs the central API key. */
 export function createItemsApi({ repo, saveImage, openImage }: ItemsApiDeps) {
   const ok = (request: Request, data: unknown, status = 200) =>
     jsonResponse(request, { data }, { maxAge: 0, cacheable: false, status })
@@ -99,8 +99,8 @@ export function createItemsApi({ repo, saveImage, openImage }: ItemsApiDeps) {
   return createApiRouter({ app: 'items', routes, mapError })
 }
 
-/** The path API clients can open with their key; /items/images needs a signed-in browser. */
-const withUrl = (image: ItemImage) => ({ ...image, url: `/items/api/v1/images/${image.file}` })
+/** The path API clients can open with their key; /-/items/images needs a signed-in browser. */
+const withUrl = (image: ItemImage) => ({ ...image, url: `/-/items/api/v1/images/${image.file}` })
 const withImageUrls = (item: Item) => ({ ...item, images: item.images.map(withUrl) })
 
 function mapError(error: unknown): ApiError | undefined {

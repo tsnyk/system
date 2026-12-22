@@ -1,6 +1,6 @@
 # Items API
 
-Base path: `/items/api/v1`. Send the central key: `Authorization: Bearer <key>`.
+Base path: `/-/items/api/v1`. Send the central key: `Authorization: Bearer <key>`.
 
 | Key | Can |
 | --- | --- |
@@ -29,9 +29,9 @@ JPEG, PNG, WebP, AVIF and GIF, up to 15 MB.
 Every image in an answer has a `url`, a path on this server that needs the same key.
 
 ```bash
-API=https://system.example.com/items/api/v1
+API=https://system.example.com/-/items/api/v1
 curl -H "Authorization: Bearer $KEY" --data-binary @photo.jpg "$API/images"
-# { "success": true, "data": { "file": "….webp", "width": 1200, "height": 1600, "url": "/items/api/v1/images/….webp" } }
+# { "success": true, "data": { "file": "….webp", "width": 1200, "height": 1600, "url": "/-/items/api/v1/images/….webp" } }
 curl -H "Authorization: Bearer $KEY" "$API/items" \
   -d '{ "name": "Keychain", "category": "keychain", "store": "animate Bangkok", "price": "350", "images": ["….webp"] }'
 ```

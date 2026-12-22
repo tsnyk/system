@@ -15,7 +15,7 @@ const VIEWS = [
   { value: 'services', label: 'Services', icon: CogIcon, View: ServicesView },
 ]
 
-const SOURCE = { base: '/public/live', isPublic: true, minInterval: 5_000 }
+const SOURCE = { base: '/live', isPublic: true, minInterval: 5_000 }
 
 /** The pages of the Infrastructure app as tabs. Only the open tab asks for data. */
 export function PublicInfrastructure() {

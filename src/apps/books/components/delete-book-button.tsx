@@ -34,7 +34,7 @@ export function DeleteBookButton({ id, title }: { id: number; title: string }) {
         }
         toast.success('Book deleted.')
         setOpen(false)
-        router.replace('/books')
+        router.replace('/-/books')
         router.refresh()
       } catch {
         toast.error('Could not reach the server. Try again.')

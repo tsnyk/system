@@ -39,7 +39,7 @@ const setup = (terms = TERMS) => {
 it('links to the books of a category', () => {
   const { rows } = setup()
   expect(rows()).toEqual(['Light novelNo books', 'Manga12 books'])
-  expect(screen.getByRole('link').getAttribute('href')).toBe('/books?category=Manga')
+  expect(screen.getByRole('link').getAttribute('href')).toBe('/-/books?category=Manga')
 })
 
 it('adds with Enter, in order, and is ready for the next one', async () => {

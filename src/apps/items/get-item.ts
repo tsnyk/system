@@ -7,7 +7,7 @@ import { itemIdSchema } from './schema'
 import { itemsRepo } from './service'
 import type { Item } from './types'
 
-/** The item of an /items/[id] page, or its 404. Memoized for page and metadata. */
+/** The item of an /-/items/[id] page, or its 404. Memoized for page and metadata. */
 export const getItemOr404 = cache(async (id: string): Promise<Item> => {
   await requireSession()
   const parsed = itemIdSchema.safeParse(id)

@@ -50,13 +50,13 @@ async function call(
   path: string,
   { body, key = WRITE }: { body?: unknown; key?: string | null } = {},
 ) {
-  const url = new URL(`https://system.test/books/api/v1/${path}`)
+  const url = new URL(`https://system.test/-/books/api/v1/${path}`)
   const request = new Request(url, {
     method,
     headers: key ? { authorization: `Bearer ${key}` } : {},
     body: body === undefined ? undefined : JSON.stringify(body),
   })
-  const response = await api(request, url.pathname.split('/').slice(4))
+  const response = await api(request, url.pathname.split('/').slice(5))
   return { status: response.status, headers: response.headers, json: await response.json() }
 }
 

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 
+import { DASHBOARD_PATH } from '@/lib/paths'
 import { getSystemBranding } from '@/system/branding'
 
 export const dynamic = 'force-dynamic'
@@ -10,7 +11,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
   return {
     name,
     short_name: name,
-    start_url: '/',
+    start_url: DASHBOARD_PATH,
     display: 'standalone',
     background_color: '#0a0a0a',
     theme_color: '#0a0a0a',

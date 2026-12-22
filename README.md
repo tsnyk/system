@@ -4,32 +4,36 @@ Private dashboard for all my apps: one Next.js project, one Clerk sign-in, one A
 
 | Path | What | Access |
 | --- | --- | --- |
-| `/` | Dashboard: every app | Clerk session + allowlist |
-| `/<app>/…` | An app's pages | Clerk session + allowlist |
-| `/<app>/api/…` | An app's API | Central API key (`Authorization: Bearer …`) |
+| `/` | Public page: status of this machine and number of posts, books and items. Filtered by `src/public/redact.ts` | Public |
+| `/-` | Dashboard: every app | Clerk session + allowlist |
+| `/-/<app>/…` | An app's pages | Clerk session + allowlist |
+| `/-/<app>/api/…` | An app's API | Central API key (`Authorization: Bearer …`) |
 | `/sign-in`, `/unauthorized` | Auth pages | Public |
-| `/customization` | Name, app icon and favicon of the system (`src/system/`) | Clerk session + allowlist |
-| `/public` | Status of this machine and number of posts, books and items. Filtered by `src/public/redact.ts` | Public |
+| `/-/customization` | Name, app icon and favicon of the system (`src/system/`) | Clerk session + allowlist |
+| `/-/api` | The API's addresses and keys | Clerk session + allowlist |
 | `/terms`, `/privacy-policies`, `/credits` | About the system (`src/legal/`) | Public |
 | `/api/health` | Health probe | Public |
+
+Addresses without `/-`, such as `/cms/…`, `/books/…` and `/public`, are the old ones and redirect
+(`next.config.ts`).
 
 ## Apps
 
 | App | Pages | API | Docs |
 | --- | --- | --- | --- |
-| CMS | `/cms` | `/cms/api/v1` | [docs/cms](docs/cms/README.md) |
-| Books | `/books` | `/books/api/v1` | [docs/books](docs/books/README.md) |
-| Items | `/items` | `/items/api/v1` | [docs/items](docs/items/README.md) |
-| Infrastructure | `/infrastructure` | `/infrastructure/api/v1` | [docs/infrastructure](docs/infrastructure/README.md) |
+| CMS | `/-/cms` | `/-/cms/api/v1` | [docs/cms](docs/cms/README.md) |
+| Books | `/-/books` | `/-/books/api/v1` | [docs/books](docs/books/README.md) |
+| Items | `/-/items` | `/-/items/api/v1` | [docs/items](docs/items/README.md) |
+| Infrastructure | `/-/infrastructure` | `/-/infrastructure/api/v1` | [docs/infrastructure](docs/infrastructure/README.md) |
 
-The CMS also mounts Payload's REST API at `/cms/api/<collection>`. It requires the Clerk
-session, except image files (`/cms/api/media/file/*`), which are public so websites can embed them.
+The CMS also mounts Payload's REST API at `/-/cms/api/<collection>`. It requires the Clerk
+session, except image files (`/-/cms/api/media/file/*`), which are public so websites can embed them.
 
 ## Layout
 
 ```
 src/
-├── app/            Routes: (shell)/ (dashboard and apps, with the sidebar), (auth)/, api/health
+├── app/            Routes: (shell)/ (dashboard and apps below /-, with the sidebar), (public)/, (auth)/, api/health
 ├── apps/
 │   ├── registry.ts Apps shown on the dashboard
 │   ├── cms/        Everything only the CMS uses (Payload config, migrations, UI, API)
@@ -49,11 +53,11 @@ helpers/            One helper container per app, and the one that reads the mac
 
 ## Adding an app
 
-1. Put its code in `src/apps/<app>/` and its routes in `src/app/(shell)/<app>/`.
+1. Put its code in `src/apps/<app>/` and its routes in `src/app/(shell)/-/<app>/`.
 2. Add it to `src/apps/registry.ts` with its sidebar menu (`nav`, see `src/apps/books/nav.ts`).
 3. Pages: call `requireSession()` (`src/auth/session.ts`) in the app's layout **and** pages, and
    check `getSession()` in every server action. The proxy also blocks signed-out visitors.
-4. API routes in `src/app/(shell)/<app>/api/`: the proxy does not cover these, so each one must check the
+4. API routes in `src/app/(shell)/-/<app>/api/`: the proxy does not cover these, so each one must check the
    central key itself. `createApiGuard` (`src/lib/api/guard.ts`) does that and limits the rate.
    Require the `write` scope for anything that changes data.
 5. Add its helper, `helpers/apps/<app>.sh` ([docs/helpers.md](docs/helpers.md)).
@@ -110,6 +114,6 @@ The database schema is unchanged, so the existing data can be used as is.
 3. `CMS_API_SECRETS` is now `SYSTEM_API_KEYS`, and `CMS_API_PREVIEW_SECRETS` is now
    `SYSTEM_API_PREVIEW_KEYS`. Reusing the old values keeps current consumers working.
 4. Allow the new domain in Clerk and set `PUBLIC_SERVER_URL` to it.
-5. Move consumers from `/api/v1` to `/cms/api/v1`. Old `/api/v1`, `/api/media/file` and `/admin`
+5. Move consumers from `/api/v1` to `/-/cms/api/v1`. Old `/api/v1`, `/api/media/file` and `/admin`
    paths redirect (`next.config.ts`) if the old domain also points here. Clients drop the
    `Authorization` header when a redirect changes domain, so redirect within one domain only.

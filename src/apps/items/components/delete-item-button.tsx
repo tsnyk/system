@@ -34,7 +34,7 @@ export function DeleteItemButton({ id, name }: { id: number; name: string }) {
         }
         toast.success('Item deleted.')
         setOpen(false)
-        router.replace('/items')
+        router.replace('/-/items')
         router.refresh()
       } catch {
         toast.error('Could not reach the server. Try again.')

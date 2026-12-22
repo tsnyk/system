@@ -4,7 +4,7 @@ import { createApiRouter, type ApiHandler } from '@/lib/api/router'
 import { fetchTopic } from './client'
 import { TOPICS, type Topic } from './types'
 
-/** `/infrastructure/api/v1/<topic>`: read-only; every request needs the central API key. */
+/** `/-/infrastructure/api/v1/<topic>`: read-only; every request needs the central API key. */
 export function createInfrastructureApi() {
   const get =
     (topic: Topic): ApiHandler =>

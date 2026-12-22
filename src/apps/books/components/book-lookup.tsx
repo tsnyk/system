@@ -64,7 +64,7 @@ export function BookLookup({
   const autoUse = useAutoUse() && !bookId
   const searchButton = useRef<HTMLButtonElement>(null)
   const lookup = useLookup<Omit<MetadataSearchRequest, 'requestId'>, IsbnLookup>(
-    '/books/metadata/isbn',
+    '/-/books/metadata/isbn',
   )
   const [searched, setSearched] = useState<string | null>(null)
   const [titleOpen, setTitleOpen] = useState(false)
@@ -208,7 +208,7 @@ export function BookLookup({
           >
             Already in your library:{' '}
             <Link
-              href={`/books/${existing.id}`}
+              href={`/-/books/${existing.id}`}
               className="font-medium underline underline-offset-2"
             >
               {existing.title}
@@ -280,7 +280,7 @@ function LinkSearch({
   onApply: Apply
 }) {
   const lookup = useLookup<Omit<LinkSearchRequest, 'requestId'>, TitleSearchResponse>(
-    '/books/metadata/link',
+    '/-/books/metadata/link',
   )
   const [url, setUrl] = useState('')
   const found = lookup.state.phase === 'done' ? lookup.state.data : null
@@ -367,7 +367,7 @@ const TITLE_FIELDS = [
 
 function TitleSearch({ isbn, onApply }: { isbn: string | null; onApply: Apply }) {
   const lookup = useLookup<Omit<TitleSearchRequest, 'requestId'>, TitleSearchResponse>(
-    '/books/metadata/title',
+    '/-/books/metadata/title',
   )
   const [query, setQuery] = useState({ title: '', author: '', publisher: '', volume: '' })
   const found = lookup.state.phase === 'done' ? lookup.state.data : null

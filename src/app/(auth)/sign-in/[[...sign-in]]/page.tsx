@@ -1,6 +1,8 @@
 import { SignIn } from '@clerk/nextjs'
 import type { Metadata } from 'next'
 
+import { DASHBOARD_PATH } from '@/lib/paths'
+
 export const metadata: Metadata = { title: 'Sign in' }
 
 /**
@@ -14,7 +16,7 @@ export default function SignInPage() {
     <SignIn
       routing="path"
       path="/sign-in"
-      fallbackRedirectUrl="/"
+      fallbackRedirectUrl={DASHBOARD_PATH}
       withSignUp={false}
       appearance={{ elements: { rootBox: 'w-full max-w-sm', cardBox: 'w-full shadow-none sm:shadow-sm' } }}
     />

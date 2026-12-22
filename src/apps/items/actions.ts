@@ -37,7 +37,7 @@ async function itemAction<T>(run: () => Promise<T | null>): Promise<ItemActionRe
 export async function createItemAction(input: unknown): Promise<ItemActionResult<Item>> {
   return itemAction(async () => {
     const item = await itemsRepo.create(itemCreateSchema.parse(input))
-    revalidatePath('/items', 'layout')
+    revalidatePath('/-/items', 'layout')
     return item
   })
 }
@@ -48,7 +48,7 @@ export async function updateItemAction(
 ): Promise<ItemActionResult<Item>> {
   return itemAction(async () => {
     const item = await itemsRepo.update(itemIdSchema.parse(id), itemPatchSchema.parse(patch))
-    revalidatePath('/items', 'layout')
+    revalidatePath('/-/items', 'layout')
     return item
   })
 }

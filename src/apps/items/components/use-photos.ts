@@ -24,7 +24,7 @@ async function upload(file: File, signal: AbortSignal): Promise<Outcome> {
   try {
     const body = new FormData()
     body.set('file', file)
-    const response = await fetch('/items/images', {
+    const response = await fetch('/-/items/images', {
       method: 'POST',
       body,
       signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),

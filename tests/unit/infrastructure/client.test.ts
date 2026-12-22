@@ -99,7 +99,7 @@ describe('infrastructure API', () => {
   const handle = createInfrastructureApi()
   const call = (path: string, method = 'GET', key = process.env.SYSTEM_API_KEYS) =>
     handle(
-      new Request(`https://cms.test/infrastructure/api/v1/${path}`, {
+      new Request(`https://cms.test/-/infrastructure/api/v1/${path}`, {
         method,
         headers: key ? { Authorization: `Bearer ${key}` } : {},
       }),

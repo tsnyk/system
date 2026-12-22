@@ -35,7 +35,7 @@ export interface LiveSource {
   minInterval: number
 }
 export const LiveSourceContext = createContext<LiveSource>({
-  base: '/infrastructure/live',
+  base: '/-/infrastructure/live',
   isPublic: false,
   minInterval: 0,
 })

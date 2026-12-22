@@ -6,10 +6,10 @@ export const INFRASTRUCTURE_NAV: AppNav = {
     {
       label: 'This machine',
       items: [
-        { title: 'Overview', href: '/infrastructure', icon: ActivityIcon, exact: true },
-        { title: 'Disks', href: '/infrastructure/disks', icon: HardDriveIcon },
-        { title: 'Docker', href: '/infrastructure/docker', icon: ContainerIcon },
-        { title: 'Services', href: '/infrastructure/services', icon: CogIcon },
+        { title: 'Overview', href: '/-/infrastructure', icon: ActivityIcon, exact: true },
+        { title: 'Disks', href: '/-/infrastructure/disks', icon: HardDriveIcon },
+        { title: 'Docker', href: '/-/infrastructure/docker', icon: ContainerIcon },
+        { title: 'Services', href: '/-/infrastructure/services', icon: CogIcon },
       ],
     },
   ],

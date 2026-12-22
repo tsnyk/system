@@ -52,7 +52,7 @@ async function bookAction<T>(
 export async function createBookAction(input: unknown): Promise<BookActionResult<{ id: number }>> {
   return bookAction(async () => {
     const { id } = await booksRepo.create(bookCreateSchema.parse(input))
-    revalidatePath('/books', 'layout')
+    revalidatePath('/-/books', 'layout')
     return { id }
   })
 }
@@ -63,7 +63,7 @@ export async function updateBookAction(
 ): Promise<BookActionResult<{ id: number }>> {
   return bookAction(async () => {
     const book = await booksRepo.update(bookIdSchema.parse(id), bookPatchSchema.parse(patch))
-    revalidatePath('/books', 'layout')
+    revalidatePath('/-/books', 'layout')
     return book && { id: book.id }
   })
 }
@@ -81,7 +81,7 @@ export async function createTermAction(
 ): Promise<BookActionResult<Term>> {
   return bookAction(async () => {
     const term = await termsRepo.create(termKindSchema.parse(kind), termNameSchema.parse(name))
-    revalidatePath('/books', 'layout')
+    revalidatePath('/-/books', 'layout')
     return term
   })
 }
@@ -97,7 +97,7 @@ export async function renameTermAction(
       bookIdSchema.parse(id),
       termNameSchema.parse(name),
     )
-    revalidatePath('/books', 'layout')
+    revalidatePath('/-/books', 'layout')
     return term
   }, TERM_GONE)
 }
@@ -108,7 +108,7 @@ export async function deleteTermAction(
 ): Promise<BookActionResult<true>> {
   return bookAction(async () => {
     const deleted = await termsRepo.delete(termKindSchema.parse(kind), bookIdSchema.parse(id))
-    revalidatePath('/books', 'layout')
+    revalidatePath('/-/books', 'layout')
     return deleted || null
   }, TERM_GONE)
 }

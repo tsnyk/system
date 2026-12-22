@@ -30,7 +30,7 @@ export interface BooksApiDeps {
   listProviders: () => Promise<ProviderInfo[]>
 }
 
-/** `/books/api/v1/…`: see docs/books/API.md. Every route needs the central API key. */
+/** `/-/books/api/v1/…`: see docs/books/API.md. Every route needs the central API key. */
 export function createBooksApi({ repo, getDiscovery, listProviders }: BooksApiDeps) {
   const ok = (request: Request, data: unknown, status = 200) =>
     jsonResponse(request, { data }, { maxAge: 0, cacheable: false, status })

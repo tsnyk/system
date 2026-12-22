@@ -31,7 +31,7 @@ export async function updateMediaAction(
 ): Promise<ActionResult<MediaSummary>> {
   return adminAction(async (ctx) => {
     const doc = await updateMedia(ctx, idSchema.parse(id), values)
-    revalidatePath('/cms', 'layout')
+    revalidatePath('/-/cms', 'layout')
     return doc
   })
 }
@@ -39,7 +39,7 @@ export async function updateMediaAction(
 export async function deleteMediaAction(ids: unknown): Promise<ActionResult<{ deleted: number }>> {
   return adminAction(async (ctx) => {
     const result = await deleteMedia(ctx, z.array(idSchema).min(1).max(200).parse(ids))
-    revalidatePath('/cms', 'layout')
+    revalidatePath('/-/cms', 'layout')
     return result
   })
 }

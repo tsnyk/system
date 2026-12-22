@@ -79,7 +79,7 @@ describe('query validation', () => {
 
 describe('HTTP helpers', () => {
   it('returns the standard envelope with ETag and private caching', async () => {
-    const res = jsonResponse(new Request('https://cms.test/cms/api/v1/posts'), { data: [1] }, { maxAge: 60 })
+    const res = jsonResponse(new Request('https://cms.test/-/cms/api/v1/posts'), { data: [1] }, { maxAge: 60 })
     expect(res.status).toBe(200)
     expect(res.headers.get('cache-control')).toBe('private, max-age=60, stale-while-revalidate=300')
     expect(res.headers.get('etag')).toMatch(/^W\/"/)
@@ -90,7 +90,7 @@ describe('HTTP helpers', () => {
     const body = JSON.stringify({ success: true, data: [1] })
     const etag = computeETag(body)
     const res = jsonResponse(
-      new Request('https://cms.test/cms/api/v1/posts', { headers: { 'if-none-match': etag } }),
+      new Request('https://cms.test/-/cms/api/v1/posts', { headers: { 'if-none-match': etag } }),
       { data: [1] },
       { maxAge: 60 },
     )

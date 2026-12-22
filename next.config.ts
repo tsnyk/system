@@ -43,18 +43,25 @@ const nextConfig: NextConfig = {
       // enforced at runtime, which must stay below it.
       bodySizeLimit: '50mb',
     },
-    // The admin upload route (/cms/media/upload) passes through src/proxy.ts, which
+    // The admin upload route (/-/cms/media/upload) passes through src/proxy.ts, which
     // buffers request bodies up to this size (Next.js default: 10 MB). Keep it in step
     // with the server action limit above.
     proxyClientMaxBodySize: '50mb',
   },
   async redirects() {
-    // Paths from when the CMS was a standalone app. They keep its existing consumers and
-    // already published image URLs working; remove them once nothing uses them.
+    // Addresses from before the apps moved below /-, and from when the CMS was a standalone app.
+    // They keep API consumers, bookmarks and already published image URLs working.
     return [
-      { source: '/admin/:path*', destination: '/cms/:path*', permanent: false },
-      { source: '/api/v1/:path*', destination: '/cms/api/v1/:path*', permanent: false },
-      { source: '/api/media/file/:path*', destination: '/cms/api/media/file/:path*', permanent: false },
+      { source: '/public', destination: '/', permanent: false },
+      { source: '/customization', destination: '/-/customization', permanent: false },
+      {
+        source: '/:app(cms|books|items|infrastructure)/:path*',
+        destination: '/-/:app/:path*',
+        permanent: false,
+      },
+      { source: '/admin/:path*', destination: '/-/cms/:path*', permanent: false },
+      { source: '/api/v1/:path*', destination: '/-/cms/api/v1/:path*', permanent: false },
+      { source: '/api/media/file/:path*', destination: '/-/cms/api/media/file/:path*', permanent: false },
     ]
   },
   async headers() {

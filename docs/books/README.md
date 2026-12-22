@@ -1,11 +1,11 @@
 # Books
 
-Personal book library at `/books`. Scan the barcode with the camera, or type the ISBN and press
+Personal book library at `/-/books`. Scan the barcode with the camera, or type the ISBN and press
 Search; check the details found, save. Books without an ISBN can be searched by title or entered by
 hand. API: [API.md](API.md).
 
 Every book can have one category (Manga, Light novel, …), any number of tags, and a series. Add,
-rename and delete categories and tags at `/books/categories` and `/books/tags`; `/books/series`
+rename and delete categories and tags at `/-/books/categories` and `/-/books/tags`; `/-/books/series`
 groups the books of a series. The library can be searched, sorted and filtered by all of these.
 
 ## Rules it follows
@@ -34,7 +34,7 @@ src/apps/books/
 ├── discovery/    Search service: matching, scoring, combining
 ├── providers/    One adapter per source, HTTP client, rate limits
 ├── db/           Tables, migrations and queries (PostgreSQL schema "books")
-├── api/          /books/api/v1
+├── api/          /-/books/api/v1
 ├── components/   UI
 ├── scan.ts       Camera and barcode reading (zxing-wasm, loaded when first used)
 ├── form.ts       Editor state: applying results, building the saved book
@@ -46,7 +46,7 @@ The tables live in their own schema, `books`, next to Payload's `public`. Pendin
 (`db/migrations.ts`, append only) run at startup. The app's [helper](../helpers.md)
 backs them up. `books.cache` can be emptied at any time.
 
-Lookups go through `/books/metadata/isbn`, `/title` and `/link`: session-protected endpoints
+Lookups go through `/-/books/metadata/isbn`, `/title` and `/link`: session-protected endpoints
 for the UI, separate from the API.
 
 ## Limits per source

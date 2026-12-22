@@ -107,7 +107,7 @@ it('the next item keeps only what a haul has in common', () => {
 })
 
 it('item list addresses leave out defaults and keep odd names intact', () => {
-  expect(itemsHref({ q: '', sort: 'recent', page: 1 })).toBe('/items')
+  expect(itemsHref({ q: '', sort: 'recent', page: 1 })).toBe('/-/items')
   const href = itemsHref({ series: 'A & B?', status: 'sold', sort: 'price', page: 2 })
   expect(Object.fromEntries(new URL(href, 'https://x.test').searchParams)).toEqual({
     series: 'A & B?',

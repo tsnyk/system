@@ -1,6 +1,6 @@
 # Books API
 
-Base path: `/books/api/v1`. Send the central key: `Authorization: Bearer <key>`.
+Base path: `/-/books/api/v1`. Send the central key: `Authorization: Bearer <key>`.
 
 | Key | Can |
 | --- | --- |
@@ -46,7 +46,7 @@ Answers are `{ "success": true, "data": … }` (lists add `pagination`) or
 | 429 | Rate limit; see `Retry-After` |
 
 ```bash
-curl -H "Authorization: Bearer $KEY" "https://system.example.com/books/api/v1/books?q=one+piece&sort=series"
+curl -H "Authorization: Bearer $KEY" "https://system.example.com/-/books/api/v1/books?q=one+piece&sort=series"
 ```
 
 Fields and types: `Book`, `SeriesGroup`, `BookFacets` and `Term` in `src/apps/books/types.ts`.

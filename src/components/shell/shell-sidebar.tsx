@@ -13,7 +13,6 @@ import {
   ChevronsUpDownIcon,
   InfoIcon,
   MonitorIcon,
-  PaletteIcon,
   LayoutDashboardIcon,
   LogOutIcon,
   PlusIcon,
@@ -46,10 +45,11 @@ import {
   SidebarRail,
   useSidebar,
 } from '@/components/ui/sidebar'
+import { appPath, DASHBOARD_PATH } from '@/lib/paths'
 import { cn } from '@/lib/utils'
 import { LEGAL_PAGES } from '@/legal/pages'
 
-import { findApp, isActive } from './nav'
+import { findApp, isActive, SYSTEM_PAGES } from './nav'
 
 /** Press feedback, and a bar that grows at the left edge of the current page's row. */
 const ROW =
@@ -136,7 +136,7 @@ const LEGAL_ICONS: Record<(typeof LEGAL_PAGES)[number]['href'], IconType> = {
 
 /** Pages that can be read without signing in. */
 const ABOUT = [
-  { title: 'Public page', href: '/public', icon: MonitorIcon },
+  { title: 'Public page', href: '/', icon: MonitorIcon },
   ...LEGAL_PAGES.map((page) => ({ ...page, icon: LEGAL_ICONS[page.href] })),
 ]
 
@@ -271,7 +271,7 @@ function MainMenu({
       <SidebarHeader>
         <SidebarMenu>
           <MenuHeader
-            href="/"
+            href={DASHBOARD_PATH}
             icon={<SystemIcon src={system.iconUrl} />}
             name={system.name}
             onNavigate={onNavigate}
@@ -284,8 +284,8 @@ function MainMenu({
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
-                render={<Link href="/" onClick={onNavigate} />}
-                isActive={pathname === '/'}
+                render={<Link href={DASHBOARD_PATH} onClick={onNavigate} />}
+                isActive={pathname === DASHBOARD_PATH}
                 tooltip="Dashboard"
                 className={ROW}
               >
@@ -293,17 +293,19 @@ function MainMenu({
                 <span>Dashboard</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                render={<Link href="/customization" onClick={onNavigate} />}
-                isActive={pathname === '/customization'}
-                tooltip="Customization"
-                className={ROW}
-              >
-                <PaletteIcon />
-                <span>Customization</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+            {SYSTEM_PAGES.map((page) => (
+              <SidebarMenuItem key={page.href}>
+                <SidebarMenuButton
+                  render={<Link href={page.href} onClick={onNavigate} />}
+                  isActive={pathname === page.href}
+                  tooltip={page.title}
+                  className={ROW}
+                >
+                  <page.icon />
+                  <span>{page.title}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
           </SidebarMenu>
         </SidebarGroup>
         <SidebarGroup>
@@ -314,7 +316,7 @@ function MainMenu({
                 <SidebarMenuButton
                   render={
                     <Link
-                      href={`/${app.slug}`}
+                      href={appPath(app.slug)}
                       onClick={(event) => {
                         // Opening a new tab should not change the menu of this one.
                         if (!event.metaKey && !event.ctrlKey && !event.shiftKey) onOpenApp(app.slug)
@@ -385,7 +387,7 @@ function AppMenu({
             </SidebarMenuButton>
           </SidebarMenuItem>
           <MenuHeader
-            href={`/${app.slug}`}
+            href={appPath(app.slug)}
             icon={brand?.icon ?? <IconTile icon={app.icon} />}
             name={brand?.name ?? app.name}
             tagline={brand?.tagline}

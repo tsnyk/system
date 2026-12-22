@@ -154,7 +154,7 @@ export function TaxonomyTable({
           const count = row.original.postCount ?? 0
           return count > 0 ? (
             <Link
-              href={`/cms/posts?${collection === 'categories' ? 'category' : 'tag'}=${row.original.id}`}
+              href={`/-/cms/posts?${collection === 'categories' ? 'category' : 'tag'}=${row.original.id}`}
               onClick={(event) => event.stopPropagation()}
             >
               <Badge variant="secondary" size="sm" className="tabular-nums hover:bg-muted">

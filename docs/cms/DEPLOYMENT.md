@@ -186,17 +186,17 @@ Recommended Cloudflare settings for this hostname:
 - **SSL/TLS** mode "Full" isn't required, since the tunnel is already encrypted end to end;
   keep **Always Use HTTPS** on.
 - **Caching:** the defaults are fine. API responses are `private`, admin pages are dynamic,
-  and `/cms/api/media/file/*` images may be cached by Cloudflare.
+  and `/-/cms/api/media/file/*` images may be cached by Cloudflare.
 - **Optional extra layer:** a Cloudflare Access application on `system.example.com/cms*` only.
-  Never put it on `/cms/api/v1/*`, which your website calls with its API key.
+  Never put it on `/-/cms/api/v1/*`, which your website calls with its API key.
 
 ## 8. Verify end to end
 
 ```bash
 curl -s https://system.example.com/api/health
-curl -s -o /dev/null -w '%{http_code}\n' https://system.example.com/cms/api/v1/posts          # 401
-curl -s -H "Authorization: Bearer $KEY" https://system.example.com/cms/api/v1/posts | jq .success   # true
-curl -s -o /dev/null -w '%{http_code}\n' https://system.example.com/cms/api/posts             # 403
+curl -s -o /dev/null -w '%{http_code}\n' https://system.example.com/-/cms/api/v1/posts          # 401
+curl -s -H "Authorization: Bearer $KEY" https://system.example.com/-/cms/api/v1/posts | jq .success   # true
+curl -s -o /dev/null -w '%{http_code}\n' https://system.example.com/-/cms/api/posts             # 403
 curl -sI https://system.example.com/cms | grep -i location                                # → /sign-in
 ```
 

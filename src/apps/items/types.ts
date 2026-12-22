@@ -62,7 +62,7 @@ export interface Item {
 }
 
 export interface ItemImage {
-  /** file name in ITEMS_DIR, e.g. "<uuid>.webp"; served at /items/images/<file> */
+  /** file name in ITEMS_DIR, e.g. "<uuid>.webp"; served at /-/items/images/<file> */
   file: string
   width: number
   height: number

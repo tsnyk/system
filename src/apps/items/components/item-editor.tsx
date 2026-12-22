@@ -131,7 +131,7 @@ export function ItemEditor({ item, facets }: { item?: Item; facets: ItemFacets }
           if (another) startNext()
           else {
             setPhase('saved')
-            router.push(`/items/${item?.id ?? result.data.id}`)
+            router.push(`/-/items/${item?.id ?? result.data.id}`)
           }
           return
         }
@@ -346,7 +346,7 @@ export function ItemEditor({ item, facets }: { item?: Item; facets: ItemFacets }
           <Button
             variant="ghost"
             nativeButton={false}
-            render={<Link href={item ? `/items/${item.id}` : '/items'} />}
+            render={<Link href={item ? `/-/items/${item.id}` : '/-/items'} />}
           >
             Cancel
           </Button>
