@@ -4,9 +4,9 @@ import { GeistMono } from 'geist/font/mono'
 import { GeistSans } from 'geist/font/sans'
 import type { Metadata, Viewport } from 'next'
 
-import { getBranding } from '@/apps/cms/admin/services/branding'
 import type React from 'react'
 
+import { SYSTEM_NAME } from '@/components/system-brand'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -18,14 +18,10 @@ import './globals.css'
 // Clerk keys are read from the runtime environment, so never prerender.
 export const dynamic = 'force-dynamic'
 
-export async function generateMetadata(): Promise<Metadata> {
-  const branding = await getBranding()
-  const favicon = branding.favicon
-  return {
-    title: { default: branding.name, template: `%s · ${branding.name}` },
-    robots: { index: false, follow: false },
-    icons: { icon: favicon?.url ? { url: favicon.url, type: favicon.mimeType } : '/favicon.svg' },
-  }
+export const metadata: Metadata = {
+  title: { default: SYSTEM_NAME, template: `%s · ${SYSTEM_NAME}` },
+  robots: { index: false, follow: false },
+  icons: { icon: '/favicon.svg' },
 }
 
 export const viewport: Viewport = {
@@ -35,7 +31,7 @@ export const viewport: Viewport = {
   ],
 }
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <ClerkProvider {...getClerkProviderProps()} appearance={{ theme: shadcn }}>
       <html

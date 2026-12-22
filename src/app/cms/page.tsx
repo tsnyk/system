@@ -10,7 +10,6 @@ import {
   RadioTowerIcon,
   TagIcon,
 } from '@/components/icons'
-import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { requireAdminPage } from '@/apps/cms/admin/context'
@@ -22,8 +21,6 @@ import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { LocalTime } from '@/components/local-time'
-
-export const metadata: Metadata = { title: 'Dashboard' }
 
 export default async function DashboardPage() {
   const ctx = await requireAdminPage()

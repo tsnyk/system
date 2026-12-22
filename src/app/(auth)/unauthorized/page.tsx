@@ -16,7 +16,7 @@ export default function UnauthorizedPage() {
         </EmptyMedia>
         <EmptyTitle>Access denied</EmptyTitle>
         <EmptyDescription>
-          You are signed in, but this account is not allowed to use this CMS. If this is your CMS, add the
+          You are signed in, but this account is not allowed to use this system. If it is yours, add the
           account&apos;s Clerk user ID to <code className="font-mono text-foreground">CLERK_ALLOWED_USER_IDS</code>.
         </EmptyDescription>
       </EmptyHeader>
