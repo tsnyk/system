@@ -11,10 +11,13 @@ import {
   ArrowLeftIcon,
   ChevronRightIcon,
   ChevronsUpDownIcon,
+  InfoIcon,
   LayoutDashboardIcon,
   LayoutGridIcon,
   LogOutIcon,
   PlusIcon,
+  ShieldCheckIcon,
+  SparklesIcon,
   SquareUserRoundIcon,
   type IconType,
 } from '@/components/icons'
@@ -43,8 +46,17 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { cn } from '@/lib/utils'
+import { LEGAL_PAGES } from '@/legal/pages'
 
 import { findApp, isActive } from './nav'
+
+/** Press feedback, and a bar that grows at the left edge of the current page's row. */
+const ROW =
+  'transition-[width,height,padding,color,background-color,scale] duration-150 active:scale-[0.97] before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:scale-y-0 before:rounded-full before:bg-primary before:transition-transform before:duration-200 data-active:before:scale-y-100'
+
+/** Rows of a menu slide in one after another. */
+const MENU_IN =
+  'animate-in fade-in-0 duration-200 [&_li]:animate-in [&_li]:fade-in-0 [&_li]:fill-mode-backwards [&_li]:duration-250 [&_li]:ease-out-soft [&_ul]:stagger'
 
 function initials(name: string) {
   return (
@@ -72,7 +84,7 @@ function NavUser() {
         render={
           <SidebarMenuButton
             size="lg"
-            className="data-popup-open:bg-sidebar-accent"
+            className={cn(ROW, 'data-popup-open:bg-sidebar-accent')}
             aria-label="Account menu"
           />
         }
@@ -119,6 +131,12 @@ function NavUser() {
   )
 }
 
+const LEGAL_ICONS: Record<(typeof LEGAL_PAGES)[number]['href'], IconType> = {
+  '/terms': InfoIcon,
+  '/privacy-policies': ShieldCheckIcon,
+  '/credits': SparklesIcon,
+}
+
 /** Replaces an app's name and icon at the top of its menu. */
 export interface AppBrand {
   name: string
@@ -156,8 +174,9 @@ export function ShellSidebar({ brands }: { brands: Partial<Record<string, AppBra
         ref={panel}
         tabIndex={-1}
         className={cn(
-          'flex min-h-0 flex-1 flex-col outline-none animate-in fade-in-0 duration-200 motion-reduce:animate-none',
-          app ? 'slide-in-from-right-6' : 'slide-in-from-left-6',
+          'flex min-h-0 flex-1 flex-col outline-none',
+          MENU_IN,
+          app ? '[&_li]:slide-in-from-right-4' : '[&_li]:slide-in-from-left-4',
         )}
       >
         {app ? (
@@ -208,6 +227,7 @@ function MenuHeader({
         size="lg"
         render={<Link href={href} onClick={onNavigate} />}
         tooltip={name}
+        className={ROW}
       >
         {icon}
         <span className="grid flex-1 text-left text-sm leading-tight">
@@ -259,6 +279,7 @@ function MainMenu({
                 render={<Link href="/" onClick={onNavigate} />}
                 isActive={pathname === '/'}
                 tooltip="Dashboard"
+                className={ROW}
               >
                 <LayoutDashboardIcon />
                 <span>Dashboard</span>
@@ -283,13 +304,35 @@ function MainMenu({
                   }
                   isActive={app.slug === currentSlug}
                   tooltip={app.name}
+                  className={ROW}
                 >
                   <app.icon />
                   <span>{app.name}</span>
-                  <ChevronRightIcon className="ml-auto text-muted-foreground" />
+                  <ChevronRightIcon className="ml-auto text-muted-foreground transition-transform duration-200 group-hover/menu-button:translate-x-0.5" />
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
+          </SidebarMenu>
+        </SidebarGroup>
+        <SidebarGroup className="mt-auto">
+          <SidebarGroupLabel>About</SidebarGroupLabel>
+          <SidebarMenu>
+            {LEGAL_PAGES.map(({ title, href }) => {
+              const Icon = LEGAL_ICONS[href]
+              return (
+                <SidebarMenuItem key={href}>
+                  <SidebarMenuButton
+                    size="sm"
+                    render={<Link href={href} onClick={onNavigate} />}
+                    tooltip={title}
+                    className={ROW}
+                  >
+                    <Icon />
+                    <span>{title}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )
+            })}
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
@@ -320,8 +363,8 @@ function AppMenu({
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="sm" onClick={onBack} tooltip="All apps">
-              <ArrowLeftIcon />
+            <SidebarMenuButton size="sm" onClick={onBack} tooltip="All apps" className={ROW}>
+              <ArrowLeftIcon className="transition-transform duration-200 group-hover/menu-button:-translate-x-0.5" />
               <span>All apps</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -343,7 +386,7 @@ function AppMenu({
                   <SidebarMenuButton
                     render={<Link href={first.href} onClick={onNavigate} />}
                     tooltip={first.title}
-                    className={CREATE_BUTTON}
+                    className={cn(ROW, CREATE_BUTTON)}
                   >
                     <first.icon />
                     <span>{first.title}</span>
@@ -351,9 +394,11 @@ function AppMenu({
                 ) : (
                   <DropdownMenu>
                     <DropdownMenuTrigger
-                      render={<SidebarMenuButton tooltip="Create" className={CREATE_BUTTON} />}
+                      render={
+                        <SidebarMenuButton tooltip="Create" className={cn(ROW, CREATE_BUTTON)} />
+                      }
                     >
-                      <PlusIcon />
+                      <PlusIcon className="transition-transform duration-200 group-hover/menu-button:rotate-90" />
                       <span>Create</span>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start" className="min-w-48">
@@ -382,6 +427,7 @@ function AppMenu({
                     render={<Link href={item.href} onClick={onNavigate} />}
                     isActive={isActive(pathname, item)}
                     tooltip={item.title}
+                    className={ROW}
                   >
                     <item.icon />
                     <span>{item.title}</span>

@@ -8,6 +8,7 @@ Private dashboard for all my apps: one Next.js project, one Clerk sign-in, one A
 | `/<app>/…` | An app's pages | Clerk session + allowlist |
 | `/<app>/api/…` | An app's API | Central API key (`Authorization: Bearer …`) |
 | `/sign-in`, `/unauthorized` | Auth pages | Public |
+| `/terms`, `/privacy-policies`, `/credits` | About the system (`src/legal/`) | Public |
 | `/api/health` | Health probe | Public |
 
 ## Apps
@@ -31,6 +32,7 @@ src/
 │   └── books/      Book library: metadata lookup, own database schema, UI, API
 ├── auth/           Clerk allowlist and session guard, shared
 ├── components/     Shared UI: shadcn/ui (ui/), icons/, theme
+├── legal/          Text and credits of the public information pages
 ├── lib/api/        Central API keys, rate limiter, JSON responses, shared
 ├── lib/env.ts      Environment validation
 └── proxy.ts        Pages are private by default

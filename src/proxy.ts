@@ -4,8 +4,9 @@ import { NextResponse } from 'next/server'
 import { isAllowedClerkUser } from '@/auth/allowlist'
 import { SIGN_IN_PATH, UNAUTHORIZED_PATH } from '@/lib/clerk'
 import { getEnv } from '@/lib/env'
+import { LEGAL_PAGES } from '@/legal/pages'
 
-const PUBLIC_PATHS = [SIGN_IN_PATH, UNAUTHORIZED_PATH]
+const PUBLIC_PATHS = [SIGN_IN_PATH, UNAUTHORIZED_PATH, ...LEGAL_PAGES.map((page) => page.href)]
 
 /**
  * Next.js proxy (formerly "middleware") for the dashboard and every app's pages.
