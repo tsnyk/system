@@ -55,27 +55,25 @@ only accepts classic PATs for `docker login`.
 ## 3. Create the deployment directory
 
 ```bash
-mkdir -p ~/containers/_own/cms/data/{media,postgres}
+mkdir -p ~/containers/_own/cms
 cd ~/containers/_own/cms
 ```
 
-Create `data/media` yourself, as shown above, **before** the first start. If Docker creates it,
-the directory is owned by root and the non-root app cannot write uploads.
+The data folders (`./data`, see [helpers](../helpers.md)) are created on the first start.
 
-Fetch `compose.yaml`, `.env.example` and the backup script from the repository (replace
+Fetch `compose.yaml` and `.env.example` from the repository (replace
 `main` with a tag to pin a version):
 
 ```bash
 REPO=https://raw.githubusercontent.com/tsundereyuki/cms/main
 curl -fsSLO "$REPO/compose.yaml"
 curl -fsSLo .env.example "$REPO/.env.example"
-curl -fsSLo backup.sh "$REPO/scripts/backup.sh" && chmod +x backup.sh
 ```
 
 If the repository is private, copy the files with `scp` from a checkout instead:
 
 ```bash
-scp compose.yaml .env.example scripts/backup.sh rn:~/containers/_own/cms/
+scp compose.yaml .env.example rn:~/containers/_own/cms/
 ```
 
 ## 4. Configure `.env`
@@ -102,8 +100,8 @@ names the offending variable but never prints its value.
 cd ~/containers/_own/cms
 docker compose pull
 docker compose up -d
-docker compose ps            # both services should become "healthy"
-docker compose logs -f cms   # look for "Payload initialized; migrations applied"
+docker compose ps            # all services should become "healthy"
+docker compose logs -f app   # look for "Payload initialized; migrations applied"
 curl -s http://127.0.0.1:9568/api/health   # {"status":"ok","checks":{"database":"ok"},...}
 ```
 
@@ -214,84 +212,49 @@ From another machine on your LAN, `curl http://rn:9568` must fail, because the p
 
 ```bash
 cd ~/containers/_own/cms
-./backup.sh                        # always back up before upgrading
-docker compose pull app
-docker compose up -d app           # migrations run automatically on start
-docker compose logs -f cms
+docker compose run --rm cms-helper backup     # always back up before upgrading
+docker compose run --rm books-helper backup
+docker compose pull
+docker compose up -d                          # migrations run automatically on start
+docker compose logs -f app
 docker image prune -f
 ```
 
-To pin versions, set `SYSTEM_IMAGE=ghcr.io/tsundereyuki/system:v1.2.0` in `.env`
+To pin versions, set `SYSTEM_VERSION=v1.2.0` in `.env`
 (recommended) and change it deliberately for each upgrade.
 
 ## Rolling back
 
 1. Find the previous tag (`v1.1.0` or `sha-abc1234`) in GHCR or in the GitHub Actions run summary.
-2. If the newer version **did not** add migrations, set `SYSTEM_IMAGE` to the old tag and run
-   `docker compose up -d app`.
+2. If the newer version **did not** add migrations, set `SYSTEM_VERSION` to the old tag and run
+   `docker compose up -d`.
 3. If it **did** add migrations, the old code may not understand the new schema. Restore the
    pre-upgrade backup, then start the old image:
 
 ```bash
-docker compose stop cms
-# restore database (see "Restore" below), then:
-sed -i 's|^SYSTEM_IMAGE=.*|SYSTEM_IMAGE=ghcr.io/tsundereyuki/system:v1.1.0|' .env
-docker compose up -d app
+docker compose stop app
+docker compose run --rm cms-helper restore <name>
+sed -i 's|^SYSTEM_VERSION=.*|SYSTEM_VERSION=v1.1.0|' .env
+docker compose up -d
 ```
 
 The release notes / commit history show whether a release contains a new file in `src/apps/cms/migrations/`.
 
 ---
 
-## Backups
+## Backups and restore
 
-`./backup.sh` writes `backups/<UTC timestamp>/` containing:
+The helper containers back up each app every day into `data/<app>/backups/`. Commands, schedule and
+restore steps: [helpers](../helpers.md).
 
-- `database.dump`: `pg_dump` custom format, compressed, taken live and consistent
-- `media.tar.gz`: all uploaded files
-- `SHA256SUMS`
-
-It verifies the dump with `pg_restore --list` and prunes backups older than `KEEP_DAYS` (default 14).
-
-Schedule it daily with a user crontab (`crontab -e`):
-
-```
-17 3 * * * cd /home/rinne/containers/_own/cms && ./backup.sh >> backups/backup.log 2>&1
-```
-
-Copy `backups/` off the host as well, for example with restic, rclone to R2/B2, or your NAS. A
+Copy the backups off the host as well, for example with restic, rclone to R2/B2, or your NAS. A
 backup that lives only on `rn` does not protect against disk loss.
-
-## Restore
-
-```bash
-cd ~/containers/_own/cms
-B=backups/20261211T031700Z          # the backup to restore
-( cd "$B" && sha256sum -c SHA256SUMS )
-
-docker compose stop cms
-
-# Database: drop and recreate the schema contents from the dump
-set -a; . ./.env; set +a
-docker compose exec -T db pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
-  --clean --if-exists --no-owner --single-transaction < "$B/database.dump"
-
-# Media
-mv data/media "data/media.before-restore.$(date +%s)"
-mkdir -p data/media && tar -C data -xzf "$B/media.tar.gz"
-
-docker compose start cms
-curl -s http://127.0.0.1:9568/api/health
-```
-
-Restoring onto a fresh machine follows the same steps after section 5 (`docker compose up -d db`
-first, then restore, then start `cms`).
 
 ## Upgrading PostgreSQL major versions
 
-Data directories are not compatible across major versions. Back up, then stop the stack. Move
-`data/postgres` aside, change the `db` image tag, start `db` alone (`docker compose up -d db`),
-restore with the `pg_restore` command above, and start `cms`.
+Data directories are not compatible across major versions. Back up every app, then stop the stack. Move
+`data/postgres` aside, change the PostgreSQL version in `compose.yaml` **and** `helpers/Dockerfile`,
+run each helper's `restore`, and start the stack.
 
 ---
 
@@ -299,7 +262,7 @@ restore with the `pg_restore` command above, and start `cms`.
 
 ```bash
 docker compose ps                         # status + health
-docker compose logs -f --since 10m cms    # JSON logs (pino); pipe through `jq` if you like
+docker compose logs -f --since 10m app    # JSON logs (pino); pipe through `jq` if you like
 docker compose exec db psql -U cms cms    # SQL shell (local only)
 docker compose restart app                # after editing .env
 docker stats system-app-1 system-db-1

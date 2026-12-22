@@ -15,6 +15,7 @@ Private dashboard for all my apps: one Next.js project, one Clerk sign-in, one A
 | App | Pages | API | Docs |
 | --- | --- | --- | --- |
 | CMS | `/cms` | `/cms/api/v1` | [docs/cms](docs/cms/README.md) |
+| Books | `/books` | `/books/api/v1` | [docs/books](docs/books/README.md) |
 
 The CMS also mounts Payload's REST API at `/cms/api/<collection>`. It requires the Clerk
 session, except image files (`/cms/api/media/file/*`), which are public so websites can embed them.
@@ -26,7 +27,8 @@ src/
 ├── app/            Routes: page.tsx (dashboard), (auth)/, api/health, <app>/
 ├── apps/
 │   ├── registry.ts Apps shown on the dashboard
-│   └── cms/        Everything only the CMS uses (Payload config, migrations, UI, API)
+│   ├── cms/        Everything only the CMS uses (Payload config, migrations, UI, API)
+│   └── books/      Book library: metadata lookup, own database schema, UI, API
 ├── auth/           Clerk allowlist and session guard, shared
 ├── components/     Shared UI: shadcn/ui (ui/), icons/, theme
 ├── lib/api/        Central API keys, rate limiter, JSON responses, shared
@@ -40,8 +42,12 @@ src/
 2. Add it to `src/apps/registry.ts`.
 3. Pages: call `requireSession()` (`src/auth/session.ts`) in the app's layout **and** pages, and
    check `getSession()` in every server action. The proxy also blocks signed-out visitors.
-4. API routes in `src/app/<app>/api/`: the proxy does not cover these, so each one must call
-   `authenticateSystemRequest(request)` (`src/lib/api/keys.ts`) and return 401 on `null`.
+4. API routes in `src/app/<app>/api/`: the proxy does not cover these, so each one must check the
+   central key itself. `createApiGuard` (`src/lib/api/guard.ts`) does that and limits the rate.
+   Require the `write` scope for anything that changes data.
+5. Add its helper, `helpers/apps/<app>.sh` ([docs/helpers.md](docs/helpers.md)).
+6. Tables: use a PostgreSQL schema named after the app, as `src/apps/books/db` does. `public` belongs
+   to Payload.
 
 ## UI
 
@@ -50,7 +56,8 @@ src/
   what it lacks: `pnpm exec shadcn add @keyline/<name>` or `@coolicons/<name>`, then export it from
   `src/components/icons/index.ts`. The shadcn CLI writes new components with `lucide-react` imports;
   change those to `@/components/icons`.
-- Fonts: Poppins (Google Fonts) for text, Geist Mono (Vercel) for code.
+- Fonts: Poppins (Google Fonts) for text, Geist Mono (Vercel) for code. Poppins has no Thai letters,
+  so Thai text uses IBM Plex Sans Thai.
 
 ## Development
 
@@ -66,12 +73,25 @@ pnpm dev
 Checks: `pnpm typecheck`, `pnpm lint`, `pnpm test:unit`, and `pnpm test:int` (needs
 `TEST_DATABASE_URL` pointing at a **disposable** database: it is wiped).
 
+## Running it
+
+GitHub Actions (`.github/workflows/docker-build.yml`) tests every push to `main`, then publishes the
+app image and one helper image per app to GHCR. The server needs only `compose.yaml` and `.env`:
+
+```bash
+cp .env.example .env && chmod 600 .env    # fill in
+docker compose up -d
+```
+
+Data, optional per-app settings and backups go to `./data` and `./data/<app>`, next to
+`compose.yaml`: see [docs/helpers.md](docs/helpers.md).
+
 ## Moving the live CMS here
 
 The database schema is unchanged, so the existing data can be used as is.
 
-1. Back up the old deployment (`scripts/backup.sh`), then restore the database and `data/media`
-   into this one.
+1. Back up the old deployment with its `backup.sh`, copy the backup folder into
+   `data/cms/backups/`, and [restore it](docs/helpers.md#restore) here.
 2. Keep the same `PAYLOAD_SECRET`: stored Git and AI credentials are encrypted with it.
 3. `CMS_API_SECRETS` is now `SYSTEM_API_KEYS`, and `CMS_API_PREVIEW_SECRETS` is now
    `SYSTEM_API_PREVIEW_KEYS`. Reusing the old values keeps current consumers working.

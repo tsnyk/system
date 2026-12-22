@@ -71,7 +71,7 @@ Further reading: [`API.md`](API.md) · [`DEPLOYMENT.md`](DEPLOYMENT.md)
  (server)        │                                      backend network (internal) │
                  │                                                 ▼               │
                  │                                    PostgreSQL 18 (no ports)     │
-                 │                                    ./data/postgres  ./data/media│
+                 │                                    ./data/postgres  ./data/cms  │
                  └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -291,9 +291,10 @@ Optional preview keys (`SYSTEM_API_PREVIEW_KEYS`) additionally allow `?preview=t
 | `CMS_API_CACHE_MAX_AGE` | | `60` | Seconds, for `Cache-Control` |
 | `MEDIA_MAX_FILE_SIZE_MB` | | `10` | Upload limit |
 | `LOG_LEVEL` | | `info` | `fatal`…`trace` |
-| `SYSTEM_IMAGE` | | `ghcr.io/tsundereyuki/system:latest` | Image tag to run |
+| `SYSTEM_VERSION` | | `latest` | Tag of the app and helper images |
+| `SYSTEM_DATA_DIR` | | `./data` | Where everything is stored, see [helpers](../helpers.md) |
 | `SYSTEM_PORT` | | `9568` | Loopback port for Caddy |
-| `SYSTEM_UID` / `SYSTEM_GID` | | `1000` | Host owner of `./data/media` |
+| `SYSTEM_UID` / `SYSTEM_GID` | | `1000` | Host owner of `./data` |
 | `SYSTEM_MEMORY_LIMIT` / `SYSTEM_CPU_LIMIT` / `DB_MEMORY_LIMIT` | | `1g` / `2` / `768m` | Resource limits |
 
 Invalid configuration stops the container at startup with a message naming the variable.
@@ -302,11 +303,10 @@ The message never includes the value.
 ## 10. Local Docker deployment
 
 ```bash
-docker build -t system:local .
-./scripts/smoke-test.sh system:local     # optional: automated checks
+./scripts/build-images.sh
+./scripts/smoke-test.sh     # optional: automated checks
 
-mkdir -p data/media data/postgres
-cp .env.example .env    # fill in; set PUBLIC_SERVER_URL=http://127.0.0.1:9568 and SYSTEM_IMAGE=system:local
+cp .env.example .env    # fill in; set PUBLIC_SERVER_URL=http://127.0.0.1:9568, SYSTEM_REGISTRY=local, SYSTEM_VERSION=local
 docker compose up -d
 open http://127.0.0.1:9568/cms
 ```
@@ -319,8 +319,8 @@ publish), and via **Run workflow** (manual dispatch).
 1. **verify** runs `pnpm install --frozen-lockfile`, ESLint, `tsc`, unit tests, and integration
    tests against a PostgreSQL 18 service container. It also checks that **migrations match the
    schema** and runs `pnpm audit` (blocking on critical, reporting high).
-2. **image** uses Buildx with the GitHub Actions cache. It builds the image, then runs
-   `scripts/smoke-test.sh` against it: the real Compose stack, migrations, auth boundaries and
+2. **image** uses Buildx with the GitHub Actions cache. It builds the app and helper images, then runs
+   `scripts/smoke-test.sh` against them: the real Compose stack, migrations, auth boundaries and
    container hardening. Only then does it push to GHCR, with **SLSA provenance (`mode=max`) and
    an SBOM** attached.
 
@@ -334,7 +334,7 @@ Image tags:
 
 No repository secrets are needed: the workflow authenticates to GHCR with the built-in
 `GITHUB_TOKEN` (`packages: write`). The image name derives from the repository owner
-(`ghcr.io/<owner>/cms`). Registry credentials are never written into the image.
+(`ghcr.io/<owner>/system`, `…/system-<app>-helper`). Registry credentials are never written into the image.
 
 Release:
 
@@ -365,11 +365,10 @@ After the first successful run the package appears under **GitHub → your profi
 Full walkthrough: **[DEPLOYMENT.md](DEPLOYMENT.md)**. Short version:
 
 ```bash
-mkdir -p ~/containers/_own/cms/data/{media,postgres} && cd ~/containers/_own/cms
+mkdir -p ~/containers/_own/cms && cd ~/containers/_own/cms
 REPO=https://raw.githubusercontent.com/tsundereyuki/cms/main
 curl -fsSLO $REPO/compose.yaml
 curl -fsSLo .env.example $REPO/.env.example
-curl -fsSLo backup.sh $REPO/scripts/backup.sh && chmod +x backup.sh
 cp .env.example .env && chmod 600 .env && nano .env
 docker compose pull && docker compose up -d
 docker compose ps && curl -s http://127.0.0.1:9568/api/health
@@ -518,7 +517,7 @@ draft/publish workflow.
 
 **Media**: alt (required), caption, credit, file metadata, focal point, sizes `thumbnail` (400×300
 WebP), `card` (768w WebP), `large` (1600w WebP), `og` (1200×630 JPEG). Originals are capped at
-2560 px and re-encoded, which strips EXIF/GPS. Files live in `./data/media`. To move to S3/R2
+2560 px and re-encoded, which strips EXIF/GPS. Files live in `./data/cms/media`. To move to S3/R2
 later, add `@payloadcms/storage-s3` to `payload.config.ts`. No collection changes are needed.
 
 **Users** (`users`, admins): clerkUserId (unique, immutable), email, name. Created automatically
@@ -530,23 +529,18 @@ Adding a content type: create `src/apps/cms/collections/X.ts`, register it in `p
 
 ## 18. Backup and restore
 
-```bash
-cd ~/containers/_own/cms && ./backup.sh     # → backups/<timestamp>/{database.dump,media.tar.gz,SHA256SUMS}
-```
-
-Schedule it nightly with cron, and copy `backups/` off-host. Restore steps (database via
-`pg_restore --clean --single-transaction`, media via `tar`) are in
-[DEPLOYMENT.md#restore](DEPLOYMENT.md#restore).
+The `cms-helper` container backs up the CMS (tables and uploads) every day into `data/cms/backups/`.
+Copy that folder off-host. Commands and restore steps: [helpers](../helpers.md#restore).
 
 ## 19. Updates and rollback
 
 ```bash
-./backup.sh
-docker compose pull app && docker compose up -d app    # migrations apply on start
+docker compose run --rm cms-helper backup
+docker compose pull && docker compose up -d    # migrations apply on start
 ```
 
-Prefer pinning `SYSTEM_IMAGE` to a version tag. To roll back, set `SYSTEM_IMAGE` to the previous
-`vX.Y.Z` / `sha-…` tag and run `docker compose up -d app`. If the newer release added migrations,
+Prefer pinning `SYSTEM_VERSION` to a version tag. To roll back, set `SYSTEM_VERSION` to the previous
+`vX.Y.Z` / `sha-…` tag and run `docker compose up -d`. If the newer release added migrations,
 restore the pre-upgrade backup first. Details: [DEPLOYMENT.md#rolling-back](DEPLOYMENT.md#rolling-back).
 
 ## 20. Troubleshooting
@@ -564,7 +558,7 @@ restore the pre-upgrade backup first. Details: [DEPLOYMENT.md#rolling-back](DEPL
 | API returns 400 | Read `error.details`; unknown parameters are rejected on purpose |
 | Post missing from API | It's a draft, archived, or `publishedAt` is in the future |
 | Upload fails with 413 | Increase `MEDIA_MAX_FILE_SIZE_MB` (and Caddy `request_body max_size`) |
-| Upload fails with permission denied | `./data/media` must be owned by `SYSTEM_UID:SYSTEM_GID` (`sudo chown -R 1000:1000 data/media`) |
+| Upload fails with permission denied | `./data/cms/media` must be owned by `SYSTEM_UID:SYSTEM_GID` (`sudo chown -R 1000:1000 data/cms/media`) |
 | `/api/health` returns 503 | Database unreachable: `docker compose ps db`, `docker compose logs db` |
 | `docker compose pull` → `denied` | The GHCR package is private and `rn` isn't logged in (§12) |
 | Scheduled post didn't publish | Jobs run every minute inside the container; check `docker compose logs app` for `schedulePublish` |
