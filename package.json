@@ -21,6 +21,7 @@
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
     "migrate:status": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:status",
+    "books:verify": "tsx scripts/verify-book-providers.ts",
     "generate:secret": "node -e \"console.log(require('node:crypto').randomBytes(32).toString('base64url'))\""
   },
   "dependencies": {
