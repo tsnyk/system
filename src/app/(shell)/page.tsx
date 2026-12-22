@@ -19,13 +19,13 @@ export default async function DashboardPage() {
   return (
     <PageContainer>
       <PageHeader title="Apps" description="Everything you run, in one place." />
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {APPS.map((app) => (
-          <li key={app.slug}>
-            <Card className="relative h-full transition-colors hover:bg-muted/40">
+          <li key={app.slug} className="animate-item">
+            <Card className="relative h-full lift hover:bg-muted/40 hover:shadow-md">
               <CardHeader>
                 <span className="mb-2 flex size-10 items-center justify-center rounded-lg border bg-background">
-                  <app.icon className="size-5" />
+                  <app.icon className="size-5 transition-transform duration-200 group-hover/card:scale-115 group-hover/card:-rotate-6" />
                 </span>
                 <CardTitle>
                   {/* Stretched link: the whole card opens the app; the shortcuts sit above it. */}
