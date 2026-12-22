@@ -1,0 +1,23 @@
+import type { Metadata } from 'next'
+
+import { BookEditor } from '@/apps/books/components/book-editor'
+import { getBookOr404 } from '@/apps/books/get-book'
+import { listProviders } from '@/apps/books/service'
+import { PageContainer, PageHeader } from '@/components/page-header'
+
+type Props = { params: Promise<{ id: string }> }
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const book = await getBookOr404((await params).id)
+  return { title: `Edit ${book.title}` }
+}
+
+export default async function EditBookPage({ params }: Props) {
+  const book = await getBookOr404((await params).id)
+  return (
+    <PageContainer className="max-w-4xl">
+      <PageHeader title="Edit book" description={book.title} />
+      <BookEditor book={book} providers={await listProviders()} />
+    </PageContainer>
+  )
+}
