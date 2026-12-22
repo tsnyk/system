@@ -1,0 +1,222 @@
+/** Types shared by the discovery pipeline, the API and the UI. */
+
+export const PROVIDER_IDS = [
+  'naiin',
+  'seed',
+  'nlt',
+  'animate_th',
+  'phoenix_next', // Thai
+  'google_books',
+  'open_library',
+  'wikidata',
+  'crossref',
+  'openalex', // international
+] as const
+export type ProviderId = (typeof PROVIDER_IDS)[number]
+
+export type ProviderRunStatus =
+  | 'waiting'
+  | 'searching'
+  | 'found'
+  | 'no_match'
+  | 'rate_limited'
+  | 'unavailable'
+  | 'failed'
+  | 'skipped'
+  | 'disabled'
+
+export type ErrorCategory =
+  | 'invalid_isbn'
+  | 'no_results'
+  | 'provider_unavailable'
+  | 'timeout'
+  | 'rate_limited'
+  | 'access_denied'
+  | 'unsupported_method'
+  | 'parse_error'
+  | 'unexpected_response'
+
+export const MATCH_TYPES = [
+  'exact_isbn',
+  'isbn_equivalent',
+  'related_edition',
+  'different_edition',
+  'no_isbn',
+  'title_only',
+] as const
+export type MatchType = (typeof MATCH_TYPES)[number]
+export type EditionType =
+  | 'thai_translation'
+  | 'thai_original'
+  | 'original_japanese'
+  | 'original_english'
+  | 'other_translation'
+  | 'unknown'
+
+/** Normalized record from one provider. Never invented: absent fields are undefined. */
+export interface NormalizedRecord {
+  providerId: ProviderId
+  providerName: string
+  providerUrl?: string // public product/record page (http/https only)
+  isbn10?: string
+  isbn13?: string
+  /** every ISBN string the provider listed (normalized to 13 where possible) */
+  isbns: string[]
+  title?: string
+  subtitle?: string
+  originalTitle?: string
+  alternativeTitles?: string[]
+  series?: string
+  volumeNumber?: string
+  authors?: string[]
+  translators?: string[]
+  illustrators?: string[]
+  publisher?: string
+  originalPublisher?: string
+  language?: string // ISO 639-1 where known, e.g. "th", "ja", "en"
+  originalLanguage?: string
+  publicationDate?: string // ISO-ish, as precise as the source gives
+  edition?: string
+  format?: string // paperback, hardcover, ebook...
+  pageCount?: number
+  description?: string
+  coverImageUrl?: string // validated http(s), allow-listed host
+  genres?: string[]
+  subjects?: string[]
+  country?: string
+  price?: string
+}
+
+export interface Candidate {
+  candidateId: string
+  record: NormalizedRecord
+  matchType: MatchType
+  edition: EditionType
+  score: number // 0..100
+  confidence: 'high' | 'medium' | 'low'
+  reasons: string[] // human-readable scoring reasons
+  missingFields: string[]
+  conflicts: { field: string; values: { value: string; providerId: ProviderId }[] }[]
+}
+
+export interface FieldSource {
+  value: unknown
+  providerId: ProviderId
+  providerName: string
+}
+
+/** Aggregated metadata built ONLY from candidates with matchType exact_isbn|isbn_equivalent. */
+export interface AggregatedMetadata {
+  fields: Partial<Record<keyof NormalizedRecord, FieldSource>>
+  conflicts: Candidate['conflicts']
+  missingFields: string[]
+  sourceProviders: ProviderId[]
+}
+
+export interface ProviderResult {
+  providerId: ProviderId
+  providerName: string
+  status: ProviderRunStatus
+  cache: 'hit' | 'miss' | 'negative_hit' | 'none'
+  durationMs: number
+  resultCount: number
+  errorCategory?: ErrorCategory
+  message?: string // safe, user-facing
+  retryAfterSec?: number
+}
+
+export interface MetadataSearchRequest {
+  isbn: string
+  /** Client-generated id: repeating it returns the same result. */
+  requestId: string
+  options?: {
+    providers?: ProviderId[]
+    includeInternational?: boolean
+    bypassNegativeCache?: boolean
+  }
+}
+export interface MetadataSearchResponse {
+  requestId: string
+  normalizedIsbn: string
+  isThaiIsbn: boolean
+  deduplicated: boolean // true if joined an identical in-flight/recent operation
+  providers: ProviderResult[]
+  candidates: Candidate[] // sorted best-first; exact matches first
+  aggregated: AggregatedMetadata | null
+  startedAt: string
+  finishedAt: string
+}
+
+export interface TitleSearchRequest {
+  requestId: string
+  title: string
+  author?: string
+  publisher?: string
+  volume?: string
+  isbn?: string // optional, for comparison only
+  providers?: ProviderId[]
+}
+export type TitleSearchResponse = Omit<MetadataSearchResponse, 'normalizedIsbn' | 'isThaiIsbn'>
+
+export interface ProviderInfo {
+  providerId: ProviderId
+  providerName: string
+  region: 'th' | 'intl'
+  enabled: boolean
+  verified: boolean // verified = integration tested against live service
+  supports: ('isbn' | 'title')[]
+  /** why a provider without an adapter cannot be used */
+  reason?: string
+  availability: 'available' | 'cooldown' | 'degraded' | 'unknown'
+  cooldownUntil?: string
+  lastSuccessAt?: string
+  lastErrorCategory?: ErrorCategory
+}
+
+/** Stored book. Only the title is required; an ISBN can appear once in the library. */
+export interface Book {
+  id: number
+  isbn10: string | null
+  isbn13: string | null
+  /** the code as typed or scanned */
+  barcode: string | null
+  title: string
+  subtitle: string | null
+  originalTitle: string | null
+  alternativeTitles: string[]
+  series: string | null
+  volumeNumber: string | null
+  authors: string[]
+  translators: string[]
+  publisher: string | null
+  originalPublisher: string | null
+  language: string | null
+  originalLanguage: string | null
+  publicationDate: string | null
+  edition: string | null
+  format: string | null
+  pageCount: number | null
+  description: string | null
+  coverImageUrl: string | null
+  genres: string[]
+  subjects: string[]
+  country: string | null
+  /** field name -> where its value came from */
+  metadataSources: Record<string, { providerId: ProviderId; providerName: string; url?: string }>
+  matchConfidence: number | null
+  matchType: MatchType | 'manual' | null
+  createdAt: string
+  updatedAt: string
+}
+export type BookInput = Pick<Book, 'title'> &
+  Partial<{ [K in keyof Omit<Book, 'id' | 'title' | 'createdAt' | 'updatedAt'>]: Book[K] | null }>
+
+export const BOOK_SORTS = ['recent', 'title', 'series'] as const
+export type BookSort = (typeof BOOK_SORTS)[number]
+export interface BookList {
+  books: Book[]
+  total: number
+  page: number
+  limit: number
+  totalPages: number
+}
