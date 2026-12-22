@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 env:
-  IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/cms
+  IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/system
 
 jobs:
   # ---------------------------------------------------------------- quality
@@ -110,7 +110,7 @@ jobs:
             type=semver,pattern=v{{major}}.{{minor}}
             type=ref,event=pr
           labels: |
-            org.opencontainers.image.title=cms
+            org.opencontainers.image.title=system
 
       - name: Build image for smoke test
         uses: docker/build-push-action@v7
@@ -118,12 +118,12 @@ jobs:
           context: .
           platforms: linux/amd64
           load: true
-          tags: personal-cms:ci
+          tags: system:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: Smoke test (compose stack with the built image)
-        run: ./scripts/smoke-test.sh personal-cms:ci
+        run: ./scripts/smoke-test.sh system:ci
 
       - name: Log in to GHCR
         if: github.event_name != 'pull_request'
