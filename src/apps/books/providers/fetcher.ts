@@ -23,6 +23,8 @@ export interface HttpResponse {
   status: number
   url: string
   text: string
+  /** raw Set-Cookie values */
+  cookies: string[]
 }
 
 export interface FetchOptions {
@@ -32,6 +34,8 @@ export interface FetchOptions {
   /** statuses returned to the caller instead of thrown (e.g. 404 = not found) */
   passStatuses?: number[]
   maxBytes?: number
+  /** sends a form POST instead of a GET; redirects are then refused */
+  form?: Record<string, string>
 }
 
 export function parseRetryAfter(value: string | null, nowMs = Date.now()): number | undefined {
@@ -42,7 +46,7 @@ export function parseRetryAfter(value: string | null, nowMs = Date.now()): numbe
 }
 
 /**
- * GET with the provider's request pacing, a timeout per hop (body included), a size limit,
+ * Request with the provider's request pacing, a timeout per hop (body included), a size limit,
  * manual redirects (each hop must be allow-listed) and failures classified as ErrorCategory.
  */
 export async function safeFetch(
@@ -52,7 +56,7 @@ export async function safeFetch(
 ): Promise<HttpResponse> {
   await ctx.pace?.()
   let current = rawUrl
-  const maxRedirects = opts.maxRedirects ?? 3
+  const maxRedirects = opts.form ? 0 : (opts.maxRedirects ?? 3)
   for (let hop = 0; hop <= maxRedirects; hop++) {
     const check = validateExternalUrl(current, opts.allowHosts)
     if (!check.ok) throw new ProviderError('access_denied', `URL rejected (${check.reason})`)
@@ -60,7 +64,8 @@ export async function safeFetch(
     const timer = setTimeout(() => controller.abort(), ctx.timeoutMs)
     try {
       const res = await ctx.fetch(check.url.toString(), {
-        method: 'GET',
+        method: opts.form ? 'POST' : 'GET',
+        body: opts.form && new URLSearchParams(opts.form),
         redirect: 'manual',
         cache: 'no-store',
         signal: controller.signal,
@@ -74,7 +79,7 @@ export async function safeFetch(
       }
       if (opts.passStatuses?.includes(res.status) || res.ok) {
         const text = await readLimited(res, opts.maxBytes ?? 3_000_000)
-        return { status: res.status, url: check.url.toString(), text }
+        return { status: res.status, url: check.url.toString(), text, cookies: res.headers.getSetCookie() }
       }
       await res.body?.cancel()
       throw statusError(res)

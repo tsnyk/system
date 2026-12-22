@@ -2,6 +2,7 @@ import type { ProviderId } from '../types'
 import type { ProviderConfig } from '../config'
 import { CrossrefProvider } from './crossref'
 import { GoogleBooksProvider } from './googlebooks'
+import { NaiinProvider } from './naiin'
 import { OpenLibraryProvider } from './openlibrary'
 import { SeedProvider } from './seed'
 import type { MetadataProvider } from './types'
@@ -21,13 +22,6 @@ export const NON_INTEGRABLE: {
   region: 'th' | 'intl'
   reason: string
 }[] = [
-  {
-    providerId: 'naiin',
-    providerName: 'Naiin',
-    region: 'th',
-    reason:
-      'robots.txt disallows /search-result, /api/v1 and /autocomplete; no permitted ISBN lookup path.',
-  },
   {
     providerId: 'nlt',
     providerName: 'National Library of Thailand',
@@ -68,6 +62,7 @@ export function buildRegistry(cfg: ProviderConfig): Map<ProviderId, RegisteredPr
   return registryFrom(
     [
       new SeedProvider(),
+      new NaiinProvider(),
       new OpenLibraryProvider(),
       new GoogleBooksProvider(cfg.googleApiKey),
       new CrossrefProvider(cfg.crossrefMailto),

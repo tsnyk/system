@@ -35,9 +35,14 @@ export interface MetadataProvider {
   readonly verified: boolean
   /** hosts this provider may contact (requests + redirects) */
   readonly allowHosts: readonly string[]
+  /** asked only when the sources before it in its region found nothing */
+  readonly fallback?: boolean
   /** optional heuristic: return false to skip this ISBN (e.g. scholarly-only sources) */
   appliesTo?(isbn13: string): boolean
   searchByIsbn(isbn13: string, ctx: ProviderContext): Promise<NormalizedRecord[]>
   searchByTitle?(q: TitleQuery, ctx: ProviderContext): Promise<NormalizedRecord[]>
+  /** For links pasted by the user: the product's id if this is one of our product pages. */
+  linkKey?(url: URL): string | null
+  getByLinkKey?(key: string, ctx: ProviderContext): Promise<NormalizedRecord[]>
   getRateLimitPolicy(): RateLimitPolicy
 }

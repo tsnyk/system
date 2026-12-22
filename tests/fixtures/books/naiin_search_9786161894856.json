@@ -1,0 +1,47 @@
+{
+  "result": [
+    {
+      "ArticleCode": "1000294004",
+      "ProductID": 715593,
+      "ProductName": "Money Monster A Guide Through Crisis รอดได้ รวยด้วย",
+      "AuthorCode": "064387",
+      "AuthorName": "ทราย Money Monster",
+      "PublisherCode": "002251",
+      "PublisherName": "อมรินทร์ How to",
+      "PriceFull": 275,
+      "PriceDiscount": 247.5,
+      "AverageRating": 5,
+      "ThumbnailFile": "https://storage.naiin.com/system/application/bookstore/resource/product/202609/715593/1000294004_front_XL.jpg?v=1789635609",
+      "Rank": 0,
+      "ProductTypeId": 1,
+      "ProductTypeName": "Books",
+      "Quantity": 473,
+      "IsNewArrival": 0,
+      "IsComingSoon": 0,
+      "IsRecommend": 0,
+      "IsPreOrder": 0,
+      "PreOrderFromDate": null,
+      "PreOrderToDate": null,
+      "MagazineIssueNo": 0,
+      "MagazineIssuePeriod": null,
+      "MagazineYearNo": 0,
+      "MagazinePricingGroupCode": "PK",
+      "MagazinePricingGroupName": "",
+      "TotalRating": 1,
+      "CategoryText": "Books/จิตวิทยา การพัฒนาตัวเอง/การพัฒนาตัวเอง how to",
+      "PromotionMemberPercentDiscount": 0,
+      "FlashSaleEndDate": null,
+      "BadgeSaleText": "",
+      "BadgeSalePercent": 0,
+      "ButtonState": "Add to Cart",
+      "ProductFormat": {
+        "book": "715593",
+        "ebook": "715653",
+        "audio": "0"
+      }
+    }
+  ],
+  "pagination": "<div class=\"page-pagination mt20 mb20 ajax\">\n    </div>\n",
+  "base_param_url": "https://www.naiin.com/search-result?title=9786161894856&val=9786161894856",
+  "amountList": "แสดง 1 ถึง 1 จาก 1 รายการ"
+}

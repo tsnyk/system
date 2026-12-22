@@ -124,6 +124,12 @@ export const isbnSearchSchema = z.strictObject({
     .optional(),
 })
 
+export const linkSearchSchema = z.strictObject({
+  requestId,
+  url: text(2048).min(1, 'Link is required'),
+  isbn: z.string().max(64).optional(),
+})
+
 export const titleSearchSchema = z.strictObject({
   requestId,
   title: text(300).min(1, 'Title is required'),

@@ -37,6 +37,7 @@ export function getProviderConfig(): ProviderConfig {
   return {
     enabled: {
       seed: env.BOOKS_SEED_ENABLED,
+      naiin: env.BOOKS_NAIIN_ENABLED,
       open_library: env.BOOKS_OPEN_LIBRARY_ENABLED,
       google_books: Boolean(env.BOOKS_GOOGLE_API_KEY),
       crossref: env.BOOKS_CROSSREF_ENABLED,

@@ -8,7 +8,9 @@ save. Books without an ISBN can be searched by title or entered by hand. API: [A
 - Other websites are contacted only when someone presses a search button. Typing, scanning
   (scanners end with Enter), opening a page or reloading never starts a lookup.
 - An invalid ISBN is refused before any source is contacted, and never "corrected".
-- Thai sources are asked first, then international ones.
+- SE-ED is asked first, Naiin only if SE-ED does not have the book, then the international sources.
+- If nothing matches, or Naiin refuses the search, the user can paste the link of the book's page on
+  Naiin or SE-ED instead.
 - Only records with exactly the searched ISBN (or its ISBN-10/13 twin) are combined. Every field
   keeps its source, and disagreements are shown. Title results are approximate and never combined.
 - An ISBN can be in the library once.
@@ -31,7 +33,7 @@ The tables live in their own schema, `books`, next to Payload's `public`. Pendin
 (`db/migrations.ts`, append only) run at startup. The app's [helper](../helpers.md)
 backs them up. `books.cache` can be emptied at any time.
 
-Lookups go through `/books/metadata/isbn` and `/books/metadata/title`: session-protected endpoints
+Lookups go through `/books/metadata/isbn`, `/title` and `/link`: session-protected endpoints
 for the UI, separate from the API.
 
 ## Limits per source
@@ -42,17 +44,22 @@ for the UI, separate from the API.
 | Pause after an error | 2 minutes |
 | Pause after HTTP 429 | 15 minutes, or `Retry-After` if longer |
 | SE-ED, Open Library | 1 request per second |
+| Naiin | 1 request every 2 seconds, 12 lookups per minute |
 | Google Books, Crossref | 2 requests per second |
 
-## Sources (checked 2026-12-11)
+After an error or 429 a source is left alone for the whole pause. Pasted links are limited separately,
+so they keep working while the search is paused.
+
+## Sources (checked 2026-12-11, Naiin 2026-12-22)
 
 | Source | ISBN | Title | Status |
 | --- | --- | --- | --- |
 | SE-ED | yes | yes | On. Uses the search API of its own website, which is undocumented and may change. |
+| Naiin | yes | yes | On (`BOOKS_NAIIN_ENABLED`), only when SE-ED finds nothing. Uses its website's search, which **`robots.txt` disallows**: the owner chose this knowingly. It may be blocked or change. Product pages (links) are allowed. |
 | Open Library | yes | no | On. `robots.txt` disallows `/search`. Few Thai books. |
 | Google Books | yes | yes | On once `BOOKS_GOOGLE_API_KEY` is set. **Never tested live**: requests without a key got 429. |
 | Crossref | yes | no | Off (`BOOKS_CROSSREF_ENABLED=true`). Scholarly books only. |
-| Naiin, National Library of Thailand, Phoenix Next, Wikidata | – | – | `robots.txt` disallows their search. |
+| National Library of Thailand, Phoenix Next, Wikidata | – | – | `robots.txt` disallows their search. |
 | animate Bangkok | – | – | Domain does not resolve. |
 | OpenAlex | – | – | Scholarly only; Crossref covers it. |
 

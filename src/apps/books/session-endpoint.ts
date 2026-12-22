@@ -4,7 +4,7 @@ import { isTrustedRequestOrigin } from '@/auth/origin'
 import { getSession } from '@/auth/session'
 import { getEnv } from '@/lib/env'
 
-import { InvalidIsbnError } from './discovery/service'
+import { InvalidIsbnError, UnsupportedLinkError } from './discovery/service'
 import { jsonLogger } from './log'
 
 /**
@@ -34,6 +34,7 @@ export function sessionEndpoint<I, O>(schema: ZodType<I>, run: (input: I) => Pro
       )
     } catch (error) {
       if (error instanceof InvalidIsbnError) return fail(400, error.validationMessage)
+      if (error instanceof UnsupportedLinkError) return fail(400, error.message)
       jsonLogger.error('lookup_failed', { err: String(error) })
       return fail(500, 'The search failed. Please try again.')
     }

@@ -5,7 +5,7 @@ import { ApiError, errorResponse, jsonResponse } from '@/lib/api/http'
 import type { ApiKeyScope } from '@/lib/api/keys'
 
 import { DuplicateIsbnError, type BooksRepo } from '../db/books'
-import { InvalidIsbnError, type DiscoveryService } from '../discovery/service'
+import { InvalidIsbnError, UnsupportedLinkError, type DiscoveryService } from '../discovery/service'
 import { validateIsbn } from '../isbn'
 import { jsonLogger } from '../log'
 import {
@@ -14,6 +14,7 @@ import {
   bookListSchema,
   bookPatchSchema,
   isbnSearchSchema,
+  linkSearchSchema,
   titleSearchSchema,
 } from '../schema'
 import type { ProviderInfo } from '../types'
@@ -101,6 +102,13 @@ export function createBooksApi({ repo, getDiscovery, listProviders }: BooksApiDe
       },
     ],
     [
+      'metadata/search-by-link',
+      {
+        POST: async ({ request }) =>
+          ok(request, await getDiscovery().searchByLink(await readBody(request, linkSearchSchema))),
+      },
+    ],
+    [
       'metadata/search-by-title',
       {
         POST: async ({ request }) =>
@@ -178,6 +186,7 @@ function toApiError(error: unknown, request: Request): ApiError {
   if (error instanceof ApiError) return error
   if (error instanceof InvalidIsbnError)
     return new ApiError(400, 'BAD_REQUEST', error.validationMessage)
+  if (error instanceof UnsupportedLinkError) return new ApiError(400, 'BAD_REQUEST', error.message)
   if (error instanceof DuplicateIsbnError) {
     return new ApiError(409, 'CONFLICT', error.message, { existing: error.existing })
   }

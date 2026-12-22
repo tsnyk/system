@@ -214,7 +214,7 @@ describe('API', () => {
       isbn13: '9784088725093',
     })
     const providers = (await call('GET', 'metadata/providers')).json.data
-    expect(providers.find((p: { providerId: string }) => p.providerId === 'naiin')).toMatchObject({
+    expect(providers.find((p: { providerId: string }) => p.providerId === 'nlt')).toMatchObject({
       enabled: false,
     })
   })

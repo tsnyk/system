@@ -275,6 +275,18 @@ export class SeedProvider implements MetadataProvider {
     return out
   }
 
+  linkKey(url: URL): string | null {
+    if (!/^(?:www\.)?se-ed\.com$/i.test(url.hostname)) return null
+    // /physical/<slug>-<id>
+    return url.pathname.match(/^\/physical\/(?:[^/]*-)?([a-z0-9]{8,40})\/?$/i)?.[1] ?? null
+  }
+
+  async getByLinkKey(key: string, ctx: ProviderContext): Promise<NormalizedRecord[]> {
+    const page = await this.product(key, ctx)
+    const record = page && normalizeSeed(page)
+    return record ? [record] : []
+  }
+
   async searchByTitle(q: TitleQuery, ctx: ProviderContext): Promise<NormalizedRecord[]> {
     const kw = [q.title, q.volume ? `เล่ม ${q.volume}` : ''].filter(Boolean).join(' ')
     const hits = await this.search(kw, 10, ctx)

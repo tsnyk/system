@@ -242,6 +242,33 @@ describe('results', () => {
       body: { title: 'One Piece', isbn: VALID },
     })
   })
+
+  it('asks for a link when Naiin refuses the search', async () => {
+    const naiin = { providerId: 'naiin', providerName: 'Naiin', cache: 'none', durationMs: 0 } as const
+    answer = async () =>
+      found({
+        candidates: [],
+        providers: [
+          { ...naiin, status: 'rate_limited', errorCategory: 'rate_limited', resultCount: 0 },
+        ],
+      })
+    const { user, isbn, button, field } = setup()
+    await user.type(isbn, VALID)
+    await user.click(button())
+    const link = await screen.findByRole('region', { name: 'Use a link' })
+    expect(within(link).getByText(/Naiin did not answer/)).toBeTruthy()
+    expect(within(link).getByRole('link').getAttribute('href')).toContain(VALID)
+
+    const url = 'https://www.naiin.com/product/detail/1'
+    await user.type(within(link).getByLabelText('Link to the book'), `${url}{Enter}`)
+    await settle()
+    expect(calls).toHaveLength(1)
+    answer = async () => json(response())
+    await user.click(within(link).getByRole('button', { name: 'Get details' }))
+    await user.click(await within(link).findByRole('button', { name: 'Use' }))
+    expect(calls[1]).toMatchObject({ url: '/books/metadata/link', body: { url, isbn: VALID } })
+    expect(field(/^Title\*/).value).toBe('Provider Title')
+  })
 })
 
 describe('saving', () => {

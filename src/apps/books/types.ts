@@ -156,6 +156,11 @@ export interface TitleSearchRequest {
   isbn?: string // optional, for comparison only
   providers?: ProviderId[]
 }
+export interface LinkSearchRequest {
+  requestId: string
+  url: string
+  isbn?: string // optional, for comparison only
+}
 export type TitleSearchResponse = Omit<MetadataSearchResponse, 'normalizedIsbn' | 'isThaiIsbn'>
 
 export interface ProviderInfo {

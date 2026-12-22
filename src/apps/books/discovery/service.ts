@@ -1,6 +1,7 @@
 /**
  * Discovery pipeline.
- *  Stage 1  exact ISBN lookup: Thai tier first (concurrent within tier), then international tier.
+ *  Stage 1  exact ISBN lookup: Thai tier first (concurrent within tier), then Thai fallbacks if that
+ *           found nothing, then the international tier.
  *  Stage 2  normalization (adapters return NormalizedRecord).
  *  Stage 3  ISBN matching, Stage 4 edition identification, Stage 6 scoring, Stage 7 aggregation (stages.ts).
  *  Stage 5  title fallback: ONLY via searchByTitle() (separate endpoint); results are title_only, never merged.
@@ -12,6 +13,7 @@ import { createHash } from 'node:crypto'
 import type {
   Candidate,
   ErrorCategory,
+  LinkSearchRequest,
   MetadataSearchRequest,
   MetadataSearchResponse,
   NormalizedRecord,
@@ -28,6 +30,7 @@ import type { DiscoveryConfig } from '../config'
 import { ProviderError, type FetchLike } from '../providers/fetcher'
 import type { Logger } from '../log'
 import type { RegisteredProvider } from '../providers/registry'
+import { validateExternalUrl } from '../url'
 import { ProviderStateManager } from '../providers/state'
 import {
   SOURCE_PRIORITY,
@@ -54,6 +57,13 @@ export class InvalidIsbnError extends Error {
   }
 }
 
+export class UnsupportedLinkError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'UnsupportedLinkError'
+  }
+}
+
 export interface DiscoveryDeps {
   registry: Map<ProviderId, RegisteredProvider>
   store: CacheStore
@@ -62,6 +72,9 @@ export interface DiscoveryDeps {
   log: Logger
   config: DiscoveryConfig
 }
+
+type Method = 'isbn' | 'title' | 'link'
+type Selected = { reg: RegisteredProvider; skip?: ProviderRunStatus; message?: string }
 
 type CacheEntry = { kind: 'pos'; records: NormalizedRecord[] } | { kind: 'neg' }
 
@@ -120,7 +133,7 @@ export class DiscoveryService {
     method: 'isbn' | 'title',
     includeIntl: boolean,
   ) {
-    const out: { reg: RegisteredProvider; skip?: ProviderRunStatus; message?: string }[] = []
+    const out: Selected[] = []
     for (const reg of this.deps.registry.values()) {
       const p = reg.provider
       if (requested?.length && !requested.includes(p.providerId)) continue
@@ -156,9 +169,37 @@ export class DiscoveryService {
     }
   }
 
+  /** Thai sources, then Thai fallbacks unless something was `found`, then international ones. */
+  private async runInOrder(
+    selected: Selected[],
+    found: (records: NormalizedRecord[]) => boolean,
+    run: (provider: MetadataProvider) => Promise<ProviderRun>,
+  ): Promise<ProviderRun[]> {
+    const runs: ProviderRun[] = []
+    for (const region of ['th', 'intl'] as const) {
+      for (const fallback of [false, true]) {
+        const done = fallback && found(runs.flatMap((r) => r.records))
+        const group = selected.filter(
+          ({ reg: { provider } }) =>
+            provider.region === region && (provider.fallback ?? false) === fallback,
+        )
+        runs.push(
+          ...(await Promise.all(
+            group.map(({ reg: { provider }, skip, message }) => {
+              if (skip) return this.skipped(provider, skip, message!)
+              if (done) return this.skipped(provider, 'skipped', 'Not needed: already found')
+              return run(provider)
+            }),
+          )),
+        )
+      }
+    }
+    return runs
+  }
+
   private async runProvider(
     p: MetadataProvider,
-    method: 'isbn' | 'title',
+    method: Method,
     key: string,
     requestId: string,
     call: (ctx: ProviderContext) => Promise<NormalizedRecord[]>,
@@ -220,8 +261,9 @@ export class DiscoveryService {
       }
     }
 
+    const stateId = method === 'link' ? (`${p.providerId}:link` as const) : p.providerId
     const policy = p.getRateLimitPolicy()
-    const slot = await this.state.acquire(p.providerId, policy)
+    const slot = await this.state.acquire(stateId, policy)
     if (!slot.ok) {
       logCall({
         cache: 'miss',
@@ -258,13 +300,13 @@ export class DiscoveryService {
       timeoutMs: config.providerTimeoutMs,
       pace: async () => {
         if (first) first = false
-        else await this.state.pace(p.providerId, policy)
+        else await this.state.pace(stateId, policy)
       },
     }
     try {
       const records = await call(ctx)
       const durationMs = Math.round(performance.now() - t0)
-      await this.state.recordSuccess(p.providerId)
+      await this.state.recordSuccess(stateId)
       const entry: CacheEntry = records.length ? { kind: 'pos', records } : { kind: 'neg' }
       await store.set(
         cacheKey,
@@ -299,7 +341,7 @@ export class DiscoveryService {
         pe.category === 'rate_limited'
           ? Math.max(pe.retryAfterSec ?? 0, config.providerRateLimitCooldownSec)
           : config.providerErrorCooldownSec
-      await this.state.recordError(p.providerId, pe.category, cooldown)
+      await this.state.recordError(stateId, pe.category, cooldown)
       logCall({
         cache: 'miss',
         durationMs,
@@ -362,28 +404,20 @@ export class DiscoveryService {
   ): Promise<MetadataSearchResponse> {
     const startedAt = new Date(this.deps.clock.now()).toISOString()
     const selected = this.selectProviders(requested, 'isbn', includeIntl)
-    const runs: ProviderRun[] = []
-    for (const tier of ['th', 'intl'] as const) {
-      const tierRuns = await Promise.all(
-        selected
-          .filter((s) => s.reg.provider.region === tier)
-          .map(async (s) => {
-            const p = s.reg.provider
-            if (s.skip) return this.skipped(p, s.skip, s.message!)
-            if (p.appliesTo && !p.appliesTo(isbn))
-              return this.skipped(p, 'skipped', 'Provider not applicable to this ISBN')
-            return this.runProvider(
-              p,
-              'isbn',
-              isbn,
-              requestId,
-              (ctx) => p.searchByIsbn(isbn, ctx),
-              { bypassNegative, normalizedIsbn: isbn },
-            )
-          }),
-      )
-      runs.push(...tierRuns)
-    }
+    const isExact = (record: NormalizedRecord) =>
+      ['exact_isbn', 'isbn_equivalent'].includes(matchIsbn(isbn, record))
+    const runs = await this.runInOrder(
+      selected,
+      (records) => records.some(isExact),
+      async (p) => {
+        if (p.appliesTo && !p.appliesTo(isbn))
+          return this.skipped(p, 'skipped', 'Provider not applicable to this ISBN')
+        return this.runProvider(p, 'isbn', isbn, requestId, (ctx) => p.searchByIsbn(isbn, ctx), {
+          bypassNegative,
+          normalizedIsbn: isbn,
+        })
+      },
+    )
 
     const records = runs.flatMap((r) => r.records)
     const matched = records.map((record) => ({
@@ -459,27 +493,15 @@ export class DiscoveryService {
     return this.dedup(opKey, req.requestId, async () => {
       const startedAt = new Date(this.deps.clock.now()).toISOString()
       const selected = this.selectProviders(requested, 'title', true)
-      const runs: ProviderRun[] = []
-      for (const tier of ['th', 'intl'] as const) {
-        runs.push(
-          ...(await Promise.all(
-            selected
-              .filter((s) => s.reg.provider.region === tier)
-              .map((s) => {
-                const p = s.reg.provider
-                if (s.skip) return this.skipped(p, s.skip, s.message!)
-                return this.runProvider(
-                  p,
-                  'title',
-                  qKey,
-                  req.requestId,
-                  (ctx) => p.searchByTitle!(q, ctx),
-                  { bypassNegative: false, normalizedIsbn: queryIsbn },
-                )
-              }),
-          )),
-        )
-      }
+      const runs = await this.runInOrder(
+        selected,
+        (records) => records.length > 0,
+        (p) =>
+          this.runProvider(p, 'title', qKey, req.requestId, (ctx) => p.searchByTitle!(q, ctx), {
+            bypassNegative: false,
+            normalizedIsbn: queryIsbn,
+          }),
+      )
       const reference: Reference = {
         title: q.title,
         volume: q.volume ? String(Number(q.volume) || q.volume) : extractVolume(q.title),
@@ -513,6 +535,72 @@ export class DiscoveryService {
         requestId: req.requestId,
         deduplicated: false,
         providers: runs.map((r) => r.result),
+        candidates,
+        aggregated: null,
+        startedAt,
+        finishedAt: new Date(this.deps.clock.now()).toISOString(),
+      }
+    })
+  }
+
+  /* ------------ product link pasted by the user ------------ */
+
+  async searchByLink(req: LinkSearchRequest): Promise<TitleSearchResponse> {
+    let queryIsbn: string | undefined
+    if (req.isbn) {
+      const v = validateIsbn(req.isbn)
+      if (!v.valid) throw new InvalidIsbnError(v.validationMessage)
+      queryIsbn = v.normalizedIsbn ?? undefined
+    }
+    // Links are often pasted without the scheme.
+    const raw = req.url.trim()
+    const check = validateExternalUrl(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`, null)
+    const withLinks = [...this.deps.registry.values()].filter(
+      ({ enabled, provider }) => enabled && provider.linkKey && provider.getByLinkKey,
+    )
+    let match: { provider: MetadataProvider; key: string } | undefined
+    for (const { provider } of check.ok ? withLinks : []) {
+      const key = provider.linkKey!((check as { url: URL }).url)
+      if (key) match = { provider, key }
+    }
+    if (!match) {
+      const names = withLinks.map(({ provider }) => provider.providerName).join(' or ')
+      throw new UnsupportedLinkError(
+        names ? `Paste the link of a book's page on ${names}.` : 'Links are turned off.',
+      )
+    }
+
+    const { provider, key } = match
+    const opKey = ['link', provider.providerId, key, queryIsbn ?? ''].join('|')
+    return this.dedup(opKey, req.requestId, async () => {
+      const startedAt = new Date(this.deps.clock.now()).toISOString()
+      const run = await this.runProvider(
+        provider,
+        'link',
+        key,
+        req.requestId,
+        (ctx) => provider.getByLinkKey!(key, ctx),
+        { bypassNegative: true, normalizedIsbn: queryIsbn },
+      )
+      const candidates = run.records.map((record, i): Candidate => {
+        const edition = identifyEdition(record)
+        // Without an ISBN to compare, the page's own one counts: the user picked this book.
+        const isbn = queryIsbn ?? record.isbn13 ?? record.isbns[0]
+        const matchType = isbn ? matchIsbn(isbn, record) : 'no_isbn'
+        const score = scoreCandidate({ record, matchType, edition, queryIsbn13: queryIsbn })
+        return {
+          candidateId: `${record.providerId}:l${i}`,
+          record,
+          matchType,
+          edition: edition.edition,
+          ...score,
+          conflicts: [],
+        }
+      })
+      return {
+        requestId: req.requestId,
+        deduplicated: false,
+        providers: [run.result],
         candidates,
         aggregated: null,
         startedAt,

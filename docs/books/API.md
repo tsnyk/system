@@ -15,6 +15,7 @@ Base path: `/books/api/v1`. Send the central key: `Authorization: Bearer <key>`.
 | GET | `/isbn/:isbn` | Validates and converts; contacts nobody |
 | GET | `/metadata/providers` | Sources and their availability |
 | POST | `/metadata/search` | `{ "isbn", "requestId", "options"?: { "providers", "includeInternational", "bypassNegativeCache" } }` |
+| POST | `/metadata/search-by-link` | `{ "url", "requestId", "isbn"? }`: a book's page on Naiin or SE-ED |
 | POST | `/metadata/search-by-title` | `{ "title", "requestId", "author"?, "publisher"?, "volume"?, "isbn"?, "providers"? }` |
 
 `requestId` is any id you generate. Repeating a search with the same id within 10 minutes returns the
