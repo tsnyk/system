@@ -22,10 +22,20 @@ export default function PrivacyPage() {
                 <strong>Your content:</strong> posts, pages, images, books and anything else you add.
               </li>
               <li>
+                <strong>Items:</strong> photos of your collection and purchase details such as store,
+                price, date and order number. Location data is removed from photos when they are
+                uploaded.
+              </li>
+              <li>
                 <strong>Keys you enter:</strong> credentials for Git and AI services, encrypted.
               </li>
               <li>
                 <strong>Book lookups:</strong> searched ISBNs and what was found, for up to 14 days.
+              </li>
+              <li>
+                <strong>State of this machine:</strong> Infrastructure reads its hardware, disks,
+                containers and services when you look at it. It keeps the last hour in memory only and
+                sends nothing to other services.
               </li>
               <li>
                 <strong>Technical logs:</strong> requests to the API and errors, to find problems.

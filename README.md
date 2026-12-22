@@ -17,6 +17,8 @@ Private dashboard for all my apps: one Next.js project, one Clerk sign-in, one A
 | --- | --- | --- | --- |
 | CMS | `/cms` | `/cms/api/v1` | [docs/cms](docs/cms/README.md) |
 | Books | `/books` | `/books/api/v1` | [docs/books](docs/books/README.md) |
+| Items | `/items` | `/items/api/v1` | [docs/items](docs/items/README.md) |
+| Infrastructure | `/infrastructure` | `/infrastructure/api/v1` | [docs/infrastructure](docs/infrastructure/README.md) |
 
 The CMS also mounts Payload's REST API at `/cms/api/<collection>`. It requires the Clerk
 session, except image files (`/cms/api/media/file/*`), which are public so websites can embed them.
@@ -29,13 +31,16 @@ src/
 ├── apps/
 │   ├── registry.ts Apps shown on the dashboard
 │   ├── cms/        Everything only the CMS uses (Payload config, migrations, UI, API)
-│   └── books/      Book library: metadata lookup, own database schema, UI, API
+│   ├── books/      Book library: metadata lookup, own database schema, UI, API
+│   ├── items/      Merch collection: photos, own database schema, UI, API
+│   └── infrastructure/  Live state of the machine, read through its helper
 ├── auth/           Clerk allowlist and session guard, shared
 ├── components/     Shared UI: shadcn/ui (ui/), icons/, theme
 ├── legal/          Text and credits of the public information pages
 ├── lib/api/        Central API keys, rate limiter, JSON responses, shared
 ├── lib/env.ts      Environment validation
 └── proxy.ts        Pages are private by default
+helpers/            One helper container per app, and the one that reads the machine
 ```
 
 ## Adding an app
@@ -78,7 +83,7 @@ Checks: `pnpm typecheck`, `pnpm lint`, `pnpm test:unit`, and `pnpm test:int` (ne
 ## Running it
 
 GitHub Actions (`.github/workflows/docker-build.yml`) tests every push to `main`, then publishes the
-app image and one helper image per app to GHCR. The server needs only `compose.yaml` and `.env`:
+app image and the helper images to GHCR. The server needs only `compose.yaml` and `.env`:
 
 ```bash
 cp .env.example .env && chmod 600 .env    # fill in
@@ -87,6 +92,9 @@ docker compose up -d
 
 Data, optional per-app settings and backups go to `./data` and `./data/<app>`, next to
 `compose.yaml`: see [docs/helpers.md](docs/helpers.md).
+
+The Infrastructure app gets its data from `infrastructure-helper`, a container with far-reaching
+access to the machine. [What it may read, and how to leave it out](docs/infrastructure/README.md).
 
 ## Moving the live CMS here
 

@@ -73,6 +73,8 @@ export const CREDITS: { title: string; items: Credit[] }[] = [
       { name: 'Docker', url: 'https://www.docker.com', use: 'Containers' },
       { name: 'Caddy', url: 'https://caddyserver.com', use: 'Web server', license: 'Apache-2.0' },
       { name: 'Cloudflare Tunnel', url: 'https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/', use: 'Connection to the internet' },
+      { name: 'systemd', url: 'https://systemd.io', use: 'State of the services on this machine', license: 'LGPL-2.1-or-later' },
+      { name: 'smartmontools', url: 'https://www.smartmontools.org', use: 'Health of the disks', license: 'GPL-2.0-or-later' },
       { name: 'GitHub Actions', url: 'https://github.com/features/actions', use: 'Builds and checks' },
       { name: 'pnpm', url: 'https://pnpm.io', use: 'Package manager', license: 'MIT' },
       { name: 'Vitest', url: 'https://vitest.dev', use: 'Tests', license: 'MIT', packages: ['vitest', 'vite-tsconfig-paths'] },

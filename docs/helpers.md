@@ -15,8 +15,12 @@ data/
 │   ├── config.env        optional: settings of the CMS
 │   ├── media/            uploads
 │   └── backups/
-└── books/
-    ├── config.env        optional: settings of Books
+├── books/
+│   ├── config.env        optional: settings of Books
+│   └── backups/
+└── items/
+    ├── config.env        optional: settings of Items
+    ├── images/           item photos
     └── backups/
 ```
 
@@ -26,11 +30,12 @@ wins over `.env`. All apps run in one process, so the files only organize settin
 hidden from the other apps. Apply changes with `docker compose up -d`.
 
 Values Compose reads itself work only in `.env`: `POSTGRES_*`, `SYSTEM_VERSION`, `SYSTEM_REGISTRY`,
-`SYSTEM_DATA_DIR`, `SYSTEM_PORT`, `SYSTEM_UID`, `SYSTEM_GID`, `BACKUP_*` and the resource limits.
+`SYSTEM_DATA_DIR`, `SYSTEM_PORT`, `SYSTEM_UID`, `SYSTEM_GID`, `BACKUP_*`,
+`INFRASTRUCTURE_HELPER` and the resource limits.
 
 ## Helpers
 
-Each app has a helper container, built from `helpers/` as its own image
+Each app with data has a helper container, built from `helpers/` as its own image
 (`ghcr.io/tsnyk/system-<app>-helper`, same tags as the app image). It prepares the app's data
 folder, backs up the app every day, and runs commands:
 
@@ -47,8 +52,9 @@ docker compose run --rm -T books-helper export > books.csv
 | `backup`, `list` | Back up now, list backups |
 | `restore <name>` | Restore one backup |
 | Books: `export`, `clear-cache` | Library as CSV; forget remembered lookups |
+| Items: `export` | Collection as CSV |
 
-A backup holds only that app: its database tables, and for the CMS the uploads. It is written to
+A backup holds only that app: its database tables, and its files (CMS uploads, item photos). It is written to
 `data/<app>/backups/<UTC time>/` with checksums. `BACKUP_EVERY_HOURS` (24, `0` = off) and
 `BACKUP_KEEP_DAYS` (14, `0` = forever) control the schedule; the newest backup is never removed.
 
@@ -64,14 +70,23 @@ docker compose up -d
 ```
 
 The current state is backed up first (`…-before-restore`), and replaced uploads are kept as
-`data/cms/media.before-restore-…`. If the database restore fails, the database stays as it was.
+`data/cms/media.before-restore-…` (Items: `data/items/images.before-restore-…`). If the database restore fails, the database stays as it was.
 Backups made by the old `backup.sh` of the standalone CMS work too: copy the folder into
 `data/cms/backups/`.
 
 ### Adding a helper for a new app
 
 1. Add `helpers/apps/<app>.sh`: schema, folders to back up, and optional `cmd_<name>` commands.
-2. Add the service and the app's `config.env` to `compose.yaml`, like `books-helper`.
+2. Add the service and the app's `config.env` to `compose.yaml`, like `books-helper`. If the app
+   itself writes files, mount that folder into `app` too and let `app` wait for the helper, like
+   `items-helper`.
 
-The workflow builds and publishes an image for every file in `helpers/apps/`. To build locally, run
+The workflow builds and publishes an image for every file in `helpers/apps/`, and one for
+`helpers/infrastructure/`. To build locally, run
 `./scripts/build-images.sh` and set `SYSTEM_REGISTRY=local` and `SYSTEM_VERSION=local` in `.env`.
+
+## Infrastructure helper
+
+`infrastructure-helper` is different: it stores nothing, has no commands or backups, and only answers
+the Infrastructure app's questions about the machine. See
+[docs/infrastructure](infrastructure/README.md).
