@@ -86,6 +86,10 @@ const MIGRATIONS: string[] = [
     allow_new_tags boolean NOT NULL
   );
   `,
+  `
+  -- Remembered lookups may still have a shop's name in front of the title.
+  DELETE FROM books.cache WHERE key LIKE 'lookup:%';
+  `,
 ]
 
 const LOCK_ID = 7_266_001

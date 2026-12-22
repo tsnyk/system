@@ -20,6 +20,9 @@ groups the books of a series. The library can be searched, sorted and filtered b
 - "Auto-use" on Add book (on by default, remembered per browser) fills in the form with the best exact
   match. It never saves by itself, asks before replacing typed values, and leaves approximate matches
   and books already in the library to the user.
+- SE-ED puts the shop that has a book in front of some titles ("[สตูล] …"). It is removed from lookups;
+  "Clean up" in the library does the same for saved books, puts them into the right series and fills in
+  missing categories. It shows every change first.
 - SE-ED is asked first, Naiin only if SE-ED does not have the book, then the international sources.
 - If nothing matches, or Naiin refuses the search, the user can paste the link of the book's page on
   Naiin or SE-ED instead.

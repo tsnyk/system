@@ -12,6 +12,7 @@
  *    containing labelled lines: ผู้เขียน (author), ผู้แปล (translator), สำนักพิมพ์ (publisher),
  *    ชื่อเรื่องต้นฉบับ (original title), ISBN … (ปกอ่อน) N หน้า.
  */
+import { stripPlace } from '../cleanup'
 import type { NormalizedRecord } from '../types'
 import type { RateLimitPolicy } from '../config'
 import { parseJson, ProviderError, safeFetch } from './fetcher'
@@ -152,8 +153,9 @@ export function normalizeSeed(page: SeedProductPage): NormalizedRecord | null {
   const isbnLine = f.isbn?.[0] ?? ''
   const skus = (p.variants ?? []).map((v) => v.sku).filter((s): s is string => !!s)
   const isbns = normalizeIsbnList([...skus, ...(isbnLine.match(/\d[\d-]{8,}[\dX]/g) ?? [])])
-  const title = cleanText(p.name) ?? cleanText(page.ld?.name)
-  if (!title) return null
+  const name = cleanText(p.name) ?? cleanText(page.ld?.name)
+  if (!name) return null
+  const title = stripPlace(name)
   const pages = isbnLine.match(/(\d+)\s*หน้า/)
   const format = /ปกแข็ง/.test(isbnLine)
     ? 'hardcover'
@@ -199,8 +201,9 @@ export function normalizeSeed(page: SeedProductPage): NormalizedRecord | null {
 
 /** Lightweight record from a search hit only (used for title search lists). */
 function normalizeSearchHit(p: SeedPhysical): NormalizedRecord | null {
-  const title = cleanText(p.name)
-  if (!title) return null
+  const name = cleanText(p.name)
+  if (!name) return null
+  const title = stripPlace(name)
   const isbns = normalizeIsbnList((p.variants ?? []).map((v) => v.sku))
   return {
     providerId: 'seed',

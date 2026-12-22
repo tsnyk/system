@@ -8,6 +8,7 @@ import { getSession } from '@/auth/session'
 
 import { aiSettingsSchema } from './ai/settings'
 import { booksAiRepo, tagNewBook } from './ai/tagger'
+import { planCleanup, type Cleanup } from './cleanup'
 import { DuplicateIsbnError } from './db/books'
 import { DuplicateTermError } from './db/terms'
 import { jsonLogger } from './log'
@@ -75,6 +76,30 @@ export async function updateBookAction(
 /** The caller leaves the book's page and refreshes; revalidating here would first flash its 404. */
 export async function deleteBookAction(id: number): Promise<BookActionResult<true>> {
   return bookAction(async () => (await booksRepo.delete(bookIdSchema.parse(id))) || null)
+}
+
+async function cleanupPlan(): Promise<Cleanup[]> {
+  const [books, facets] = await Promise.all([booksRepo.cleanupCandidates(), booksRepo.facets()])
+  return planCleanup(books, facets)
+}
+
+export async function planCleanupAction(): Promise<BookActionResult<Cleanup[]>> {
+  return bookAction(cleanupPlan)
+}
+
+/** Corrects these books and returns how many. What to change is worked out again here. */
+export async function applyCleanupAction(ids: number[]): Promise<BookActionResult<number>> {
+  return bookAction(async () => {
+    const wanted = new Set(bookIdSchema.array().max(100_000).parse(ids))
+    let count = 0
+    for (const { id, changes } of await cleanupPlan()) {
+      if (!wanted.has(id)) continue
+      const patch = Object.fromEntries(changes.map(({ field, to }) => [field, to]))
+      if (await booksRepo.update(id, patch)) count++
+    }
+    revalidatePath('/-/books', 'layout')
+    return count
+  })
 }
 
 export async function saveBooksAiSettingsAction(input: unknown): Promise<BookActionResult<true>> {

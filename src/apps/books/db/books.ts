@@ -191,6 +191,16 @@ export class BooksRepo {
     })
   }
 
+  /** Books that `planCleanup` may have something to correct in. */
+  async cleanupCandidates(): Promise<Book[]> {
+    const pool = await this.getPool()
+    const { rows } = await pool.query<BookRow>(
+      `SELECT ${SELECT} FROM books.books
+       WHERE title ~ '^\\s*[[【]' OR series ~ '^\\s*[[【]' OR category_id IS NULL ORDER BY id`,
+    )
+    return rows.map(fromRow)
+  }
+
   /** Adds tags the AI found and notes that it looked. Returns whether any of them was new. */
   async addAiTags(id: number, names: string[]): Promise<boolean> {
     const added = await this.transaction(async (client) => {

@@ -117,11 +117,18 @@ describe('AI tags', () => {
   })
 })
 
+it('finds the books to clean up', async () => {
+  await repo.create({ title: 'Fine', category: 'Manga' })
+  const { id } = await repo.create({ title: '[สตูล] การ์ตูน A เล่ม 3', category: 'Manga' })
+  const { id: other } = await repo.create({ title: 'No category' })
+  expect((await repo.cleanupCandidates()).map((book) => book.id)).toEqual([id, other])
+})
+
 describe('migrations', () => {
   it('are safe to run twice, also at the same time', async () => {
     await Promise.all([migrateBooks(pool), migrateBooks(pool)])
     const { rows } = await pool.query('SELECT version FROM books.schema_migrations')
-    expect(rows).toEqual([{ version: 1 }, { version: 2 }, { version: 3 }])
+    expect(rows).toEqual([{ version: 1 }, { version: 2 }, { version: 3 }, { version: 4 }])
   })
 
   it('upgrade version 1 with books in it, and add the first categories only once', async () => {

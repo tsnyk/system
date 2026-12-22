@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import { BookCover } from '@/apps/books/components/book-cover'
+import { CleanupButton } from '@/apps/books/components/cleanup-button'
 import { LibraryToolbar } from '@/apps/books/components/library-toolbar'
 import { addBookHref, libraryHref, type LibraryQuery } from '@/apps/books/library-href'
 import { bookListSchema } from '@/apps/books/schema'
@@ -70,7 +71,12 @@ export default async function LibraryPage({ searchParams }: Props) {
             {list.total} {list.total === 1 ? 'book' : 'books'} {narrowed}
           </span>
         }
-        actions={addButton}
+        actions={
+          <>
+            <CleanupButton />
+            {addButton}
+          </>
+        }
       />
       <LibraryToolbar query={query} facets={facets} languages={languageChoices(languages, query)} />
 
