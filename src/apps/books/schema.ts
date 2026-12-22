@@ -1,0 +1,135 @@
+import { z } from 'zod'
+
+import { validateIsbn } from './isbn'
+import { BOOK_SORTS, MATCH_TYPES, PROVIDER_IDS } from './types'
+import { validateExternalUrl } from './url'
+
+// PostgreSQL text cannot hold NUL.
+const text = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .refine((s) => !s.includes('\0'), 'Invalid character')
+/** Optional text: blank is stored as null. */
+const optionalText = (max: number) =>
+  text(max)
+    .nullish()
+    .transform((value) => (value === '' ? null : value))
+const textList = z
+  .array(text(500))
+  .max(50)
+  .nullish()
+  .transform((items) => items?.filter(Boolean))
+const webUrl = text(2048).refine(
+  (url) => validateExternalUrl(url, null).ok,
+  'Must be a public http(s) address',
+)
+
+const provider = z.enum(PROVIDER_IDS)
+
+const fields = {
+  title: text(500).min(1, 'Title is required'),
+  isbn13: optionalText(32),
+  isbn10: optionalText(32),
+  barcode: optionalText(32),
+  subtitle: optionalText(500),
+  originalTitle: optionalText(500),
+  alternativeTitles: textList,
+  series: optionalText(500),
+  volumeNumber: optionalText(32),
+  authors: textList,
+  translators: textList,
+  publisher: optionalText(300),
+  originalPublisher: optionalText(300),
+  language: optionalText(16),
+  originalLanguage: optionalText(16),
+  publicationDate: optionalText(32),
+  edition: optionalText(200),
+  format: optionalText(64),
+  pageCount: z.number().int().min(1).max(100_000).nullish(),
+  description: optionalText(20_000),
+  coverImageUrl: z
+    .union([z.literal(''), webUrl])
+    .nullish()
+    // Plain http images are blocked on an https page.
+    .transform((url) => (url === '' ? null : url?.replace(/^http:/i, 'https:'))),
+  genres: textList,
+  subjects: textList,
+  country: optionalText(64),
+  metadataSources: z
+    .record(
+      text(64),
+      z.object({ providerId: provider, providerName: text(100), url: webUrl.optional() }),
+    )
+    .nullish(),
+  matchConfidence: z.number().min(0).max(100).nullish(),
+  matchType: z.enum([...MATCH_TYPES, 'manual']).nullish(),
+}
+
+/** Checks the ISBN fields and stores both forms, so they can never disagree. */
+function resolveIsbn<T extends { isbn13?: string | null; isbn10?: string | null }>(
+  book: T,
+  ctx: z.RefinementCtx,
+): T {
+  if (book.isbn13 === undefined && book.isbn10 === undefined) return book
+  let resolved: { isbn13: string | null; isbn10: string | null } = { isbn13: null, isbn10: null }
+  for (const key of ['isbn13', 'isbn10'] as const) {
+    const value = book[key]
+    if (!value) continue
+    const result = validateIsbn(value)
+    if (!result.valid) {
+      ctx.addIssue({ code: 'custom', path: [key], message: result.validationMessage })
+    } else if (resolved.isbn13 && resolved.isbn13 !== result.isbn13) {
+      ctx.addIssue({
+        code: 'custom',
+        path: [key],
+        message: 'isbn10 and isbn13 are different books',
+      })
+    } else {
+      resolved = { isbn13: result.isbn13, isbn10: result.isbn10 }
+    }
+  }
+  return { ...book, ...resolved }
+}
+
+export const bookCreateSchema = z.strictObject(fields).transform(resolveIsbn)
+export const bookPatchSchema = z
+  .strictObject(fields)
+  .partial()
+  .refine((patch) => Object.keys(patch).length > 0, 'Nothing to change')
+  .transform(resolveIsbn)
+
+export const bookIdSchema = z.coerce.number().int().min(1).max(2_147_483_647)
+
+export const bookListSchema = z.object({
+  q: text(200).default(''),
+  sort: z.enum(BOOK_SORTS).default('recent'),
+  page: z.coerce.number().int().min(1).max(1_000_000).default(1),
+  limit: z.coerce.number().int().min(1).max(200).default(48),
+})
+
+const requestId = z.string().regex(/^[A-Za-z0-9_-]{1,100}$/)
+const providers = z.array(provider).max(PROVIDER_IDS.length).optional()
+
+export const isbnSearchSchema = z.strictObject({
+  isbn: z.string().max(64),
+  requestId,
+  options: z
+    .strictObject({
+      providers,
+      includeInternational: z.boolean().optional(),
+      bypassNegativeCache: z.boolean().optional(),
+    })
+    .optional(),
+})
+
+export const titleSearchSchema = z.strictObject({
+  requestId,
+  title: text(300).min(1, 'Title is required'),
+  author: text(200).optional(),
+  publisher: text(200).optional(),
+  volume: text(16).optional(),
+  isbn: z.string().max(64).optional(),
+  providers,
+})

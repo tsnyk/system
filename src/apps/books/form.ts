@@ -1,0 +1,286 @@
+import { validateIsbn } from './isbn'
+import type {
+  AggregatedMetadata,
+  Book,
+  BookInput,
+  Candidate,
+  MatchType,
+  NormalizedRecord,
+} from './types'
+
+interface FieldDef {
+  key: string
+  label: string
+  hint?: string
+  required?: boolean
+  multiline?: boolean
+  wide?: boolean
+}
+
+const LIST_HINT = 'separate with ;'
+
+export const MAIN_FIELDS = [
+  { key: 'title', label: 'Title', required: true, wide: true },
+  { key: 'subtitle', label: 'Subtitle', wide: true },
+  { key: 'series', label: 'Series' },
+  { key: 'volumeNumber', label: 'Volume' },
+  { key: 'authors', label: 'Authors', hint: LIST_HINT },
+  { key: 'translators', label: 'Translators', hint: LIST_HINT },
+  { key: 'publisher', label: 'Publisher' },
+  { key: 'language', label: 'Language', hint: 'e.g. th, ja, en' },
+  { key: 'publicationDate', label: 'Publication date' },
+  { key: 'pageCount', label: 'Pages' },
+  { key: 'coverImageUrl', label: 'Cover image URL', wide: true },
+  { key: 'description', label: 'Description', multiline: true, wide: true },
+] as const satisfies readonly FieldDef[]
+
+export const MORE_FIELDS = [
+  { key: 'originalTitle', label: 'Original title' },
+  { key: 'originalPublisher', label: 'Original publisher' },
+  { key: 'originalLanguage', label: 'Original language', hint: 'e.g. ja' },
+  { key: 'country', label: 'Country', hint: 'e.g. TH' },
+  { key: 'edition', label: 'Edition' },
+  { key: 'format', label: 'Format', hint: 'e.g. paperback' },
+  { key: 'genres', label: 'Genres', hint: LIST_HINT },
+  { key: 'subjects', label: 'Tags', hint: LIST_HINT },
+] as const satisfies readonly FieldDef[]
+
+const FIELDS = [...MAIN_FIELDS, ...MORE_FIELDS]
+
+export type FieldKey = (typeof FIELDS)[number]['key']
+export type FormValues = Record<FieldKey, string>
+export type FormSources = Partial<Record<FieldKey, Book['metadataSources'][string]>>
+
+export const FIELD_LABEL: Record<string, string> = {
+  isbn: 'ISBN',
+  ...Object.fromEntries(FIELDS.map((field) => [field.key, field.label])),
+}
+
+/** The editor's state. `filled` marks fields the last applied result wrote and nobody edited since. */
+export interface FormState {
+  values: FormValues
+  sources: FormSources
+  filled: ReadonlySet<FieldKey>
+}
+
+/** Metadata the user can apply: one candidate, or the combination of all exact matches. */
+export interface MetadataOffer {
+  values: Partial<FormValues>
+  sources: FormSources
+  matchType: MatchType
+  confidence: number | null
+  isbn13: string | null
+}
+
+function toText(value: unknown): string {
+  if (value === undefined || value === null) return ''
+  // ";" rather than ",": names such as "Oda, Eiichiro" contain commas.
+  if (Array.isArray(value))
+    return value
+      .map(String)
+      .filter((item) => item.trim())
+      .join('; ')
+  return String(value)
+}
+export const isExact = (type: MatchType) => type === 'exact_isbn' || type === 'isbn_equivalent'
+
+const splitList = (value: string) =>
+  value
+    .split(';')
+    .map((item) => item.trim())
+    .filter(Boolean)
+
+export function emptyForm(): FormState {
+  return {
+    values: Object.fromEntries(FIELDS.map((field) => [field.key, ''])) as FormValues,
+    sources: {},
+    filled: new Set(),
+  }
+}
+
+export function formFromBook(book: Book): FormState {
+  const values = Object.fromEntries(FIELDS.map(({ key }) => [key, toText(book[key])])) as FormValues
+  const sources: FormSources = {}
+  for (const { key } of FIELDS) {
+    if (book.metadataSources[key]) sources[key] = book.metadataSources[key]
+  }
+  return { values, sources, filled: new Set() }
+}
+
+export function editField(form: FormState, key: FieldKey, value: string): FormState {
+  const sources = { ...form.sources }
+  delete sources[key]
+  const filled = new Set(form.filled)
+  filled.delete(key)
+  return { values: { ...form.values, [key]: value }, sources, filled }
+}
+
+/** `searchedIsbn`: the ISBN of the search that found the candidate, if it was an ISBN search. */
+export function offerFromCandidate(
+  { record, matchType, score }: Candidate,
+  searchedIsbn?: string,
+): MetadataOffer {
+  const offer: MetadataOffer = {
+    values: {},
+    sources: {},
+    matchType,
+    confidence: score,
+    // An exact match may list the searched number next to its main one (print + e-book).
+    isbn13: (isExact(matchType) && searchedIsbn) || (record.isbn13 ?? record.isbns[0] ?? null),
+  }
+  for (const { key } of FIELDS) {
+    const text = toText(record[key])
+    if (!text) continue
+    offer.values[key] = text
+    offer.sources[key] = {
+      providerId: record.providerId,
+      providerName: record.providerName,
+      ...(record.providerUrl ? { url: record.providerUrl } : {}),
+    }
+  }
+  return offer
+}
+
+/** `exact` are the candidates the aggregation was built from, best first. */
+export function offerFromAggregated(
+  aggregated: AggregatedMetadata,
+  exact: Candidate[],
+  isbn13: string,
+): MetadataOffer {
+  const urls = new Map(exact.map(({ record }) => [record.providerId, record.providerUrl]))
+  const offer: MetadataOffer = {
+    values: {},
+    sources: {},
+    matchType: exact[0]?.matchType ?? 'exact_isbn',
+    confidence: exact[0]?.score ?? null,
+    isbn13,
+  }
+  for (const { key } of FIELDS) {
+    const field = aggregated.fields[key as keyof NormalizedRecord]
+    const text = toText(field?.value)
+    if (!field || !text) continue
+    const url = urls.get(field.providerId)
+    offer.values[key] = text
+    offer.sources[key] = {
+      providerId: field.providerId,
+      providerName: field.providerName,
+      ...(url ? { url } : {}),
+    }
+  }
+  return offer
+}
+
+/** Fields holding the user's own (or saved) value that the offer would replace. */
+export function overwriteConflicts(form: FormState, offer: MetadataOffer): FieldKey[] {
+  return FIELDS.map((field) => field.key).filter((key) => {
+    const next = offer.values[key]
+    const current = form.values[key].trim()
+    return next && current && next !== current && !form.filled.has(key)
+  })
+}
+
+/** Applies an offer, first removing what an earlier offer filled in so two books never get mixed. */
+export function applyOffer(
+  form: FormState,
+  offer: MetadataOffer,
+  keep: ReadonlySet<FieldKey> = new Set(),
+): FormState {
+  const values = { ...form.values }
+  const sources = { ...form.sources }
+  const filled = new Set<FieldKey>()
+  for (const key of form.filled) {
+    values[key] = ''
+    delete sources[key]
+  }
+  for (const { key } of FIELDS) {
+    const next = offer.values[key]
+    if (!next || keep.has(key)) continue
+    values[key] = next
+    sources[key] = offer.sources[key]
+    filled.add(key)
+  }
+  return { values, sources, filled }
+}
+
+export type BuildResult =
+  { ok: true; input: BookInput } | { ok: false; field: FieldKey | 'isbn'; error: string }
+
+export function buildBookInput({
+  form,
+  isbn: isbnInput,
+  offer,
+  book,
+}: {
+  form: FormState
+  isbn: string
+  /** the last applied offer, if any */
+  offer: MetadataOffer | null
+  /** the book being edited, if any */
+  book?: Book
+}): BuildResult {
+  const { values, sources } = form
+  if (!values.title.trim()) return { ok: false, field: 'title', error: 'Title is required.' }
+
+  const isbn = validateIsbn(isbnInput)
+  if (isbnInput.trim() && !isbn.valid) {
+    const error = `${isbn.validationMessage} Clear it to save without an ISBN.`
+    return { ok: false, field: 'isbn', error }
+  }
+  const pages = values.pageCount.trim()
+  const pageCount = pages ? Number(pages) : null
+  if (pageCount !== null && !(Number.isInteger(pageCount) && pageCount > 0)) {
+    return { ok: false, field: 'pageCount', error: 'Pages must be a positive whole number.' }
+  }
+
+  const text = (key: FieldKey) => values[key].trim() || null
+  const isbnChanged = !book || book.isbn13 !== isbn.isbn13
+  const metadataSources = Object.fromEntries([
+    // sources of fields the form does not show (set through the API)
+    ...Object.entries(book?.metadataSources ?? {}).filter(([key]) => !(key in values)),
+    ...Object.entries(sources).filter(([key]) => values[key as FieldKey].trim()),
+  ])
+  return {
+    ok: true,
+    input: {
+      ...(isbnChanged && {
+        isbn13: isbn.isbn13,
+        isbn10: isbn.isbn10,
+        barcode: isbnInput.replace(/[^\dXx]/g, '').toUpperCase() || null,
+      }),
+      title: values.title.trim(),
+      subtitle: text('subtitle'),
+      originalTitle: text('originalTitle'),
+      series: text('series'),
+      volumeNumber: text('volumeNumber'),
+      authors: splitList(values.authors),
+      translators: splitList(values.translators),
+      publisher: text('publisher'),
+      originalPublisher: text('originalPublisher'),
+      language: text('language'),
+      originalLanguage: text('originalLanguage'),
+      publicationDate: text('publicationDate'),
+      edition: text('edition'),
+      format: text('format'),
+      pageCount,
+      description: text('description'),
+      coverImageUrl: text('coverImageUrl'),
+      genres: splitList(values.genres),
+      subjects: splitList(values.subjects),
+      country: text('country'),
+      metadataSources,
+      ...matchInfo(offer, isbn.isbn13, isbnChanged),
+    },
+  }
+}
+
+/** An "exact" match only holds for the ISBN it was found with, not for one typed afterwards. */
+function matchInfo(offer: MetadataOffer | null, isbn13: string | null, isbnChanged: boolean) {
+  if (!offer) return isbnChanged ? { matchType: 'manual' as const, matchConfidence: null } : {}
+  if (isExact(offer.matchType) && offer.isbn13 !== isbn13) {
+    return {
+      matchType: isbn13 ? ('different_edition' as const) : ('no_isbn' as const),
+      matchConfidence: null,
+    }
+  }
+  return { matchType: offer.matchType, matchConfidence: offer.confidence }
+}
