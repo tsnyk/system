@@ -46,8 +46,13 @@ const nextConfig: NextConfig = {
     proxyClientMaxBodySize: '50mb',
   },
   async redirects() {
-    // The account page became a popup (user menu → Account & connections).
-    return [{ source: '/admin/account/:path*', destination: '/admin', permanent: false }]
+    // Paths from when the CMS was a standalone app. They keep its existing consumers and
+    // already published image URLs working; remove them once nothing uses them.
+    return [
+      { source: '/admin/:path*', destination: '/cms/:path*', permanent: false },
+      { source: '/api/v1/:path*', destination: '/cms/api/v1/:path*', permanent: false },
+      { source: '/api/media/file/:path*', destination: '/cms/api/media/file/:path*', permanent: false },
+    ]
   },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }]
