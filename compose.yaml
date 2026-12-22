@@ -55,7 +55,7 @@ x-helper-environment: &helper-environment
 
 services:
   app:
-    image: ${SYSTEM_REGISTRY:-ghcr.io/tsundereyuki}/system:${SYSTEM_VERSION:-latest}
+    image: ${SYSTEM_REGISTRY:-ghcr.io/tsnyk}/system:${SYSTEM_VERSION:-latest}
     restart: unless-stopped
     init: true # forwards SIGTERM and reaps zombies (graceful shutdown)
     # Runs as the host user that owns ./data, so no root-owned files on the host.
@@ -117,14 +117,14 @@ services:
 
   cms-helper:
     <<: *helper
-    image: ${SYSTEM_REGISTRY:-ghcr.io/tsundereyuki}/system-cms-helper:${SYSTEM_VERSION:-latest}
+    image: ${SYSTEM_REGISTRY:-ghcr.io/tsnyk}/system-cms-helper:${SYSTEM_VERSION:-latest}
     environment: *helper-environment
     volumes:
       - ${SYSTEM_DATA_DIR:-./data}/cms:/data
 
   books-helper:
     <<: *helper
-    image: ${SYSTEM_REGISTRY:-ghcr.io/tsundereyuki}/system-books-helper:${SYSTEM_VERSION:-latest}
+    image: ${SYSTEM_REGISTRY:-ghcr.io/tsnyk}/system-books-helper:${SYSTEM_VERSION:-latest}
     environment: *helper-environment
     volumes:
       - ${SYSTEM_DATA_DIR:-./data}/books:/data

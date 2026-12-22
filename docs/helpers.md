@@ -31,7 +31,7 @@ Values Compose reads itself work only in `.env`: `POSTGRES_*`, `SYSTEM_VERSION`,
 ## Helpers
 
 Each app has a helper container, built from `helpers/` as its own image
-(`ghcr.io/tsundereyuki/system-<app>-helper`, same tags as the app image). It prepares the app's data
+(`ghcr.io/tsnyk/system-<app>-helper`, same tags as the app image). It prepares the app's data
 folder, backs up the app every day, and runs commands:
 
 ```bash
