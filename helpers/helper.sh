@@ -97,6 +97,9 @@ cmd_restore() {
 
   if has_tables; then (cmd_backup before-restore); fi
 
+  # Not piped into `grep -q`: it stops reading early, which pipefail would report as "not found".
+  local contents
+  contents="$(pg_restore --list "$from/database.dump")"
   local script="$BACKUPS/.restore.sql"
   # shellcheck disable=SC2064
   trap "rm -f '$script'" EXIT
@@ -106,7 +109,7 @@ cmd_restore() {
     echo 'BEGIN;'
     echo "DROP SCHEMA IF EXISTS \"$DB_SCHEMA\" CASCADE;"
     # Dumps of a whole database leave out the standard schema "public".
-    pg_restore --list "$from/database.dump" | grep -q " SCHEMA - $DB_SCHEMA " || echo "CREATE SCHEMA \"$DB_SCHEMA\";"
+    grep -q " SCHEMA - $DB_SCHEMA " <<<"$contents" || echo "CREATE SCHEMA \"$DB_SCHEMA\";"
     pg_restore --no-owner --no-privileges --file=- "$from/database.dump"
     echo 'COMMIT;'
   } >"$script"
