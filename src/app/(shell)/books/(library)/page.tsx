@@ -39,7 +39,7 @@ export default async function LibraryPage({ searchParams }: Props) {
     return (
       <PageContainer>
         <Empty className="border">
-          <EmptyHeader>
+          <EmptyHeader className="stagger *:animate-item">
             <EmptyMedia variant="icon">
               <LibraryIcon />
             </EmptyMedia>
@@ -64,7 +64,7 @@ export default async function LibraryPage({ searchParams }: Props) {
       <LibraryToolbar key={q} q={q} sort={sort} />
 
       {list.total === 0 ? (
-        <Empty className="border">
+        <Empty className="animate-pop border transition-opacity peer-data-pending:opacity-50">
           <EmptyHeader>
             <EmptyTitle>No matching books</EmptyTitle>
             <EmptyDescription>Every word has to match. Try fewer words.</EmptyDescription>
@@ -80,16 +80,16 @@ export default async function LibraryPage({ searchParams }: Props) {
           </EmptyContent>
         </Empty>
       ) : (
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+        <ul className="stagger grid transition-opacity duration-200 peer-data-pending:opacity-50 grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
           {list.books.map((book) => (
-            <li key={book.id}>
+            <li key={book.id} className="animate-item">
               <Link
                 href={`/books/${book.id}`}
-                className="group grid gap-2 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="group/book lift grid gap-2 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 <BookCover
                   src={book.coverImageUrl}
-                  className="w-full transition-opacity group-hover:opacity-85"
+                  className="w-full transition-shadow duration-200 group-hover/book:shadow-lg"
                 />
                 <div className="grid gap-0.5 text-sm">
                   <p className="line-clamp-2 font-medium wrap-anywhere">{book.title}</p>
@@ -109,9 +109,9 @@ export default async function LibraryPage({ searchParams }: Props) {
             href={list.page > 1 ? libraryHref({ q, sort, page: list.page - 1 }) : null}
             label="Previous page"
           >
-            <ChevronLeftIcon />
+            <ChevronLeftIcon className="transition-transform group-hover/button:-translate-x-0.5" />
           </PageLink>
-          <span className="text-sm text-muted-foreground">
+          <span key={list.page} className="animate-pop text-sm text-muted-foreground">
             Page {list.page} of {list.totalPages}
           </span>
           <PageLink
@@ -120,7 +120,7 @@ export default async function LibraryPage({ searchParams }: Props) {
             }
             label="Next page"
           >
-            <ChevronRightIcon />
+            <ChevronRightIcon className="transition-transform group-hover/button:translate-x-0.5" />
           </PageLink>
         </nav>
       )}

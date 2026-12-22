@@ -29,9 +29,9 @@ export default function BooksError({
   return (
     <PageContainer className="justify-center">
       <Empty>
-        <EmptyHeader>
+        <EmptyHeader className="stagger *:animate-item">
           <EmptyMedia variant="icon">
-            <CircleAlertIcon />
+            <CircleAlertIcon className="animate-shake" />
           </EmptyMedia>
           <EmptyTitle>Something went wrong</EmptyTitle>
           <EmptyDescription>

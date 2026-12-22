@@ -32,7 +32,8 @@ export function LibraryToolbar({ q, sort }: { q: string; sort: BookSort }) {
     startTransition(() => router.push(libraryHref(next)))
 
   return (
-    <div className="flex flex-col gap-2 sm:flex-row">
+    // What follows on the page fades while the new list loads (peer-data-pending).
+    <div data-pending={pending || undefined} className="peer flex flex-col gap-2 sm:flex-row">
       <form
         role="search"
         className="flex-1"
@@ -42,7 +43,9 @@ export function LibraryToolbar({ q, sort }: { q: string; sort: BookSort }) {
         }}
       >
         <InputGroup>
-          <InputGroupAddon>{pending ? <Spinner /> : <SearchIcon />}</InputGroupAddon>
+          <InputGroupAddon>
+            {pending ? <Spinner /> : <SearchIcon className="animate-pop" />}
+          </InputGroupAddon>
           <InputGroupInput
             type="search"
             aria-label="Search your library"

@@ -16,7 +16,7 @@ export default function BookNotFound() {
   return (
     <PageContainer className="justify-center">
       <Empty>
-        <EmptyHeader>
+        <EmptyHeader className="stagger *:animate-item">
           <EmptyMedia variant="icon">
             <FileQuestionIcon />
           </EmptyMedia>

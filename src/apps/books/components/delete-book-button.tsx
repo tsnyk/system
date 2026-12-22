@@ -33,6 +33,7 @@ export function DeleteBookButton({ id, title }: { id: number; title: string }) {
           return
         }
         toast.success('Book deleted.')
+        setOpen(false)
         router.replace('/books')
         router.refresh()
       } catch {
@@ -56,7 +57,7 @@ export function DeleteBookButton({ id, title }: { id: number; title: string }) {
           <AlertDialogFooter>
             <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
             <Button variant="destructive" onClick={remove} disabled={pending}>
-              {pending && <Spinner />} Delete
+              {pending ? <Spinner /> : <Trash2Icon className="animate-pop" />} Delete
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

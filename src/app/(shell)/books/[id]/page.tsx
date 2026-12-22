@@ -57,11 +57,12 @@ export default async function BookPage({ params }: Props) {
         nativeButton={false}
         render={<Link href="/books" />}
       >
-        <ArrowLeftIcon /> Library
+        <ArrowLeftIcon className="transition-transform group-hover/button:-translate-x-0.5" />{' '}
+        Library
       </Button>
       <div className="grid gap-6 sm:grid-cols-[12rem_1fr] sm:gap-8">
-        <BookCover src={book.coverImageUrl} className="w-40 sm:w-full" />
-        <div className="grid content-start gap-6">
+        <BookCover src={book.coverImageUrl} className="w-40 animate-item sm:w-full" />
+        <div className="stagger grid content-start gap-6 *:animate-item">
           <PageHeader
             title={<span className="wrap-anywhere">{book.title}</span>}
             description={book.subtitle}
@@ -92,7 +93,7 @@ export default async function BookPage({ params }: Props) {
             </p>
           )}
           {[...book.genres, ...book.subjects].length > 0 && (
-            <ul className="flex flex-wrap gap-1.5">
+            <ul className="stagger flex flex-wrap gap-1.5 *:animate-pop">
               {[...new Set([...book.genres, ...book.subjects])].map((tag) => (
                 <li key={tag}>
                   <Badge variant="outline">{tag}</Badge>

@@ -9,6 +9,7 @@ import { EDITION_LABEL, MATCH } from '../labels'
 import type { AggregatedMetadata, Candidate } from '../types'
 
 import { BookCover } from './book-cover'
+import { SmoothDetails } from './smooth-details'
 
 const label = (field: string) => FIELD_LABEL[field] ?? field
 
@@ -32,7 +33,10 @@ function ResultCard({
   testId: string
 }) {
   return (
-    <li data-testid={testId} className="flex flex-wrap gap-4 rounded-lg border p-3 sm:flex-nowrap">
+    <li
+      data-testid={testId}
+      className="flex animate-item flex-wrap gap-4 rounded-lg border p-3 sm:flex-nowrap"
+    >
       <BookCover src={cover} />
       <div className="grid min-w-0 flex-1 content-start gap-1 text-sm">
         <div className="flex flex-wrap items-center gap-1.5">{badges}</div>
@@ -140,7 +144,7 @@ export function CandidateResult({
           record.providerName
         )}
       </p>
-      <details className="text-xs text-muted-foreground">
+      <SmoothDetails className="text-xs text-muted-foreground">
         <summary className="cursor-pointer">
           Score {Math.round(score)}, {confidence} confidence
         </summary>
@@ -149,7 +153,7 @@ export function CandidateResult({
             <li key={reason}>{reason}</li>
           ))}
         </ul>
-      </details>
+      </SmoothDetails>
     </ResultCard>
   )
 }

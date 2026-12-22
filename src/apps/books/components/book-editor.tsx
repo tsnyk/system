@@ -2,9 +2,10 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
 
+import { CheckIcon } from '@/components/icons'
 import { Badge } from '@/components/reui/badge'
 import {
   AlertDialog,
@@ -42,8 +43,10 @@ import type { Book, ProviderInfo } from '../types'
 
 import { BookCover } from './book-cover'
 import { BookLookup } from './book-lookup'
+import { SmoothDetails } from './smooth-details'
 
-type SaveError = { message: string; existing?: { id: number; title: string } }
+/** `at` tells apart two errors with the same message, so that each one shakes. */
+type SaveError = { at: number; message: string; existing?: { id: number; title: string } }
 
 /** Adds a book, or edits `book`. */
 export function BookEditor({ book, providers }: { book?: Book; providers: ProviderInfo[] }) {
@@ -56,10 +59,20 @@ export function BookEditor({ book, providers }: { book?: Book; providers: Provid
   )
   const [error, setError] = useState<SaveError | null>(null)
   const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState(false)
   const savingRef = useRef(false)
+  const [highlighted, setHighlighted] = useState<FieldKey[]>([])
+
+  useEffect(() => {
+    if (highlighted.length === 0) return
+    const timer = setTimeout(() => setHighlighted([]), 900)
+    return () => clearTimeout(timer)
+  }, [highlighted])
 
   const apply = (next: MetadataOffer, keep?: ReadonlySet<FieldKey>) => {
-    setForm(applyOffer(form, next, keep))
+    const applied = applyOffer(form, next, keep)
+    setForm(applied)
+    setHighlighted([...applied.filled].filter((key) => applied.values[key] !== form.values[key]))
     setOffer(next)
     setPending(null)
     if (!isbn.trim() && next.isbn13) setIsbn(next.isbn13)
@@ -73,10 +86,11 @@ export function BookEditor({ book, providers }: { book?: Book; providers: Provid
 
   const save = async (event: FormEvent) => {
     event.preventDefault()
+    const at = event.timeStamp
     if (savingRef.current) return
     const built = buildBookInput({ form, isbn, offer, book })
     if (!built.ok) {
-      setError({ message: built.error })
+      setError({ at, message: built.error })
       document.getElementById(built.field)?.focus()
       return
     }
@@ -88,13 +102,17 @@ export function BookEditor({ book, providers }: { book?: Book; providers: Provid
         ? await updateBookAction(book.id, built.input)
         : await createBookAction(built.input)
       if (result.ok) {
+        setSaved(true)
         toast.success(book ? 'Changes saved.' : 'Book added.')
         router.push(`/books/${result.data.id}`)
         return
       }
-      setError({ message: result.error, existing: result.existing })
+      setError({ at, message: result.error, existing: result.existing })
     } catch {
-      setError({ message: 'Could not reach the server. Your entries are still here; try again.' })
+      setError({
+        at,
+        message: 'Could not reach the server. Your entries are still here; try again.',
+      })
     }
     savingRef.current = false
     setSaving(false)
@@ -106,6 +124,7 @@ export function BookEditor({ book, providers }: { book?: Book; providers: Provid
     const props = {
       id: key,
       value: form.values[key],
+      className: cn('duration-300', highlighted.includes(key) && 'bg-info/15 dark:bg-info/25'),
       onChange: (event: { target: { value: string } }) =>
         setForm(editField(form, key, event.target.value)),
     }
@@ -116,7 +135,7 @@ export function BookEditor({ book, providers }: { book?: Book; providers: Provid
           {'required' in def && <span className="text-destructive">*</span>}
           {'hint' in def && <span className="font-normal text-muted-foreground">{def.hint}</span>}
           {source && (
-            <Badge variant="info-light" data-testid={`source-${key}`}>
+            <Badge variant="info-light" className="animate-pop" data-testid={`source-${key}`}>
               {source.providerName}
             </Badge>
           )}
@@ -152,15 +171,22 @@ export function BookEditor({ book, providers }: { book?: Book; providers: Provid
             />
             <div className="grid gap-6">
               <div className="grid gap-4 sm:grid-cols-2">{MAIN_FIELDS.map(field)}</div>
-              <details open={Boolean(book)}>
-                <summary className="cursor-pointer text-sm font-medium">More details</summary>
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">{MORE_FIELDS.map(field)}</div>
-              </details>
+              {/* The extra room keeps focus rings from being cut off. */}
+              <SmoothDetails open={Boolean(book)} className="-mx-1">
+                <summary className="cursor-pointer px-1 text-sm font-medium">More details</summary>
+                <div className="grid gap-4 px-1 pt-4 pb-1 sm:grid-cols-2">
+                  {MORE_FIELDS.map(field)}
+                </div>
+              </SmoothDetails>
             </div>
           </CardContent>
           <CardFooter className="flex-wrap justify-end gap-2">
             {error && (
-              <p role="alert" className="mr-auto text-sm text-destructive">
+              <p
+                key={error.at}
+                role="alert"
+                className="mr-auto animate-shake text-sm text-destructive"
+              >
                 {error.message}{' '}
                 {error.existing && (
                   <Link
@@ -180,7 +206,7 @@ export function BookEditor({ book, providers }: { book?: Book; providers: Provid
               Cancel
             </Button>
             <Button type="submit" disabled={saving || !form.values.title.trim()}>
-              {saving && <Spinner />}
+              {saved ? <CheckIcon className="animate-pop" /> : saving && <Spinner />}
               {book ? 'Save changes' : 'Add book'}
             </Button>
           </CardFooter>
@@ -196,9 +222,9 @@ export function BookEditor({ book, providers }: { book?: Book; providers: Provid
                 These fields have a different value. Empty fields are filled in either way.
               </AlertDialogDescription>
             </AlertDialogHeader>
-            <ul className="grid max-h-64 gap-2 overflow-y-auto text-sm">
+            <ul className="stagger grid max-h-64 gap-2 overflow-y-auto text-sm">
               {pending.conflicts.map((key) => (
-                <li key={key} className="wrap-anywhere">
+                <li key={key} className="animate-item wrap-anywhere">
                   <span className="font-medium">{FIELD_LABEL[key]}</span>
                   <span className="line-clamp-2 text-muted-foreground line-through">
                     {form.values[key]}

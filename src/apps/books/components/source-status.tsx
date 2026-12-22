@@ -38,14 +38,22 @@ export function SourceStatus({
     return <p className="text-sm text-muted-foreground">Every metadata source is turned off.</p>
   }
   return (
-    <ul aria-label="Sources" className="flex flex-wrap gap-x-6 gap-y-2">
+    <ul aria-label="Sources" className="stagger flex flex-wrap gap-x-6 gap-y-2">
       {rows.map((row) => (
-        <li key={row.id} title={row.title} className="flex items-center gap-2 text-sm">
+        <li key={row.id} title={row.title} className="flex animate-item items-center gap-2 text-sm">
           {row.name}
-          <Badge variant={row.tone} data-testid={`status-${row.id}`}>
+          {/* The key makes a changed status pop in. */}
+          <Badge
+            key={row.label}
+            variant={row.tone}
+            className={running ? 'animate-pulse' : 'animate-pop'}
+            data-testid={`status-${row.id}`}
+          >
             {row.label}
           </Badge>
-          {row.note && <span className="text-xs text-muted-foreground">{row.note}</span>}
+          {row.note && (
+            <span className="animate-pop text-xs text-muted-foreground">{row.note}</span>
+          )}
         </li>
       ))}
     </ul>
