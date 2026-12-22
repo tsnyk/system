@@ -15,9 +15,6 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/system
-
 jobs:
   # ---------------------------------------------------------------- quality
   verify:
@@ -82,118 +79,146 @@ jobs:
         continue-on-error: true
         run: pnpm audit --prod --audit-level high
 
-  # ---------------------------------------------------------------- image
-  image:
-    name: Build, smoke test & publish images
-    needs: verify
+  # ---------------------------------------------------------------- images
+  # Every image has its own build job and its own publish job. In between, the smoke test runs all
+  # of them together, so nothing is published that does not work with the rest.
+
+  # One helper image per file in helpers/apps, so a new app needs no change here.
+  # The infrastructure helper is a program of its own, with its own Dockerfile.
+  images:
+    name: List images
     runs-on: ubuntu-latest
-    timeout-minutes: 40
-    permissions:
-      contents: read
-      packages: write
-      id-token: write
-      attestations: write
+    timeout-minutes: 5
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check shell scripts
+        run: shellcheck -x scripts/*.sh helpers/helper.sh
+
+      - name: List images
+        id: list
+        run: |
+          {
+            jq -nc '{name: "system", context: ".", args: ""}'
+            for file in helpers/apps/*.sh; do
+              jq -nc --arg app "$(basename "$file" .sh)" \
+                '{name: "system-\($app)-helper", context: "helpers", args: "APP=\($app)"}'
+            done
+            jq -nc '{name: "system-infrastructure-helper", context: "helpers/infrastructure", args: ""}'
+          } | jq -sc '"list=\(tojson)"' -r | tee -a "$GITHUB_OUTPUT"
+
+  build:
+    name: Build ${{ matrix.image.name }}
+    needs: images
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ fromJSON(needs.images.outputs.list) }}
     steps:
       - uses: actions/checkout@v7
 
       - uses: docker/setup-buildx-action@v4
 
-      - name: Check shell scripts
-        run: shellcheck -x scripts/*.sh helpers/helper.sh
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.image.context }}
+          build-args: ${{ matrix.image.args }}
+          platforms: linux/amd64
+          tags: local/${{ matrix.image.name }}:ci
+          outputs: type=docker,dest=${{ runner.temp }}/${{ matrix.image.name }}.tar
+          cache-from: type=gha,scope=${{ matrix.image.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image.name }}
+
+      - name: Hand over to the smoke test
+        uses: actions/upload-artifact@v7
+        with:
+          name: image-${{ matrix.image.name }}
+          path: ${{ runner.temp }}/${{ matrix.image.name }}.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  smoke-test:
+    name: Smoke test all images together
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: image-*
+          path: ${{ runner.temp }}/images
+          merge-multiple: true
+
+      - name: Load images
+        run: for file in "$RUNNER_TEMP"/images/*.tar; do docker load -i "$file" && rm "$file"; done
+
+      - name: Smoke test (compose stack with the built images)
+        run: ./scripts/smoke-test.sh ci
+
+  publish:
+    name: Publish ${{ matrix.image.name }}
+    needs: [verify, images, smoke-test]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ fromJSON(needs.images.outputs.list) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
 
       - name: Image tags
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ env.IMAGE_NAME }}
+          images: ghcr.io/${{ github.repository_owner }}/${{ matrix.image.name }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=sha,prefix=sha-,format=short
             type=semver,pattern=v{{version}}
             type=semver,pattern=v{{major}}.{{minor}}
-            type=ref,event=pr
           labels: |
-            org.opencontainers.image.title=system
-
-      - name: Build image for smoke test
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          platforms: linux/amd64
-          load: true
-          tags: local/system:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      # One helper image per file in helpers/apps, so a new app needs no change here.
-      # The infrastructure helper is a program of its own, with its own Dockerfile.
-      - name: Build helper images for smoke test
-        run: |
-          for file in helpers/apps/*.sh; do
-            app="$(basename "$file" .sh)"
-            docker buildx build --load --build-arg "APP=$app" -t "local/system-$app-helper:ci" helpers
-          done
-          docker buildx build --load -t local/system-infrastructure-helper:ci helpers/infrastructure
-
-      - name: Smoke test (compose stack with the built images)
-        run: ./scripts/smoke-test.sh ci
+            org.opencontainers.image.title=${{ matrix.image.name }}
 
       - name: Log in to GHCR
-        if: github.event_name != 'pull_request'
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push (with provenance and SBOM)
+      # From the cache of the build job, now with provenance and SBOM.
+      - name: Push
         id: push
-        if: github.event_name != 'pull_request'
         uses: docker/build-push-action@v7
         with:
-          context: .
+          context: ${{ matrix.image.context }}
+          build-args: ${{ matrix.image.args }}
           platforms: linux/amd64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.image.name }}
           provenance: mode=max
           sbom: true
 
-      - name: Build and push helper images
-        if: github.event_name != 'pull_request'
+      - name: Summary
         env:
           TAGS: ${{ steps.meta.outputs.tags }}
-        run: |
-          push() { # name, then the build arguments
-            local name="$1" tag tags=()
-            shift
-            while read -r tag; do
-              [ -n "$tag" ] && tags+=(-t "${IMAGE_NAME}-${name}-helper:${tag##*:}")
-            done <<<"$TAGS"
-            docker buildx build --push --platform linux/amd64 --provenance=mode=max --sbom=true \
-              --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
-              --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
-              "${tags[@]}" "$@"
-          }
-          for file in helpers/apps/*.sh; do
-            app="$(basename "$file" .sh)"
-            push "$app" --build-arg "APP=$app" helpers
-          done
-          push infrastructure helpers/infrastructure
-
-      - name: Summary
-        if: github.event_name != 'pull_request'
-        run: |
-          {
-            echo "### Published images"
-            echo ""
-            echo "Set \`SYSTEM_VERSION\` in \`.env\` to one of these tags. The helper images have the same tags."
-            echo ""
-            echo "Digest: \`${{ steps.push.outputs.digest }}\`"
-            echo ""
-            echo '```'
-            echo "${{ steps.meta.outputs.tags }}"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: printf '### %s\n\n```\n%s\n%s\n```\n' "${{ matrix.image.name }}" "$TAGS" "$DIGEST" >>"$GITHUB_STEP_SUMMARY"
