@@ -47,12 +47,43 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX cache_expires_at_idx ON books.cache (expires_at);
   `,
+  `
+  -- The user's own categories (one per book) and tags (many per book).
+  CREATE TABLE books.categories (
+    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name text NOT NULL CHECK (name = btrim(name) AND name <> '' AND char_length(name) <= 100)
+  );
+  CREATE UNIQUE INDEX categories_name_unique ON books.categories (lower(name));
+
+  CREATE TABLE books.tags (
+    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name text NOT NULL CHECK (name = btrim(name) AND name <> '' AND char_length(name) <= 100)
+  );
+  CREATE UNIQUE INDEX tags_name_unique ON books.tags (lower(name));
+
+  ALTER TABLE books.books
+    ADD COLUMN category_id integer REFERENCES books.categories ON DELETE SET NULL;
+  CREATE INDEX books_category_id_idx ON books.books (category_id);
+
+  CREATE TABLE books.book_tags (
+    book_id integer NOT NULL REFERENCES books.books ON DELETE CASCADE,
+    tag_id integer NOT NULL REFERENCES books.tags ON DELETE CASCADE,
+    PRIMARY KEY (book_id, tag_id)
+  );
+  CREATE INDEX book_tags_tag_id_idx ON books.book_tags (tag_id);
+
+  -- Only here, so they stay away once the user deletes them.
+  INSERT INTO books.categories (name) VALUES ('Manga'), ('Light novel');
+  `,
 ]
 
 const LOCK_ID = 7_266_001
 
-/** Applies pending migrations in one transaction; concurrent callers wait on an advisory lock. */
-export async function migrateBooks(pool: Pool): Promise<void> {
+/**
+ * Applies pending migrations in one transaction; concurrent callers wait on an advisory lock.
+ * `target` stops at an older version, to test upgrades.
+ */
+export async function migrateBooks(pool: Pool, target = MIGRATIONS.length): Promise<void> {
   const client = await pool.connect()
   try {
     await client.query('BEGIN')
@@ -67,7 +98,7 @@ export async function migrateBooks(pool: Pool): Promise<void> {
     const { rows } = await client.query<{ version: number }>(
       'SELECT coalesce(max(version), 0)::int AS version FROM books.schema_migrations',
     )
-    for (let version = rows[0].version + 1; version <= MIGRATIONS.length; version++) {
+    for (let version = rows[0].version + 1; version <= target; version++) {
       await client.query(MIGRATIONS[version - 1])
       await client.query('INSERT INTO books.schema_migrations (version) VALUES ($1)', [version])
     }

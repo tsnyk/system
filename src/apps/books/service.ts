@@ -3,12 +3,14 @@ import { systemClock } from './clock'
 import { BooksRepo } from './db/books'
 import { PgCacheStore } from './db/cache'
 import { getBooksPool } from './db/pool'
+import { TermsRepo } from './db/terms'
 import { DiscoveryService } from './discovery/service'
 import { jsonLogger } from './log'
 import { buildRegistry, NON_INTEGRABLE } from './providers/registry'
 import type { ProviderInfo } from './types'
 
 export const booksRepo = new BooksRepo(getBooksPool)
+export const termsRepo = new TermsRepo(getBooksPool)
 
 const globalStore = globalThis as typeof globalThis & { __booksDiscovery?: DiscoveryService }
 

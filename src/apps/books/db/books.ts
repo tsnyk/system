@@ -1,10 +1,21 @@
-import { DatabaseError, type Pool } from 'pg'
+import { DatabaseError, type Pool, type PoolClient } from 'pg'
 
 import { validateIsbn } from '../isbn'
-import type { Book, BookInput, BookList, BookSort } from '../types'
+import type {
+  Book,
+  BookFacets,
+  BookInput,
+  BookList,
+  BookQuery,
+  BookSort,
+  SeriesGroup,
+} from '../types'
+import { ensureTerms } from './terms'
+
+type Field = Exclude<keyof BookInput, 'category' | 'tags'>
 
 /** Input field -> column. Everything else (id, timestamps) is set by the database. */
-const COLUMNS: Record<keyof BookInput, string> = {
+const COLUMNS: Record<Field, string> = {
   isbn13: 'isbn13',
   isbn10: 'isbn10',
   barcode: 'barcode',
@@ -33,8 +44,9 @@ const COLUMNS: Record<keyof BookInput, string> = {
   matchConfidence: 'match_confidence',
   matchType: 'match_type',
 }
-const FIELDS = Object.entries(COLUMNS) as [keyof BookInput, string][]
-const NOT_NULL_DEFAULTS: Partial<Record<keyof BookInput, unknown>> = {
+const FIELDS = Object.entries(COLUMNS) as [Field, string][]
+/** Stored when one of these fields is cleared; the same as the column defaults. */
+const NOT_NULL_DEFAULTS: Partial<Record<Field, unknown>> = {
   alternativeTitles: [],
   authors: [],
   translators: [],
@@ -42,18 +54,46 @@ const NOT_NULL_DEFAULTS: Partial<Record<keyof BookInput, unknown>> = {
   subjects: [],
   metadataSources: {},
 }
+
+const CATEGORY = '(SELECT name FROM books.categories WHERE categories.id = books.category_id)'
+const TAGS = `ARRAY(
+  SELECT name FROM books.book_tags JOIN books.tags ON tags.id = tag_id
+  WHERE book_id = books.id ORDER BY name COLLATE books.natural_order
+)`
 const SELECT = `id, ${FIELDS.map(([field, column]) => `${column} AS "${field}"`).join(', ')},
+  ${CATEGORY} AS category, ${TAGS} AS tags,
   created_at AS "createdAt", updated_at AS "updatedAt"`
+
+// The app trims what it stores; this also covers blanks written by other means.
+const SERIES = "nullif(btrim(series), '')"
+const VOLUME = "nullif(btrim(volume_number), '')"
 
 const ORDER_BY: Record<BookSort, string> = {
   recent: 'id DESC',
   title: 'title COLLATE books.natural_order, id',
-  series:
-    'series COLLATE books.natural_order NULLS LAST, volume_number COLLATE books.natural_order NULLS LAST, title COLLATE books.natural_order, id',
+  series: `lower(${SERIES}) COLLATE books.natural_order NULLS LAST,
+    ${VOLUME} COLLATE books.natural_order NULLS LAST, title COLLATE books.natural_order, id`,
 }
 
-const HAYSTACK = `concat_ws(' ', title, subtitle, original_title, series, publisher, isbn13, isbn10, barcode,
-  array_to_string(alternative_titles, ' '), array_to_string(authors, ' '), array_to_string(translators, ' '))`
+const HAYSTACK = `normalize(concat_ws(' ', title, subtitle, original_title, series, publisher, isbn13, isbn10, barcode,
+  array_to_string(alternative_titles, ' '), array_to_string(authors, ' '), array_to_string(translators, ' '),
+  ${CATEGORY}, array_to_string(${TAGS}, ' ')))`
+
+/** Conditions that compare with a parameter, ignoring upper and lower case. */
+const FILTERS = {
+  category: (value: string) =>
+    `category_id IN (SELECT id FROM books.categories WHERE lower(name) = ${value})`,
+  tag: (value: string) =>
+    `id IN (SELECT book_id FROM books.book_tags JOIN books.tags ON tags.id = tag_id WHERE lower(name) = ${value})`,
+  series: (value: string) => `lower(btrim(series)) = ${value}`,
+  author: (value: string) =>
+    `${value} IN (SELECT lower(btrim(author)) FROM unnest(authors) AS author)`,
+  publisher: (value: string) => `lower(btrim(publisher)) = ${value}`,
+  language: (value: string) => `lower(btrim(language)) = ${value}`,
+} satisfies Partial<Record<keyof BookQuery, (value: string) => string>>
+
+/** Picks one spelling of `name` within a group. */
+const MOST_USED = 'mode() WITHIN GROUP (ORDER BY name)'
 
 const escapeLike = (term: string) => term.replace(/[\\%_]/g, (char) => `\\${char}`)
 
@@ -74,20 +114,21 @@ export class DuplicateIsbnError extends Error {
 export class BooksRepo {
   constructor(private readonly getPool: () => Promise<Pool>) {}
 
-  async list({
-    q = '',
-    sort = 'recent',
-    page = 1,
-    limit = 48,
-  }: { q?: string; sort?: BookSort; page?: number; limit?: number } = {}): Promise<BookList> {
+  async list(query: Partial<BookQuery> = {}): Promise<BookList> {
+    const { q = '', sort = 'recent', page = 1, limit = 48 } = query
     const pool = await this.getPool()
     // An ISBN in any notation (hyphens, ISBN-10) finds the book; otherwise every word must match.
     const isbn = validateIsbn(q).normalizedIsbn
     const terms = isbn ? [isbn] : q.normalize('NFC').split(/\s+/).filter(Boolean).slice(0, 10)
-    const where = terms.length
-      ? `WHERE ${terms.map((_, i) => `${HAYSTACK} ILIKE $${i + 1}`).join(' AND ')}`
-      : ''
     const params = terms.map((term) => `%${escapeLike(term)}%`)
+    const conditions = terms.map((_, i) => `${HAYSTACK} ILIKE $${i + 1}`)
+    for (const [name, condition] of Object.entries(FILTERS)) {
+      const value = query[name as keyof typeof FILTERS]
+      if (!value) continue
+      params.push(value)
+      conditions.push(condition(`lower(btrim($${params.length}::text))`))
+    }
+    const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : ''
 
     const count = await pool.query<{ total: number }>(
       `SELECT count(*)::int AS total FROM books.books ${where}`,
@@ -105,11 +146,7 @@ export class BooksRepo {
   }
 
   async get(id: number): Promise<Book | null> {
-    const pool = await this.getPool()
-    const { rows } = await pool.query<BookRow>(`SELECT ${SELECT} FROM books.books WHERE id = $1`, [
-      id,
-    ])
-    return rows[0] ? fromRow(rows[0]) : null
+    return selectBook(await this.getPool(), id)
   }
 
   async findByIsbn(isbn13: string): Promise<{ id: number; title: string } | null> {
@@ -121,27 +158,32 @@ export class BooksRepo {
     return rows[0] ?? null
   }
 
+  /** Throws DuplicateIsbnError. Category and tags that do not exist yet are created. */
   async create(input: BookInput): Promise<Book> {
-    const { columns, values } = toColumns(input)
-    return this.write(
-      `INSERT INTO books.books (${columns.join(', ')})
-       VALUES (${columns.map((_, i) => `$${i + 1}`).join(', ')}) RETURNING ${SELECT}`,
-      values,
-      input.isbn13,
-    ) as Promise<Book>
+    const book = await this.write(input, async (client, { columns, values }) => {
+      const { rows } = await client.query<{ id: number }>(
+        `INSERT INTO books.books (${columns.join(', ')})
+         VALUES (${columns.map((_, i) => `$${i + 1}`).join(', ')}) RETURNING id`,
+        values,
+      )
+      return rows[0].id
+    })
+    return book!
   }
 
+  /** `undefined` leaves a field alone, `null` clears it. Otherwise like `create`. */
   async update(id: number, patch: Partial<BookInput>): Promise<Book | null> {
-    const { columns, values } = toColumns(patch)
-    const assignments = [
-      ...columns.map((column, i) => `${column} = $${i + 1}`),
-      'updated_at = now()',
-    ]
-    return this.write(
-      `UPDATE books.books SET ${assignments.join(', ')} WHERE id = $${values.length + 1} RETURNING ${SELECT}`,
-      [...values, id],
-      patch.isbn13,
-    )
+    return this.write(patch, async (client, { columns, values }) => {
+      const assignments = [
+        ...columns.map((column, i) => `${column} = $${i + 1}`),
+        'updated_at = now()',
+      ]
+      const { rowCount } = await client.query(
+        `UPDATE books.books SET ${assignments.join(', ')} WHERE id = $${values.length + 1}`,
+        [...values, id],
+      )
+      return rowCount ? id : null
+    })
   }
 
   async delete(id: number): Promise<boolean> {
@@ -150,26 +192,135 @@ export class BooksRepo {
     return Boolean(rowCount)
   }
 
-  private async write(
-    sql: string,
-    values: unknown[],
-    isbn13?: string | null,
-  ): Promise<Book | null> {
+  async facets(): Promise<BookFacets> {
     const pool = await this.getPool()
+    const names = async (sql: string) => {
+      const { rows } = await pool.query<{ name: string }>(sql)
+      return rows.map((row) => row.name)
+    }
+    // Spellings that differ only in case count as one value; the most used spelling is shown.
+    const inUse = (value: string, from = 'books.books') =>
+      names(
+        `SELECT ${MOST_USED} AS name FROM (SELECT btrim(${value}) AS name FROM ${from}) AS used
+         WHERE name <> '' GROUP BY lower(name)
+         ORDER BY count(*) DESC, lower(name) COLLATE books.natural_order`,
+      )
+    const [categories, tags, series, authors, publishers, languages] = await Promise.all([
+      names(
+        `SELECT name FROM books.categories LEFT JOIN books.books ON category_id = categories.id
+         GROUP BY categories.id ORDER BY count(books.id) DESC, name COLLATE books.natural_order`,
+      ),
+      names(
+        `SELECT name FROM books.tags LEFT JOIN books.book_tags ON tag_id = tags.id
+         GROUP BY tags.id ORDER BY count(book_id) DESC, name COLLATE books.natural_order`,
+      ),
+      inUse('series'),
+      inUse('author', 'books.books, unnest(authors) AS author'),
+      inUse('publisher'),
+      inUse('language'),
+    ])
+    return { categories, tags, series, authors, publishers, languages }
+  }
+
+  async series(): Promise<SeriesGroup[]> {
+    const pool = await this.getPool()
+    const byVolume =
+      'volume COLLATE books.natural_order NULLS LAST, title COLLATE books.natural_order, id'
+    const { rows } = await pool.query<SeriesGroup>(
+      `WITH volumes AS (
+         SELECT id, title, ${SERIES} AS name, lower(${SERIES}) AS key, ${VOLUME} AS volume,
+           nullif(cover_image_url, '') AS cover, authors
+         FROM books.books WHERE ${SERIES} IS NOT NULL
+       ), writers AS (
+         SELECT key, array_agg(name ORDER BY uses DESC, name COLLATE books.natural_order) AS names
+         FROM (
+           SELECT key, ${MOST_USED} AS name, count(*) AS uses
+           FROM (SELECT key, btrim(author) AS name FROM volumes, unnest(authors) AS author) AS credits
+           WHERE name <> '' GROUP BY key, lower(name)
+         ) AS counted GROUP BY key
+       ), groups AS (
+         SELECT key, ${MOST_USED} AS name, count(*)::int AS count,
+           array_agg(volume ORDER BY ${byVolume}) FILTER (WHERE volume IS NOT NULL) AS volumes,
+           (array_agg(cover ORDER BY ${byVolume}) FILTER (WHERE cover IS NOT NULL))[1:3] AS covers
+         FROM volumes GROUP BY key
+       )
+       SELECT name, count, coalesce(volumes, '{}') AS volumes, coalesce(covers, '{}') AS covers,
+         coalesce(names, '{}') AS authors
+       FROM groups LEFT JOIN writers USING (key)
+       ORDER BY name COLLATE books.natural_order, key`,
+    )
+    return rows
+  }
+
+  /** Saves a book with its category and tags in one transaction and returns it as stored. */
+  private async write(
+    input: Partial<BookInput>,
+    /** returns the book's id, or null if there is no such book */
+    save: (client: PoolClient, row: ReturnType<typeof toColumns>) => Promise<number | null>,
+  ): Promise<Book | null> {
     try {
-      const { rows } = await pool.query<BookRow>(sql, values)
-      return rows[0] ? fromRow(rows[0]) : null
+      return await this.transaction(async (client) => {
+        const row = toColumns(input)
+        if (input.category !== undefined) {
+          const [id] = await ensureTerms(client, 'category', input.category ? [input.category] : [])
+          row.columns.push('category_id')
+          row.values.push(id ?? null)
+        }
+        const tagIds =
+          input.tags === undefined ? null : await ensureTerms(client, 'tag', input.tags ?? [])
+        const id = await save(client, row)
+        if (id === null) return null
+        if (tagIds) await setTags(client, id, tagIds)
+        return selectBook(client, id)
+      })
     } catch (error) {
-      if (isbn13 && error instanceof DatabaseError && error.constraint === 'books_isbn13_unique') {
-        const existing = await this.findByIsbn(isbn13)
+      if (
+        input.isbn13 &&
+        error instanceof DatabaseError &&
+        error.constraint === 'books_isbn13_unique'
+      ) {
+        const existing = await this.findByIsbn(input.isbn13)
         if (existing) throw new DuplicateIsbnError(existing)
       }
       throw error
     }
   }
+
+  /** Rolls back when `run` throws or returns null. */
+  private async transaction<T>(run: (client: PoolClient) => Promise<T | null>): Promise<T | null> {
+    const client = await (await this.getPool()).connect()
+    try {
+      await client.query('BEGIN')
+      const result = await run(client)
+      await client.query(result === null ? 'ROLLBACK' : 'COMMIT')
+      return result
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => undefined)
+      throw error
+    } finally {
+      client.release()
+    }
+  }
 }
 
-function toColumns(input: Partial<BookInput>) {
+async function selectBook(db: Pool | PoolClient, id: number): Promise<Book | null> {
+  const { rows } = await db.query<BookRow>(`SELECT ${SELECT} FROM books.books WHERE id = $1`, [id])
+  return rows[0] ? fromRow(rows[0]) : null
+}
+
+async function setTags(client: PoolClient, bookId: number, tagIds: number[]) {
+  await client.query(
+    'DELETE FROM books.book_tags WHERE book_id = $1 AND tag_id <> ALL ($2::integer[])',
+    [bookId, tagIds],
+  )
+  await client.query(
+    `INSERT INTO books.book_tags (book_id, tag_id)
+     SELECT $1, unnest($2::integer[]) ON CONFLICT DO NOTHING`,
+    [bookId, tagIds],
+  )
+}
+
+function toColumns(input: Partial<BookInput>): { columns: string[]; values: unknown[] } {
   const columns: string[] = []
   const values: unknown[] = []
   for (const [field, column] of FIELDS) {

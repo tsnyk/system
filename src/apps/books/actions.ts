@@ -6,25 +6,37 @@ import { ZodError } from 'zod'
 import { getSession } from '@/auth/session'
 
 import { DuplicateIsbnError } from './db/books'
+import { DuplicateTermError } from './db/terms'
 import { jsonLogger } from './log'
-import { bookCreateSchema, bookIdSchema, bookPatchSchema } from './schema'
-import { booksRepo } from './service'
+import {
+  bookCreateSchema,
+  bookIdSchema,
+  bookPatchSchema,
+  termNameSchema,
+  termKindSchema,
+} from './schema'
+import { booksRepo, termsRepo } from './service'
 import { FIELD_LABEL } from './form'
+import type { Term, TermKind } from './types'
 
 export type BookActionResult<T> =
   { ok: true; data: T } | { ok: false; error: string; existing?: { id: number; title: string } }
 
-async function bookAction<T>(run: () => Promise<T | null>): Promise<BookActionResult<T>> {
+async function bookAction<T>(
+  run: () => Promise<T | null>,
+  gone = 'This book no longer exists.',
+): Promise<BookActionResult<T>> {
   const session = await getSession()
   if (session.status !== 'ok') return { ok: false, error: 'Your session has ended. Sign in again.' }
   try {
     const data = await run()
-    if (data === null) return { ok: false, error: 'This book no longer exists.' }
+    if (data === null) return { ok: false, error: gone }
     return { ok: true, data }
   } catch (error) {
     if (error instanceof DuplicateIsbnError) {
       return { ok: false, error: error.message, existing: error.existing }
     }
+    if (error instanceof DuplicateTermError) return { ok: false, error: error.message }
     if (error instanceof ZodError) {
       const [issue] = error.issues
       const field = FIELD_LABEL[String(issue.path[0])]
@@ -59,4 +71,44 @@ export async function updateBookAction(
 /** The caller leaves the book's page and refreshes; revalidating here would first flash its 404. */
 export async function deleteBookAction(id: number): Promise<BookActionResult<true>> {
   return bookAction(async () => (await booksRepo.delete(bookIdSchema.parse(id))) || null)
+}
+
+const TERM_GONE = 'It no longer exists. Reload the page.'
+
+export async function createTermAction(
+  kind: TermKind,
+  name: string,
+): Promise<BookActionResult<Term>> {
+  return bookAction(async () => {
+    const term = await termsRepo.create(termKindSchema.parse(kind), termNameSchema.parse(name))
+    revalidatePath('/books', 'layout')
+    return term
+  })
+}
+
+export async function renameTermAction(
+  kind: TermKind,
+  id: number,
+  name: string,
+): Promise<BookActionResult<Term>> {
+  return bookAction(async () => {
+    const term = await termsRepo.rename(
+      termKindSchema.parse(kind),
+      bookIdSchema.parse(id),
+      termNameSchema.parse(name),
+    )
+    revalidatePath('/books', 'layout')
+    return term
+  }, TERM_GONE)
+}
+
+export async function deleteTermAction(
+  kind: TermKind,
+  id: number,
+): Promise<BookActionResult<true>> {
+  return bookAction(async () => {
+    const deleted = await termsRepo.delete(termKindSchema.parse(kind), bookIdSchema.parse(id))
+    revalidatePath('/books', 'layout')
+    return deleted || null
+  }, TERM_GONE)
 }

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { validateIsbn } from './isbn'
-import { BOOK_SORTS, MATCH_TYPES, PROVIDER_IDS } from './types'
+import { BOOK_SORTS, MATCH_TYPES, PROVIDER_IDS, TERM_KINDS } from './types'
 import { validateExternalUrl } from './url'
 
 // PostgreSQL text cannot hold NUL.
@@ -20,7 +20,19 @@ const textList = z
   .array(text(500))
   .max(50)
   .nullish()
-  .transform((items) => items?.filter(Boolean))
+  .transform((items) => items && items.filter(Boolean))
+
+/** Name of a category or tag. */
+const termName = z
+  .string()
+  .normalize('NFC')
+  .trim()
+  .max(100, 'Names can have at most 100 characters')
+  .refine((s) => !s.includes('\0'), 'Invalid character')
+export const termNameSchema = termName.min(1, 'Name is required')
+export const termInputSchema = z.strictObject({ name: termNameSchema })
+export const termKindSchema = z.enum(TERM_KINDS)
+
 const webUrl = text(2048).refine(
   (url) => validateExternalUrl(url, null).ok,
   'Must be a public http(s) address',
@@ -57,6 +69,12 @@ const fields = {
   genres: textList,
   subjects: textList,
   country: optionalText(64),
+  category: termName.nullish().transform((name) => (name === '' ? null : name)),
+  tags: z
+    .array(termName)
+    .max(50, 'A book can have at most 50 tags')
+    .nullish()
+    .transform((names) => names && names.filter(Boolean)),
   metadataSources: z
     .record(
       text(64),
@@ -102,8 +120,18 @@ export const bookPatchSchema = z
 
 export const bookIdSchema = z.coerce.number().int().min(1).max(2_147_483_647)
 
+/** `?category=` (a form's "any") means no filter. */
+const filter = (schema: z.ZodType<string>) =>
+  schema.optional().transform((value) => value || undefined)
+
 export const bookListSchema = z.object({
   q: text(200).default(''),
+  category: filter(termName),
+  tag: filter(termName),
+  series: filter(text(500)),
+  author: filter(text(500)),
+  publisher: filter(text(300)),
+  language: filter(text(16)),
   sort: z.enum(BOOK_SORTS).default('recent'),
   page: z.coerce.number().int().min(1).max(1_000_000).default(1),
   limit: z.coerce.number().int().min(1).max(200).default(48),

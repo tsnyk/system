@@ -206,6 +206,10 @@ export interface Book {
   genres: string[]
   subjects: string[]
   country: string | null
+  /** name of one of the user's categories, e.g. "Manga" */
+  category: string | null
+  /** the user's own tags, in natural order; not the sources' `genres` and `subjects` */
+  tags: string[]
   /** field name -> where its value came from */
   metadataSources: Record<string, { providerId: ProviderId; providerName: string; url?: string }>
   matchConfidence: number | null
@@ -224,4 +228,50 @@ export interface BookList {
   page: number
   limit: number
   totalPages: number
+}
+
+export interface BookQuery {
+  /** every word must match somewhere; an ISBN in any notation finds its book */
+  q: string
+  /** these must equal the value, ignoring upper and lower case */
+  category?: string
+  tag?: string
+  series?: string
+  author?: string
+  publisher?: string
+  language?: string
+  sort: BookSort
+  page: number
+  limit: number
+}
+
+/** Values in use, most used first. Categories and tags also list the unused ones. */
+export interface BookFacets {
+  categories: string[]
+  tags: string[]
+  series: string[]
+  authors: string[]
+  publishers: string[]
+  languages: string[]
+}
+
+/** The books that share a series name (upper and lower case do not matter). */
+export interface SeriesGroup {
+  name: string
+  count: number
+  /** in natural order; books without a volume number are not listed */
+  volumes: string[]
+  /** up to three covers, lowest volumes first */
+  covers: string[]
+  authors: string[]
+}
+
+/** Categories and tags work alike: a name the user can add, rename and delete. */
+export const TERM_KINDS = ['category', 'tag'] as const
+export type TermKind = (typeof TERM_KINDS)[number]
+export interface Term {
+  id: number
+  name: string
+  /** books using it */
+  count: number
 }

@@ -2,10 +2,11 @@ import { Pool } from 'pg'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { createBooksApi } from '@/apps/books/api/router'
-import { BooksRepo } from '@/apps/books/db/books'
+import { BooksRepo, DuplicateIsbnError } from '@/apps/books/db/books'
 import { PgCacheStore } from '@/apps/books/db/cache'
 import { migrateBooks } from '@/apps/books/db/migrations'
 import { closeBooksPool, getBooksPool } from '@/apps/books/db/pool'
+import { DuplicateTermError, TermsRepo } from '@/apps/books/db/terms'
 import { describeProviders } from '@/apps/books/service'
 import { resetEnvCache } from '@/lib/env'
 
@@ -19,6 +20,7 @@ let pool: Pool
 let seed: MockProvider
 let api: ReturnType<typeof createBooksApi>
 const repo = new BooksRepo(getBooksPool)
+const terms = new TermsRepo(getBooksPool)
 
 beforeAll(async () => {
   process.env.SYSTEM_API_WRITE_KEYS = WRITE
@@ -31,7 +33,7 @@ beforeAll(async () => {
 afterAll(closeBooksPool)
 
 beforeEach(async () => {
-  await pool.query('TRUNCATE books.books, books.cache')
+  await pool.query('TRUNCATE books.books, books.cache, books.categories, books.tags CASCADE')
   seed = new MockProvider('seed', 'th', [
     rec('seed', { isbn13: TH, title: 'การ์ตูน One Piece เล่ม 100' }),
   ])
@@ -62,7 +64,27 @@ describe('migrations', () => {
   it('are safe to run twice, also at the same time', async () => {
     await Promise.all([migrateBooks(pool), migrateBooks(pool)])
     const { rows } = await pool.query('SELECT version FROM books.schema_migrations')
-    expect(rows).toEqual([{ version: 1 }])
+    expect(rows).toEqual([{ version: 1 }, { version: 2 }])
+  })
+
+  it('upgrade version 1 with books in it, and add the first categories only once', async () => {
+    await pool.query('DROP SCHEMA books CASCADE')
+    await migrateBooks(pool, 1)
+    await pool.query(
+      `INSERT INTO books.books (title, isbn13, series, authors) VALUES ('Old', '${TH}', 'S', '{Oda}')`,
+    )
+    await migrateBooks(pool)
+    const [book] = (await repo.list()).books
+    expect(book).toMatchObject({ title: 'Old', isbn13: TH, category: null, tags: [] })
+    expect(await terms.list('category')).toMatchObject([
+      { name: 'Light novel', count: 0 },
+      { name: 'Manga', count: 0 },
+    ])
+    expect(await terms.list('tag')).toEqual([])
+
+    await terms.delete('category', (await terms.list('category'))[1].id)
+    await migrateBooks(pool)
+    expect(await terms.list('category')).toMatchObject([{ name: 'Light novel' }])
   })
 })
 
@@ -100,6 +122,9 @@ describe('library', () => {
     expect(await titles('6165756697')).toHaveLength(1)
     expect(await titles('100%')).toEqual(['100% Wolf'])
     expect(await titles('oda wolf')).toEqual([])
+    await repo.create({ title: 'Cafe\u0301' })
+    expect(await titles('caf\u00e9')).toHaveLength(1)
+    expect(await titles('cafe\u0301')).toHaveLength(1)
   })
 
   it('sorts volumes by number and pages through all books', async () => {
@@ -113,6 +138,160 @@ describe('library', () => {
     const last = await repo.list({ limit: 2, page: 99 })
     expect(last).toMatchObject({ total: 3, totalPages: 2, page: 2 })
     expect(last.books).toHaveLength(1)
+  })
+})
+
+describe('categories and tags', () => {
+  it('are created by name and keep the spelling they have', async () => {
+    const first = await repo.create({ title: 'A', category: 'Manga', tags: ['Tag 10', 'tag 2'] })
+    expect(first).toMatchObject({ category: 'Manga', tags: ['tag 2', 'Tag 10'] })
+    const second = await repo.create({ title: 'B', category: 'MANGA', tags: ['TAG 2', 'tag 2'] })
+    expect(second).toMatchObject({ category: 'Manga', tags: ['tag 2'] })
+    expect(await terms.list('tag')).toMatchObject([
+      { name: 'tag 2', count: 2 },
+      { name: 'Tag 10', count: 1 },
+    ])
+    expect(await terms.list('category')).toMatchObject([{ name: 'Manga', count: 2 }])
+  })
+
+  it('change only when they are part of the patch', async () => {
+    const { id } = await repo.create({ title: 'A', category: 'Manga', tags: ['x', 'y'] })
+    expect(await repo.update(id, { pageCount: 1 })).toMatchObject({
+      category: 'Manga',
+      tags: ['x', 'y'],
+    })
+    expect(await repo.update(id, { tags: ['y', 'z'] })).toMatchObject({
+      category: 'Manga',
+      tags: ['y', 'z'],
+    })
+    const cleared = await repo.update(id, { category: null, tags: null })
+    expect(cleared).toMatchObject({ category: null, tags: [], pageCount: 1 })
+    expect(await repo.get(id)).toEqual(cleared)
+  })
+
+  it('leave nothing behind when the book cannot be saved', async () => {
+    await repo.create({ title: 'A', isbn13: TH })
+    await expect(repo.create({ title: 'B', isbn13: TH, tags: ['new'] })).rejects.toThrow(
+      DuplicateIsbnError,
+    )
+    expect(await repo.update(2_000_000_000, { category: 'new' })).toBeNull()
+    expect(await terms.list('tag')).toEqual([])
+    expect(await terms.list('category')).toEqual([])
+  })
+
+  it('survive many books creating and deleting the same ones at once', async () => {
+    const books = await Promise.all(
+      Array.from({ length: 20 }, (_, i) =>
+        repo.create({
+          title: `Book ${i}`,
+          category: i % 2 ? 'Manga' : 'manga',
+          tags: i % 2 ? ['a', 'b', 'c'] : ['C', 'B', 'A'],
+        }),
+      ),
+    )
+    expect(books.every((book) => book.tags.length === 3)).toBe(true)
+    expect(await terms.list('category')).toMatchObject([{ count: 20 }])
+    const tags = await terms.list('tag')
+    expect(tags.map((tag) => tag.count)).toEqual([20, 20, 20])
+
+    const [category] = await terms.list('category')
+    await Promise.all([
+      ...books.map((book) => repo.update(book.id, { category: 'Manga', tags: ['b', 'a'] })),
+      ...tags.map((tag) => terms.delete('tag', tag.id)),
+      terms.delete('category', category.id),
+    ])
+    expect((await repo.list()).total).toBe(20)
+  })
+
+  it('can be renamed and deleted without losing books', async () => {
+    const { id } = await repo.create({ title: 'A', category: 'Manga', tags: ['x'] })
+    const [category] = await terms.list('category')
+    const [tag] = await terms.list('tag')
+    expect(await terms.rename('category', category.id, 'MANGA')).toMatchObject({
+      name: 'MANGA',
+      count: 1,
+    })
+    await terms.create('tag', 'y')
+    await expect(terms.rename('tag', tag.id, 'Y')).rejects.toThrow(DuplicateTermError)
+    await expect(terms.create('tag', 'X')).rejects.toThrow(DuplicateTermError)
+    expect(await terms.rename('tag', 2_000_000_000, 'z')).toBeNull()
+
+    expect(await terms.delete('category', category.id)).toBe(true)
+    expect(await terms.delete('category', category.id)).toBe(false)
+    expect(await terms.delete('tag', tag.id)).toBe(true)
+    expect(await repo.get(id)).toMatchObject({ title: 'A', category: null, tags: [] })
+  })
+})
+
+describe('filters and series', () => {
+  beforeEach(async () => {
+    const op = { series: 'One Piece', authors: ['Oda'], publisher: 'SIC', language: 'th' }
+    await repo.create({ ...op, title: 'OP 10', volumeNumber: '10', coverImageUrl: 'https://x/10' })
+    await repo.create({
+      ...op,
+      title: 'OP 2',
+      volumeNumber: '2',
+      category: 'Manga',
+      tags: ['Pirates', '100%'],
+      coverImageUrl: 'https://x/2',
+    })
+    await repo.create({
+      ...op,
+      title: 'OP guide',
+      series: ' one piece ',
+      authors: ['oda', 'Mr. X'],
+    })
+    await repo.create({ title: 'Other', series: 'Bleach', authors: ['Kubo'], language: 'en' })
+    await repo.create({ title: 'Alone', category: 'Light novel', tags: ['Pirates'] })
+    await terms.create('tag', 'Unused')
+  })
+  const titles = async (query: Parameters<typeof repo.list>[0]) =>
+    (await repo.list({ sort: 'title', ...query })).books.map((book) => book.title)
+
+  it('combines search and filters, ignoring case', async () => {
+    expect(await titles({ q: 'light NOVEL pirates' })).toEqual(['Alone'])
+    expect(await titles({ tag: 'pirates' })).toEqual(['Alone', 'OP 2'])
+    expect(await titles({ tag: 'PIRATES', category: 'manga' })).toEqual(['OP 2'])
+    expect(await titles({ tag: 'pirate' })).toEqual([])
+    expect(await titles({ tag: '100%' })).toEqual(['OP 2'])
+    expect(await titles({ author: 'ODA', q: 'guide' })).toEqual(['OP guide'])
+    expect(await titles({ publisher: 'sic', language: 'TH' })).toHaveLength(3)
+    expect(await titles({ publisher: 's_c' })).toEqual([])
+    expect(await titles({ category: '', q: '' })).toHaveLength(5)
+    expect(await titles({ series: 'ONE PIECE', sort: 'series' })).toEqual([
+      'OP 2',
+      'OP 10',
+      'OP guide',
+    ])
+    expect(await repo.list({ series: 'One Piece', limit: 2, page: 2 })).toMatchObject({
+      total: 3,
+      totalPages: 2,
+      books: [{ title: 'OP 10' }],
+    })
+  })
+
+  it('lists the values in use, most used first', async () => {
+    expect(await repo.facets()).toEqual({
+      categories: ['Light novel', 'Manga'],
+      tags: ['Pirates', '100%', 'Unused'],
+      series: ['One Piece', 'Bleach'],
+      authors: ['Oda', 'Kubo', 'Mr. X'],
+      publishers: ['SIC'],
+      languages: ['th', 'en'],
+    })
+  })
+
+  it('groups books by series', async () => {
+    expect(await repo.series()).toEqual([
+      { name: 'Bleach', count: 1, volumes: [], covers: [], authors: ['Kubo'] },
+      {
+        name: 'One Piece',
+        count: 3,
+        volumes: ['2', '10'],
+        covers: ['https://x/2', 'https://x/10'],
+        authors: ['Oda', 'Mr. X'],
+      },
+    ])
   })
 })
 
@@ -172,6 +351,37 @@ describe('API', () => {
     expect(
       (await call('PATCH', `books/${other.json.data.id}`, { body: { isbn13: TH } })).status,
     ).toBe(409)
+  })
+
+  it('manages categories and tags, and filters by them', async () => {
+    for (const path of ['categories', 'tags']) {
+      expect((await call('POST', path, { key: READ, body: { name: 'A' } })).status).toBe(403)
+      const created = await call('POST', path, { body: { name: ' A ' } })
+      expect(created).toMatchObject({ status: 201, json: { data: { name: 'A', count: 0 } } })
+      const { id } = created.json.data
+      expect((await call('POST', path, { body: { name: 'a' } })).status).toBe(409)
+      expect((await call('POST', path, { body: { name: ' ' } })).status).toBe(400)
+      expect((await call('PATCH', `${path}/${id}`, { key: READ, body: {} })).status).toBe(403)
+      const renamed = await call('PATCH', `${path}/${id}`, { body: { name: 'B' } })
+      expect(renamed.json.data).toEqual({ id, name: 'B', count: 0 })
+      expect((await call('GET', path, { key: READ })).json.data).toEqual([renamed.json.data])
+      expect((await call('DELETE', `${path}/${id}`, { key: READ })).status).toBe(403)
+      expect((await call('DELETE', `${path}/${id}`)).status).toBe(200)
+      expect((await call('DELETE', `${path}/${id}`)).status).toBe(404)
+      expect((await call('PATCH', `${path}/x`, { body: { name: 'B' } })).status).toBe(404)
+    }
+
+    const book = { title: 'A', series: 'S', category: 'Manga', tags: ['x'], authors: ['Oda'] }
+    const { id } = (await call('POST', 'books', { body: book })).json.data
+    await call('POST', 'books', { body: { title: 'B' } })
+    const list = await call('GET', 'books?category=manga&tag=X&author=&sort=series', { key: READ })
+    expect(list.json.data).toMatchObject([{ id, category: 'Manga', tags: ['x'] }])
+    expect((await call('GET', 'series', { key: READ })).json.data).toMatchObject([{ name: 'S' }])
+    expect((await call('GET', 'facets', { key: READ })).json.data).toMatchObject({ tags: ['x'] })
+    const cleared = await call('PATCH', `books/${id}`, {
+      body: { category: null, tags: null, authors: null },
+    })
+    expect(cleared.json.data).toMatchObject({ category: null, tags: [], authors: [], series: 'S' })
   })
 
   it('rejects invalid input without leaking internals', async () => {
