@@ -47,7 +47,7 @@ import { CATEGORY_CHOICES, CONDITION_CHOICES, STATUS_CHOICES, type Choice } from
 import type { Item, ItemFacets } from '../types'
 
 import { PhotoField } from './photo-field'
-import { ListInput, SuggestInput } from './suggest-input'
+import { ListInput, SuggestInput } from '@/components/suggest-input'
 import { useLeaveGuard } from './use-leave-guard'
 import { usePhotos } from './use-photos'
 

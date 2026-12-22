@@ -5,13 +5,13 @@ import {
   emptyForm,
   formFromItem,
   nextForm,
-  typeIntoList,
   type ItemForm,
 } from '@/apps/items/form'
 import { itemsHref } from '@/apps/items/items-href'
 import { formatDay, formatMoney, httpUrl } from '@/apps/items/labels'
 import { itemCreateSchema, itemPatchSchema } from '@/apps/items/schema'
 import type { Item } from '@/apps/items/types'
+import { typeIntoList } from '@/lib/list-value'
 
 const build = (over: Partial<ItemForm>) => {
   const result = buildItemInput({ ...emptyForm(), name: 'Keychain', ...over })

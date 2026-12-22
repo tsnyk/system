@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/combobox'
 import { Input } from '@/components/ui/input'
 
-import { addToList, typeIntoList, type ListValue } from '../form'
+import { addToList, typeIntoList, type ListValue } from '@/lib/list-value'
 
 /** Nothing to suggest: no empty popup. */
 const POPUP = 'data-empty:hidden'

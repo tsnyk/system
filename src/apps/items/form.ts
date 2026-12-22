@@ -1,3 +1,5 @@
+import { addToList, type ListValue } from '@/lib/list-value'
+
 import { httpUrl } from './labels'
 import type { Item, ItemCategory, ItemCondition, ItemInput, ItemStatus } from './types'
 
@@ -44,12 +46,6 @@ const TEXT_KEYS = [
 
 type TextKey = (typeof TEXT_KEYS)[number] | 'name' | 'price' | 'currency' | 'quantity' | 'storeUrl'
 export type ListKey = 'characters' | 'tags'
-
-/** A list, and the text typed after its last entry. */
-export interface ListValue {
-  items: string[]
-  draft: string
-}
 
 /** Everything as the user typed it; empty means unknown. */
 export type ItemForm = Record<TextKey, string> &
@@ -107,23 +103,6 @@ export function formFromItem(item: Item): ItemForm {
 /** The form for the next item of the same haul. */
 export function nextForm({ store, series, purchasedOn, currency }: ItemForm): ItemForm {
   return { ...emptyForm(), store: store.trim(), series: series.trim(), purchasedOn, currency }
-}
-
-/** Adds names, without repeating one that is already there. */
-export function addToList(items: string[], names: string[]): string[] {
-  const next = [...items]
-  for (const name of names) {
-    const text = name.trim()
-    if (text && !next.some((item) => item.toLowerCase() === text.toLowerCase())) next.push(text)
-  }
-  return next
-}
-
-/** A comma or semicolon ends an entry; what follows the last one is still being typed. */
-export function typeIntoList(list: ListValue, text: string): ListValue {
-  const parts = text.split(/[,;、，]/)
-  const draft = parts.pop() ?? ''
-  return { items: parts.length ? addToList(list.items, parts) : list.items, draft }
 }
 
 /** "1,290.50" → "1290.50"; null if it is not a price. */
