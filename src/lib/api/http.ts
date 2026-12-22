@@ -6,6 +6,7 @@ export type ErrorCode =
   | 'FORBIDDEN'
   | 'NOT_FOUND'
   | 'METHOD_NOT_ALLOWED'
+  | 'CONFLICT'
   | 'RATE_LIMITED'
   | 'INTERNAL_ERROR'
 
@@ -69,7 +70,7 @@ function etagMatches(ifNoneMatch: string | null, etag: string): boolean {
 export function jsonResponse(
   request: Request,
   payload: { data: unknown; pagination?: Pagination },
-  { maxAge, cacheable = true }: { maxAge: number; cacheable?: boolean },
+  { maxAge, cacheable = true, status = 200 }: { maxAge: number; cacheable?: boolean; status?: number },
 ): Response {
   const body = JSON.stringify({ success: true, ...payload })
   const etag = computeETag(body)
@@ -81,5 +82,5 @@ export function jsonResponse(
   if (cacheable && etagMatches(request.headers.get('if-none-match'), etag)) {
     return new Response(null, { status: 304, headers })
   }
-  return new Response(request.method === 'HEAD' ? null : body, { status: 200, headers })
+  return new Response(request.method === 'HEAD' ? null : body, { status, headers })
 }
