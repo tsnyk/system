@@ -1,0 +1,290 @@
+// @vitest-environment happy-dom
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { StrictMode } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { createBookAction } from '@/apps/books/actions'
+import { BookEditor } from '@/apps/books/components/book-editor'
+import type { Candidate, MetadataSearchResponse, ProviderInfo } from '@/apps/books/types'
+
+// Simulated typing is slow on a busy machine.
+vi.setConfig({ testTimeout: 30_000 })
+
+const push = vi.fn()
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }))
+vi.mock('@/apps/books/actions', () => ({ createBookAction: vi.fn(), updateBookAction: vi.fn() }))
+
+const VALID = '9786161843441'
+const PROVIDERS: ProviderInfo[] = [
+  {
+    providerId: 'seed',
+    providerName: 'SE-ED',
+    region: 'th',
+    enabled: true,
+    verified: true,
+    supports: ['isbn', 'title'],
+    availability: 'available',
+  },
+]
+const candidate: Candidate = {
+  candidateId: 'c1',
+  record: {
+    providerId: 'seed',
+    providerName: 'SE-ED',
+    isbns: [VALID],
+    isbn13: VALID,
+    title: 'Provider Title',
+    publisher: 'Provider Pub',
+    authors: ['A1'],
+  },
+  matchType: 'exact_isbn',
+  edition: 'thai_translation',
+  score: 95,
+  confidence: 'high',
+  reasons: ['ISBN equal'],
+  missingFields: [],
+  conflicts: [],
+}
+const response = (over: Partial<MetadataSearchResponse> = {}): MetadataSearchResponse => ({
+  requestId: 'x',
+  normalizedIsbn: VALID,
+  isThaiIsbn: true,
+  deduplicated: false,
+  providers: [
+    {
+      providerId: 'seed',
+      providerName: 'SE-ED',
+      status: 'found',
+      cache: 'miss',
+      durationMs: 5,
+      resultCount: 1,
+    },
+  ],
+  candidates: [candidate],
+  aggregated: null,
+  startedAt: '',
+  finishedAt: '',
+  ...over,
+})
+
+let calls: { url: string; body: Record<string, unknown>; signal: AbortSignal }[]
+let answer: () => Promise<Response>
+const json = (data: unknown) => Response.json({ ok: true, data })
+const found = (over?: Partial<MetadataSearchResponse>, existing: unknown = null) =>
+  json({ result: response(over), existing })
+
+beforeEach(() => {
+  calls = []
+  answer = async () => found()
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+    calls.push({ url, body: JSON.parse(String(init.body)), signal: init.signal! })
+    return answer()
+  })
+  vi.mocked(createBookAction)
+    .mockReset()
+    .mockResolvedValue({ ok: true, data: { id: 7 } })
+  push.mockReset()
+})
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
+
+function setup(strict = false) {
+  const editor = <BookEditor providers={PROVIDERS} />
+  const view = render(strict ? <StrictMode>{editor}</StrictMode> : editor)
+  return {
+    ...view,
+    user: userEvent.setup(),
+    isbn: screen.getByLabelText<HTMLInputElement>('ISBN'),
+    button: () =>
+      screen.getByRole<HTMLButtonElement>('button', { name: /^(Search|Search again|Searching…)$/ }),
+    field: (name: RegExp) => screen.getByLabelText<HTMLInputElement>(name),
+  }
+}
+const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 30)))
+
+describe('lookups only start from a click', () => {
+  it('typing, pasting and a scanner ending in Enter do not search', async () => {
+    const { user, isbn, button } = setup()
+    isbn.focus()
+    await user.keyboard(`${VALID}{Enter}`)
+    expect(document.activeElement).toBe(button())
+    await user.clear(isbn)
+    await user.click(isbn)
+    await user.paste('0306406152')
+    await settle()
+    expect(calls).toHaveLength(0)
+    expect(createBookAction).not.toHaveBeenCalled()
+  })
+
+  it('an invalid ISBN keeps the button disabled', async () => {
+    const { user, isbn, button } = setup()
+    expect(button().disabled).toBe(true)
+    await user.type(isbn, '9786161843448')
+    expect(screen.getByText(/check digit is wrong/)).toBeTruthy()
+    expect(button().disabled).toBe(true)
+  })
+
+  it('rapid clicks send one request with the normalized ISBN', async () => {
+    let release!: (response: Response) => void
+    answer = () => new Promise((resolve) => (release = resolve))
+    const { user, isbn, button } = setup()
+    await user.type(isbn, '978-616-18-4344-1')
+    const target = button()
+    act(() => {
+      target.click()
+      target.click()
+    })
+    fireEvent.click(target)
+    expect(calls).toHaveLength(1)
+    expect(calls[0]).toMatchObject({ url: '/books/metadata/isbn', body: { isbn: VALID } })
+    expect(screen.getByTestId('status-seed').textContent).toBe('Searching…')
+    await act(async () => release(found()))
+    expect(await screen.findByText('Provider Title')).toBeTruthy()
+    expect(screen.getByTestId('status-seed').textContent).toBe('Found')
+  })
+
+  it('leaving the page aborts the lookup and does not restart it', async () => {
+    answer = () => new Promise(() => undefined)
+    const { user, isbn, button, unmount } = setup(true)
+    await user.type(isbn, VALID)
+    await user.click(button())
+    unmount()
+    expect(calls).toHaveLength(1)
+    expect(calls[0].signal.aborted).toBe(true)
+    setup(true)
+    await settle()
+    expect(calls).toHaveLength(1)
+  })
+
+  it('searching again asks anew, also where nothing was found before', async () => {
+    const { user, isbn, button } = setup()
+    await user.type(isbn, VALID)
+    await user.click(button())
+    await screen.findByText('Provider Title')
+    await user.click(screen.getByRole('button', { name: 'Search again' }))
+    await waitFor(() => expect(calls).toHaveLength(2))
+    expect(calls[0].body.options).toBeUndefined()
+    expect(calls[1].body.options).toEqual({ bypassNegativeCache: true })
+    expect(calls[1].body.requestId).not.toBe(calls[0].body.requestId)
+  })
+})
+
+describe('results', () => {
+  it('disappear when the ISBN is changed', async () => {
+    const { user, isbn, button } = setup()
+    await user.type(isbn, VALID)
+    await user.click(button())
+    await screen.findByText('Provider Title')
+    await user.clear(isbn)
+    expect(screen.queryByText('Provider Title')).toBeNull()
+  })
+
+  it('say when the book is already in the library', async () => {
+    answer = async () => found({}, { id: 3, title: 'My copy' })
+    const { user, isbn, button } = setup()
+    await user.type(isbn, VALID)
+    await user.click(button())
+    expect((await screen.findByRole('link', { name: 'My copy' })).getAttribute('href')).toBe(
+      '/books/3',
+    )
+  })
+
+  it('ask before replacing typed values', async () => {
+    const { user, isbn, button, field } = setup()
+    await user.type(field(/^Title/), 'My Title')
+    await user.type(isbn, VALID)
+    await user.click(button())
+    await user.click(await screen.findByRole('button', { name: 'Use' }))
+    const dialog = await screen.findByRole('alertdialog')
+    expect(within(dialog).getByText('My Title')).toBeTruthy()
+    await user.click(within(dialog).getByRole('button', { name: 'Keep mine' }))
+    expect(field(/^Title/).value).toBe('My Title')
+    expect(field(/^Publisher/).value).toBe('Provider Pub')
+    expect(screen.getByTestId('source-publisher').textContent).toBe('SE-ED')
+  })
+
+  it('with nothing found, keep the ISBN and offer a title search that also needs a click', async () => {
+    answer = async () =>
+      found({
+        candidates: [],
+        providers: [
+          {
+            providerId: 'seed',
+            providerName: 'SE-ED',
+            status: 'rate_limited',
+            retryAfterSec: 30,
+            cache: 'none',
+            durationMs: 0,
+            resultCount: 0,
+          },
+        ],
+      })
+    const { user, isbn, button } = setup()
+    await user.type(isbn, VALID)
+    await user.click(button())
+    await screen.findByTestId('no-results')
+    expect(screen.getByTestId('status-seed').textContent).toBe('Rate limited (retry in 30 s)')
+    expect(isbn.value).toBe(VALID)
+
+    const search = screen.getByRole('region', { name: 'Search by title' })
+    await user.type(within(search).getByLabelText('Title'), 'One Piece{Enter}')
+    await settle()
+    expect(calls).toHaveLength(1)
+    answer = async () =>
+      json({ ...response({ candidates: [{ ...candidate, matchType: 'title_only' }] }) })
+    await user.click(within(search).getByRole('button', { name: 'Search by title' }))
+    expect(await screen.findByText('Title match (approximate)')).toBeTruthy()
+    expect(calls[1]).toMatchObject({
+      url: '/books/metadata/title',
+      body: { title: 'One Piece', isbn: VALID },
+    })
+  })
+})
+
+describe('saving', () => {
+  it('works with only a title', async () => {
+    const { user, field } = setup()
+    await user.type(field(/^Title/), 'หนังสือทดสอบ')
+    await user.click(screen.getByRole('button', { name: 'Add book' }))
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/books/7'))
+    expect(vi.mocked(createBookAction).mock.calls[0][0]).toMatchObject({
+      title: 'หนังสือทดสอบ',
+      isbn13: null,
+      matchType: 'manual',
+    })
+  })
+
+  it('stores ISBN, sources and match of an applied result', async () => {
+    const { user, isbn, button } = setup()
+    await user.type(isbn, VALID)
+    await user.click(button())
+    await user.click(await screen.findByRole('button', { name: 'Use' }))
+    await user.click(screen.getByRole('button', { name: 'Add book' }))
+    await waitFor(() => expect(createBookAction).toHaveBeenCalledTimes(1))
+    expect(vi.mocked(createBookAction).mock.calls[0][0]).toMatchObject({
+      title: 'Provider Title',
+      isbn13: VALID,
+      matchType: 'exact_isbn',
+      matchConfidence: 95,
+      metadataSources: { title: { providerId: 'seed' } },
+    })
+  })
+
+  it('links to the existing book on a duplicate', async () => {
+    vi.mocked(createBookAction).mockResolvedValue({
+      ok: false,
+      error: 'Already there.',
+      existing: { id: 3, title: 'X' },
+    })
+    const { user, field } = setup()
+    await user.type(field(/^Title/), 'X')
+    await user.click(screen.getByRole('button', { name: 'Add book' }))
+    expect((await screen.findByRole('link', { name: 'Open it' })).getAttribute('href')).toBe(
+      '/books/3',
+    )
+    expect(push).not.toHaveBeenCalled()
+  })
+})
