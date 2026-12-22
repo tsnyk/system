@@ -108,7 +108,7 @@ function ScheduleForm({
             minDate={new Date(new Date().setHours(0, 0, 0, 0))}
             invalid={Boolean(error)}
           />
-          <FieldDescription className={error ? 'text-destructive' : undefined}>
+          <FieldDescription key={error ?? type} className={error ? 'animate-shake text-destructive' : 'animate-pop'}>
             {error ?? (type === 'publish' ? 'Unsaved edits are saved as a draft first.' : 'The document becomes a draft.')}
           </FieldDescription>
         </Field>

@@ -50,12 +50,6 @@ export function VersionsSheet({
     }
   }, [open, collection, id])
 
-  // Show the loading state again on the next opening.
-  const handleOpenChange = (next: boolean) => {
-    if (!next) setVersions(null)
-    onOpenChange(next)
-  }
-
   const restore = async (version: VersionSummary) => {
     const result = await restoreVersionAction(collection, id, version.id)
     if (!result.ok) {
@@ -64,22 +58,27 @@ export function VersionsSheet({
     }
     toast.success('Version restored as a draft')
     setConfirm(null)
-    handleOpenChange(false)
+    onOpenChange(false)
     onRestored()
   }
 
   return (
-    <Sheet open={open} onOpenChange={handleOpenChange}>
+    <Sheet
+      open={open}
+      onOpenChange={onOpenChange}
+      // Once closed, not while sliding out: show the loading state again on the next opening.
+      onOpenChangeComplete={(next) => !next && setVersions(null)}
+    >
       <SheetContent className="w-full sm:max-w-md">
         <SheetHeader>
           <SheetTitle>Version history</SheetTitle>
           <SheetDescription>Restoring a version loads it as a new draft. The live version changes only when you publish.</SheetDescription>
         </SheetHeader>
-        <div className="flex flex-col gap-1 overflow-y-auto px-4 pb-4">
+        <div className="flex stagger flex-col gap-1 overflow-y-auto px-4 pb-4">
           {versions === null ? (
             Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-14 rounded-lg" />)
           ) : versions.length === 0 ? (
-            <Empty>
+            <Empty className="animate-pop">
               <EmptyHeader>
                 <EmptyMedia variant="icon">
                   <HistoryIcon />
@@ -90,7 +89,7 @@ export function VersionsSheet({
             </Empty>
           ) : (
             versions.map((version) => (
-              <div key={version.id} className="flex items-center gap-3 rounded-lg border px-3 py-2">
+              <div key={version.id} className="flex animate-item items-center gap-3 rounded-lg border px-3 py-2">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{version.title || 'Untitled'}</p>
                   <LocalTime value={version.updatedAt} relative className="block text-xs text-muted-foreground" />

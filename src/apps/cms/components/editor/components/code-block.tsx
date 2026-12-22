@@ -56,7 +56,7 @@ export function CodeBlock({ nodeKey, fields }: { nodeKey: NodeKey; fields: CodeB
               })
             }}
           >
-            {copied ? <CheckIcon /> : <CopyIcon />}
+            {copied ? <CheckIcon className="animate-pop" /> : <CopyIcon className="animate-pop" />}
             <span className="sr-only">Copy code</span>
           </Button>
           {editable && (

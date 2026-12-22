@@ -76,7 +76,7 @@ export function BlockFrame({
     <div
       ref={ref}
       className={cn(
-        'my-4 rounded-xl ring-1 ring-foreground/10 transition-shadow',
+        'my-4 animate-pop rounded-xl ring-1 ring-foreground/10 transition-shadow',
         editable && isSelected && 'ring-2 ring-primary',
         className,
       )}

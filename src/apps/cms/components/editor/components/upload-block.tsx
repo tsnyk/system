@@ -29,9 +29,10 @@ export function UploadBlock({ nodeKey, data }: { nodeKey: NodeKey; data: UploadD
         {media?.url ? (
           // eslint-disable-next-line @next/next/no-img-element -- same-origin Payload file route
           <img
+            key={media.url}
             src={media.url}
             alt={media.alt}
-            className="mx-auto max-h-[480px] w-auto object-contain"
+            className="mx-auto animate-pop max-h-[480px] w-auto object-contain"
             width={media.width ?? undefined}
             height={media.height ?? undefined}
           />

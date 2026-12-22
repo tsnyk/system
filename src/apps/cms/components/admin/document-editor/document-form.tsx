@@ -250,9 +250,13 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
         <div className="mx-auto flex min-h-14 w-full max-w-7xl flex-wrap items-center gap-2 px-4 py-2 md:px-6">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <h1 className="truncate text-base font-semibold">{title || (id ? 'Untitled' : `New ${noun}`)}</h1>
-            {status ? <StatusBadge status={status} /> : <Badge variant="secondary">New</Badge>}
+            {status ? (
+              <StatusBadge status={status} />
+            ) : (
+              <Badge variant="secondary">New</Badge>
+            )}
             {isDirty && (
-              <span className="hidden text-xs text-muted-foreground sm:inline" aria-live="polite">
+              <span className="hidden animate-pop text-xs text-muted-foreground sm:inline-block" aria-live="polite">
                 Unsaved changes
               </span>
             )}
@@ -265,8 +269,10 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
             </Button>
             <ButtonGroup>
               <Button type="button" disabled={saving !== null || busy} onClick={() => void save('publish')}>
-                {saving === 'publish' ? <Spinner /> : <SendIcon />}
-                {publishLabel}
+                {saving === 'publish' ? <Spinner /> : <SendIcon className="animate-pop" />}
+                <span key={publishLabel} className="animate-pop">
+                  {publishLabel}
+                </span>
               </Button>
               {id !== null && (
                 <DropdownMenu>
@@ -360,7 +366,7 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
                   {...register('slug')}
                 />
                 {slug && (
-                  <InputGroupAddon align="inline-end">
+                  <InputGroupAddon align="inline-end" className="animate-pop">
                     <Button
                       type="button"
                       variant="ghost"
@@ -376,7 +382,7 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
               {errors.slug ? (
                 <FieldError errors={[errors.slug]} />
               ) : slugChanged ? (
-                <FieldDescription className="text-warning">
+                <FieldDescription className="animate-pop text-warning">
                   The live URL is /{doc?.publishedSlug}. Changing the slug breaks existing links after you publish.
                 </FieldDescription>
               ) : (
@@ -393,7 +399,7 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
                 {...register(isPost ? 'excerpt' : 'summary')}
               />
               <FieldDescription className="flex justify-between">
-                <span>{errors.excerpt?.message ?? errors.summary?.message ?? 'Optional. Also the default SEO description.'}</span>
+                <span className={cn((errors.excerpt ?? errors.summary) && 'animate-pop')}>{errors.excerpt?.message ?? errors.summary?.message ?? 'Optional. Also the default SEO description.'}</span>
                 <span className="tabular-nums">{(excerpt ?? '').length}/500</span>
               </FieldDescription>
             </Field>
@@ -404,11 +410,12 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
               <TabsTrigger value="content">Content</TabsTrigger>
               <TabsTrigger value="seo">
                 SEO
-                {errors.seo && <span className="size-1.5 rounded-full bg-destructive" aria-label="has errors" />}
+                {errors.seo && <span className="size-1.5 animate-pop rounded-full bg-destructive" aria-label="has errors" />}
               </TabsTrigger>
               {isPost && doc && translations && <TabsTrigger value="translations">Translations</TabsTrigger>}
             </TabsList>
-            <TabsContent value="content" className="pt-2" keepMounted>
+            {/* No fade here: the text being edited stays still. */}
+            <TabsContent value="content" className="pt-2 transition-none data-starting-style:opacity-100" keepMounted>
               <Controller
                 control={control}
                 name="content"
@@ -421,7 +428,7 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
                       media={[...media.values()]}
                       invalid={fieldState.invalid}
                     />
-                    {fieldState.error && <p className="mt-2 text-sm text-destructive">{fieldState.error.message}</p>}
+                    {fieldState.error && <p className="mt-2 origin-left animate-pop text-sm text-destructive">{fieldState.error.message}</p>}
                   </>
                 )}
               />
@@ -452,8 +459,8 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
                       <FieldLabel htmlFor="seo-title">Meta title</FieldLabel>
                       <Input id="seo-title" placeholder={title || 'Defaults to the title'} {...register('seo.title')} />
                       <FieldDescription className="flex justify-between">
-                        <span>{errors.seo?.title?.message ?? 'Defaults to the title. Aim for under 60 characters.'}</span>
-                        <span className={cn('tabular-nums', (seoTitle?.length ?? 0) > 60 && 'text-warning')}>{seoTitle?.length ?? 0}</span>
+                        <span className={cn(errors.seo?.title && 'animate-pop')}>{errors.seo?.title?.message ?? 'Defaults to the title. Aim for under 60 characters.'}</span>
+                        <span className={cn('tabular-nums transition-colors', (seoTitle?.length ?? 0) > 60 && 'text-warning')}>{seoTitle?.length ?? 0}</span>
                       </FieldDescription>
                     </Field>
                     <Field data-invalid={Boolean(errors.seo?.description) || undefined}>
@@ -465,8 +472,8 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
                         {...register('seo.description')}
                       />
                       <FieldDescription className="flex justify-between">
-                        <span>{errors.seo?.description?.message ?? 'Aim for 120–160 characters.'}</span>
-                        <span className={cn('tabular-nums', (seoDescription?.length ?? 0) > 160 && 'text-warning')}>
+                        <span className={cn(errors.seo?.description && 'animate-pop')}>{errors.seo?.description?.message ?? 'Aim for 120–160 characters.'}</span>
+                        <span className={cn('tabular-nums transition-colors', (seoDescription?.length ?? 0) > 160 && 'text-warning')}>
                           {seoDescription?.length ?? 0}
                         </span>
                       </FieldDescription>
@@ -529,15 +536,15 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
                     <DateTimePicker value={field.value} onChange={field.onChange} placeholder="When first published" />
                   )}
                 />
-                <FieldDescription>
+                <FieldDescription className={cn(errors.publishedAt && 'animate-pop')}>
                   {errors.publishedAt?.message ?? 'Set automatically on first publish. A future date keeps a published item hidden until then.'}
                 </FieldDescription>
               </Field>
               {doc && doc.schedules.length > 0 && (
-                <div className="flex flex-col gap-1.5">
-                  <p className="text-sm font-medium">Scheduled</p>
+                <div className="flex stagger flex-col gap-1.5">
+                  <p className="animate-item text-sm font-medium">Scheduled</p>
                   {doc.schedules.map((job) => (
-                    <div key={job.id} className="flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-sm">
+                    <div key={job.id} className="flex animate-item items-center gap-2 rounded-lg border px-2.5 py-1.5 text-sm">
                       <CalendarClockIcon className="size-4 text-muted-foreground" />
                       <span className="flex-1">
                         <span className="font-medium">{job.type === 'publish' ? 'Publish' : 'Unpublish'}</span>{' '}

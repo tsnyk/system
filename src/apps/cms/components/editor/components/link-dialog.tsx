@@ -150,7 +150,7 @@ function LinkForm({
                   setError(null)
                 }}
               />
-              {error && <FieldDescription className="text-destructive">{error}</FieldDescription>}
+              {error && <FieldDescription className="animate-shake text-destructive">{error}</FieldDescription>}
             </Field>
           </TabsContent>
           <TabsContent value="internal" className="flex flex-col gap-2 pt-2">
@@ -170,12 +170,12 @@ function LinkForm({
               )}
             </InputGroup>
             <div
-              className="flex max-h-56 flex-col gap-0.5 overflow-y-auto"
+              className="flex max-h-56 stagger flex-col gap-0.5 overflow-y-auto"
               role="listbox"
               aria-label="Link targets"
             >
               {results.length === 0 && !searching && (
-                <p className="py-6 text-center text-sm text-muted-foreground">Nothing found.</p>
+                <p className="animate-pop py-6 text-center text-sm text-muted-foreground">Nothing found.</p>
               )}
               {results.map((target) => {
                 const isSelected =
@@ -196,7 +196,7 @@ function LinkForm({
                       setError(null)
                     }}
                     className={cn(
-                      'flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm outline-none hover:bg-muted focus-visible:bg-muted',
+                      'flex animate-item items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors outline-none hover:bg-muted focus-visible:bg-muted',
                       isSelected && 'bg-muted',
                     )}
                   >
@@ -209,7 +209,7 @@ function LinkForm({
                         /{target.slug}
                       </span>
                     </span>
-                    {isSelected && <CheckIcon className="size-4 text-primary" />}
+                    {isSelected && <CheckIcon className="size-4 animate-pop text-primary" />}
                   </button>
                 )
               })}
@@ -217,8 +217,8 @@ function LinkForm({
             {selected &&
               !results.some(
                 (r) => r.relationTo === selected.relationTo && r.id === selected.id,
-              ) && <p className="text-xs text-muted-foreground">Linked to: {selected.title}</p>}
-            {error && <p className="text-sm text-destructive">{error}</p>}
+              ) && <p className="animate-pop text-xs text-muted-foreground">Linked to: {selected.title}</p>}
+            {error && <p className="animate-shake text-sm text-destructive">{error}</p>}
           </TabsContent>
         </Tabs>
         <Field orientation="horizontal">

@@ -116,7 +116,7 @@ export function RichTextEditor({
       <LexicalComposer initialConfig={initialConfig}>
         <div
           className={cn(
-            'relative rounded-xl border bg-background shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50',
+            'relative rounded-xl border bg-background shadow-xs transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50',
             invalid && 'border-destructive ring-3 ring-destructive/20',
             className,
           )}

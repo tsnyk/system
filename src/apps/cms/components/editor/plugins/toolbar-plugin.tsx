@@ -266,7 +266,7 @@ export function ToolbarPlugin() {
         >
           <SelectTrigger size="sm" className="w-40 border-none shadow-none dark:bg-transparent" aria-label="Block type">
             <SelectValue>
-              <current.icon className="text-muted-foreground" />
+              <current.icon className="animate-pop text-muted-foreground" />
               {current.label}
             </SelectValue>
           </SelectTrigger>
