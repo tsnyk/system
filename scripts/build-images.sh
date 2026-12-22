@@ -10,3 +10,4 @@ for file in helpers/apps/*.sh; do
   app="$(basename "$file" .sh)"
   docker build --build-arg "APP=$app" -t "local/system-$app-helper:$VERSION" helpers
 done
+docker build -t "local/system-infrastructure-helper:$VERSION" helpers/infrastructure

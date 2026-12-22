@@ -12,6 +12,7 @@
 #   data/<app>/config.env    optional settings of one app
 #   data/<app>/backups/      written by the app's helper
 #   data/cms/media/          uploads
+#   data/items/images/       item photos
 
 name: system
 
@@ -69,21 +70,28 @@ services:
         required: false
       - path: ${SYSTEM_DATA_DIR:-./data}/books/config.env
         required: false
+      - path: ${SYSTEM_DATA_DIR:-./data}/items/config.env
+        required: false
     environment:
       NODE_ENV: production
       MEDIA_DIR: /app/media
+      ITEMS_DIR: /app/items
       DATABASE_URL: *database-url
     ports:
       # Loopback only: reachable by Caddy on this host, never from the LAN or internet.
       - '127.0.0.1:${SYSTEM_PORT:-9568}:3000'
     volumes:
       - ${SYSTEM_DATA_DIR:-./data}/cms/media:/app/media
+      - ${SYSTEM_DATA_DIR:-./data}/items/images:/app/items
     depends_on:
       db:
         condition: service_healthy
-      # Its data folder must be writable before the app starts.
+      # Their data folders must be writable before the app starts.
       cms-helper:
         condition: service_healthy
+      items-helper:
+        condition: service_healthy
+      # Not infrastructure-helper: the app works without it.
     networks:
       - edge
       - backend
@@ -129,6 +137,65 @@ services:
     volumes:
       - ${SYSTEM_DATA_DIR:-./data}/books:/data
 
+  items-helper:
+    <<: *helper
+    image: ${SYSTEM_REGISTRY:-ghcr.io/tsnyk}/system-items-helper:${SYSTEM_VERSION:-latest}
+    environment: *helper-environment
+    volumes:
+      - ${SYSTEM_DATA_DIR:-./data}/items:/data
+
+  # Tells the Infrastructure app about this machine. It only reads: every mount is read-only, Docker
+  # is asked with GET requests only, and it answers fixed questions inside the internal network.
+  # Still, treat it as trusted software: whoever controls it can use the Docker socket under /run,
+  # which is as good as root. Never publish its port. See docs/infrastructure/README.md.
+  infrastructure-helper:
+    image: ${SYSTEM_REGISTRY:-ghcr.io/tsnyk}/system-infrastructure-helper:${SYSTEM_VERSION:-latest}
+    restart: unless-stopped
+    # INFRASTRUCTURE_HELPER=0 in .env leaves it out.
+    scale: ${INFRASTRUCTURE_HELPER:-1}
+    init: true
+    # Root, because /dev/sda, /run/docker.sock and /boot/efi belong to root and a capability only
+    # counts for root here. Everything root could do beyond the list below is dropped.
+    user: '0:0'
+    read_only: true
+    networks:
+      - backend
+    volumes:
+      # The one mount: /sys, /dev and the sockets in /run come along with it. `rslave` also shows
+      # disks that are mounted later. With it, a missing Docker or systemd breaks nothing.
+      - type: bind
+        source: /
+        target: /host/root
+        read_only: true
+        bind:
+          propagation: rslave
+    security_opt:
+      - no-new-privileges:true
+      # Only if the services page says that access was refused (some AppArmor versions, for example
+      # on Ubuntu, keep containers away from the system bus):
+      # - apparmor:unconfined
+    cap_drop:
+      - ALL
+    cap_add:
+      # SMART: sends ATA commands to the disk. Without it only `smart` is missing.
+      - SYS_RAWIO
+      # SMART of NVMe drives needs this much broader right as well. Add it only if you have one:
+      # - SYS_ADMIN
+    # SMART: opening disks read-only. These are rules, not devices, so a machine without /dev/sda
+    # starts too. 8 = SATA, SAS and USB disks, 259 = NVMe.
+    device_cgroup_rules:
+      - 'b 8:* r'
+      - 'b 259:* r'
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 64
+    stop_grace_period: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: '3'
+
   db:
     image: postgres:18.7-alpine
     restart: unless-stopped
@@ -163,6 +230,6 @@ services:
 networks:
   # Outbound access for the app (Clerk API / JWKS) and the published loopback port.
   edge: {}
-  # App ↔ database only. `internal` means no route to the outside world.
+  # App, database and helpers only. `internal` means no route to the outside world.
   backend:
     internal: true
