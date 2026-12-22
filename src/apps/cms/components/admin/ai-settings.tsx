@@ -18,7 +18,7 @@ import type { AiSettingsValues } from '@/apps/cms/admin/services/ai/settings'
 import { LocalTime } from '@/components/local-time'
 import { Badge } from '@/components/reui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Dialog,
   DialogContent,
@@ -133,9 +133,6 @@ export function KeysCard({ keys, maxKeys }: { keys: AiKeySummary[]; maxKeys: num
     <Card>
       <CardHeader>
         <CardTitle>Gemini API keys</CardTitle>
-        <CardDescription>
-          Tried in order. When a key is rate limited or rejected, the next one is used.
-        </CardDescription>
         <CardAction>
           <Button size="sm" disabled={keys.length >= maxKeys} onClick={() => open(null)}>
             <PlusIcon /> Add key

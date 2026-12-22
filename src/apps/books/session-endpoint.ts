@@ -36,7 +36,8 @@ export function sessionEndpoint<I, O>(schema: ZodType<I>, run: (input: I) => Pro
     } catch (error) {
       if (error instanceof InvalidIsbnError) return fail(400, error.validationMessage)
       if (error instanceof UnsupportedLinkError) return fail(400, error.message)
-      if (error instanceof AiError) return fail(502, error.message)
+      // Not a 5xx: Cloudflare replaces some of those with its own page, and the message is lost.
+      if (error instanceof AiError) return fail(422, error.message)
       jsonLogger.error('lookup_failed', { err: String(error) })
       return fail(500, 'The search failed. Please try again.')
     }
