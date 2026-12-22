@@ -22,6 +22,15 @@ const csv = z
 const intFromEnv = (fallback: number, min: number, max: number) =>
   z.coerce.number().int().min(min).max(max).default(fallback)
 
+// Compose passes unset variables from .env as empty strings.
+const optionalText = z
+  .string()
+  .optional()
+  .transform((value) => value?.trim() || undefined)
+
+const flagFromEnv = (fallback: boolean) =>
+  z.preprocess((value) => value || undefined, z.stringbool().default(fallback))
+
 const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
@@ -62,6 +71,13 @@ const envSchema = z
 
     // CMS
     CMS_API_CACHE_MAX_AGE: intFromEnv(60, 0, 86_400),
+
+    // Books: metadata sources
+    BOOKS_SEED_ENABLED: flagFromEnv(true),
+    BOOKS_OPEN_LIBRARY_ENABLED: flagFromEnv(true),
+    BOOKS_CROSSREF_ENABLED: flagFromEnv(false),
+    BOOKS_CROSSREF_MAILTO: optionalText,
+    BOOKS_GOOGLE_API_KEY: optionalText,
 
     // Media
     MEDIA_DIR: z.string().default('media'),
