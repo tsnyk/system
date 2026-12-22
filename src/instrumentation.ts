@@ -5,6 +5,7 @@
  *   misconfigured container never starts serving requests.
  * - Initializes Payload eagerly, which applies pending database migrations
  *   (production) and starts the scheduled-publishing job runner.
+ * - Applies the books app's own migrations.
  * - Installs graceful-shutdown handlers that close the database pool.
  */
 export async function register() {
@@ -27,6 +28,9 @@ export async function register() {
   const payload = await getPayload({ config })
   payload.logger.info({ msg: 'Payload initialized; migrations applied' })
 
+  const { closeBooksPool, getBooksPool } = await import('./apps/books/db/pool')
+  await getBooksPool()
+
   let shuttingDown = false
   const shutdown = (signal: string) => {
     if (shuttingDown) return
@@ -34,7 +38,7 @@ export async function register() {
     payload.logger.info({ msg: 'Shutting down', signal })
     const force = setTimeout(() => process.exit(0), 10_000)
     force.unref()
-    Promise.resolve(payload.db.destroy?.())
+    Promise.all([payload.db.destroy?.(), closeBooksPool()])
       .catch(() => undefined)
       .finally(() => process.exit(0))
   }

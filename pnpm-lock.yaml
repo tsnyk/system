@@ -99,6 +99,9 @@ importers:
       payload:
         specifier: 3.96.0
         version: 3.96.0(graphql@16.13.2)(typescript@5.9.3)
+      pg:
+        specifier: 8.20.0
+        version: 8.20.0
       react:
         specifier: 19.2.9
         version: 19.2.9
@@ -130,6 +133,9 @@ importers:
       '@types/node':
         specifier: 24.10.1
         version: 24.10.1
+      '@types/pg':
+        specifier: 8.20.0
+        version: 8.20.0
       '@types/react':
         specifier: 19.2.14
         version: 19.2.14
