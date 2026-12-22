@@ -1,4 +1,4 @@
-import { NewspaperIcon, type IconType } from '@/components/icons'
+import { LibraryIcon, NewspaperIcon, type IconType } from '@/components/icons'
 
 export interface SystemApp {
   /** First URL segment: pages live at /<slug>/…, API routes at /<slug>/api/…. */
@@ -25,5 +25,13 @@ export const APPS: SystemApp[] = [
       { title: 'Media', href: '/cms/media' },
     ],
     api: '/cms/api/v1',
+  },
+  {
+    slug: 'books',
+    name: 'Books',
+    description: 'Your book collection, with details looked up by ISBN.',
+    icon: LibraryIcon,
+    links: [{ title: 'Add book', href: '/books/new' }],
+    api: '/books/api/v1',
   },
 ]
