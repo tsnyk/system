@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  applyGuesses,
   applyOffer,
   buildBookInput,
   editField,
@@ -38,6 +39,8 @@ const build = (args: Partial<Parameters<typeof buildBookInput>[0]>) => {
   return result.input
 }
 
+const titled = editField(emptyForm(), 'title', 'A')
+
 describe('applying results', () => {
   it('replaces what an earlier result filled in, including fields the new one lacks', () => {
     const first = applyOffer(emptyForm(), offer({ title: 'A', translators: ['T'], publisher: 'P' }))
@@ -64,7 +67,60 @@ describe('applying results', () => {
   })
 })
 
+describe('guesses', () => {
+  const options = { categories: ['Manga', 'Light novel'], tags: [], series: ['ONE PIECE'] }
+  const apply = (form: Parameters<typeof applyOffer>[0], next: ReturnType<typeof offer>) =>
+    applyGuesses(applyOffer(form, next), next, options)
+  const onePiece = offer({ title: 'การ์ตูน One Piece เล่ม 100', volumeNumber: '100' })
+
+  it('fill in series and category without claiming a source', () => {
+    const form = apply(emptyForm(), onePiece)
+    expect(form.values).toMatchObject({ series: 'ONE PIECE', category: 'Manga' })
+    expect([...form.filled]).toEqual(expect.arrayContaining(['series', 'category']))
+    const input = build({ form, offer: onePiece })
+    expect(input).toMatchObject({ series: 'ONE PIECE', category: 'Manga' })
+    expect(Object.keys(input.metadataSources!)).toEqual(['title', 'volumeNumber'])
+    expect(Object.values(input.metadataSources!)).not.toContain(undefined)
+  })
+
+  it('make room for those of the next result', () => {
+    const form = apply(emptyForm(), onePiece)
+    expect(apply(form, offer({ title: 'Cooking' })).values).toMatchObject({
+      series: '',
+      category: '',
+    })
+  })
+
+  it('never replace what the user typed or saved, nor what the source says', () => {
+    const typed = editField(editField(emptyForm(), 'series', 'Mine'), 'category', 'Light novel')
+    expect(apply(typed, onePiece).values).toMatchObject({
+      series: 'Mine',
+      category: 'Light novel',
+    })
+    const saved = formFromBook({ ...emptyBook, series: 'Saved', category: 'Art' })
+    expect(apply(saved, onePiece).values).toMatchObject({ series: 'Saved', category: 'Art' })
+    const named = apply(emptyForm(), offer({ title: 'One Piece เล่ม 1', series: 'Jump' }))
+    expect(named.values.series).toBe('Jump')
+    expect(named.sources.series).toBeDefined()
+  })
+})
+
 describe('building the book', () => {
+  it('counts a tag that is still being typed, once', () => {
+    const tags = { items: ['To read'], draft: ' Signed ' }
+    expect(build({ form: { ...titled, tags } }).tags).toEqual(['To read', 'Signed'])
+    const twice = { items: ['To read'], draft: 'to READ' }
+    expect(build({ form: { ...titled, tags: twice } }).tags).toEqual(['To read'])
+  })
+
+  it('keeps category and tags of a saved book, and can clear them', () => {
+    const book = { ...emptyBook, title: 'A', category: 'Manga', tags: ['x'] }
+    const form = formFromBook(book)
+    expect(build({ form, book })).toMatchObject({ category: 'Manga', tags: ['x'] })
+    const cleared = { ...editField(form, 'category', ''), tags: { items: [], draft: '' } }
+    expect(build({ form: cleared, book })).toMatchObject({ category: null, tags: [] })
+  })
+
   it('keeps names that contain a comma in one piece', () => {
     const form = applyOffer(emptyForm(), offer({ title: 'A', authors: ['Oda, Eiichiro', 'B'] }))
     expect(build({ form }).authors).toEqual(['Oda, Eiichiro', 'B'])
@@ -193,6 +249,8 @@ const emptyBook: Book = {
   genres: [],
   subjects: [],
   country: null,
+  category: null,
+  tags: [],
   metadataSources: {},
   matchConfidence: null,
   matchType: 'manual',

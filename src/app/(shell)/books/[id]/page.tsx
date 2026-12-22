@@ -5,7 +5,7 @@ import { BookCover } from '@/apps/books/components/book-cover'
 import { DeleteBookButton } from '@/apps/books/components/delete-book-button'
 import { getBookOr404 } from '@/apps/books/get-book'
 import { libraryHref } from '@/apps/books/library-href'
-import type { Book } from '@/apps/books/types'
+import type { Book, BookQuery } from '@/apps/books/types'
 import { ArrowLeftIcon, PencilIcon } from '@/components/icons'
 import { LocalTime } from '@/components/local-time'
 import { PageContainer, PageHeader } from '@/components/page-header'
@@ -24,11 +24,16 @@ export default async function BookPage({ params }: Props) {
     ...new Map(Object.values(book.metadataSources).map((s) => [s.providerId, s])).values(),
   ]
   const facts: [string, React.ReactNode][] = [
-    ['Series', book.series && <SearchLink term={book.series} sort="series" />],
+    ['Category', book.category && <LibraryLink name={book.category} by="category" />],
+    ['Tags', book.tags.length > 0 && <TagLinks tags={book.tags} />],
+    ['Series', book.series && <LibraryLink name={book.series} by="series" />],
     ['Volume', book.volumeNumber],
-    ['Authors', <SearchLinks key="authors" terms={book.authors} />],
-    ['Translators', <SearchLinks key="translators" terms={book.translators} />],
-    ['Publisher', book.publisher && <SearchLink term={book.publisher} />],
+    ['Authors', book.authors.length > 0 && <LibraryLinks names={book.authors} by="author" />],
+    [
+      'Translators',
+      book.translators.length > 0 && <LibraryLinks names={book.translators} by="q" />,
+    ],
+    ['Publisher', book.publisher && <LibraryLink name={book.publisher} by="publisher" />],
     ['ISBN', isbnText(book)],
     ['Published', book.publicationDate],
     ['Pages', book.pageCount],
@@ -41,12 +46,7 @@ export default async function BookPage({ params }: Props) {
     ['Also known as', book.alternativeTitles.join('; ')],
     ['Country', book.country],
   ]
-  const shown = facts.filter(
-    ([label, value]) =>
-      value &&
-      !(label === 'Authors' && book.authors.length === 0) &&
-      !(label === 'Translators' && book.translators.length === 0),
-  )
+  const shown = facts.filter(([, value]) => value)
 
   return (
     <PageContainer className="max-w-4xl">
@@ -128,21 +128,46 @@ export default async function BookPage({ params }: Props) {
   )
 }
 
-function SearchLink({ term, sort = 'recent' }: { term: string; sort?: 'recent' | 'series' }) {
+type Filter = keyof Pick<BookQuery, 'q' | 'category' | 'tag' | 'series' | 'author' | 'publisher'>
+
+const filterHref = (by: Filter, name: string) =>
+  libraryHref({ [by]: name, ...(by === 'series' && { sort: 'series' }) })
+
+/** Opens the library with the books that share this name. */
+function LibraryLink({ name, by }: { name: string; by: Filter }) {
   return (
-    <Link href={libraryHref({ q: term, sort })} className="underline-offset-2 hover:underline">
-      {term}
+    <Link href={filterHref(by, name)} className="underline-offset-2 hover:underline">
+      {name}
     </Link>
   )
 }
 
-function SearchLinks({ terms }: { terms: string[] }) {
-  return terms.map((term, i) => (
-    <span key={term}>
+function LibraryLinks({ names, by }: { names: string[]; by: Filter }) {
+  return names.map((name, i) => (
+    <span key={name}>
       {i > 0 && '; '}
-      <SearchLink term={term} />
+      <LibraryLink name={name} by={by} />
     </span>
   ))
+}
+
+function TagLinks({ tags }: { tags: string[] }) {
+  return (
+    <ul className="flex flex-wrap gap-1.5">
+      {tags.map((tag) => (
+        <li key={tag} className="max-w-full">
+          <Badge
+            variant="secondary"
+            size="lg"
+            className="max-w-full hover:bg-secondary/70"
+            render={<Link href={filterHref('tag', tag)} />}
+          >
+            <span className="truncate">{tag}</span>
+          </Badge>
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 function isbnText({ isbn13, isbn10 }: Book) {

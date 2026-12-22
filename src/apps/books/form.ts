@@ -1,7 +1,11 @@
+import { addToList, type ListValue } from '@/lib/list-value'
+
+import { guessCategory, guessSeries } from './guess'
 import { validateIsbn } from './isbn'
 import type {
   AggregatedMetadata,
   Book,
+  BookFacets,
   BookInput,
   Candidate,
   MatchType,
@@ -21,9 +25,9 @@ const LIST_HINT = 'separate with ;'
 
 export const MAIN_FIELDS = [
   { key: 'title', label: 'Title', required: true, wide: true },
-  { key: 'subtitle', label: 'Subtitle', wide: true },
   { key: 'series', label: 'Series' },
   { key: 'volumeNumber', label: 'Volume' },
+  { key: 'subtitle', label: 'Subtitle', wide: true },
   { key: 'authors', label: 'Authors', hint: LIST_HINT },
   { key: 'translators', label: 'Translators', hint: LIST_HINT },
   { key: 'publisher', label: 'Publisher' },
@@ -42,23 +46,30 @@ export const MORE_FIELDS = [
   { key: 'edition', label: 'Edition' },
   { key: 'format', label: 'Format', hint: 'e.g. paperback' },
   { key: 'genres', label: 'Genres', hint: LIST_HINT },
-  { key: 'subjects', label: 'Tags', hint: LIST_HINT },
+  { key: 'subjects', label: 'Subjects', hint: LIST_HINT },
 ] as const satisfies readonly FieldDef[]
 
+/** What the sources can fill in. */
 const FIELDS = [...MAIN_FIELDS, ...MORE_FIELDS]
 
-export type FieldKey = (typeof FIELDS)[number]['key']
+export type FieldKey = (typeof FIELDS)[number]['key'] | 'category'
 export type FormValues = Record<FieldKey, string>
 export type FormSources = Partial<Record<FieldKey, Book['metadataSources'][string]>>
 
 export const FIELD_LABEL: Record<string, string> = {
   isbn: 'ISBN',
+  category: 'Category',
+  tags: 'Tags',
   ...Object.fromEntries(FIELDS.map((field) => [field.key, field.label])),
 }
+
+/** Names the user can pick from. */
+export type BookOptions = Pick<BookFacets, 'categories' | 'tags' | 'series'>
 
 /** The editor's state. `filled` marks fields the last applied result wrote and nobody edited since. */
 export interface FormState {
   values: FormValues
+  tags: ListValue
   sources: FormSources
   filled: ReadonlySet<FieldKey>
 }
@@ -92,19 +103,24 @@ const splitList = (value: string) =>
 
 export function emptyForm(): FormState {
   return {
-    values: Object.fromEntries(FIELDS.map((field) => [field.key, ''])) as FormValues,
+    values: {
+      ...(Object.fromEntries(FIELDS.map((field) => [field.key, ''])) as FormValues),
+      category: '',
+    },
+    tags: { items: [], draft: '' },
     sources: {},
     filled: new Set(),
   }
 }
 
 export function formFromBook(book: Book): FormState {
-  const values = Object.fromEntries(FIELDS.map(({ key }) => [key, toText(book[key])])) as FormValues
+  const { values } = emptyForm()
   const sources: FormSources = {}
-  for (const { key } of FIELDS) {
+  for (const key of Object.keys(values) as FieldKey[]) {
+    values[key] = toText(book[key])
     if (book.metadataSources[key]) sources[key] = book.metadataSources[key]
   }
-  return { values, sources, filled: new Set() }
+  return { values, tags: { items: book.tags, draft: '' }, sources, filled: new Set() }
 }
 
 export function editField(form: FormState, key: FieldKey, value: string): FormState {
@@ -112,7 +128,7 @@ export function editField(form: FormState, key: FieldKey, value: string): FormSt
   delete sources[key]
   const filled = new Set(form.filled)
   filled.delete(key)
-  return { values: { ...form.values, [key]: value }, sources, filled }
+  return { ...form, values: { ...form.values, [key]: value }, sources, filled }
 }
 
 /** `searchedIsbn`: the ISBN of the search that found the candidate, if it was an ISBN search. */
@@ -199,7 +215,29 @@ export function applyOffer(
     sources[key] = offer.sources[key]
     filled.add(key)
   }
-  return { values, sources, filled }
+  return { ...form, values, sources, filled }
+}
+
+/** After `applyOffer`: guesses series and category from the offer, if they are still empty. */
+export function applyGuesses(
+  form: FormState,
+  { values: found }: MetadataOffer,
+  options: BookOptions,
+): FormState {
+  const about = [found.genres, found.subjects, found.format].flatMap((text) =>
+    splitList(text ?? ''),
+  )
+  const guesses = {
+    series: guessSeries(found, options.series),
+    category: guessCategory({ title: found.title, about }, options.categories),
+  }
+  const next = { ...form, values: { ...form.values }, filled: new Set(form.filled) }
+  for (const key of ['series', 'category'] as const) {
+    if (!guesses[key] || form.values[key].trim()) continue
+    next.values[key] = guesses[key]
+    next.filled.add(key)
+  }
+  return next
 }
 
 export type BuildResult =
@@ -248,6 +286,8 @@ export function buildBookInput({
         barcode: isbnInput.replace(/[^\dXx]/g, '').toUpperCase() || null,
       }),
       title: values.title.trim(),
+      category: text('category'),
+      tags: addToList(form.tags.items, [form.tags.draft]),
       subtitle: text('subtitle'),
       originalTitle: text('originalTitle'),
       series: text('series'),

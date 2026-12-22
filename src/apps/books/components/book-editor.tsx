@@ -2,11 +2,13 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { toast } from 'sonner'
 
 import { CheckIcon } from '@/components/icons'
 import { Badge } from '@/components/reui/badge'
+import { SmoothDetails } from '@/components/smooth-details'
+import { ListInput, SuggestInput } from '@/components/suggest-input'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -20,12 +22,20 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 
 import { createBookAction, updateBookAction } from '../actions'
 import {
+  applyGuesses,
   applyOffer,
   buildBookInput,
   editField,
@@ -35,6 +45,7 @@ import {
   MAIN_FIELDS,
   MORE_FIELDS,
   overwriteConflicts,
+  type BookOptions,
   type FieldKey,
   type FormState,
   type MetadataOffer,
@@ -43,13 +54,22 @@ import type { Book, ProviderInfo } from '../types'
 
 import { BookCover } from './book-cover'
 import { BookLookup } from './book-lookup'
-import { SmoothDetails } from '@/components/smooth-details'
 
 /** `at` tells apart two errors with the same message, so that each one shakes. */
 type SaveError = { at: number; message: string; existing?: { id: number; title: string } }
 
+const HIGHLIGHT = 'bg-info/15 dark:bg-info/25'
+
 /** Adds a book, or edits `book`. */
-export function BookEditor({ book, providers }: { book?: Book; providers: ProviderInfo[] }) {
+export function BookEditor({
+  book,
+  providers,
+  options,
+}: {
+  book?: Book
+  providers: ProviderInfo[]
+  options: BookOptions
+}) {
   const router = useRouter()
   const [isbn, setIsbn] = useState(book?.isbn13 ?? '')
   const [form, setForm] = useState<FormState>(() => (book ? formFromBook(book) : emptyForm()))
@@ -70,7 +90,7 @@ export function BookEditor({ book, providers }: { book?: Book; providers: Provid
   }, [highlighted])
 
   const apply = (next: MetadataOffer, keep?: ReadonlySet<FieldKey>) => {
-    const applied = applyOffer(form, next, keep)
+    const applied = applyGuesses(applyOffer(form, next, keep), next, options)
     setForm(applied)
     setHighlighted([...applied.filled].filter((key) => applied.values[key] !== form.values[key]))
     setOffer(next)
@@ -118,16 +138,38 @@ export function BookEditor({ book, providers }: { book?: Book; providers: Provid
     setSaving(false)
   }
 
+  const set = (key: FieldKey, value: string) => setForm(editField(form, key, value))
+
   const field = (def: (typeof MAIN_FIELDS)[number] | (typeof MORE_FIELDS)[number]) => {
     const { key, label } = def
     const source = form.sources[key]
+    const highlight = highlighted.includes(key)
     const props = {
       id: key,
       value: form.values[key],
-      className: cn('duration-300', highlighted.includes(key) && 'bg-info/15 dark:bg-info/25'),
-      onChange: (event: { target: { value: string } }) =>
-        setForm(editField(form, key, event.target.value)),
+      className: cn('duration-300', highlight && HIGHLIGHT),
+      onChange: (event: { target: { value: string } }) => set(key, event.target.value),
     }
+    let control: ReactNode
+    if (key === 'series') {
+      control = (
+        <div
+          className={cn(
+            '[&_input]:duration-300',
+            highlight && '[&_input]:bg-info/15 dark:[&_input]:bg-info/25',
+          )}
+        >
+          <SuggestInput
+            id={key}
+            value={form.values.series}
+            onChange={(value) => set('series', value)}
+            suggestions={options.series}
+          />
+        </div>
+      )
+    } else if ('multiline' in def) control = <Textarea rows={5} {...props} />
+    else control = <Input inputMode={key === 'pageCount' ? 'numeric' : undefined} {...props} />
+
     return (
       <Field key={key} className={cn('wide' in def && 'sm:col-span-2')}>
         <FieldLabel htmlFor={key}>
@@ -140,14 +182,11 @@ export function BookEditor({ book, providers }: { book?: Book; providers: Provid
             </Badge>
           )}
         </FieldLabel>
-        {'multiline' in def ? (
-          <Textarea rows={5} {...props} />
-        ) : (
-          <Input inputMode={key === 'pageCount' ? 'numeric' : undefined} {...props} />
-        )}
+        {control}
       </Field>
     )
   }
+  const [titleField, ...otherFields] = MAIN_FIELDS
 
   return (
     <div className="grid gap-6">
@@ -170,7 +209,28 @@ export function BookEditor({ book, providers }: { book?: Book; providers: Provid
               className="w-32"
             />
             <div className="grid gap-6">
-              <div className="grid gap-4 sm:grid-cols-2">{MAIN_FIELDS.map(field)}</div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {field(titleField)}
+                <CategoryField
+                  value={form.values.category}
+                  onChange={(value) => set('category', value)}
+                  categories={options.categories}
+                  className={cn('duration-300', highlighted.includes('category') && HIGHLIGHT)}
+                />
+                <Field>
+                  <FieldLabel htmlFor="tags">
+                    Tags
+                    <span className="font-normal text-muted-foreground">separate with a comma</span>
+                  </FieldLabel>
+                  <ListInput
+                    id="tags"
+                    value={form.tags}
+                    onChange={(tags) => setForm({ ...form, tags })}
+                    suggestions={options.tags}
+                  />
+                </Field>
+                {otherFields.map(field)}
+              </div>
               {/* The extra room keeps focus rings from being cut off. */}
               <SmoothDetails open={Boolean(book)} className="-mx-1">
                 <summary className="cursor-pointer px-1 text-sm font-medium">More details</summary>
@@ -247,5 +307,53 @@ export function BookEditor({ book, providers }: { book?: Book; providers: Provid
         )}
       </AlertDialog>
     </div>
+  )
+}
+
+function CategoryField({
+  value,
+  onChange,
+  categories,
+  className,
+}: {
+  value: string
+  onChange: (value: string) => void
+  categories: string[]
+  className?: string
+}) {
+  const router = useRouter()
+  // The saved category may have been deleted or renamed since the page was opened.
+  const names = value && !categories.includes(value) ? [value, ...categories] : categories
+  const choices = [
+    { value: '', label: 'No category' },
+    ...names.map((name) => ({ value: name, label: name })),
+  ]
+  return (
+    <Field>
+      <div className="flex items-center justify-between gap-2">
+        <FieldLabel htmlFor="category">Category</FieldLabel>
+        {/* In a new tab, so that what is typed here is not lost. */}
+        <Link
+          href="/books/categories"
+          target="_blank"
+          onClick={() => window.addEventListener('focus', () => router.refresh(), { once: true })}
+          className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+        >
+          Manage categories
+        </Link>
+      </div>
+      <Select items={choices} value={value} onValueChange={(next) => onChange(next ?? '')}>
+        <SelectTrigger id="category" className={cn('w-full', className)}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {choices.map((choice) => (
+            <SelectItem key={choice.value} value={choice.value}>
+              {choice.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </Field>
   )
 }
