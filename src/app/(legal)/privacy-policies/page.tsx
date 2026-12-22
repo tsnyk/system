@@ -51,6 +51,10 @@ export default function PrivacyPage() {
               <li>Clerk’s cookies, which keep you signed in.</li>
               <li>A cookie that remembers whether the sidebar is open.</li>
               <li>Your light or dark theme, in the browser’s own storage.</li>
+              <li>
+                The camera, only while you scan a barcode. The picture is read on your device and is
+                neither sent nor saved.
+              </li>
             </ul>
           ),
         },
@@ -99,8 +103,9 @@ export default function PrivacyPage() {
           body: (
             <p>
               Connections are encrypted. Pages need a sign-in from a fixed list of people, and the API
-              needs a key. The exceptions are these information pages, and content and images that are
-              published for a website.
+              needs a key. The exceptions are these information pages, the public page, and content and
+              images that are published for a website. The public page shows how this machine is doing
+              and how many posts, books and items there are, but not which ones.
             </p>
           ),
         },

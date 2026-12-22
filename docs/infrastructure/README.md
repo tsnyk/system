@@ -82,3 +82,16 @@ src/apps/infrastructure/
 ```
 
 `/infrastructure/live/<topic>` is the session-protected route for the pages, separate from the API.
+
+## How fresh the pages are
+
+Next to "Refresh" everyone picks how often a page asks: every second (default), 5 s, 10 s, 1 min or
+5 min, remembered in the browser. Docker and services are asked every 5 s at most and disks every
+10 s, because the helper itself looks at them no more often (SMART: every 30 minutes).
+
+## The public page
+
+`/public` shows the same views to everyone, at most every 5 s and through a cache, so visitors cannot
+keep the machine busy. `src/public/redact.ts` builds that data field by field and leaves out host name,
+versions, image names, ports, serial numbers, network names, and paths or users in unit names. Names
+of containers, Compose projects and services **are** public there.
