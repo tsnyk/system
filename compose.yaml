@@ -2,30 +2,87 @@
 #
 #   cloudflared → Caddy (127.0.0.1:80) → app (127.0.0.1:${SYSTEM_PORT}) → db (internal network only)
 #
-# The server needs only this file and a filled-in `.env` (see .env.example);
-# the application image is pulled from GHCR, never built here.
+# The server needs only this file and a filled-in `.env` (see .env.example); all images are
+# pulled from GHCR, never built here.
+#
+# Everything is stored next to this file (change it with SYSTEM_DATA_DIR):
+#
+#   data/config.env          optional settings of the system, on top of .env
+#   data/postgres/           database of all apps
+#   data/<app>/config.env    optional settings of one app
+#   data/<app>/backups/      written by the app's helper
+#   data/cms/media/          uploads
 
 name: system
 
+# One helper per app: prepares ./data/<app>, backs it up on a schedule, restores it.
+#   docker compose run --rm books-helper        (lists the commands)
+x-helper: &helper
+  restart: unless-stopped
+  init: true
+  networks:
+    - backend
+  depends_on:
+    db:
+      condition: service_healthy
+  read_only: true
+  tmpfs:
+    - /tmp:size=16m
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  # Starts as root to give the data folder to SYSTEM_UID, then runs as that user.
+  cap_add:
+    - CHOWN
+    - DAC_OVERRIDE
+    - SETGID
+    - SETUID
+  mem_limit: 128m
+  pids_limit: 64
+  logging:
+    driver: json-file
+    options:
+      max-size: 5m
+      max-file: '3'
+
+x-helper-environment: &helper-environment
+  DATABASE_URL: &database-url postgres://${POSTGRES_USER:-cms}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-cms}
+  SYSTEM_UID: ${SYSTEM_UID:-1000}
+  SYSTEM_GID: ${SYSTEM_GID:-1000}
+  BACKUP_EVERY_HOURS: ${BACKUP_EVERY_HOURS:-24}
+  BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+
 services:
   app:
-    image: ${SYSTEM_IMAGE:-ghcr.io/tsundereyuki/system:latest}
+    image: ${SYSTEM_REGISTRY:-ghcr.io/tsundereyuki}/system:${SYSTEM_VERSION:-latest}
     restart: unless-stopped
     init: true # forwards SIGTERM and reaps zombies (graceful shutdown)
-    # Runs as the host user that owns ./data/media, so no root-owned files on the host.
+    # Runs as the host user that owns ./data, so no root-owned files on the host.
     user: '${SYSTEM_UID:-1000}:${SYSTEM_GID:-1000}'
-    env_file: .env
+    # Later files win.
+    env_file:
+      - path: .env
+      - path: ${SYSTEM_DATA_DIR:-./data}/config.env
+        required: false
+      - path: ${SYSTEM_DATA_DIR:-./data}/cms/config.env
+        required: false
+      - path: ${SYSTEM_DATA_DIR:-./data}/books/config.env
+        required: false
     environment:
       NODE_ENV: production
       MEDIA_DIR: /app/media
-      DATABASE_URL: postgres://${POSTGRES_USER:-cms}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-cms}
+      DATABASE_URL: *database-url
     ports:
       # Loopback only: reachable by Caddy on this host, never from the LAN or internet.
       - '127.0.0.1:${SYSTEM_PORT:-9568}:3000'
     volumes:
-      - ./data/media:/app/media
+      - ${SYSTEM_DATA_DIR:-./data}/cms/media:/app/media
     depends_on:
       db:
+        condition: service_healthy
+      # Its data folder must be writable before the app starts.
+      cms-helper:
         condition: service_healthy
     networks:
       - edge
@@ -58,6 +115,20 @@ services:
         max-size: 10m
         max-file: '5'
 
+  cms-helper:
+    <<: *helper
+    image: ${SYSTEM_REGISTRY:-ghcr.io/tsundereyuki}/system-cms-helper:${SYSTEM_VERSION:-latest}
+    environment: *helper-environment
+    volumes:
+      - ${SYSTEM_DATA_DIR:-./data}/cms:/data
+
+  books-helper:
+    <<: *helper
+    image: ${SYSTEM_REGISTRY:-ghcr.io/tsundereyuki}/system-books-helper:${SYSTEM_VERSION:-latest}
+    environment: *helper-environment
+    volumes:
+      - ${SYSTEM_DATA_DIR:-./data}/books:/data
+
   db:
     image: postgres:18.7-alpine
     restart: unless-stopped
@@ -68,7 +139,7 @@ services:
       POSTGRES_INITDB_ARGS: --data-checksums
     volumes:
       # PostgreSQL 18 images keep data under /var/lib/postgresql/<major>/docker.
-      - ./data/postgres:/var/lib/postgresql
+      - ${SYSTEM_DATA_DIR:-./data}/postgres:/var/lib/postgresql
     # No `ports:`: the database is reachable only from the app container.
     networks:
       - backend
