@@ -4,6 +4,7 @@ import { useClerk, useUser } from '@clerk/nextjs'
 import {
   ChevronsUpDownIcon,
   ImageUpIcon,
+  LayoutGridIcon,
   LogOutIcon,
   PenSquareIcon,
   PlusIcon,
@@ -204,6 +205,12 @@ export function AppSidebar({ user, branding }: { user: SidebarUser; branding: Si
 
       <SidebarFooter>
         <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton render={<Link href="/" />} tooltip="All apps">
+              <LayoutGridIcon />
+              <span>All apps</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
           <SidebarMenuItem>
             <NavUser fallback={user} />
           </SidebarMenuItem>

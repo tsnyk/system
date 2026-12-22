@@ -14,7 +14,7 @@ export default function SignInPage() {
     <SignIn
       routing="path"
       path="/sign-in"
-      fallbackRedirectUrl="/cms"
+      fallbackRedirectUrl="/"
       withSignUp={false}
       appearance={{ elements: { rootBox: 'w-full max-w-sm', cardBox: 'w-full shadow-none sm:shadow-sm' } }}
     />
