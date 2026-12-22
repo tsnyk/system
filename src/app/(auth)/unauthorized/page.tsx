@@ -11,7 +11,7 @@ export default function UnauthorizedPage() {
   return (
     <Empty className="max-w-md border">
       <EmptyHeader>
-        <EmptyMedia variant="icon">
+        <EmptyMedia variant="icon" className="animate-shake [animation-delay:250ms]">
           <ShieldAlertIcon />
         </EmptyMedia>
         <EmptyTitle>Access denied</EmptyTitle>

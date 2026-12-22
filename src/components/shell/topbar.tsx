@@ -29,8 +29,12 @@ import {
 import { Kbd, KbdGroup } from '@/components/ui/kbd'
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
+import { cn } from '@/lib/utils'
 
 import { breadcrumbsFor, findApp } from './nav'
+
+/** Crumbs are keyed by address, so only the ones that are new slide in. */
+const CRUMB_IN = 'animate-in fade-in-0 slide-in-from-left-2 duration-250 ease-out-soft'
 
 function CommandMenu({
   open,
@@ -115,34 +119,36 @@ export function Topbar() {
 
   return (
     <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 rounded-t-xl border-b bg-background/85 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/70 md:px-4">
-      <SidebarTrigger className="-ml-1" />
+      <SidebarTrigger className="-ml-1 active:scale-95" />
       <Separator orientation="vertical" className="mr-1 data-[orientation=vertical]:h-4" />
-      <Breadcrumb className="min-w-0">
-        <BreadcrumbList>
+      <Breadcrumb className="min-w-0 flex-1">
+        <BreadcrumbList className="flex-nowrap">
           {crumbs.map((crumb, index) => (
             <Fragment key={crumb.href}>
-              {index > 0 && <BreadcrumbSeparator className="hidden md:block" />}
-              <BreadcrumbItem className={index < crumbs.length - 1 ? 'hidden md:block' : undefined}>
+              {index > 0 && <BreadcrumbSeparator className={cn('shrink-0', CRUMB_IN)} />}
+              <BreadcrumbItem className={cn('min-w-0', CRUMB_IN)}>
                 {index === crumbs.length - 1 ? (
-                  <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
+                  <BreadcrumbPage className="truncate">{crumb.label}</BreadcrumbPage>
                 ) : (
-                  <BreadcrumbLink render={<Link href={crumb.href} />}>{crumb.label}</BreadcrumbLink>
+                  <BreadcrumbLink className="truncate" render={<Link href={crumb.href} />}>
+                    {crumb.label}
+                  </BreadcrumbLink>
                 )}
               </BreadcrumbItem>
             </Fragment>
           ))}
         </BreadcrumbList>
       </Breadcrumb>
-      <div className="ml-auto flex items-center gap-1.5">
+      <div className="ml-auto flex shrink-0 items-center gap-1.5">
         <Button
           variant="outline"
           size="sm"
-          className="hidden w-56 justify-start gap-2 text-muted-foreground sm:flex"
+          className="hidden w-40 animate-pop justify-start gap-2 text-muted-foreground active:scale-[0.98] sm:flex md:w-56"
           onClick={() => setOpen(true)}
         >
-          <SearchIcon />
+          <SearchIcon className="transition-transform duration-200 group-hover/button:scale-110 group-hover/button:-rotate-12" />
           <span className="flex-1 text-left">Jump to…</span>
-          <KbdGroup>
+          <KbdGroup className="transition-transform duration-200 group-hover/button:-translate-x-0.5">
             <Kbd>⌘</Kbd>
             <Kbd>K</Kbd>
           </KbdGroup>
@@ -150,11 +156,11 @@ export function Topbar() {
         <Button
           variant="ghost"
           size="icon-sm"
-          className="sm:hidden"
+          className="animate-pop active:scale-95 sm:hidden"
           aria-label="Jump to"
           onClick={() => setOpen(true)}
         >
-          <SearchIcon />
+          <SearchIcon className="transition-transform duration-200 group-hover/button:scale-110 group-hover/button:-rotate-12" />
         </Button>
         <ThemeToggle />
       </div>

@@ -16,9 +16,10 @@ export function ThemeToggle() {
   const { theme, setTheme } = useTheme()
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label="Change theme" />}>
-        <SunIcon className="scale-100 rotate-0 transition-transform dark:scale-0 dark:-rotate-90" />
-        <MoonIcon className="absolute scale-0 rotate-90 transition-transform dark:scale-100 dark:rotate-0" />
+      <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label="Change theme" className="active:scale-95" />}>
+        {/* Animations restart when an icon is shown, also while next-themes blocks transitions. */}
+        <SunIcon className="animate-in fade-in-0 zoom-in-50 spin-in-90 duration-300 ease-out-soft dark:hidden" />
+        <MoonIcon className="hidden animate-in fade-in-0 zoom-in-50 -spin-in-90 duration-300 ease-out-soft dark:block" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-36">
         <DropdownMenuRadioGroup value={theme ?? 'system'} onValueChange={(value) => setTheme(String(value))}>
