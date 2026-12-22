@@ -155,7 +155,7 @@ export function TranslationsPanel({
       <Card>
         <CardContent className="flex flex-col items-start gap-3 text-sm text-muted-foreground">
           <p>No languages set up yet. Add the languages to translate into on the AI page.</p>
-          <Button variant="outline" size="sm" render={<Link href="/admin/ai" />}>
+          <Button variant="outline" size="sm" render={<Link href="/cms/ai" />}>
             <LanguagesIcon /> AI settings
           </Button>
         </CardContent>

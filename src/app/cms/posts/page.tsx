@@ -26,7 +26,7 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
         title="Posts"
         description="Articles for your site. Drafts stay private until you publish."
         actions={
-          <Button render={<Link href="/admin/posts/new" />}>
+          <Button render={<Link href="/cms/posts/new" />}>
             <PenSquareIcon /> New post
           </Button>
         }

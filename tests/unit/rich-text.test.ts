@@ -181,7 +181,7 @@ describe('rich text relation handling', () => {
     root: {
       type: 'root',
       children: [
-        { type: 'upload', value: { id: 7, url: 'https://cms.example/api/media/file/a.jpg', alt: 'A' }, relationTo: 'media' },
+        { type: 'upload', value: { id: 7, url: 'https://cms.example/cms/api/media/file/a.jpg', alt: 'A' }, relationTo: 'media' },
         paragraph({
           type: 'link',
           fields: {

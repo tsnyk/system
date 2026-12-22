@@ -30,7 +30,7 @@ export default function AdminError({ error, reset }: { error: Error & { digest?:
           <Button onClick={reset}>
             <RotateCcwIcon /> Try again
           </Button>
-          <Button variant="outline" render={<Link href="/admin" />}>
+          <Button variant="outline" render={<Link href="/cms" />}>
             Dashboard
           </Button>
         </EmptyContent>

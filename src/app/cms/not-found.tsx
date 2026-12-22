@@ -17,7 +17,7 @@ export default function AdminNotFound() {
           <EmptyDescription>This item does not exist or was deleted.</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <Button variant="outline" render={<Link href="/admin" />}>
+          <Button variant="outline" render={<Link href="/cms" />}>
             Back to dashboard
           </Button>
         </EmptyContent>

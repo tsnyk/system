@@ -23,30 +23,30 @@ export interface NavItem {
 export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   {
     label: 'Overview',
-    items: [{ title: 'Dashboard', href: '/admin', icon: LayoutDashboardIcon, exact: true }],
+    items: [{ title: 'Dashboard', href: '/cms', icon: LayoutDashboardIcon, exact: true }],
   },
   {
     label: 'Content',
     items: [
-      { title: 'Posts', href: '/admin/posts', icon: NotebookTextIcon },
-      { title: 'Pages', href: '/admin/pages', icon: FileTextIcon },
-      { title: 'Media', href: '/admin/media', icon: ImagesIcon },
+      { title: 'Posts', href: '/cms/posts', icon: NotebookTextIcon },
+      { title: 'Pages', href: '/cms/pages', icon: FileTextIcon },
+      { title: 'Media', href: '/cms/media', icon: ImagesIcon },
     ],
   },
   {
     label: 'Organize',
     items: [
-      { title: 'Categories', href: '/admin/categories', icon: FolderTreeIcon },
-      { title: 'Tags', href: '/admin/tags', icon: TagIcon },
-      { title: 'Authors', href: '/admin/authors', icon: UserRoundPenIcon },
+      { title: 'Categories', href: '/cms/categories', icon: FolderTreeIcon },
+      { title: 'Tags', href: '/cms/tags', icon: TagIcon },
+      { title: 'Authors', href: '/cms/authors', icon: UserRoundPenIcon },
     ],
   },
   {
     label: 'Settings',
     items: [
-      { title: 'Customization', href: '/admin/customization', icon: PaletteIcon },
-      { title: 'Git', href: '/admin/git', icon: GitBranchIcon },
-      { title: 'AI', href: '/admin/ai', icon: SparklesIcon },
+      { title: 'Customization', href: '/cms/customization', icon: PaletteIcon },
+      { title: 'Git', href: '/cms/git', icon: GitBranchIcon },
+      { title: 'AI', href: '/cms/ai', icon: SparklesIcon },
     ],
   },
 ]
@@ -58,7 +58,7 @@ export function isActive(pathname: string, item: NavItem) {
 }
 
 const SEGMENT_LABELS: Record<string, string> = {
-  admin: 'Dashboard',
+  cms: 'CMS',
   posts: 'Posts',
   pages: 'Pages',
   media: 'Media',
@@ -71,7 +71,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   new: 'New',
 }
 
-/** Breadcrumbs from the URL: /admin/posts/12 → Dashboard › Posts › Edit. */
+/** Breadcrumbs from the URL: /cms/posts/12 → CMS › Posts › Edit. */
 export function breadcrumbsFor(pathname: string): { label: string; href: string }[] {
   const segments = pathname.split('/').filter(Boolean)
   const crumbs: { label: string; href: string }[] = []

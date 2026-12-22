@@ -32,11 +32,13 @@ const isBuildPhase = process.env.NEXT_PHASE === 'phase-production-build'
 
 export default buildConfig({
   serverURL,
+  // The CMS lives under /cms like every app here; media URLs are derived from this.
+  routes: { api: '/cms/api' },
   secret: process.env.PAYLOAD_SECRET || '',
   telemetry: false,
 
-  // Payload's bundled admin panel is not mounted (there is no app/(payload)/admin route):
-  // the editorial UI is the custom Next.js app under src/app/(app)/admin, which talks to
+  // Payload's bundled admin panel is not mounted (there is no Payload admin route):
+  // the editorial UI is the custom Next.js app under src/app/cms, which talks to
   // Payload through the Local API. `user` still names the auth collection.
   admin: {
     user: Users.slug,
@@ -74,8 +76,8 @@ export default buildConfig({
     limits: { fileSize: getMaxUploadBytes() },
   },
 
-  // The external read API lives at /api/v1 (see src/content-api). Payload's own REST
-  // API stays mounted for serving media files (/api/media/file/*); every other REST
+  // The external read API lives at /cms/api/v1 (see ./content-api). Payload's own REST
+  // API stays mounted for serving media files (/cms/api/media/file/*); every other REST
   // operation requires an allowlisted admin session. GraphQL is not needed.
   graphQL: { disable: true },
   cors: [],

@@ -21,7 +21,7 @@ export default async function PagesPage({ searchParams }: { searchParams: Promis
         title="Pages"
         description="Standalone pages such as About or Uses."
         actions={
-          <Button render={<Link href="/admin/pages/new" />}>
+          <Button render={<Link href="/cms/pages/new" />}>
             <PlusIcon /> New page
           </Button>
         }

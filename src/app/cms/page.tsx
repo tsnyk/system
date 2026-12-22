@@ -31,16 +31,16 @@ export default async function DashboardPage() {
   const firstName = (ctx.user.name || '').split(/\s+/)[0]
 
   const stats = [
-    { label: 'Published', value: data.counts.published, icon: RadioTowerIcon, href: '/admin/posts?status=published', hint: 'Live posts' },
-    { label: 'Drafts', value: data.counts.drafts, icon: FilePenLineIcon, href: '/admin/posts?status=draft', hint: 'Not published yet' },
-    { label: 'Scheduled', value: data.counts.scheduled, icon: CalendarClockIcon, href: '/admin/posts?status=scheduled', hint: 'Going live later' },
-    { label: 'Archived', value: data.counts.archived, icon: ArchiveIcon, href: '/admin/posts?status=archived', hint: 'Hidden from the API' },
+    { label: 'Published', value: data.counts.published, icon: RadioTowerIcon, href: '/cms/posts?status=published', hint: 'Live posts' },
+    { label: 'Drafts', value: data.counts.drafts, icon: FilePenLineIcon, href: '/cms/posts?status=draft', hint: 'Not published yet' },
+    { label: 'Scheduled', value: data.counts.scheduled, icon: CalendarClockIcon, href: '/cms/posts?status=scheduled', hint: 'Going live later' },
+    { label: 'Archived', value: data.counts.archived, icon: ArchiveIcon, href: '/cms/posts?status=archived', hint: 'Hidden from the API' },
   ]
   const library = [
-    { label: 'Pages', value: data.counts.pages, icon: FileTextIcon, href: '/admin/pages' },
-    { label: 'Media', value: data.counts.media, icon: ImagesIcon, href: '/admin/media' },
-    { label: 'Categories', value: data.counts.categories, icon: FolderTreeIcon, href: '/admin/categories' },
-    { label: 'Tags', value: data.counts.tags, icon: TagIcon, href: '/admin/tags' },
+    { label: 'Pages', value: data.counts.pages, icon: FileTextIcon, href: '/cms/pages' },
+    { label: 'Media', value: data.counts.media, icon: ImagesIcon, href: '/cms/media' },
+    { label: 'Categories', value: data.counts.categories, icon: FolderTreeIcon, href: '/cms/categories' },
+    { label: 'Tags', value: data.counts.tags, icon: TagIcon, href: '/cms/tags' },
   ]
 
   return (
@@ -50,10 +50,10 @@ export default async function DashboardPage() {
         description="Here is what is happening with your content."
         actions={
           <>
-            <Button variant="outline" render={<Link href="/admin/media?upload=1" />}>
+            <Button variant="outline" render={<Link href="/cms/media?upload=1" />}>
               <ImagesIcon /> Upload media
             </Button>
-            <Button render={<Link href="/admin/posts/new" />}>
+            <Button render={<Link href="/cms/posts/new" />}>
               <PenSquareIcon /> New post
             </Button>
           </>
@@ -85,7 +85,7 @@ export default async function DashboardPage() {
             <CardTitle>Recent posts</CardTitle>
             <CardDescription>Latest edits across all statuses</CardDescription>
             <CardAction>
-              <Button variant="ghost" size="sm" render={<Link href="/admin/posts" />}>
+              <Button variant="ghost" size="sm" render={<Link href="/cms/posts" />}>
                 View all
               </Button>
             </CardAction>
@@ -101,7 +101,7 @@ export default async function DashboardPage() {
                   <EmptyDescription>Write your first post to see it here.</EmptyDescription>
                 </EmptyHeader>
                 <EmptyContent>
-                  <Button render={<Link href="/admin/posts/new" />}>New post</Button>
+                  <Button render={<Link href="/cms/posts/new" />}>New post</Button>
                 </EmptyContent>
               </Empty>
             ) : (
@@ -109,7 +109,7 @@ export default async function DashboardPage() {
                 {data.recentPosts.map((post) => (
                   <li key={post.id}>
                     <Link
-                      href={`/admin/posts/${post.id}`}
+                      href={`/cms/posts/${post.id}`}
                       className="flex items-center gap-3 px-6 py-3 transition-colors hover:bg-muted/40"
                     >
                       <div className="size-10 shrink-0 overflow-hidden rounded-md border bg-muted">
@@ -148,7 +148,7 @@ export default async function DashboardPage() {
                     <li key={item.id} className="flex items-start gap-3">
                       <CalendarClockIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                       <div className="grid min-w-0 gap-0.5">
-                        <Link href={`/admin/${item.collection}/${item.docId}`} className="truncate text-sm font-medium hover:underline">
+                        <Link href={`/cms/${item.collection}/${item.docId}`} className="truncate text-sm font-medium hover:underline">
                           {item.title}
                         </Link>
                         <span className="text-xs text-muted-foreground">

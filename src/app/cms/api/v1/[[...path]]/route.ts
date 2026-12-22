@@ -5,7 +5,7 @@ import { handleContentApiRequest } from '@/apps/cms/content-api'
  *
  * Every method is routed to the same handler so that authentication, rate
  * limiting and the read-only rule are applied uniformly (write methods are
- * rejected with 405 after authentication), and so that unknown /api/v1 paths
+ * rejected with 405 after authentication), and so that unknown /cms/api/v1 paths
  * return a JSON 404 instead of falling through to Payload's REST API.
  */
 export const dynamic = 'force-dynamic'

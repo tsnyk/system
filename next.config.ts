@@ -40,7 +40,7 @@ const nextConfig: NextConfig = {
       // enforced at runtime, which must stay below it.
       bodySizeLimit: '50mb',
     },
-    // The admin upload route (/admin/media/upload) passes through src/proxy.ts, which
+    // The admin upload route (/cms/media/upload) passes through src/proxy.ts, which
     // buffers request bodies up to this size (Next.js default: 10 MB). Keep it in step
     // with the server action limit above.
     proxyClientMaxBodySize: '50mb',

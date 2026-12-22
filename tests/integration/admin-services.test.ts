@@ -400,7 +400,7 @@ describe('media', () => {
   it('uploads, lists, edits and deletes images', async () => {
     const media = await uploadMedia(ctx, await asImage('Holiday Photo.png'), { alt: 'Beach', caption: '', credit: 'Me' })
     expect(media.filename).toMatch(/^holiday-photo-[0-9a-f]{12}\.png$/)
-    expect(media.url).toMatch(/^\/api\/media\/file\//)
+    expect(media.url).toMatch(/^\/cms\/api\/media\/file\//)
     expect(media.thumbnailUrl).toMatch(/400x300\.webp$/)
 
     const list = await listMedia(ctx, { page: 1, limit: 24, q: 'beach' })

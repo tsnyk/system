@@ -215,7 +215,7 @@ export interface Post {
    */
   archived?: boolean | null;
   /**
-   * Returned by /api/v1/posts/featured.
+   * Returned by /cms/api/v1/posts/featured.
    */
   featured?: boolean | null;
   author?: (number | null) | Author;

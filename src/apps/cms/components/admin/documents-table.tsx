@@ -108,7 +108,7 @@ export function DocumentsTable({
   const [pendingDelete, setPendingDelete] = useState<{ ids: number[]; clear?: () => void } | null>(null)
   const isPosts = collection === 'posts'
   const noun = isPosts ? 'post' : 'page'
-  const editHref = (id: number) => `/admin/${collection}/${id}`
+  const editHref = (id: number) => `/cms/${collection}/${id}`
 
   const columns = useMemo<GridColumn<DocumentRow>[]>(() => {
     const cols: GridColumn<DocumentRow>[] = [

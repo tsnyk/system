@@ -132,7 +132,7 @@ export function AppSidebar({ user, branding }: { user: SidebarUser; branding: Si
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" render={<Link href="/admin" />} tooltip={branding.name}>
+            <SidebarMenuButton size="lg" render={<Link href="/cms" />} tooltip={branding.name}>
               <BrandIcon src={branding.iconSrc} />
               <span className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-semibold">{branding.name}</span>
@@ -163,13 +163,13 @@ export function AppSidebar({ user, branding }: { user: SidebarUser; branding: Si
                     <span>Create</span>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" className="min-w-48">
-                    <DropdownMenuItem render={<Link href="/admin/posts/new" />}>
+                    <DropdownMenuItem render={<Link href="/cms/posts/new" />}>
                       <PenSquareIcon /> New post
                     </DropdownMenuItem>
-                    <DropdownMenuItem render={<Link href="/admin/pages/new" />}>
+                    <DropdownMenuItem render={<Link href="/cms/pages/new" />}>
                       <PlusIcon /> New page
                     </DropdownMenuItem>
-                    <DropdownMenuItem render={<Link href="/admin/media?upload=1" />}>
+                    <DropdownMenuItem render={<Link href="/cms/media?upload=1" />}>
                       <ImageUpIcon /> Upload media
                     </DropdownMenuItem>
                   </DropdownMenuContent>

@@ -16,13 +16,13 @@ import { getEnv } from '@/lib/env'
  *   - send signed-out visitors to /sign-in and non-allowlisted users to /unauthorized
  *     before any admin HTML is rendered.
  *
- * The Content API (/api/v1) and health check are intentionally not matched:
+ * The Content API (/cms/api/v1) and health check are intentionally not matched:
  * they use their own API-key authentication and never read Clerk cookies.
  */
 export default clerkMiddleware(
   async (auth, req) => {
     const { pathname, search } = req.nextUrl
-    if (pathname !== '/admin' && !pathname.startsWith('/admin/')) return
+    if (pathname !== '/cms' && !pathname.startsWith('/cms/')) return
 
     const env = getEnv()
     const { isAuthenticated, userId, redirectToSignIn } = await auth()
@@ -46,5 +46,5 @@ export default clerkMiddleware(
 )
 
 export const config = {
-  matcher: ['/admin', '/admin/:path*', '/sign-in', '/sign-in/:path*', '/unauthorized'],
+  matcher: ['/cms', '/cms/:path*', '/sign-in', '/sign-in/:path*', '/unauthorized'],
 }

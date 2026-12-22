@@ -19,7 +19,7 @@ export async function saveTaxonomyAction(
       id: id === null || id === undefined ? undefined : idSchema.parse(id),
       values,
     })
-    revalidatePath('/admin', 'layout')
+    revalidatePath('/cms', 'layout')
     return result
   })
 }
@@ -30,7 +30,7 @@ export async function deleteTaxonomyAction(
 ): Promise<ActionResult<{ deleted: number }>> {
   return adminAction(async (ctx) => {
     const result = await deleteTaxonomy(ctx, collectionSchema.parse(collection), z.array(idSchema).min(1).max(200).parse(ids))
-    revalidatePath('/admin', 'layout')
+    revalidatePath('/cms', 'layout')
     return result
   })
 }

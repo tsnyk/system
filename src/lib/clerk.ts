@@ -12,7 +12,7 @@ export function getClerkProviderProps() {
   return {
     publishableKey: env.CLERK_PUBLISHABLE_KEY,
     signInUrl: SIGN_IN_PATH,
-    signInFallbackRedirectUrl: '/admin',
+    signInFallbackRedirectUrl: '/cms',
     afterSignOutUrl: SIGN_IN_PATH,
   }
 }

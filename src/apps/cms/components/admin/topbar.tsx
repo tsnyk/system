@@ -32,9 +32,9 @@ import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 
 const ACTIONS = [
-  { title: 'New post', href: '/admin/posts/new', icon: PenSquareIcon },
-  { title: 'New page', href: '/admin/pages/new', icon: PlusIcon },
-  { title: 'Upload media', href: '/admin/media?upload=1', icon: ImageUpIcon },
+  { title: 'New post', href: '/cms/posts/new', icon: PenSquareIcon },
+  { title: 'New page', href: '/cms/pages/new', icon: PlusIcon },
+  { title: 'Upload media', href: '/cms/media?upload=1', icon: ImageUpIcon },
 ]
 
 function CommandMenu({
