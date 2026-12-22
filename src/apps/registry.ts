@@ -1,6 +1,8 @@
 import { BOOKS_NAV } from '@/apps/books/nav'
 import { CMS_NAV } from '@/apps/cms/nav'
-import { LibraryIcon, NewspaperIcon, type IconType } from '@/components/icons'
+import { INFRASTRUCTURE_NAV } from '@/apps/infrastructure/nav'
+import { ITEMS_NAV } from '@/apps/items/nav'
+import { LibraryIcon, NewspaperIcon, PackageIcon, ServerIcon, type IconType } from '@/components/icons'
 import type { AppNav } from '@/components/shell/nav'
 
 export interface SystemApp {
@@ -40,5 +42,30 @@ export const APPS: SystemApp[] = [
     links: [{ title: 'Add book', href: '/books/new' }],
     nav: BOOKS_NAV,
     api: '/books/api/v1',
+  },
+  {
+    slug: 'items',
+    name: 'Items',
+    description: 'Your merch: keychains, figures and everything else you collect.',
+    icon: PackageIcon,
+    links: [
+      { title: 'Add item', href: '/items/new' },
+      { title: 'Overview', href: '/items/overview' },
+    ],
+    nav: ITEMS_NAV,
+    api: '/items/api/v1',
+  },
+  {
+    slug: 'infrastructure',
+    name: 'Infrastructure',
+    description: 'Live state of this machine: hardware, disks, Docker and services.',
+    icon: ServerIcon,
+    links: [
+      { title: 'Disks', href: '/infrastructure/disks' },
+      { title: 'Docker', href: '/infrastructure/docker' },
+      { title: 'Services', href: '/infrastructure/services' },
+    ],
+    nav: INFRASTRUCTURE_NAV,
+    api: '/infrastructure/api/v1',
   },
 ]
