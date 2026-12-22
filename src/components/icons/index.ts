@@ -114,6 +114,9 @@ export { Package as PackageIcon } from './package'
 export { PackagePlus as PackagePlusIcon } from './package-plus'
 export { Server as ServerIcon } from './server'
 export { Thermometer as ThermometerIcon } from './thermometer'
+export { Camera as CameraIcon } from './camera'
+export { Layers as LayersIcon } from './layers'
+export { Shapes as ShapesIcon } from './shapes'
 
 // Coolicons
 export { ArchiveRestore as ArchiveRestoreIcon } from './archive-restore'
