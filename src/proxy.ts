@@ -5,24 +5,26 @@ import { isAllowedClerkUser } from '@/auth/allowlist'
 import { SIGN_IN_PATH, UNAUTHORIZED_PATH } from '@/lib/clerk'
 import { getEnv } from '@/lib/env'
 
+const PUBLIC_PATHS = [SIGN_IN_PATH, UNAUTHORIZED_PATH]
+
 /**
- * Next.js proxy (formerly "middleware") for the admin UI.
+ * Next.js proxy (formerly "middleware") for the dashboard and every app's pages.
  *
- * This is a convenience and defence-in-depth layer, NOT the security boundary:
- * the authoritative check is Payload's Clerk auth strategy plus collection
- * access control, which run for every admin page, server function and REST
- * call regardless of this file. Here we:
+ * Pages are private by default: a new app under src/app/<app> is protected without
+ * touching this file. This is a convenience and defence-in-depth layer, NOT the
+ * security boundary: pages and server actions check the session themselves
+ * (src/auth/session.ts). Here we:
  *   - let Clerk refresh/handshake the session cookie on page navigations, and
  *   - send signed-out visitors to /sign-in and non-allowlisted users to /unauthorized
- *     before any admin HTML is rendered.
+ *     before any HTML is rendered.
  *
- * The Content API (/cms/api/v1) and health check are intentionally not matched:
- * they use their own API-key authentication and never read Clerk cookies.
+ * API routes (/api and /<app>/api) are not matched: they authenticate each request
+ * themselves with the central API key (src/lib/api/keys.ts) and never read Clerk cookies here.
  */
 export default clerkMiddleware(
   async (auth, req) => {
     const { pathname, search } = req.nextUrl
-    if (pathname !== '/cms' && !pathname.startsWith('/cms/')) return
+    if (PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`))) return
 
     const env = getEnv()
     const { isAuthenticated, userId, redirectToSignIn } = await auth()
@@ -46,5 +48,6 @@ export default clerkMiddleware(
 )
 
 export const config = {
-  matcher: ['/cms', '/cms/:path*', '/sign-in', '/sign-in/:path*', '/unauthorized'],
+  // Everything except Next's assets, the two public files, /api/* and /<app>/api/*.
+  matcher: ['/((?!_next/static/|_next/image|favicon\\.svg$|robots\\.txt$|api/|[^/]+/api/).*)'],
 }
