@@ -50,6 +50,7 @@ export const CREDITS: { title: string; items: Credit[] }[] = [
       { name: 'Lexical', url: 'https://lexical.dev', use: 'Text editor', license: 'MIT', packages: ['lexical', '@lexical/list', '@lexical/markdown', '@lexical/react', '@lexical/rich-text', '@lexical/selection', '@lexical/utils'] },
       { name: 'TanStack Table', url: 'https://tanstack.com/table', use: 'Tables', license: 'MIT', packages: ['@tanstack/react-table'] },
       { name: 'React Hook Form', url: 'https://react-hook-form.com', use: 'Forms', license: 'MIT', packages: ['react-hook-form', '@hookform/resolvers'] },
+      { name: 'zxing-wasm', url: 'https://github.com/Sec-ant/zxing-wasm', use: 'Barcode scanner', license: 'MIT', packages: ['zxing-wasm'] },
       { name: 'sharp', url: 'https://sharp.pixelplumbing.com', use: 'Image processing', license: 'Apache-2.0', packages: ['sharp'] },
       { name: 'isomorphic-git', url: 'https://isomorphic-git.org', use: 'Git backups', license: 'MIT', packages: ['isomorphic-git'] },
       { name: 'date-fns', url: 'https://date-fns.org', use: 'Dates', license: 'MIT', packages: ['date-fns'] },

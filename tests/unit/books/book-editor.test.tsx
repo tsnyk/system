@@ -6,13 +6,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createBookAction } from '@/apps/books/actions'
 import { BookEditor } from '@/apps/books/components/book-editor'
+import type { BookOptions } from '@/apps/books/form'
+import { scanCamera } from '@/apps/books/scan'
 import type { Candidate, MetadataSearchResponse, ProviderInfo } from '@/apps/books/types'
 
 // Simulated typing is slow on a busy machine.
 vi.setConfig({ testTimeout: 30_000 })
 
 const push = vi.fn()
+const stopCamera = vi.fn()
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }))
+vi.mock('@/apps/books/scan', async (original) => ({
+  ...(await original<typeof import('@/apps/books/scan')>()),
+  scanCamera: vi.fn(() => () => stopCamera()),
+}))
 vi.mock('@/apps/books/actions', () => ({ createBookAction: vi.fn(), updateBookAction: vi.fn() }))
 
 const VALID = '9786161843441'
@@ -27,6 +34,7 @@ const PROVIDERS: ProviderInfo[] = [
     availability: 'available',
   },
 ]
+const OPTIONS: BookOptions = { categories: ['Manga'], tags: [], series: [] }
 const candidate: Candidate = {
   candidateId: 'c1',
   record: {
@@ -85,14 +93,17 @@ beforeEach(() => {
     .mockReset()
     .mockResolvedValue({ ok: true, data: { id: 7 } })
   push.mockReset()
+  stopCamera.mockClear()
+  vi.mocked(scanCamera).mockClear()
 })
 afterEach(() => {
   cleanup()
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
 function setup(strict = false) {
-  const editor = <BookEditor providers={PROVIDERS} />
+  const editor = <BookEditor providers={PROVIDERS} options={OPTIONS} />
   const view = render(strict ? <StrictMode>{editor}</StrictMode> : editor)
   return {
     ...view,
@@ -105,7 +116,7 @@ function setup(strict = false) {
 }
 const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 30)))
 
-describe('lookups only start from a click', () => {
+describe('lookups only start from a click or a camera scan', () => {
   it('typing, pasting and a scanner ending in Enter do not search', async () => {
     const { user, isbn, button } = setup()
     isbn.focus()
@@ -169,6 +180,87 @@ describe('lookups only start from a click', () => {
     expect(calls[0].body.options).toBeUndefined()
     expect(calls[1].body.options).toEqual({ bypassNegativeCache: true })
     expect(calls[1].body.requestId).not.toBe(calls[0].body.requestId)
+  })
+})
+
+describe('scanning with the camera', () => {
+  const OTHER = '9780306406157'
+  const scan = async (user: ReturnType<typeof userEvent.setup>, code: string) => {
+    await user.click(screen.getByRole('button', { name: 'Scan' }))
+    await screen.findByRole('dialog', { name: 'Scan the barcode' })
+    act(() => vi.mocked(scanCamera).mock.lastCall![1].onFound(code))
+  }
+
+  it('fills in the ISBN, searches once and shows the result', async () => {
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView')
+    const { user, isbn } = setup(true)
+    await scan(user, VALID)
+    expect(isbn.value).toBe(VALID)
+    expect(await screen.findByText('Provider Title')).toBeTruthy()
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(stopCamera).toHaveBeenCalled()
+    await settle()
+    expect(calls).toHaveLength(1)
+    expect(calls[0].body.isbn).toBe(VALID)
+    expect(scrolled.mock.contexts).toEqual([screen.getByRole('list', { name: 'Results' })])
+  })
+
+  it('replaces a running search for another number, not one for the same', async () => {
+    answer = () => new Promise(() => undefined)
+    const { user, isbn, button } = setup()
+    await user.type(isbn, OTHER)
+    await user.click(button())
+    answer = async () => found()
+    await scan(user, VALID)
+    expect(calls[0].signal.aborted).toBe(true)
+    expect(calls.map((call) => call.body.isbn)).toEqual([OTHER, VALID])
+    expect(await screen.findByText('Provider Title')).toBeTruthy()
+
+    answer = () => new Promise(() => undefined)
+    await user.click(button())
+    await scan(user, VALID)
+    expect(calls).toHaveLength(3)
+    expect(calls[2].signal.aborted).toBe(false)
+  })
+
+  it('shows that the book is already in the library', async () => {
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView')
+    answer = async () => found({}, { id: 3, title: 'My copy' })
+    const { user } = setup()
+    await scan(user, VALID)
+    const link = await screen.findByRole('link', { name: 'My copy' })
+    expect(scrolled.mock.contexts).toEqual([link.closest('[role=status]')])
+  })
+
+  it('closing turns the camera off and searches nothing', async () => {
+    const { user } = setup()
+    await user.click(screen.getByRole('button', { name: 'Scan' }))
+    await user.click(await screen.findByRole('button', { name: 'Close' }))
+    expect(stopCamera).toHaveBeenCalledTimes(1)
+    act(() => vi.mocked(scanCamera).mock.lastCall![1].onFound(VALID))
+    await settle()
+    expect(calls).toHaveLength(0)
+  })
+
+  it('turns the camera off for a photo, and on again when none is taken', async () => {
+    const { user } = setup()
+    await user.click(screen.getByRole('button', { name: 'Scan' }))
+    await user.click(await screen.findByRole('button', { name: 'Use a photo' }))
+    expect(stopCamera).toHaveBeenCalledTimes(1)
+    act(() => {
+      screen.getByLabelText('Photo of the barcode').dispatchEvent(new Event('cancel'))
+    })
+    expect(scanCamera).toHaveBeenCalledTimes(2)
+  })
+
+  it('explains a problem and can try again', async () => {
+    const { user } = setup()
+    await user.click(screen.getByRole('button', { name: 'Scan' }))
+    act(() => vi.mocked(scanCamera).mock.lastCall![1].onProblem('denied'))
+    expect((await screen.findByRole('alert')).textContent).toMatch(/not allowed/)
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(scanCamera).toHaveBeenCalledTimes(2)
   })
 })
 
@@ -244,7 +336,12 @@ describe('results', () => {
   })
 
   it('asks for a link when Naiin refuses the search', async () => {
-    const naiin = { providerId: 'naiin', providerName: 'Naiin', cache: 'none', durationMs: 0 } as const
+    const naiin = {
+      providerId: 'naiin',
+      providerName: 'Naiin',
+      cache: 'none',
+      durationMs: 0,
+    } as const
     answer = async () =>
       found({
         candidates: [],

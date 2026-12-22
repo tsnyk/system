@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { ScanBarcodeIcon, SearchIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
@@ -25,6 +25,7 @@ import type {
 import { useLookup } from '../use-lookup'
 
 import { CandidateResult, CombinedResult } from './candidate-list'
+import { ScanDialog } from './scan-dialog'
 import { SourceStatus } from './source-status'
 
 type IsbnLookup = { result: MetadataSearchResponse; existing: { id: number; title: string } | null }
@@ -50,6 +51,10 @@ export function BookLookup({
   )
   const [searched, setSearched] = useState<string | null>(null)
   const [titleOpen, setTitleOpen] = useState(false)
+  const notice = useRef<HTMLParagraphElement>(null)
+  const results = useRef<HTMLUListElement>(null)
+  /** set by a scan until its result has been shown */
+  const scanned = useRef(false)
 
   // Results belong to the ISBN they were searched with; hide them once it is changed.
   const current = searched !== null && searched === validation.normalizedIsbn
@@ -64,30 +69,45 @@ export function BookLookup({
   const askForLink = found !== null && (exact.length === 0 || naiin?.errorCategory !== undefined)
   const existing = found?.existing && found.existing.id !== bookId ? found.existing : null
 
-  const search = () => {
-    const normalized = validation.normalizedIsbn
-    if (!normalized || lookup.running) return
-    setSearched(normalized)
-    void lookup.search({
-      isbn: normalized,
-      // Searching again should really ask again where nothing was found before.
-      options: found || failed ? { bypassNegativeCache: true } : undefined,
-    })
+  const search = (number: string, { replace = false } = {}) => {
+    // Searching again should really ask again where nothing was found before.
+    const again = number === searched && ['done', 'error'].includes(lookup.state.phase)
+    setSearched(number)
+    void lookup.search(
+      { isbn: number, options: again ? { bypassNegativeCache: true } : undefined },
+      { replace },
+    )
   }
+  const onScan = (isbn13: string) => {
+    onIsbnChange(isbn13)
+    scanned.current = true
+    if (lookup.running && searched === isbn13) return
+    search(isbn13, { replace: true })
+  }
+
+  // On a phone the results are below the screen: after a scan, bring the one to use into view.
+  useEffect(() => {
+    if (lookup.running || !scanned.current) return
+    scanned.current = false
+    if (existing) notice.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    else if (exact.length === 1)
+      results.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [lookup.running, existing, exact.length])
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Look up details</CardTitle>
         <CardDescription>
-          Type or scan the ISBN, then press Search. Or skip this and fill in the details yourself.
+          Scan the barcode on the back of the book, or type the ISBN and press Search. Or skip this
+          and fill in the details yourself.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-5">
         <Field data-invalid={isbn.trim() !== '' && !validation.valid}>
           <FieldLabel htmlFor="isbn">ISBN</FieldLabel>
-          <div className="flex gap-2">
-            <InputGroup>
+          <div className="flex flex-wrap gap-2 sm:flex-nowrap">
+            <InputGroup className="basis-full sm:basis-auto">
               <InputGroupAddon>
                 <ScanBarcodeIcon />
               </InputGroupAddon>
@@ -104,16 +124,18 @@ export function BookLookup({
                 value={isbn}
                 onChange={(event) => onIsbnChange(event.target.value)}
                 onKeyDown={(event) => {
-                  // Barcode scanners end with Enter. That must not start a search, so only move on.
+                  // Hardware scanners end with Enter. That must not start a search, so only move on.
                   if (event.key !== 'Enter') return
                   event.preventDefault()
                   if (validation.valid) searchButton.current?.focus()
                 }}
               />
             </InputGroup>
+            <ScanDialog onScan={onScan} className="flex-1 sm:flex-none" />
             <Button
               ref={searchButton}
-              onClick={search}
+              className="flex-1 sm:flex-none"
+              onClick={() => validation.normalizedIsbn && search(validation.normalizedIsbn)}
               disabled={!validation.valid || lookup.running}
             >
               {lookup.running ? <Spinner /> : <SearchIcon className="animate-pop" />}
@@ -151,7 +173,11 @@ export function BookLookup({
           </p>
         )}
         {existing && (
-          <p role="status" className="animate-pop rounded-lg border bg-muted/50 p-3 text-sm">
+          <p
+            ref={notice}
+            role="status"
+            className="animate-pop scroll-mt-20 rounded-lg border bg-muted/50 p-3 text-sm"
+          >
             Already in your library:{' '}
             <Link
               href={`/books/${existing.id}`}
@@ -162,7 +188,7 @@ export function BookLookup({
           </p>
         )}
         {candidates.length > 0 && (
-          <ul aria-label="Results" className="stagger grid gap-3">
+          <ul ref={results} aria-label="Results" className="stagger grid scroll-mt-20 gap-3">
             {aggregated && aggregated.sourceProviders.length > 1 && (
               <CombinedResult
                 aggregated={aggregated}

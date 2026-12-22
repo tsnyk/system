@@ -1,12 +1,21 @@
 # Books
 
-Personal book library at `/books`. Type or scan an ISBN, press Search, check the details found,
-save. Books without an ISBN can be searched by title or entered by hand. API: [API.md](API.md).
+Personal book library at `/books`. Scan the barcode with the camera, or type the ISBN and press
+Search; check the details found, save. Books without an ISBN can be searched by title or entered by
+hand. API: [API.md](API.md).
+
+Every book can have one category (Manga, Light novel, …), any number of tags, and a series. Add,
+rename and delete categories and tags at `/books/categories` and `/books/tags`; `/books/series`
+groups the books of a series. The library can be searched, sorted and filtered by all of these.
 
 ## Rules it follows
 
-- Other websites are contacted only when someone presses a search button. Typing, scanning
-  (scanners end with Enter), opening a page or reloading never starts a lookup.
+- Other websites are contacted only when someone presses a search button or scans a barcode with the
+  camera ("Scan"). Typing, pasting, a hardware scanner (they end with Enter), opening a page or
+  reloading never starts a lookup.
+- Camera pictures and photos of barcodes are read in the browser and never sent anywhere. The camera
+  needs HTTPS (or localhost) and is off as soon as a code is found, the dialog closes or the page is
+  hidden. Only ISBNs (978/979) are accepted, after two equal readings.
 - An invalid ISBN is refused before any source is contacted, and never "corrected".
 - SE-ED is asked first, Naiin only if SE-ED does not have the book, then the international sources.
 - If nothing matches, or Naiin refuses the search, the user can paste the link of the book's page on
@@ -24,6 +33,7 @@ src/apps/books/
 ├── db/           Tables, migrations and queries (PostgreSQL schema "books")
 ├── api/          /books/api/v1
 ├── components/   UI
+├── scan.ts       Camera and barcode reading (zxing-wasm, loaded when first used)
 ├── form.ts       Editor state: applying results, building the saved book
 ├── schema.ts     Input validation, shared by UI and API
 └── actions.ts    Create, update, delete (Clerk session)

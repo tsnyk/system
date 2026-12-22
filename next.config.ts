@@ -10,7 +10,8 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
  * Security headers applied to every response. A script-src CSP is intentionally
  * not set: Next.js and Clerk's UI both rely on inline/runtime scripts, and a
  * broken admin is worse than the marginal gain. Framing, MIME sniffing,
- * referrer leakage and powerful browser features are locked down instead.
+ * referrer leakage and powerful browser features are locked down instead. The camera is allowed
+ * for our own pages: Books scans barcodes with it.
  */
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -19,7 +20,7 @@ const securityHeaders = [
   { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
   {
     key: 'Permissions-Policy',
-    value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+    value: 'camera=(self), microphone=(), geolocation=(), payment=(), usb=()',
   },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
   {

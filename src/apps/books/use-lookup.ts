@@ -30,8 +30,8 @@ async function post<T>(url: string, body: object, signal: AbortSignal): Promise<
 
 /**
  * A lookup that contacts other websites, so it only ever starts when `search` is called from a
- * click: never from an effect, while typing, or on Enter. Repeated calls while one is running
- * are ignored, and leaving the page aborts it.
+ * click or a camera scan: never from an effect, while typing, or on Enter. Repeated calls while
+ * one is running are ignored, unless `replace` aborts that one. Leaving the page aborts it too.
  */
 export function useLookup<A extends object, T>(url: string) {
   const [state, setState] = useState<LookupState<T>>({ phase: 'idle' })
@@ -46,9 +46,10 @@ export function useLookup<A extends object, T>(url: string) {
   )
 
   const search = useCallback(
-    async (args: A) => {
+    async (args: A, { replace = false } = {}) => {
       // A ref, not state: a double click arrives before React re-renders the disabled button.
-      if (controller.current) return
+      if (controller.current && !replace) return
+      controller.current?.abort()
       const current = new AbortController()
       controller.current = current
       setState({ phase: 'running' })
