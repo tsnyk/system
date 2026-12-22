@@ -216,7 +216,7 @@ function FieldError({
     <div
       role="alert"
       data-slot="field-error"
-      className={cn("text-sm font-normal text-destructive", className)}
+      className={cn("origin-left animate-pop text-sm font-normal text-destructive", className)}
       {...props}
     >
       {content}
