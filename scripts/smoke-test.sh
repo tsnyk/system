@@ -99,6 +99,42 @@ check "GET books without key → 401" 401 "$(status "$BOOKS")"
 check "GET books valid key → 200" 200 "$(status -H "Authorization: Bearer ${API_KEY}" "$BOOKS")"
 check "POST books read key → 403" 403 "$(status -X POST -H "Authorization: Bearer ${API_KEY}" -d '{"title":"x"}' "$BOOKS")"
 check "POST books write key → 201" 201 "$(status -X POST -H "Authorization: Bearer ${WRITE_KEY}" -d '{"title":"x"}' "$BOOKS")"
+echo "==> Items API"
+ITEMS="$BASE/items/api/v1"
+READ=(-H "Authorization: Bearer ${API_KEY}")
+WRITE=(-H "Authorization: Bearer ${WRITE_KEY}")
+# A red square of 8 × 8 pixels.
+base64 -d >"$WORKDIR/photo.png" <<<'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEklEQVQImWP4z8CAFWEXHbQSACj/P8FTKqelAAAAAElFTkSuQmCC'
+check "GET items without key → 401" 401 "$(status "$ITEMS/items")"
+check "GET items valid key → 200" 200 "$(status "${READ[@]}" "$ITEMS/items")"
+check "POST items read key → 403" 403 "$(status -X POST "${READ[@]}" -d '{"name":"x"}' "$ITEMS/items")"
+check "POST image read key → 403" 403 "$(status "${READ[@]}" --data-binary "@$WORKDIR/photo.png" "$ITEMS/images")"
+PHOTO="$(curl -s "${WRITE[@]}" --data-binary "@$WORKDIR/photo.png" "$ITEMS/images" | grep -oE '[0-9a-f-]{36}\.webp' | head -n 1 || true)"
+check "POST image write key stores a photo" 1 "$([ -n "$PHOTO" ] && [ -s "$WORKDIR/data/items/images/$PHOTO" ] && echo 1 || echo 0)"
+check "POST items write key → 201" 201 "$(status -X POST "${WRITE[@]}" -d "{\"name\":\"smoke keychain\",\"category\":\"keychain\",\"images\":[\"$PHOTO\"]}" "$ITEMS/items")"
+check "photo without key → 401" 401 "$(status "$ITEMS/images/$PHOTO")"
+check "photo reads back as WebP" WEBP "$(curl -s "${READ[@]}" "$ITEMS/images/$PHOTO" | head -c 12 | tail -c 4 | tr -d '\0')"
+
+echo "==> Infrastructure API"
+METRICS="$BASE/infrastructure/api/v1/metrics"
+check "GET metrics without key → 401" 401 "$(status "$METRICS")"
+for _ in $(seq 1 15); do [ "$(status "${READ[@]}" "$METRICS")" = 200 ] && break; sleep 2; done
+check "GET metrics valid key → 200" 200 "$(status "${READ[@]}" "$METRICS")"
+CORES="$(curl -s "${READ[@]}" "$METRICS" | grep -oE '"cores":[0-9]+' | cut -d: -f2 || true)"
+check "metrics report the CPU cores" 1 "$([ "${CORES:-0}" -ge 1 ] && [ "$CORES" -le "$(nproc --all)" ] && echo 1 || echo 0)"
+check "GET /infrastructure/live/metrics is not public" 0 "$(curl -s "$BASE/infrastructure/live/metrics" | grep -c '"cores"' || true)"
+check "infrastructure helper has no published port" "" "$(docker port "$(compose ps -q infrastructure-helper)" 2>/dev/null || true)"
+compose stop infrastructure-helper >/dev/null 2>&1
+check "metrics without the helper → 503" 503 "$(status "${READ[@]}" "$METRICS")"
+check "the app works without the helper" 200 "$(status "$BASE/api/health")"
+
+echo "==> Pages"
+for page in items infrastructure; do
+  check "GET /$page → /sign-in" 1 "$(header location "$BASE/$page" | grep -c '/sign-in' || true)"
+done
+for page in terms privacy-policies credits; do
+  check "GET /$page → 200 without sign-in" 200 "$(status "$BASE/$page")"
+done
 check "GET /books → /sign-in" 1 "$(header location "$BASE/books" | grep -c '/sign-in' || true)"
 
 echo "==> Payload REST API is closed to anonymous visitors"
@@ -127,22 +163,29 @@ check "no X-Powered-By" "" "$(header x-powered-by "$BASE/sign-in")"
 echo "==> Container hardening"
 check "app runs as non-root" "$(id -u)" "$(compose exec -T app id -u)"
 check "app root filesystem is read-only" 1 "$(compose exec -T app sh -c 'touch /app/x 2>/dev/null && echo 0 || echo 1')"
+check "items volume is writable" 1 "$(compose exec -T app sh -c 'touch /app/items/.w && rm /app/items/.w && echo 1 || echo 0')"
 check "media volume is writable" 1 "$(compose exec -T app sh -c 'touch /app/media/.w && rm /app/media/.w && echo 1 || echo 0')"
 check "postgres has no published port" "" "$(docker port "$(compose ps -q db)" 2>/dev/null || true)"
 check "app published on loopback only" 1 "$(docker port "$(compose ps -q app)" | grep -c "^3000/tcp -> 127.0.0.1:${PORT}$" || true)"
 
 echo "==> App helpers"
 helper() { compose run --rm -T "$@" 2>/dev/null; }
-check "data folders belong to the app user" "$(id -u) $(id -u)" "$(stat -c %u "$WORKDIR/data/cms/media" "$WORKDIR/data/books/backups" | xargs)"
+check "data folders belong to the app user" "$(id -u) $(id -u) $(id -u)" "$(stat -c %u "$WORKDIR/data/cms/media" "$WORKDIR/data/books/backups" "$WORKDIR/data/items/images" | xargs)"
 echo smoke >"$WORKDIR/data/cms/media/smoke.txt"
 helper cms-helper backup
 helper books-helper backup
+helper items-helper backup
 CMS_BACKUP="$(helper cms-helper list | tail -n 1)"
 BOOKS_BACKUP="$(helper books-helper list | tail -n 1)"
+ITEMS_BACKUP="$(helper items-helper list | tail -n 1)"
 check "books export has the book" 1 "$(helper books-helper export | grep -c ',x,')"
 check "restore is refused while the app runs" 1 "$(helper books-helper restore "$BOOKS_BACKUP" && echo 0 || echo 1)"
 sql() { compose exec -T db psql -U cms -d cms -tAc "$1"; }
 sql "delete from books.books" >/dev/null
+sql "delete from items.images" >/dev/null
+sql "delete from items.items" >/dev/null
+PHOTO_SUM="$(sha256sum <"$WORKDIR/data/items/images/$PHOTO")"
+rm "$WORKDIR/data/items/images/$PHOTO"
 sql "drop table payload_migrations" >/dev/null
 rm "$WORKDIR/data/cms/media/smoke.txt"
 
@@ -154,12 +197,16 @@ check "app stops promptly on SIGTERM (<15s)" 1 "$([ "$elapsed" -lt 15 ] && echo 
 
 echo "==> Restore"
 check "restore books" 0 "$(helper books-helper restore "$BOOKS_BACKUP" >/dev/null; echo $?)"
+check "restore items" 0 "$(helper items-helper restore "$ITEMS_BACKUP" >/dev/null; echo $?)"
 check "restore cms" 0 "$(helper cms-helper restore "$CMS_BACKUP" >/dev/null; echo $?)"
 check "book is back" 1 "$(sql "select count(*) from books.books")"
+check "item is back with its photo" 1 "$(sql "select count(*) from items.items i join items.images p on p.item_id = i.id")"
+check "photo file is back" "$PHOTO_SUM" "$(sha256sum <"$WORKDIR/data/items/images/$PHOTO" || true)"
 check "file is back" smoke "$(cat "$WORKDIR/data/cms/media/smoke.txt")"
 compose up -d >/dev/null 2>&1
 for _ in $(seq 1 60); do curl -fsS "$BASE/api/health" >/dev/null 2>&1 && break; sleep 2; done
 check "app starts on the restored data" 200 "$(status -H "Authorization: Bearer ${API_KEY}" "$BASE/cms/api/v1/posts")"
+check "the restored photo opens" 200 "$(status "${READ[@]}" "$ITEMS/images/$PHOTO")"
 
 if [ "$FAILURES" -gt 0 ]; then
   echo "Smoke test FAILED: ${FAILURES} check(s)"
