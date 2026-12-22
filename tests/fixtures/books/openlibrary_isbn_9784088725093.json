@@ -1,0 +1,80 @@
+{
+ "publishers": [
+  "Shueisha"
+ ],
+ "number_of_pages": 207,
+ "weight": "7 ounces",
+ "series": [
+  "ONE PIECE (1)"
+ ],
+ "covers": [
+  1041510
+ ],
+ "physical_format": "Comic",
+ "key": "/books/OL9030141M",
+ "authors": [
+  {
+   "key": "/authors/OL2733294A"
+  }
+ ],
+ "title": "ONE PIECE 1",
+ "identifiers": {
+  "goodreads": [
+   "1532853"
+  ],
+  "librarything": [
+   "457438"
+  ],
+  "amazon": [
+   "4088725093"
+  ],
+  "national_diet_library,_japan": [
+   "000002634563"
+  ]
+ },
+ "works": [
+  {
+   "key": "/works/OL8215661W"
+  }
+ ],
+ "type": {
+  "key": "/type/edition"
+ },
+ "physical_dimensions": "6.8 x 4.5 x 0.8 inches",
+ "languages": [
+  {
+   "key": "/languages/jpn"
+  }
+ ],
+ "publish_date": "1997-12-24",
+ "subtitle": "ROMANCE DAWN — 冒険の夜明け—",
+ "description": "時は大海賊時代。いまや伝説の海賊王G・ロジャーの遺した『ひとつなぎの大秘宝』を巡って、幾人もの海賊達が戦っていた。そんな海賊に憧れる少年ルフィは、海賊王目指して大いなる旅に出る!!",
+ "publish_places": [
+  "Japan"
+ ],
+ "isbn_10": [
+  "4088725093"
+ ],
+ "isbn_13": [
+  "9784088725093"
+ ],
+ "lccn": [
+  "2013470488"
+ ],
+ "oclc_numbers": [
+  "62333654"
+ ],
+ "lc_classifications": [
+  "PN6790.J34 O63 1997"
+ ],
+ "latest_revision": 14,
+ "revision": 14,
+ "created": {
+  "type": "/type/datetime",
+  "value": "2008-04-30T09:38:13.731961"
+ },
+ "last_modified": {
+  "type": "/type/datetime",
+  "value": "2026-11-11T17:16:50.535100"
+ }
+}
