@@ -1,7 +1,7 @@
 import { getEnv } from '@/lib/env'
 
 /**
- * The single source of truth for "who may administer this CMS".
+ * The single source of truth for "who may use this system".
  *
  * Membership is decided by the immutable Clerk user ID (not by email, which can
  * be changed or re-assigned), and the list lives in the environment so that it

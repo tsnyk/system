@@ -1,10 +1,9 @@
 import config from '@payload-config'
-import { auth } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
 import { getPayload, type Payload } from 'payload'
 import { cache } from 'react'
 
-import { isAllowedClerkUser } from '@/auth/allowlist'
+import { getSession } from '@/auth/session'
 import { findOrProvisionUser } from '@/apps/cms/auth/clerk-strategy'
 import { SIGN_IN_PATH, UNAUTHORIZED_PATH } from '@/lib/clerk'
 import type { User } from '@/apps/cms/payload-types'
@@ -15,7 +14,7 @@ import type { User } from '@/apps/cms/payload-types'
  * Every admin page and every server action resolves the signed-in Clerk user
  * here, on the server, before touching any data:
  *
- *   1. `auth()` returns the Clerk session verified by `clerkMiddleware` (src/proxy.ts),
+ *   1. `getSession()` (src/auth/session.ts) returns the Clerk session verified by `clerkMiddleware` (src/proxy.ts),
  *      including the `authorizedParties` check, so sessions minted for other apps on
  *      a shared Clerk instance are not accepted.
  *   2. The Clerk user ID must be on CLERK_ALLOWED_USER_IDS.
@@ -47,11 +46,10 @@ export async function getPayloadClient(): Promise<Payload> {
 }
 
 async function resolveAdmin(): Promise<AdminContext | AdminAuthError> {
-  const { userId } = await auth()
-  if (!userId) return new AdminAuthError('signed-out')
-  if (!isAllowedClerkUser(userId)) return new AdminAuthError('forbidden')
+  const session = await getSession()
+  if (session.status !== 'ok') return new AdminAuthError(session.status)
   const payload = await getPayloadClient()
-  const user = await findOrProvisionUser(payload, userId)
+  const user = await findOrProvisionUser(payload, session.userId)
   return { payload, user: { ...user, collection: 'users' } }
 }
 
