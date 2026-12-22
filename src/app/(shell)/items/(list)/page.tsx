@@ -68,11 +68,7 @@ export default async function ItemsPage({ searchParams }: Props) {
         description={query.q ? `${count} matching “${query.q}”` : count}
         actions={addButton}
       />
-      <ItemsToolbar
-        key={query.q}
-        query={query}
-        facets={{ series: facets.series, stores: facets.stores }}
-      />
+      <ItemsToolbar query={query} facets={{ series: facets.series, stores: facets.stores }} />
 
       {list.total === 0 ? (
         <Empty className="animate-pop border transition-opacity peer-data-pending:opacity-50">
