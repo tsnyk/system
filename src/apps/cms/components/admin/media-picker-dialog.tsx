@@ -148,7 +148,7 @@ function PickerBody({
           </InputGroup>
           <div className="-mx-1 min-h-64 overflow-y-auto px-1">
             {rows.length === 0 && loading ? (
-              <div className="grid grid-cols-3 gap-2 stagger *:animate-pop sm:grid-cols-4">
+              <div className="grid grid-cols-3 gap-2 *:animate-pop sm:grid-cols-4">
                 {Array.from({ length: 8 }, (_, i) => (
                   <div key={i}>
                     <Skeleton className="aspect-4/3 rounded-lg" />
@@ -178,7 +178,7 @@ function PickerBody({
                   loading && 'opacity-60',
                 )}
               >
-                {rows.map((media, index) => {
+                {rows.map((media) => {
                   const isSelected = selected?.id === media.id
                   return (
                     <button
@@ -190,8 +190,6 @@ function PickerBody({
                         'group relative animate-pop overflow-hidden rounded-lg bg-muted text-left press ring-1 ring-foreground/10 outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
                         isSelected && 'ring-2 ring-primary',
                       )}
-                      // Counted per page, so "Load more" starts at once too.
-                      style={{ animationDelay: `${Math.min(index % PAGE_SIZE, 12) * 20}ms` }}
                       aria-pressed={isSelected}
                       title={media.alt || media.filename}
                     >

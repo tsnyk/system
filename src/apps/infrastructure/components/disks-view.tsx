@@ -57,7 +57,7 @@ export function DisksView() {
             {drives.length === 0 ? (
               <p className="text-sm text-muted-foreground">No drives reported.</p>
             ) : (
-              <ul className="stagger grid gap-4 lg:grid-cols-2">
+              <ul className="grid gap-4 lg:grid-cols-2">
                 {drives.map((drive) => (
                   <li key={drive.device} className="min-w-0 animate-item">
                     <DriveCard drive={drive} />

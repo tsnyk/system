@@ -8,7 +8,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 export default function AdminNotFound() {
   return (
     <PageContainer className="justify-center">
-      <Empty className="stagger *:animate-item">
+      <Empty className="*:animate-item">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <FileQuestionIcon />

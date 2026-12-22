@@ -17,7 +17,7 @@ export default function CreditsPage() {
       {CREDITS.map(({ title, items }) => (
         <section key={title} className="grid gap-3">
           <h2 className="text-base font-semibold">{title}</h2>
-          <ul className="stagger grid gap-x-6 sm:grid-cols-2">
+          <ul className="grid gap-x-6 sm:grid-cols-2">
             {items.map((item) => (
               <li key={item.name} className="animate-item border-t">
                 <a

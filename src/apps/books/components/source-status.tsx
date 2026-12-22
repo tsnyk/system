@@ -38,7 +38,7 @@ export function SourceStatus({
     return <p className="text-sm text-muted-foreground">Every metadata source is turned off.</p>
   }
   return (
-    <ul aria-label="Sources" className="stagger flex flex-wrap gap-x-6 gap-y-2">
+    <ul aria-label="Sources" className="flex flex-wrap gap-x-6 gap-y-2">
       {rows.map((row) => (
         <li key={row.id} title={row.title} className="flex animate-item items-center gap-2 text-sm">
           {row.name}

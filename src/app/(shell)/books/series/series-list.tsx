@@ -37,7 +37,7 @@ export function SeriesList({ series }: { series: SeriesGroup[] }) {
           ? `No series matching “${text.trim()}”`
           : `${shown.length} series${words.length ? ` matching “${text.trim()}”` : ''}`}
       </p>
-      <ul className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((group) => (
           <li key={group.name} className="min-w-0 animate-item">
             <SeriesCard series={group} />

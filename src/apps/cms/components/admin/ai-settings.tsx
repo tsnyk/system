@@ -384,7 +384,7 @@ export function AiSettingsPanel({
   maxKeys: number
 }) {
   return (
-    <div className="flex flex-col gap-4 stagger *:animate-item">
+    <div className="flex flex-col gap-4 *:animate-item">
       <KeysCard keys={keys} maxKeys={maxKeys} />
       <SettingsCard settings={settings} hasKeys={keys.some((k) => k.enabled)} />
     </div>

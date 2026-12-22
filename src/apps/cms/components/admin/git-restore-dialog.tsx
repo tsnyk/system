@@ -113,7 +113,7 @@ export function GitRestoreDialog({
             There are no backups on branch “{remote?.branch}” yet.
           </p>
         ) : (
-          <div role="radiogroup" className="flex max-h-80 flex-col gap-1 overflow-y-auto stagger *:animate-pop">
+          <div role="radiogroup" className="flex max-h-80 flex-col gap-1 overflow-y-auto *:animate-pop">
             {commits.map((commit, index) => (
               <button
                 key={commit.oid}

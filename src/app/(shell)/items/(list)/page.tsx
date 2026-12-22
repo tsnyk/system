@@ -45,7 +45,7 @@ export default async function ItemsPage({ searchParams }: Props) {
     return (
       <PageContainer>
         <Empty className="border">
-          <EmptyHeader className="stagger *:animate-item">
+          <EmptyHeader className="*:animate-item">
             <EmptyMedia variant="icon">
               <PackageIcon />
             </EmptyMedia>
@@ -91,7 +91,7 @@ export default async function ItemsPage({ searchParams }: Props) {
           </EmptyContent>
         </Empty>
       ) : (
-        <ul className="stagger grid grid-cols-2 gap-x-4 gap-y-6 transition-opacity duration-200 peer-data-pending:opacity-50 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 transition-opacity duration-200 peer-data-pending:opacity-50 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
           {list.items.map((item) => (
             <li key={item.id} className="animate-item">
               <ItemCard item={item} />

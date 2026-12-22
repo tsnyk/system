@@ -170,7 +170,7 @@ function LinkForm({
               )}
             </InputGroup>
             <div
-              className="flex max-h-56 stagger flex-col gap-0.5 overflow-y-auto"
+              className="flex max-h-56 flex-col gap-0.5 overflow-y-auto"
               role="listbox"
               aria-label="Link targets"
             >

@@ -29,7 +29,7 @@ export default async function ItemsOverviewPage() {
     <PageContainer>
       <PageHeader title="Overview" description="Your collection in numbers" />
 
-      <ul className="stagger grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {ITEM_STATUSES.map((status) => (
           <li key={status} className="animate-item">
             <Link
@@ -48,7 +48,7 @@ export default async function ItemsOverviewPage() {
         ))}
       </ul>
 
-      <div className="stagger grid items-start gap-4 *:animate-item lg:grid-cols-2">
+      <div className="grid items-start gap-4 *:animate-item lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Categories</CardTitle>

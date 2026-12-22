@@ -151,7 +151,7 @@ export function TermManager({ kind, terms }: { kind: TermKind; terms: Term[] }) 
 
       {list.length === 0 ? (
         <Empty className="border">
-          <EmptyHeader className="stagger *:animate-item">
+          <EmptyHeader className="*:animate-item">
             <EmptyMedia variant="icon">
               <text.icon />
             </EmptyMedia>
@@ -160,7 +160,7 @@ export function TermManager({ kind, terms }: { kind: TermKind; terms: Term[] }) 
           </EmptyHeader>
         </Empty>
       ) : (
-        <ul className="stagger divide-y rounded-lg border">
+        <ul className="divide-y rounded-lg border">
           {list.map((term) => (
             <TermRow
               key={term.id}

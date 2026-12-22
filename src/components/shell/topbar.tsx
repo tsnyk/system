@@ -38,8 +38,8 @@ import { cn } from '@/lib/utils'
 
 import { breadcrumbsFor, findApp } from './nav'
 
-/** Crumbs are keyed by address, so only the ones that are new slide in. */
-const CRUMB_IN = 'animate-in fade-in-0 slide-in-from-left-2 duration-250 ease-out-soft'
+/** Crumbs are keyed by address, so only the ones that are new fade in. */
+const CRUMB_IN = 'animate-page'
 
 function CommandMenu({
   open,

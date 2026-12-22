@@ -18,7 +18,7 @@ export default async function PublicPage() {
     <>
       <ul
         aria-label="In numbers"
-        className="stagger mx-auto grid w-full max-w-7xl grid-cols-3 gap-3 p-4 md:gap-4 md:p-6"
+        className="mx-auto grid w-full max-w-7xl grid-cols-3 gap-3 p-4 md:gap-4 md:p-6"
       >
         {counts.map(({ label, value, icon: Icon }) => (
           <li key={label} className="animate-item">

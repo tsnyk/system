@@ -4,7 +4,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 // In a route group with the list, so that item and form pages do not show this grid.
 export default function ItemsLoading() {
   return (
-    <PageContainer aria-busy="true" aria-label="Loading">
+    <PageContainer data-loading="" aria-busy="true" aria-label="Loading">
       <div className="grid gap-2">
         <Skeleton className="h-7 w-32" />
         <Skeleton className="h-4 w-20" />

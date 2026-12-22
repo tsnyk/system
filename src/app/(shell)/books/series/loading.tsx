@@ -3,7 +3,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 export default function SeriesLoading() {
   return (
-    <PageContainer aria-busy="true" aria-label="Loading">
+    <PageContainer data-loading="" aria-busy="true" aria-label="Loading">
       <div className="grid gap-2">
         <Skeleton className="h-7 w-24" />
         <Skeleton className="h-4 w-64" />

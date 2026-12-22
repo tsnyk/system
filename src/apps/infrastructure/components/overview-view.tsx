@@ -84,7 +84,7 @@ export function OverviewView() {
               ({ data, error, ended }) => !data && !error && !ended,
             )}
           />
-          <div className="stagger grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             <CpuCard cpu={metrics.cpu} />
             <MemoryCard memory={metrics.memory} />
             <GpuCard gpus={metrics.gpus} />

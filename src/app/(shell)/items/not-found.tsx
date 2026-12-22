@@ -16,7 +16,7 @@ export default function ItemNotFound() {
   return (
     <PageContainer className="justify-center">
       <Empty>
-        <EmptyHeader className="stagger *:animate-item">
+        <EmptyHeader className="*:animate-item">
           <EmptyMedia variant="icon">
             <FileQuestionIcon />
           </EmptyMedia>

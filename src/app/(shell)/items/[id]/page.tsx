@@ -80,7 +80,7 @@ export default async function ItemPage({ params }: Props) {
       </Button>
       <div className="grid gap-6 md:grid-cols-2 md:gap-8">
         <PhotoGallery images={item.images} name={item.name} />
-        <div className="stagger grid content-start gap-6 *:animate-item">
+        <div className="grid content-start gap-6 *:animate-item">
           <div className="grid justify-items-start gap-2">
             {item.status !== 'owned' && <Badge variant={status.tone}>{status.label}</Badge>}
             <PageHeader
@@ -128,7 +128,7 @@ export default async function ItemPage({ params }: Props) {
             </p>
           )}
           {item.tags.length > 0 && (
-            <ul aria-label="Tags" className="stagger flex flex-wrap gap-1.5 *:animate-pop">
+            <ul aria-label="Tags" className="flex flex-wrap gap-1.5 *:animate-pop">
               {item.tags.map((tag) => (
                 <li key={tag} className="max-w-full">
                   <Badge

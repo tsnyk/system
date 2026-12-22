@@ -121,7 +121,7 @@ export function CustomizationForm({ initial }: { initial: BrandingData }) {
   })
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-6 stagger *:animate-item">
+    <form onSubmit={submit} className="flex flex-col gap-6 *:animate-item">
       <Card>
         <CardHeader>
           <CardTitle>Sidebar</CardTitle>

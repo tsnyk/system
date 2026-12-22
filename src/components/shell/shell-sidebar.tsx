@@ -55,10 +55,6 @@ import { findApp, isActive } from './nav'
 const ROW =
   'transition-[width,height,padding,color,background-color,scale] duration-150 active:scale-[0.97] before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:scale-y-0 before:rounded-full before:bg-primary before:transition-transform before:duration-200 data-active:before:scale-y-100'
 
-/** Rows of a menu slide in one after another. */
-const MENU_IN =
-  'animate-in fade-in-0 duration-200 [&_li]:animate-in [&_li]:fade-in-0 [&_li]:fill-mode-backwards [&_li]:duration-250 [&_li]:ease-out-soft [&_ul]:stagger'
-
 function initials(name: string) {
   return (
     name
@@ -186,11 +182,7 @@ export function ShellSidebar({
         key={slug ?? 'main'}
         ref={panel}
         tabIndex={-1}
-        className={cn(
-          'flex min-h-0 flex-1 flex-col outline-none',
-          MENU_IN,
-          app ? '[&_li]:slide-in-from-right-4' : '[&_li]:slide-in-from-left-4',
-        )}
+        className="flex min-h-0 flex-1 animate-page flex-col outline-none"
       >
         {app ? (
           <AppMenu

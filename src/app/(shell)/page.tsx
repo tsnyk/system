@@ -19,7 +19,7 @@ export default async function DashboardPage() {
   return (
     <PageContainer>
       <PageHeader title="Apps" description="Everything you run, in one place." />
-      <ul className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {APPS.map((app) => (
           <li key={app.slug} className="animate-item">
             <Card className="relative h-full lift hover:bg-muted/40 hover:shadow-md">

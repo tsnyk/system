@@ -284,7 +284,7 @@ export function BookEditor({
                 These fields have a different value. Empty fields are filled in either way.
               </AlertDialogDescription>
             </AlertDialogHeader>
-            <ul className="stagger grid max-h-64 gap-2 overflow-y-auto text-sm">
+            <ul className="grid max-h-64 gap-2 overflow-y-auto text-sm">
               {pending.conflicts.map((key) => (
                 <li key={key} className="animate-item wrap-anywhere">
                   <span className="font-medium">{FIELD_LABEL[key]}</span>

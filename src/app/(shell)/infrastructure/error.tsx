@@ -29,7 +29,7 @@ export default function InfrastructureError({
   return (
     <PageContainer className="justify-center">
       <Empty>
-        <EmptyHeader className="stagger *:animate-item">
+        <EmptyHeader className="*:animate-item">
           <EmptyMedia variant="icon">
             <CircleAlertIcon className="animate-shake" />
           </EmptyMedia>

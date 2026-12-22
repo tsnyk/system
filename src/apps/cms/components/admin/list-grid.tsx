@@ -132,7 +132,7 @@ export function ListGrid<T extends RowData & { id: number }>({
       tableClassNames={{
         body: isPending
           ? ''
-          : 'stagger *:animate-in *:duration-300 *:fade-in-0 *:slide-in-from-left-2 *:fill-mode-backwards',
+          : '*:animate-in *:duration-150 *:fade-in-0 *:fill-mode-backwards',
       }}
       tableLayout={{ headerSticky: true, rowBorder: true, headerBackground: true, width: 'auto' }}
     >

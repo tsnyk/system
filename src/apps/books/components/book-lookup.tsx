@@ -227,7 +227,7 @@ export function BookLookup({
           </p>
         )}
         {candidates.length > 0 && (
-          <ul ref={results} aria-label="Results" className="stagger grid scroll-mt-20 gap-3">
+          <ul ref={results} aria-label="Results" className="grid scroll-mt-20 gap-3">
             {aggregated && aggregated.sourceProviders.length > 1 && (
               <CombinedResult
                 aggregated={aggregated}
@@ -355,7 +355,7 @@ function LinkSearch({
         </p>
       )}
       {found && found.candidates.length > 0 && (
-        <ul aria-label="Link result" className="stagger grid gap-3">
+        <ul aria-label="Link result" className="grid gap-3">
           {found.candidates.map((candidate) => (
             <CandidateResult
               key={candidate.candidateId}
@@ -433,7 +433,7 @@ function TitleSearch({ isbn, onApply }: { isbn: string | null; onApply: Apply })
         </p>
       )}
       {found && found.candidates.length > 0 && (
-        <ul aria-label="Title results" className="stagger grid gap-3">
+        <ul aria-label="Title results" className="grid gap-3">
           {found.candidates.map((candidate) => (
             <CandidateResult
               key={candidate.candidateId}

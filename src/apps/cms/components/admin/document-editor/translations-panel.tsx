@@ -177,7 +177,7 @@ export function TranslationsPanel({
 
   return (
     <Card>
-      <CardContent className="flex stagger flex-col divide-y">
+      <CardContent className="flex flex-col divide-y">
         <p className="pb-3 text-sm text-muted-foreground">
           Written in <strong>{languageName(sourceLocale)}</strong>. AI translates the last saved version
           {dirty && <span className="animate-pop text-amber-600 dark:text-amber-400"> — save first to include your latest edits</span>}.

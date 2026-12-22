@@ -33,7 +33,7 @@ export default async function SeriesPage() {
         <SeriesList series={series} />
       ) : (
         <Empty className="border">
-          <EmptyHeader className="stagger *:animate-item">
+          <EmptyHeader className="*:animate-item">
             <EmptyMedia variant="icon">
               <LayersIcon />
             </EmptyMedia>

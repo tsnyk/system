@@ -74,7 +74,7 @@ export function VersionsSheet({
           <SheetTitle>Version history</SheetTitle>
           <SheetDescription>Restoring a version loads it as a new draft. The live version changes only when you publish.</SheetDescription>
         </SheetHeader>
-        <div className="flex stagger flex-col gap-1 overflow-y-auto px-4 pb-4">
+        <div className="flex flex-col gap-1 overflow-y-auto px-4 pb-4">
           {versions === null ? (
             Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-14 rounded-lg" />)
           ) : versions.length === 0 ? (

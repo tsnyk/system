@@ -541,7 +541,7 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
                 </FieldDescription>
               </Field>
               {doc && doc.schedules.length > 0 && (
-                <div className="flex stagger flex-col gap-1.5">
+                <div className="flex flex-col gap-1.5">
                   <p className="animate-item text-sm font-medium">Scheduled</p>
                   {doc.schedules.map((job) => (
                     <div key={job.id} className="flex animate-item items-center gap-2 rounded-lg border px-2.5 py-1.5 text-sm">
