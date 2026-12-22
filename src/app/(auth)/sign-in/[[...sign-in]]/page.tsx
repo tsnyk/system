@@ -18,7 +18,12 @@ export default function SignInPage() {
       path="/sign-in"
       fallbackRedirectUrl={DASHBOARD_PATH}
       withSignUp={false}
-      appearance={{ elements: { rootBox: 'w-full max-w-sm', cardBox: 'w-full shadow-none sm:shadow-sm' } }}
+      appearance={{
+        elements: {
+          rootBox: 'w-full max-w-sm',
+          cardBox: 'w-full rounded-3xl! shadow-xl! ring-1 ring-foreground/8',
+        },
+      }}
     />
   )
 }

@@ -70,7 +70,7 @@ export function TransactionRow({
   }
 
   return (
-    <li className="grid animate-item gap-2 p-3">
+    <li className="grid animate-item gap-2 p-4 sm:px-5">
       <TransactionText transaction={transaction} />
 
       {transaction.purchases.length > 0 && (
@@ -79,7 +79,7 @@ export function TransactionRow({
             <li key={id} className="flex">
               <Link
                 href={paymentHref(id)}
-                className="flex min-w-0 items-start gap-1.5 rounded-sm text-xs underline-offset-2 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="flex min-w-0 items-start gap-1.5 rounded-sm text-xs leading-4 underline-offset-2 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 <ShoppingBagIcon className="mt-0.5 size-3 shrink-0" />
                 <span className="wrap-anywhere">{title}</span>

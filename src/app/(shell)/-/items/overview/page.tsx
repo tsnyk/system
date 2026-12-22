@@ -7,8 +7,9 @@ import { CATEGORY_LABEL, formatDay, formatMoney, STATUS } from '@/apps/items/lab
 import { itemsRepo } from '@/apps/items/service'
 import { ITEM_STATUSES, type Item } from '@/apps/items/types'
 import { requireSession } from '@/auth/session'
-import { PageContainer, PageHeader } from '@/components/page-header'
+import { CardGrid, PageContainer, PageHeader } from '@/components/shell/page'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { cn } from '@/lib/utils'
 
 export const metadata: Metadata = { title: 'Overview' }
 
@@ -29,24 +30,24 @@ export default async function ItemsOverviewPage() {
     <PageContainer>
       <PageHeader title="Overview" />
 
-      <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <CardGrid list min="xs">
         {ITEM_STATUSES.map((status) => (
           <li key={status} className="animate-item">
             <Link
               href={itemsHref({ status })}
-              className="lift grid gap-1 rounded-xl border bg-card p-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="grid gap-1 rounded-2xl bg-card p-4 shadow-[0_1px_2px_oklch(0_0_0/4%),0_4px_16px_-8px_oklch(0_0_0/8%)] ring-1 ring-foreground/8 outline-none transition-colors duration-150 hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-5 dark:shadow-none dark:ring-foreground/10"
             >
               <span className="text-sm text-muted-foreground">{STATUS[status].label}</span>
-              <span className="text-2xl font-semibold tabular-nums">
+              <span className="type-title tabular-nums">
                 {stats.byStatus[status].toLocaleString('en')}
               </span>
-              <span className="text-xs text-muted-foreground">
+              <span className="type-caption text-muted-foreground">
                 {stats.byStatus[status] === 1 ? 'piece' : 'pieces'}
               </span>
             </Link>
           </li>
         ))}
-      </ul>
+      </CardGrid>
 
       <div className="grid items-start gap-4 *:animate-item lg:grid-cols-2">
         <Card>
@@ -58,12 +59,12 @@ export default async function ItemsOverviewPage() {
             {stats.byCategory.length === 0 ? (
               <Nothing>Nothing owned yet.</Nothing>
             ) : (
-              <ul className="grid gap-3">
+              <ul className="grid gap-2">
                 {stats.byCategory.map(({ category, quantity }) => (
                   <li key={category}>
                     <Link
                       href={itemsHref({ status: 'owned', category })}
-                      className="group/bar grid gap-1 rounded-sm text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                      className="group/bar grid min-h-11 content-center gap-1.5 rounded-[10px] text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                     >
                       <span className="flex justify-between gap-4">
                         <span className="underline-offset-2 group-hover/bar:underline">
@@ -73,7 +74,11 @@ export default async function ItemsOverviewPage() {
                       </span>
                       <span aria-hidden className="block h-2 overflow-hidden rounded-full bg-muted">
                         <span
-                          className="block h-full rounded-full bg-primary"
+                          className={cn(
+                            'block h-full rounded-full',
+                            // The largest category stands out; the rest stay calm.
+                            quantity === most ? 'bg-primary' : 'bg-foreground/25',
+                          )}
                           style={{ width: `${(quantity / most) * 100}%` }}
                         />
                       </span>
@@ -96,7 +101,7 @@ export default async function ItemsOverviewPage() {
             ) : (
               <ul className="grid gap-2">
                 {stats.spent.map(({ currency, amount }) => (
-                  <li key={currency} className="text-xl font-semibold tabular-nums">
+                  <li key={currency} className="type-section tabular-nums">
                     {formatMoney(amount, currency)}
                   </li>
                 ))}
@@ -119,11 +124,11 @@ export default async function ItemsOverviewPage() {
                   <li key={item.id}>
                     <Link
                       href={`/-/items/${item.id}`}
-                      className="group/item -mx-2 flex items-center gap-3 rounded-md p-2 text-sm transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                      className="-mx-2 flex min-h-11 items-center gap-3 rounded-[10px] p-2 text-sm transition-colors duration-150 outline-none hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50"
                     >
                       <ItemPhoto
                         src={item.images[0] && photoSrc(item.images[0].file)}
-                        className="w-12"
+                        className="w-12 rounded-lg"
                       />
                       <span className="grid min-w-0 flex-1">
                         <span className="truncate font-medium">

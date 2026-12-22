@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'Accounts' }
 export default async function AccountsPage() {
   await requireSession()
   return (
-    <PageContainer className="max-w-3xl">
+    <PageContainer>
       <AccountManager accounts={await listAccounts()} />
     </PageContainer>
   )

@@ -32,6 +32,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { Spinner } from '@/components/ui/spinner'
+import { searchBarClassName } from '@/components/shell/page'
 import { cn } from '@/lib/utils'
 
 export interface Choice {
@@ -186,7 +187,7 @@ export function FilterToolbar({
             search()
           }}
         >
-          <InputGroup>
+          <InputGroup className={searchBarClassName}>
             <InputGroupAddon>
               {pending ? <Spinner /> : <SearchIcon className="animate-pop" />}
             </InputGroupAddon>
@@ -259,11 +260,11 @@ export function FilterToolbar({
       )}
 
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" className="max-h-[85dvh] md:hidden">
+        <SheetContent side="bottom" className="md:hidden">
           <SheetHeader>
             <SheetTitle>Filters</SheetTitle>
           </SheetHeader>
-          <div className="grid gap-3 overflow-y-auto px-4 py-1">{controls('w-full')}</div>
+          <div className="grid gap-3 overflow-y-auto px-5 py-1">{controls('w-full')}</div>
           <SheetFooter className="flex-row">
             <Button
               variant="outline"

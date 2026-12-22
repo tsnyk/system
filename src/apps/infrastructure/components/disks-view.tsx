@@ -41,8 +41,8 @@ export function DisksView() {
           <p className="text-sm text-muted-foreground">
             Checking the drives. The first time, this can take a minute.
           </p>
-          <Skeleton className="h-56 rounded-xl" />
-          <Skeleton className="h-64 rounded-xl" />
+          <Skeleton className="h-56 rounded-2xl" />
+          <Skeleton className="h-64 rounded-2xl" />
         </>
       }
     >
@@ -50,11 +50,11 @@ export function DisksView() {
         <>
           <Filesystems filesystems={filesystems} />
           <section aria-label="Drives" className="grid gap-4">
-            <h2 className="font-heading text-lg font-medium">Drives</h2>
+            <h2 className="type-section">Drives</h2>
             {drives.length === 0 ? (
               <p className="text-sm text-muted-foreground">No drives reported.</p>
             ) : (
-              <ul className="grid gap-4 lg:grid-cols-2">
+              <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,22rem),1fr))] gap-4">
                 {drives.map((drive) => (
                   <li key={drive.device} className="min-w-0 animate-item">
                     <DriveCard drive={drive} />

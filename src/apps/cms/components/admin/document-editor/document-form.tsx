@@ -246,10 +246,10 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
       }}
     >
       {/* Action bar */}
-      <div className="sticky top-14 z-10 border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80">
-        <div className="mx-auto flex min-h-14 w-full max-w-7xl flex-wrap items-center gap-2 px-4 py-2 md:px-6">
+      <div className="pointer-events-none sticky top-12 z-10 mx-auto w-full max-w-[1280px] px-4 pt-6 md:top-14 md:px-6">
+        <div className="glass-strong pointer-events-auto flex min-h-14 flex-wrap items-center gap-2 rounded-3xl px-3 py-2 sm:rounded-full sm:pr-2 sm:pl-5">
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <h1 className="truncate text-base font-semibold">{title || (id ? 'Untitled' : `New ${noun}`)}</h1>
+            <h1 className="type-card-title truncate font-semibold">{title || (id ? 'Untitled' : `New ${noun}`)}</h1>
             {status ? (
               <StatusBadge status={status} />
             ) : (
@@ -261,7 +261,7 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
               </span>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button type="submit" variant="outline" disabled={saving !== null || busy}>
               {saving === 'draft' && <Spinner />}
               Save draft
@@ -337,9 +337,9 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
         </div>
       </div>
 
-      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 p-4 md:p-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="mx-auto grid w-full max-w-[1280px] min-w-0 flex-1 gap-6 px-4 pt-6 pb-12 md:px-6 lg:grid-cols-3">
         {/* Main column */}
-        <div className="flex min-w-0 flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
           <FieldGroup className="gap-4">
             <Field data-invalid={Boolean(errors.title) || undefined}>
               <FieldLabel htmlFor="title" className="sr-only">
@@ -521,7 +521,7 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
         </div>
 
         {/* Sidebar */}
-        <aside className="flex flex-col gap-4 lg:sticky lg:top-32 lg:self-start">
+        <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-40 lg:self-start">
           <Card size="sm">
             <CardHeader>
               <CardTitle>Publishing</CardTitle>
@@ -640,7 +640,7 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
                     />
                     {authors.length === 0 && (
                       <FieldDescription>
-                        <Link href="/-/cms/authors" className="underline underline-offset-4">
+                        <Link href="/-/cms/authors" className="rounded-sm underline underline-offset-4 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
                           Create an author
                         </Link>{' '}
                         to credit posts.
@@ -764,7 +764,7 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
 
 function SearchPreview({ title, description, path }: { title: string; description: string; path: string }) {
   return (
-    <div className="rounded-lg border bg-muted/30 p-4">
+    <div className="rounded-xl bg-muted/50 p-4 ring-1 ring-foreground/8 dark:ring-foreground/10">
       <p className="mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">Search preview</p>
       <p className="truncate text-xs text-muted-foreground">your-site.com{path}</p>
       <p className="line-clamp-1 text-lg text-[#1a0dab] dark:text-[#8ab4f8]">{title}</p>

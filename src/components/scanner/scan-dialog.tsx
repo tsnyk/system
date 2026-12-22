@@ -184,7 +184,7 @@ function Scanner({
   return (
     <div className="grid gap-4">
       <div
-        className="relative grid place-items-center overflow-hidden rounded-lg bg-muted"
+        className="relative grid place-items-center overflow-hidden rounded-2xl bg-muted"
         style={{ aspectRatio: VIEW_ASPECT }}
       >
         {cameraOn && !problem && <Spinner aria-label="Starting the camera" />}
@@ -199,7 +199,7 @@ function Scanner({
         {cameraOn && !problem && (
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-[10%] inset-y-[24%] rounded-lg border-2 border-white shadow-[0_0_0_100vmax_rgb(0_0_0/0.35)]"
+            className="pointer-events-none absolute inset-x-[10%] inset-y-[24%] rounded-xl border-2 border-white shadow-[0_0_0_100vmax_rgb(0_0_0/0.35)]"
           />
         )}
         {problem && photo === null && (

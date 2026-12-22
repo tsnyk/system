@@ -125,9 +125,11 @@ export function Topbar() {
   }, [])
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 rounded-t-xl border-b bg-background/85 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/70 md:px-4">
-      <SidebarTrigger className="-ml-1 active:scale-95" />
-      <Separator orientation="vertical" className="mr-1 data-[orientation=vertical]:h-4" />
+    // One floating glass pill: 8px from the edges on phones, 12px on desktop (where the sidebar
+    // already keeps 12px on its left).
+    <header className="glass sticky top-2 z-20 mx-2 mt-2 flex h-14 shrink-0 items-center gap-1.5 rounded-full px-2 md:top-3 md:mt-3 md:mr-3 md:ml-0">
+      <SidebarTrigger size="icon" />
+      <Separator orientation="vertical" className="mr-1.5 data-[orientation=vertical]:h-5" />
       <Breadcrumb className="min-w-0 flex-1">
         <BreadcrumbList className="flex-nowrap">
           {crumbs.map((crumb, index) => (
@@ -148,26 +150,25 @@ export function Topbar() {
       </Breadcrumb>
       <div className="ml-auto flex shrink-0 items-center gap-1.5">
         <Button
-          variant="outline"
-          size="sm"
-          className="hidden w-40 animate-pop justify-start gap-2 text-muted-foreground active:scale-[0.98] sm:flex md:w-56"
+          variant="ghost"
+          className="hidden w-44 animate-pop justify-start gap-2 border border-foreground/8 bg-foreground/4 pr-2 pl-3.5 font-normal text-muted-foreground hover:bg-foreground/8 sm:flex md:w-64"
           onClick={() => setOpen(true)}
         >
-          <SearchIcon className="transition-transform duration-200 group-hover/button:scale-110 group-hover/button:-rotate-12" />
+          <SearchIcon />
           <span className="flex-1 text-left">Jump to…</span>
-          <KbdGroup className="transition-transform duration-200 group-hover/button:-translate-x-0.5">
+          <KbdGroup>
             <Kbd>⌘</Kbd>
             <Kbd>K</Kbd>
           </KbdGroup>
         </Button>
         <Button
           variant="ghost"
-          size="icon-sm"
-          className="animate-pop active:scale-95 sm:hidden"
+          size="icon"
+          className="animate-pop sm:hidden"
           aria-label="Jump to"
           onClick={() => setOpen(true)}
         >
-          <SearchIcon className="transition-transform duration-200 group-hover/button:scale-110 group-hover/button:-rotate-12" />
+          <SearchIcon />
         </Button>
         <ThemeToggle />
       </div>

@@ -47,39 +47,43 @@ export function IsbnCheck() {
 
   return (
     <div className="grid gap-6">
-      <Field data-invalid={problem !== null}>
-        <FieldLabel htmlFor="check-isbn">ISBN</FieldLabel>
-        <form
-          className="flex gap-2"
-          onSubmit={(event) => {
-            event.preventDefault()
-            const { valid, validationMessage } = validateIsbn(text)
-            if (!valid) setProblem(validationMessage)
-            else if (!result && !busy) void change(text, true)
-            // Ready for the next one: typing or a hardware scanner replaces the number.
-            input.current?.select()
-          }}
-        >
-          <InputGroup>
-            <InputGroupAddon>{busy ? <Spinner /> : <ScanBarcodeIcon />}</InputGroupAddon>
-            <InputGroupInput
-              ref={input}
-              id="check-isbn"
-              autoFocus
-              autoComplete="off"
-              spellCheck={false}
-              enterKeyHint="search"
-              placeholder="978…"
-              className="font-mono"
-              aria-invalid={problem !== null}
-              value={text}
-              onChange={(event) => void change(event.target.value)}
-            />
-          </InputGroup>
-          <ScanDialog onScan={(isbn13) => void change(isbn13)} />
-        </form>
-        {problem && <FieldError>{problem}</FieldError>}
-      </Field>
+      <Card>
+        <CardContent>
+          <Field data-invalid={problem !== null}>
+            <FieldLabel htmlFor="check-isbn">ISBN</FieldLabel>
+            <form
+              className="flex gap-2"
+              onSubmit={(event) => {
+                event.preventDefault()
+                const { valid, validationMessage } = validateIsbn(text)
+                if (!valid) setProblem(validationMessage)
+                else if (!result && !busy) void change(text, true)
+                // Ready for the next one: typing or a hardware scanner replaces the number.
+                input.current?.select()
+              }}
+            >
+              <InputGroup>
+                <InputGroupAddon>{busy ? <Spinner /> : <ScanBarcodeIcon />}</InputGroupAddon>
+                <InputGroupInput
+                  ref={input}
+                  id="check-isbn"
+                  autoFocus
+                  autoComplete="off"
+                  spellCheck={false}
+                  enterKeyHint="search"
+                  placeholder="978…"
+                  className="font-mono"
+                  aria-invalid={problem !== null}
+                  value={text}
+                  onChange={(event) => void change(event.target.value)}
+                />
+              </InputGroup>
+              <ScanDialog onScan={(isbn13) => void change(isbn13)} />
+            </form>
+            {problem && <FieldError>{problem}</FieldError>}
+          </Field>
+        </CardContent>
+      </Card>
       <div role="status">{result && <Result key={result.isbn13} {...result} />}</div>
     </div>
   )
@@ -89,7 +93,7 @@ function Result({ isbn13, book }: IsbnCheckResult) {
   return (
     <Card className="animate-pop">
       <CardContent className="grid gap-4">
-        <p className="flex items-center gap-2 text-lg font-semibold">
+        <p className="type-section flex items-center gap-2">
           {book ? (
             <>
               <CircleCheckIcon className="size-5 shrink-0 text-success" /> In your library
@@ -104,7 +108,7 @@ function Result({ isbn13, book }: IsbnCheckResult) {
         {book ? (
           <Link
             href={`/-/books/${book.id}`}
-            className="flex gap-4 rounded-lg outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="-m-2 flex gap-4 rounded-xl p-2 transition-colors duration-150 outline-none hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <BookCover src={book.coverImageUrl} className="w-20 shrink-0" />
             <span className="grid min-w-0 content-start gap-1 text-sm">

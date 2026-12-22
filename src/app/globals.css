@@ -42,13 +42,28 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  /*
+   * Corners. One scale for the whole system (see the THEME notes below):
+   *   rounded-sm   6px   badges
+   *   rounded-md   8px   small inner pieces (kbd, checkbox, chips inside inputs)
+   *   rounded-lg  10px   inputs, selects, tabs
+   *   rounded-xl  14px   menus, popovers, tooltips' bigger cousins, command palette items' frame
+   *   rounded-2xl 18px   cards
+   *   rounded-3xl 24px   sidebar, sheets, dialogs
+   *   rounded-full       buttons, header bar, search bar
+   * Nested corners: inner radius = outer radius minus the padding between them.
+   */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+  --radius-3xl: 24px;
+  --radius-4xl: 28px;
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-soft-foreground: var(--brand-soft-foreground);
+  --color-glass: var(--glass);
   --color-invert-foreground: var(--invert-foreground);
   --color-invert: var(--invert);
   --color-warning-foreground: var(--warning-foreground);
@@ -60,91 +75,134 @@
   --color-destructive-foreground: var(--destructive-foreground);
 }
 
+/*
+ * THEME
+ * -----
+ * Near-neutral grays, faintly tinted by the accent, and one accent colour driven by
+ * `--accent-hue` (an OKLCH hue, default 285 = violet). Changing the hue re-tints everything below:
+ * the shell sets it per app (see `accentHue` in src/apps/registry.ts). Any element with the
+ * attribute `data-accent` and an inline `--accent-hue` re-derives the tokens for its subtree, e.g.
+ *   <div data-accent style={{ '--accent-hue': 75 } as React.CSSProperties}>…</div>
+ *
+ * The accent (`primary`, `ring`, `brand-soft`) is for selected or important things only: primary
+ * buttons, the current page in the sidebar, checked controls, focus rings. Everything else is gray.
+ *   bg-primary text-primary-foreground            primary buttons, important marks
+ *   bg-brand-soft text-brand-soft-foreground      selected rows, active nav item, accent badges
+ *   bg-accent                                     neutral hover tint (shadcn's name, not the accent!)
+ *
+ * Contrast (WCAG, ≥ 4.5:1 for text): foreground/muted-foreground pass on background, card, muted,
+ * glass and glass-strong in both modes; primary-foreground passes on primary for every hue.
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --accent-hue: 285;
+}
+:root,
+[data-accent] {
+  --h: var(--accent-hue);
+  --background: oklch(0.975 0.004 var(--h));
+  --foreground: oklch(0.2 0.012 var(--h));
+  --card: oklch(0.997 0.002 var(--h));
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.997 0.002 var(--h));
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.5 0.17 var(--h));
+  --primary-foreground: oklch(0.99 0.004 var(--h));
+  --secondary: oklch(0.945 0.006 var(--h));
+  --secondary-foreground: oklch(0.24 0.012 var(--h));
+  --muted: oklch(0.955 0.005 var(--h));
+  --muted-foreground: oklch(0.46 0.012 var(--h));
+  --accent: oklch(0.94 0.007 var(--h));
+  --accent-foreground: oklch(0.22 0.012 var(--h));
+  --brand-soft: oklch(0.94 0.04 var(--h));
+  --brand-soft-foreground: oklch(0.42 0.15 var(--h));
+  --destructive: oklch(0.55 0.22 27);
+  --border: oklch(0.905 0.006 var(--h));
+  --input: oklch(0.87 0.008 var(--h));
+  --ring: oklch(0.56 0.17 var(--h));
+  --chart-1: oklch(0.5 0.17 var(--h));
+  --chart-2: oklch(0.62 0.14 var(--h));
+  --chart-3: oklch(0.72 0.11 var(--h));
+  --chart-4: oklch(0.8 0.08 var(--h));
+  --chart-5: oklch(0.88 0.05 var(--h));
+  --radius: 10px;
+  --sidebar: oklch(0.99 0.003 var(--h));
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0.2 0.012 var(--h) / 6%);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: oklch(0.9 0.006 var(--h));
+  --sidebar-ring: var(--ring);
   --destructive-foreground: var(--color-red-800);
   --success: var(--color-emerald-500);
   --success-foreground: var(--color-emerald-900);
-  --info: oklch(0.269 0 0);
-  --info-foreground: oklch(0.205 0 0);
+  --info: oklch(0.3 0.012 var(--h));
+  --info-foreground: oklch(0.24 0.012 var(--h));
   --warning: var(--color-yellow-500);
   --warning-foreground: var(--color-yellow-900);
   --invert: var(--color-zinc-900);
   --invert-foreground: var(--color-zinc-50);
+  /* Glass: fill colour (mixed with transparency by the glass utilities), border, shadow. */
+  --glass: oklch(0.995 0.003 var(--h));
+  --glass-border: oklch(1 0 0 / 75%);
+  --glass-shadow: 0 10px 30px -14px oklch(0.25 0.03 var(--h) / 22%);
+  /* The page's faint accent glows. */
+  --glow-1: oklch(0.78 0.13 var(--h) / 30%);
+  --glow-2: oklch(0.82 0.1 calc(var(--h) + 40) / 22%);
+  --glow-3: oklch(0.8 0.1 calc(var(--h) - 35) / 18%);
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.922 0 0);
-  --sidebar-primary-foreground: oklch(0.205 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-  --destructive-foreground: var(--color-red-600);
+.dark,
+.dark [data-accent] {
+  --h: var(--accent-hue);
+  --background: oklch(0.16 0.006 var(--h));
+  --foreground: oklch(0.965 0.004 var(--h));
+  --card: oklch(0.205 0.008 var(--h));
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.215 0.008 var(--h));
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.76 0.13 var(--h));
+  --primary-foreground: oklch(0.18 0.03 var(--h));
+  --secondary: oklch(0.26 0.008 var(--h));
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.25 0.007 var(--h));
+  --muted-foreground: oklch(0.74 0.01 var(--h));
+  --accent: oklch(0.27 0.009 var(--h));
+  --accent-foreground: var(--foreground);
+  --brand-soft: oklch(0.3 0.06 var(--h));
+  --brand-soft-foreground: oklch(0.87 0.08 var(--h));
+  --destructive: oklch(0.7 0.19 22);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.72 0.13 var(--h));
+  --chart-1: oklch(0.76 0.13 var(--h));
+  --chart-2: oklch(0.66 0.12 var(--h));
+  --chart-3: oklch(0.56 0.1 var(--h));
+  --chart-4: oklch(0.46 0.08 var(--h));
+  --chart-5: oklch(0.38 0.06 var(--h));
+  --sidebar: oklch(0.2 0.008 var(--h));
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(1 0 0 / 7%);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: oklch(1 0 0 / 9%);
+  --sidebar-ring: var(--ring);
+  --destructive-foreground: var(--color-red-400);
   --success: var(--color-emerald-500);
-  --success-foreground: var(--color-emerald-600);
-  --info: oklch(0.87 0 0);
-  --info-foreground: oklch(0.922 0 0);
+  --success-foreground: var(--color-emerald-400);
+  --info: oklch(0.87 0.006 var(--h));
+  --info-foreground: oklch(0.92 0.006 var(--h));
   --warning: var(--color-yellow-500);
-  --warning-foreground: var(--color-yellow-600);
+  --warning-foreground: var(--color-yellow-400);
   --invert: var(--color-zinc-700);
   --invert-foreground: var(--color-zinc-50);
+  --glass: oklch(0.215 0.008 var(--h));
+  --glass-border: oklch(1 0 0 / 10%);
+  --glass-shadow: 0 12px 32px -14px oklch(0 0 0 / 55%);
+  --glow-1: oklch(0.48 0.14 var(--h) / 26%);
+  --glow-2: oklch(0.45 0.12 calc(var(--h) + 40) / 22%);
+  --glow-3: oklch(0.45 0.1 calc(var(--h) - 35) / 18%);
 }
 
 @layer base {
@@ -153,6 +211,20 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+  }
+  /* Two or three large, faint accent glows behind everything (fixed, never scroll). */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(48rem 34rem at 8% -8%, var(--glow-1), transparent 70%),
+      radial-gradient(40rem 30rem at 100% 12%, var(--glow-2), transparent 70%),
+      radial-gradient(52rem 36rem at 45% 112%, var(--glow-3), transparent 70%);
   }
   html {
     @apply font-sans;
@@ -169,8 +241,8 @@
  *   animate-item      a list item or card fades in
  *   animate-pop       a small thing appears (badge, message, result)
  *   animate-shake     something was refused
- *   press             a control gives way when pressed
- *   lift              a card rises on hover
+ *   press             colour transition for a pressable control (no scaling)
+ *   lift              colour transition for a hoverable card (no lifting)
  * Pages, lists and loading placeholders never move or wait for one another: they fade at most.
  * Dialogs, menus and sheets bring their own animations from shadcn/ui.
  */
@@ -205,23 +277,103 @@
   }
 }
 
+/* Kept for existing pages. Hover is a light tint only: no scaling, no lifting. */
 @utility press {
-  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-property: color, background-color, border-color, box-shadow, opacity;
   transition-duration: 150ms;
-  &:active:not(:disabled) {
-    transform: scale(0.97);
-  }
 }
 @utility lift {
-  transition:
-    transform 220ms var(--ease-out-soft),
-    box-shadow 220ms var(--ease-out-soft),
-    background-color 150ms;
-  @media (hover: hover) {
-    &:hover {
-      transform: translateY(-3px);
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-duration: 150ms;
+}
+
+/*
+ * GLASS. The frosted frame: header, search bar, sidebar, sheets, floating buttons.
+ * Content (cards, tables, forms, dialogs, menus) stays solid: bg-card / bg-popover.
+ *   glass          translucent fill (~66%), 18px blur, 1px light border, one soft downward shadow
+ *   glass-strong   the same with an ~82% fill, for glass that holds a lot of text (sidebar, sheets)
+ * Pair with a rounded-* class; they set no radius.
+ */
+@utility glass {
+  background-color: color-mix(in oklch, var(--glass) 66%, transparent);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+}
+@utility glass-strong {
+  background-color: color-mix(in oklch, var(--glass) 82%, transparent);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+}
+/* Browsers without backdrop-filter get an opaque fill, so text keeps its contrast. */
+@supports not (backdrop-filter: blur(1px)) {
+  .glass,
+  .glass-strong {
+    background-color: var(--glass);
+  }
+}
+
+/*
+ * TYPE. Size, line height and weight together (use these, not text-2xl & co., for headings):
+ *   type-title       28/36 semibold   page title
+ *   type-section     20/28 semibold   section heading
+ *   type-card-title  16/24 medium     card title
+ *   type-body        14/22            body text (the default on <body>)
+ *   type-caption     12/16            captions, meta. Nothing goes below 11px.
+ * Named type-* rather than text-* so class merging never mistakes them for colours.
+ */
+@utility type-title {
+  font-size: 1.75rem;
+  line-height: 2.25rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+@utility type-section {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+@utility type-card-title {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+}
+@utility type-body {
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+}
+@utility type-caption {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+/*
+ * TOUCH. Grows the hit area of a small control to at least 44×44px on touch screens without
+ * changing how it looks. Buttons already have it. The control must be positioned (add `relative`
+ * unless it is absolute/fixed) and must not clip with `overflow-hidden`.
+ */
+@utility touch-target {
+  @media (pointer: coarse) {
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
     }
   }
+}
+
+/* Motion timings: colours change in 150ms, panels (sheets, sidebar, dialogs) move in 300ms. */
+@theme {
+  --default-transition-duration: 150ms;
+  --ease-panel: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

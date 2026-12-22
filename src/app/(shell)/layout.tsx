@@ -5,6 +5,7 @@ import { getBranding } from '@/apps/cms/admin/services/branding'
 import { BrandIcon } from '@/apps/cms/components/brand-icon'
 import { requireSession } from '@/auth/session'
 import { AccountDialogProvider } from '@/components/account-dialog'
+import { ShellBackdrop } from '@/components/shell/backdrop'
 import { ShellSidebar } from '@/components/shell/shell-sidebar'
 import { Topbar } from '@/components/shell/topbar'
 import { MotionPreferences } from '@/components/motion-preferences'
@@ -14,6 +15,10 @@ import { getSystemBranding } from '@/system/branding'
 /**
  * Sidebar and top bar around the dashboard and every app. It stays mounted while moving between
  * apps, so the sidebar can slide from one menu to the other.
+ *
+ * Desktop: a floating glass sidebar inset 12px from the edges and one floating glass header pill;
+ * the page itself is centred up to 1280px (PageContainer). Phones: the sidebar is a sheet.
+ * ShellBackdrop sets the open app's accent hue and draws its motif behind everything.
  */
 export default async function ShellLayout({ children }: { children: React.ReactNode }) {
   await requireSession()
@@ -37,9 +42,12 @@ export default async function ShellLayout({ children }: { children: React.ReactN
             },
           }}
         />
-        <SidebarInset className="min-w-0">
+        <ShellBackdrop />
+        <SidebarInset className="min-w-0 bg-transparent">
           <Topbar />
-          <div className="flex flex-1 flex-col"><MotionPreferences>{children}</MotionPreferences></div>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <MotionPreferences>{children}</MotionPreferences>
+          </div>
         </SidebarInset>
       </SidebarProvider>
     </AccountDialogProvider>

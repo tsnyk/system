@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { requireAdminPage } from '@/apps/cms/admin/context'
 import { parseListParams } from '@/apps/cms/admin/schemas'
 import { listTaxonomy } from '@/apps/cms/admin/services/taxonomies'
-import { PageContainer, PageHeader } from '@/components/page-header'
+import { PageContainer, PageHeader } from '@/components/shell/page'
 import { TaxonomyTable } from '@/apps/cms/components/admin/taxonomy-table'
 
 export const metadata: Metadata = { title: 'Authors' }

@@ -8,6 +8,7 @@ import type { Option } from './filter-bar'
 
 import { TriangleAlertIcon } from '@/components/icons'
 import { Badge } from '@/components/reui/badge'
+import { EmptyState, Filters } from '@/components/shell/page'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 
@@ -39,9 +40,9 @@ export function DockerView() {
       skeleton={
         <>
           <Skeleton className="h-5 w-72 max-w-full" />
-          <Skeleton className="h-8" />
-          <Skeleton className="h-48 rounded-xl" />
-          <Skeleton className="h-48 rounded-xl" />
+          <Skeleton className="h-10 max-w-sm rounded-full" />
+          <Skeleton className="h-48 rounded-2xl" />
+          <Skeleton className="h-48 rounded-2xl" />
         </>
       }
     >
@@ -84,18 +85,22 @@ function Containers({ docker }: { docker: Docker }) {
         </Total>
         {!isPublic && <Total label="Docker version">{version ?? NOT_REPORTED}</Total>}
       </dl>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <SearchBox
-          label={isPublic ? 'Search name or project' : 'Search name, image, project or port'}
-          value={query}
-          onChange={setQuery}
-        />
+      <Filters
+        search={
+          <SearchBox
+            label={isPublic ? 'Search name or project' : 'Search name, image, project or port'}
+            value={query}
+            onChange={setQuery}
+          />
+        }
+        activeCount={filter === 'all' ? 0 : 1}
+      >
         <Choice label="State" options={FILTERS} value={filter} onChange={setFilter} />
-      </div>
+      </Filters>
       {groups.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-          {containers.length === 0 ? 'There are no containers.' : 'No matching containers.'}
-        </p>
+        <EmptyState
+          title={containers.length === 0 ? 'There are no containers.' : 'No matching containers.'}
+        />
       ) : (
         groups.map(({ project, running: up, containers: members }) => (
           <Card key={project ?? ''}>
@@ -108,7 +113,7 @@ function Containers({ docker }: { docker: Docker }) {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <ul className="-my-3 divide-y">
+              <ul className="-my-4 divide-y">
                 {members.map((container) => (
                   <ContainerRow key={container.id} container={container} />
                 ))}
@@ -155,7 +160,7 @@ function ContainerRow({ container }: { container: Container }) {
   const { name, image, status, state, cpu, memory, memoryLimit, ports } = container
   const stopped = state !== 'running' && cpu === null && memory === null
   return (
-    <li className="grid gap-x-6 gap-y-2 py-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_minmax(0,1.4fr)]">
+    <li className="grid gap-x-6 gap-y-2 py-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_minmax(0,1.4fr)]">
       <div className="min-w-0">
         <p className="font-medium wrap-anywhere">{name}</p>
         {image && <p className="text-xs text-muted-foreground wrap-anywhere">{image}</p>}

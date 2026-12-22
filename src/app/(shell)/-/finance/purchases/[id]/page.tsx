@@ -15,8 +15,7 @@ import {
   listTransactions,
 } from '@/apps/finance/service'
 import { requireSession } from '@/auth/session'
-import { PageContainer, PageHeader } from '@/components/page-header'
-import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
+import { DetailLayout, EmptyState, PageContainer, PageHeader } from '@/components/shell/page'
 
 export const metadata: Metadata = { title: 'Payment' }
 
@@ -40,42 +39,51 @@ export default async function PaymentPage({ params, searchParams }: Props) {
   ])
 
   return (
-    <PageContainer className="max-w-4xl">
+    <PageContainer>
       <PageHeader title="Payment" />
-      <div className="grid gap-3 rounded-lg border p-3">
-        <PurchaseText purchase={purchase} />
-        {payment && (
-          <>
-            <div className="rounded-md bg-muted p-2">
-              <TransactionText transaction={payment} withDate />
-            </div>
-            <div>
-              <UndoMatchButton purchase={purchase} />
-            </div>
-          </>
+      <DetailLayout
+        asideFirst
+        aside={
+          <div className="grid gap-3 rounded-2xl bg-card ring-1 ring-foreground/8 dark:ring-foreground/10 p-5">
+            <PurchaseText purchase={purchase} />
+            {payment && (
+              <>
+                <div className="rounded-xl bg-muted p-3">
+                  <TransactionText transaction={payment} withDate />
+                </div>
+                <div>
+                  <UndoMatchButton purchase={purchase} />
+                </div>
+              </>
+            )}
+          </div>
+        }
+      >
+        <h2 className="type-section">
+          {payment ? 'Choose another payment' : 'Choose the payment'}
+        </h2>
+        <PaymentToolbar
+          purchaseId={purchase.id}
+          query={{ q, account, month }}
+          accounts={accounts.map(({ id, name }) => ({ id, name }))}
+          month={monthOf(today())}
+        />
+        {list.total === 0 ? (
+          <EmptyState
+            className="transition-opacity peer-data-pending:opacity-50"
+            title="No matching payments"
+          />
+        ) : (
+          <PaymentList purchase={purchase} transactions={list.transactions} />
         )}
-      </div>
-      <h2 className="font-medium">{payment ? 'Choose another payment' : 'Choose the payment'}</h2>
-      <PaymentToolbar
-        purchaseId={purchase.id}
-        query={{ q, account, month }}
-        accounts={accounts.map(({ id, name }) => ({ id, name }))}
-        month={monthOf(today())}
-      />
-      {list.total === 0 ? (
-        <Empty className="border transition-opacity peer-data-pending:opacity-50">
-          <EmptyHeader>
-            <EmptyTitle>No matching payments</EmptyTitle>
-          </EmptyHeader>
-        </Empty>
-      ) : (
-        <PaymentList purchase={purchase} transactions={list.transactions} />
-      )}
-      <Pages
-        page={list.page}
-        totalPages={list.totalPages}
-        href={(next) => paymentHref(purchase.id, { q, account, month: month ?? 'all', page: next })}
-      />
+        <Pages
+          page={list.page}
+          totalPages={list.totalPages}
+          href={(next) =>
+            paymentHref(purchase.id, { q, account, month: month ?? 'all', page: next })
+          }
+        />
+      </DetailLayout>
     </PageContainer>
   )
 }

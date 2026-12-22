@@ -26,6 +26,9 @@ Addresses without `/-`, such as `/cms/…`, `/books/…` and `/public`, are the 
 | Items | `/-/items` | `/-/items/api/v1` | [docs/items](docs/items/README.md) |
 | Finance | `/-/finance` | `/-/finance/api/v1` | [docs/finance](docs/finance/README.md) |
 | Infrastructure | `/-/infrastructure` | `/-/infrastructure/api/v1` | [docs/infrastructure](docs/infrastructure/README.md) |
+| Files | `/-/files` | `/-/files/api/v1` | [docs/files](docs/files/README.md) |
+| Devices | `/-/devices` | `/-/devices/api/v1` | [docs/devices](docs/devices/README.md) |
+| Immich | `/-/immich` | — (uses Immich's own API) | [docs/immich](docs/immich/README.md) |
 
 The CMS also mounts Payload's REST API at `/-/cms/api/<collection>`. It requires the Clerk
 session, except image files (`/-/cms/api/media/file/*`), which are public so websites can embed them.
@@ -41,7 +44,10 @@ src/
 │   ├── books/      Book library: metadata lookup, own database schema, UI, API
 │   ├── items/      Merch collection: photos, own database schema, UI, API
 │   ├── finance/    Bank statements and what books and items cost, own database schema, UI, API
-│   └── infrastructure/  Live state of the machine, read through its helper
+│   ├── infrastructure/  Live state of the machine, read through its helper
+│   ├── files/      Files and folders: bytes on disk, tree in its own database schema, UI, API
+│   ├── devices/    Computers, phones and other devices, self-reporting by key, own database schema, UI, API
+│   └── immich/     UI for the Immich photo server on this machine; no tables of its own
 ├── auth/           Clerk allowlist and session guard, shared
 ├── components/     Shared UI: shadcn/ui (ui/), icons/, theme
 ├── public/         The page everyone can see, and the filter for its data
@@ -73,6 +79,16 @@ helpers/            One helper container per app, and the one that reads the mac
   what it lacks: `pnpm exec shadcn add @keyline/<name>` or `@coolicons/<name>`, then export it from
   `src/components/icons/index.ts`. The shadcn CLI writes new components with `lucide-react` imports;
   change those to `@/components/icons`.
+- Look: a frosted-glass frame (header, search, sidebar, sheets, floating buttons: `glass`,
+  `glass-strong`) over a softly glowing page, with solid content (cards, tables, forms, dialogs, menus).
+  Build pages from `@/components/shell/page` (PageHeader, Filters, CardGrid, DetailLayout, FormLayout,
+  empty/error/loading states).
+- Each app sets `accentHue` (OKLCH hue) in the registry and keeps an original background motif and
+  logo in `src/apps/<slug>/motif.tsx`. `data-accent` with an inline `--accent-hue` re-tints a subtree
+  (`accentScope()` in `@/components/shell/app-mark`). The dashboard and system pages use 285 (violet).
+- Corners: `rounded-sm` badge 6px, `rounded-lg` input/tabs 10px, `rounded-xl` menu 14px,
+  `rounded-2xl` card 18px, `rounded-3xl` sidebar/sheet/dialog 24px, `rounded-full` buttons, header,
+  search. Type: `type-title`, `type-section`, `type-card-title`, `type-body`, `type-caption`.
 - Fonts: Poppins (Google Fonts) for text, Geist Mono (Vercel) for code. Poppins has no Thai letters,
   so Thai text uses IBM Plex Sans Thai.
 
@@ -101,7 +117,12 @@ docker compose up -d
 ```
 
 Data, optional per-app settings and backups go to `./data` and `./data/<app>`, next to
-`compose.yaml`: see [docs/helpers.md](docs/helpers.md).
+`compose.yaml`: see [docs/helpers.md](docs/helpers.md). Files keeps the stored files in
+`data/files/storage`.
+
+Uploads are limited to 100 MB per request (`next.config.ts`); the reverse proxy in front must allow
+at least that. Immich needs `IMMICH_API_KEY`, an API key made in Immich (Account settings → API
+keys) with the permissions listed in [docs/immich](docs/immich/README.md).
 
 The Infrastructure app gets its data from `infrastructure-helper`, a container with far-reaching
 access to the machine. [What it may read, and how to leave it out](docs/infrastructure/README.md).

@@ -13,9 +13,8 @@ import { listAccounts, listCategories, listTransactions } from '@/apps/finance/s
 import type { Money, Transaction } from '@/apps/finance/types'
 import { requireSession } from '@/auth/session'
 import { ArrowLeftRightIcon, CloudUploadIcon } from '@/components/icons'
-import { PageContainer, PageHeader } from '@/components/page-header'
+import { EmptyState, PageContainer, PageHeader } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
-import { Empty, EmptyContent, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 
 export const metadata: Metadata = { title: 'Transactions' }
 
@@ -63,26 +62,24 @@ export default async function TransactionsPage({ searchParams }: Props) {
     return (
       <PageContainer>
         <PageHeader title="Transactions" />
-        <Empty className="border">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <ArrowLeftRightIcon />
-            </EmptyMedia>
-            <EmptyTitle>No transactions yet</EmptyTitle>
-          </EmptyHeader>
-          <EmptyContent className="flex-row flex-wrap justify-center">
-            <Button nativeButton={false} render={<Link href="/-/finance/import" />}>
-              <CloudUploadIcon /> Import statement
-            </Button>
-            {addButton}
-          </EmptyContent>
-        </Empty>
+        <EmptyState
+          icon={<ArrowLeftRightIcon />}
+          title="No transactions yet"
+          action={
+            <>
+              <Button nativeButton={false} render={<Link href="/-/finance/import" />}>
+                <CloudUploadIcon /> Import statement
+              </Button>
+              {addButton}
+            </>
+          }
+        />
       </PageContainer>
     )
   }
 
   return (
-    <PageContainer className="max-w-4xl">
+    <PageContainer>
       <PageHeader
         title="Transactions"
         actions={
@@ -100,11 +97,10 @@ export default async function TransactionsPage({ searchParams }: Props) {
       />
 
       {list.total === 0 ? (
-        <Empty className="border transition-opacity peer-data-pending:opacity-50">
-          <EmptyHeader>
-            <EmptyTitle>No matching transactions</EmptyTitle>
-          </EmptyHeader>
-          <EmptyContent>
+        <EmptyState
+          className="transition-opacity peer-data-pending:opacity-50"
+          title="No matching transactions"
+          action={
             <Button
               variant="outline"
               nativeButton={false}
@@ -112,8 +108,8 @@ export default async function TransactionsPage({ searchParams }: Props) {
             >
               Show all transactions
             </Button>
-          </EmptyContent>
-        </Empty>
+          }
+        />
       ) : (
         <div className="grid gap-6 transition-opacity duration-200 peer-data-pending:opacity-50">
           <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
@@ -130,10 +126,10 @@ export default async function TransactionsPage({ searchParams }: Props) {
           </dl>
           {byDay(list.transactions).map(([date, transactions]) => (
             <section key={date} className="grid gap-2">
-              <h2 className="text-sm font-medium text-muted-foreground">
+              <h2 className="px-1 type-caption font-medium text-muted-foreground">
                 <time dateTime={date}>{formatWeekday(date)}</time>
               </h2>
-              <ul className="divide-y rounded-lg border">
+              <ul className="divide-y overflow-hidden rounded-2xl bg-card shadow-[0_1px_2px_oklch(0_0_0/4%),0_4px_16px_-8px_oklch(0_0_0/8%)] ring-1 ring-foreground/8 dark:shadow-none dark:ring-foreground/10">
                 {transactions.map((transaction) => (
                   <TransactionRow
                     key={transaction.id}

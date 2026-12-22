@@ -23,6 +23,7 @@ import {
 import type { GitRemoteSummary } from '@/apps/cms/admin/services/git/remotes'
 import { LocalTime } from '@/components/local-time'
 import { Badge } from '@/components/reui/badge'
+import { EmptyState } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -32,14 +33,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/ui/empty'
 import { Spinner } from '@/components/ui/spinner'
 
 import { ConfirmDialog } from './confirm-dialog'
@@ -87,7 +80,7 @@ function RemoteCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
+        <CardTitle className="flex min-w-0 flex-wrap items-center gap-2 wrap-anywhere">
           {remote.name}
           {status && (
             <Badge
@@ -101,7 +94,7 @@ function RemoteCard({
           )}
         </CardTitle>
         <CardDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="truncate font-mono text-xs">{remote.url}</span>
+          <span className="max-w-full truncate font-mono text-xs">{remote.url}</span>
           <span className="inline-flex items-center gap-1 text-xs">
             <GitBranchIcon className="size-3" /> {remote.branch}
           </span>
@@ -109,10 +102,10 @@ function RemoteCard({
           {remote.autoBackup && <span className="text-xs">Auto backup on</span>}
         </CardDescription>
         <CardAction className="flex gap-1">
-          <Button variant="ghost" size="icon-sm" aria-label="Edit remote" onClick={onEdit}>
+          <Button variant="ghost" size="icon" aria-label="Edit remote" onClick={onEdit}>
             <PencilIcon />
           </Button>
-          <Button variant="ghost" size="icon-sm" aria-label="Delete remote" onClick={onDelete}>
+          <Button variant="ghost" size="icon" aria-label="Delete remote" onClick={onDelete}>
             <Trash2Icon />
           </Button>
         </CardAction>
@@ -173,28 +166,22 @@ export function GitRemotes({ remotes, max }: { remotes: GitRemoteSummary[]; max:
         <p className="text-sm text-muted-foreground">
           {remotes.length} of {max} remotes
         </p>
-        <Button size="sm" disabled={atLimit} onClick={() => openDialog(null)}>
+        <Button disabled={atLimit} onClick={() => openDialog(null)}>
           <PlusIcon /> Add remote
         </Button>
       </div>
 
       {remotes.length === 0 ? (
-        <Empty className="animate-pop border">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <GitForkIcon />
-            </EmptyMedia>
-            <EmptyTitle>No remotes yet</EmptyTitle>
-            <EmptyDescription>
-              Add a git repository (GitHub, GitLab, Gitea…) to back up your writing to.
-            </EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
-            <Button size="sm" onClick={() => openDialog(null)}>
+        <EmptyState
+          icon={<GitForkIcon />}
+          title="No remotes yet"
+          description="Add a git repository (GitHub, GitLab, Gitea…) to back up your writing to."
+          action={
+            <Button onClick={() => openDialog(null)}>
               <PlusIcon /> Add remote
             </Button>
-          </EmptyContent>
-        </Empty>
+          }
+        />
       ) : (
         <div className="flex flex-col gap-3">
           <AnimatePresence>

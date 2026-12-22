@@ -1,4 +1,4 @@
-import { LayoutGridIcon } from '@/components/icons'
+import { SystemLogo } from '@/components/shell/system-motif'
 import { cn } from '@/lib/utils'
 
 /** Used until another name is set on /-/customization. */
@@ -16,18 +16,18 @@ export function SystemIcon({ src, className }: { src?: string | null; className?
       <img
         src={src}
         alt=""
-        className={cn('size-8 shrink-0 rounded-lg object-contain', className)}
+        className={cn('size-8 shrink-0 rounded-[10px] object-contain', className)}
       />
     )
   }
   return (
     <span
       className={cn(
-        'flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground',
+        'flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-primary text-primary-foreground shadow-[inset_0_1px_0_oklch(1_0_0/20%)]',
         className,
       )}
     >
-      <LayoutGridIcon className="size-[56%]" />
+      <SystemLogo className="size-[62%]" />
     </span>
   )
 }

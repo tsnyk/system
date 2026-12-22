@@ -24,7 +24,7 @@ import { mediaFormSchema, type MediaFormValues } from '@/apps/cms/admin/schemas'
 import type { MediaSummary } from '@/apps/cms/admin/services/media'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { EmptyState, Filters } from '@/components/shell/page'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Progress, ProgressTrack } from '@/components/animate-ui/components/base/progress'
@@ -229,9 +229,12 @@ export function MediaLibrary({
       />
 
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex min-h-10 min-w-0 flex-wrap items-center gap-2">
         {selected.size > 0 ? (
-          <div key="selection" className="flex animate-pop flex-wrap items-center gap-2">
+          <div
+            key="selection"
+            className="glass-strong flex w-full animate-pop flex-wrap items-center gap-2 rounded-3xl py-1.5 pr-1.5 pl-4 sm:rounded-full"
+          >
             <span className="text-sm font-medium">
               <span key={selected.size} className="inline-block animate-pop tabular-nums">
                 {selected.size}
@@ -241,53 +244,58 @@ export function MediaLibrary({
             <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
               <XIcon /> Clear
             </Button>
-            <Button variant="destructive" size="sm" onClick={() => setPendingDelete([...selected])}>
+            <Button variant="destructive" size="sm" className="ml-auto" onClick={() => setPendingDelete([...selected])}>
               <Trash2Icon /> Delete
             </Button>
           </div>
         ) : (
-          <div key="filters" className="flex animate-pop flex-wrap items-center gap-2">
-            <Select
-              items={TYPE_ITEMS}
-              value={type || 'all'}
-              onValueChange={(value) => setParams({ type: value as string })}
+          <div key="filters" className="flex w-full min-w-0 animate-pop flex-wrap items-center gap-2">
+            <Filters
+              className="min-w-0 flex-1"
+              search={<SearchInput placeholder="Search media" className="sm:w-full" />}
+              activeCount={type ? 1 : 0}
             >
-              <SelectTrigger className="w-32" aria-label="File type">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {TYPE_ITEMS.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select
-              items={SORT_ITEMS}
-              value={sort}
-              onValueChange={(value) => setParams({ sort: value as string })}
-            >
-              <SelectTrigger className="w-36" aria-label="Sort">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {SORT_ITEMS.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              <Select
+                items={TYPE_ITEMS}
+                value={type || 'all'}
+                onValueChange={(value) => setParams({ type: value as string })}
+              >
+                <SelectTrigger className="w-full md:w-36" aria-label="File type">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TYPE_ITEMS.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select
+                items={SORT_ITEMS}
+                value={sort}
+                onValueChange={(value) => setParams({ sort: value as string })}
+              >
+                <SelectTrigger className="w-full md:w-40" aria-label="Sort">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {SORT_ITEMS.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Filters>
+            <div className="ml-auto flex items-center gap-2">
+              {isPending && <Spinner className="text-muted-foreground" />}
+              <Button onClick={() => inputRef.current?.click()}>
+                <ImageUpIcon /> Upload
+              </Button>
+            </div>
           </div>
         )}
-        <div className="ml-auto flex items-center gap-2">
-          {isPending && <Spinner className="text-muted-foreground" />}
-          <SearchInput placeholder="Search media" />
-          <Button onClick={() => inputRef.current?.click()}>
-            <ImageUpIcon /> Upload
-          </Button>
-        </div>
       </div>
 
       <AnimatePresence initial={false}>
@@ -295,13 +303,13 @@ export function MediaLibrary({
           <motion.label
             key="dropzone"
             initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto', scale: dragging ? 1.01 : 1 }}
+            animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ type: 'spring', stiffness: 300, damping: 30 }}
             htmlFor={inputId}
             className={cn(
-              'relative flex min-h-40 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-6 text-center transition-colors hover:bg-muted/50',
-              dragging && 'border-primary bg-primary/5',
+              'relative flex min-h-40 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-foreground/15 bg-card/60 p-6 text-center transition-colors duration-150 hover:bg-accent/60',
+              dragging && 'border-primary bg-brand-soft',
             )}
           >
             <motion.div
@@ -342,10 +350,10 @@ export function MediaLibrary({
             animate={{ opacity: 1, y: 0, height: 'auto' }}
             exit={{ opacity: 0, y: -8, height: 0 }}
             transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-            className="overflow-hidden rounded-xl border bg-card"
+            className="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/8 dark:ring-foreground/10"
           >
-            <div className="p-3">
-              <div className="mb-3 flex items-center gap-3">
+            <div className="p-4">
+              <div className="mb-3 flex flex-wrap items-center gap-3">
                 <p className="text-sm font-medium">
                   {activeCount > 0
                     ? `Uploading ${doneCount + 1} of ${doneCount + activeCount}…`
@@ -439,28 +447,23 @@ export function MediaLibrary({
 
       {/* Grid */}
       {rows.length === 0 ? (
-        <Empty className={cn('animate-pop border border-dashed transition-colors', dragging && 'border-primary bg-primary/5')}>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <ImageIcon />
-            </EmptyMedia>
-            <EmptyTitle>{q || type ? 'No matching images' : 'No images yet'}</EmptyTitle>
-            <EmptyDescription>
-              {q || type
-                ? 'Try a different search or filter.'
-                : 'Drop images anywhere on this page or use Upload.'}
-            </EmptyDescription>
-          </EmptyHeader>
-          {!q && !type && (
-            <Button variant="outline" onClick={() => inputRef.current?.click()}>
-              <ImageUpIcon /> Upload images
-            </Button>
-          )}
-        </Empty>
+        <EmptyState
+          className={cn('transition-colors', dragging && 'border-primary bg-brand-soft')}
+          icon={<ImageIcon />}
+          title={q || type ? 'No matching images' : 'No images yet'}
+          description={q || type ? 'Try a different search or filter.' : 'Drop images anywhere on this page or use Upload.'}
+          action={
+            !q && !type ? (
+              <Button variant="outline" onClick={() => inputRef.current?.click()}>
+                <ImageUpIcon /> Upload images
+              </Button>
+            ) : undefined
+          }
+        />
       ) : (
         <div
           className={cn(
-            'grid grid-cols-2 gap-3 rounded-xl transition duration-200 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6',
+            'grid grid-cols-[repeat(auto-fill,minmax(min(100%,9.5rem),1fr))] gap-4 rounded-2xl transition duration-200',
             dragging && 'outline-2 outline-offset-4 outline-primary outline-dashed',
             isPending && 'opacity-60',
           )}
@@ -471,23 +474,22 @@ export function MediaLibrary({
               <motion.div
                 key={media.id}
                 layout
-                initial={{ opacity: 0, y: 8, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={{
                   type: 'spring',
                   stiffness: 300,
                   damping: 28,
                   delay: Math.min(index, 12) * 0.02,
                 }}
-                whileHover={{ y: -2 }}
                 className={cn(
-                  'group relative overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10 transition-shadow hover:shadow-md',
+                  'group relative overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/8 transition-colors duration-150 hover:bg-accent/60 dark:ring-foreground/10',
                   isSelected && 'ring-2 ring-primary',
                 )}
               >
                 <button
                   type="button"
-                  className="block w-full text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="block w-full rounded-2xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
                   onClick={() => setEditing(media)}
                 >
                   <div className="aspect-4/3 overflow-hidden bg-muted">
@@ -497,7 +499,7 @@ export function MediaLibrary({
                         src={media.thumbnailUrl}
                         alt={media.alt}
                         loading="lazy"
-                        className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        className="size-full object-cover"
                       />
                     ) : (
                       <div className="flex size-full items-center justify-center">
@@ -505,7 +507,7 @@ export function MediaLibrary({
                       </div>
                     )}
                   </div>
-                  <div className="grid gap-0.5 p-2.5">
+                  <div className="grid gap-0.5 p-3">
                     <span className="truncate text-sm font-medium">
                       {media.alt || media.filename}
                     </span>
@@ -517,7 +519,7 @@ export function MediaLibrary({
                 </button>
                 <div
                   className={cn(
-                    'absolute top-2 left-2 rounded-md bg-background/90 p-1 opacity-0 shadow-sm transition-opacity group-hover:opacity-100 focus-within:opacity-100',
+                    'glass absolute top-2 left-2 flex rounded-lg p-1.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100',
                     (isSelected || selected.size > 0) && 'opacity-100',
                   )}
                 >
@@ -542,14 +544,14 @@ export function MediaLibrary({
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
           <span>
             Page {page} of {totalPages} · {total.toLocaleString()} images
           </span>
           <div className="flex gap-1">
             <Button
               variant="outline"
-              size="icon-sm"
+              size="icon"
               disabled={page <= 1}
               onClick={() => setParams({ page: page - 1 })}
             >
@@ -558,7 +560,7 @@ export function MediaLibrary({
             </Button>
             <Button
               variant="outline"
-              size="icon-sm"
+              size="icon"
               disabled={page >= totalPages}
               onClick={() => setParams({ page: page + 1 })}
             >
@@ -658,7 +660,7 @@ function MediaSheet({
                 · Uploaded <LocalTime value={media.createdAt} />
               </SheetDescription>
             </SheetHeader>
-            <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-4 *:animate-item">
+            <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 *:animate-item">
               {media.url && (
                 <a
                   href={media.url}

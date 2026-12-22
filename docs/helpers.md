@@ -25,6 +25,13 @@ data/
 ├── finance/
 │   ├── config.env        optional: settings of Finance
 │   └── backups/
+├── files/
+│   ├── config.env        optional: settings of Files
+│   ├── storage/          stored files (names and folders are in the database)
+│   └── backups/          database and storage, together
+├── devices/
+│   ├── config.env        optional: settings of Devices
+│   └── backups/          devices and their photos (stored in the database)
 └── system/
     └── backups/          name and icons of the system
 ```
@@ -59,6 +66,7 @@ docker compose run --rm -T books-helper export > books.csv
 | Books: `export`, `clear-cache` | Library as CSV; forget remembered lookups |
 | Items: `export` | Collection as CSV |
 | Finance: `export` | Transactions as CSV |
+| Devices: `export` | Devices as CSV (without photos) |
 
 A backup holds only that app: its database tables, and its files (CMS uploads, item photos). It is written to
 `data/<app>/backups/<UTC time>/` with checksums. `BACKUP_EVERY_HOURS` (24, `0` = off) and

@@ -1,19 +1,14 @@
-import { PageContainer } from '@/components/page-header'
+import { PageContainer, PageHeaderSkeleton } from '@/components/shell/page'
 import { Skeleton } from '@/components/ui/skeleton'
 
 export default function AdminLoading() {
   return (
     <PageContainer data-loading="" aria-busy="true" aria-label="Loading">
-      <div className="grid gap-2">
-        <Skeleton className="h-7 w-48" />
-        <Skeleton className="h-4 w-72" />
-      </div>
-      <Skeleton className="h-9 w-full max-w-md" />
-      <div className="grid gap-2">
+      <PageHeaderSkeleton action />
+      <Skeleton className="h-10 w-full max-w-sm rounded-full" />
+      <div className="grid gap-px overflow-hidden rounded-2xl ring-1 ring-foreground/8 dark:ring-foreground/10">
         {Array.from({ length: 8 }, (_, i) => (
-          <div key={i}>
-            <Skeleton className="h-12 w-full" />
-          </div>
+          <Skeleton key={i} className="h-14 w-full rounded-none" />
         ))}
       </div>
     </PageContainer>

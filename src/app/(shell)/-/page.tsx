@@ -2,7 +2,8 @@ import Link from 'next/link'
 
 import { APPS } from '@/apps/registry'
 import { requireSession } from '@/auth/session'
-import { PageContainer, PageHeader } from '@/components/page-header'
+import { accentScope, AppMark } from '@/components/shell/app-mark'
+import { CardGrid, PageContainer, PageHeader } from '@/components/shell/page'
 import { appPath } from '@/lib/paths'
 import { Button } from '@/components/ui/button'
 import {
@@ -20,19 +21,18 @@ export default async function DashboardPage() {
   return (
     <PageContainer>
       <PageHeader title="Apps" />
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <CardGrid list>
         {APPS.map((app) => (
-          <li key={app.slug} className="animate-item">
-            <Card className="relative h-full lift hover:bg-muted/40 hover:shadow-md">
+          // Each card wears its own app's accent.
+          <li key={app.slug} className="animate-item" {...accentScope(app.accentHue)}>
+            <Card className="relative h-full hover:bg-[color-mix(in_oklch,var(--card),var(--primary)_4%)]">
               <CardHeader>
-                <span className="mb-2 flex size-10 items-center justify-center rounded-lg border bg-background">
-                  <app.icon className="size-5 transition-transform duration-200 group-hover/card:scale-115 group-hover/card:-rotate-6" />
-                </span>
+                <AppMark app={app} size="lg" className="mb-3" />
                 <CardTitle>
                   {/* Stretched link: the whole card opens the app; the shortcuts sit above it. */}
                   <Link
                     href={appPath(app.slug)}
-                    className="outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
+                    className="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-3 focus-visible:after:ring-ring/60"
                   >
                     {app.name}
                   </Link>
@@ -45,7 +45,7 @@ export default async function DashboardPage() {
                     key={link.href}
                     variant="outline"
                     size="sm"
-                    className="relative z-10"
+                    className="z-10"
                     nativeButton={false}
                     render={<Link href={link.href} />}
                   >
@@ -55,13 +55,13 @@ export default async function DashboardPage() {
               </CardContent>
               {app.api && (
                 <CardFooter className="font-mono text-xs text-muted-foreground">
-                  {app.api}
+                  <span className="truncate">{app.api}</span>
                 </CardFooter>
               )}
             </Card>
           </li>
         ))}
-      </ul>
+      </CardGrid>
     </PageContainer>
   )
 }

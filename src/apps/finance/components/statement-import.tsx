@@ -207,8 +207,8 @@ function DropZone({ onFiles }: { onFiles: (files: FileList | null) => void }) {
   return (
     <label
       className={cn(
-        'flex min-h-44 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-6 text-center text-sm transition-colors hover:bg-muted/50 has-focus-visible:border-ring has-focus-visible:ring-3 has-focus-visible:ring-ring/50',
-        dragging && 'border-foreground bg-muted',
+        'flex min-h-44 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-foreground/20 bg-card/60 p-6 text-center text-sm transition-colors duration-150 hover:bg-accent/60 has-focus-visible:border-ring has-focus-visible:ring-3 has-focus-visible:ring-ring/50',
+        dragging && 'border-primary bg-brand-soft',
       )}
       onDragOver={(event) => {
         if (!event.dataTransfer.types.includes('Files')) return
@@ -222,7 +222,9 @@ function DropZone({ onFiles }: { onFiles: (files: FileList | null) => void }) {
         onFiles(event.dataTransfer.files)
       }}
     >
-      <CloudUploadIcon className="size-6 text-muted-foreground" />
+      <span className="flex size-12 items-center justify-center rounded-[14px] bg-brand-soft text-brand-soft-foreground">
+        <CloudUploadIcon className="size-6" />
+      </span>
       <span className="font-medium">Choose a bank statement</span>
       <span className="text-muted-foreground">PDF, CSV or XLSX</span>
       <input
@@ -312,7 +314,7 @@ function PreviewForm({
         {warnings.length > 0 && (
           <div
             role="alert"
-            className="flex gap-2 rounded-lg border border-warning/50 bg-warning/10 p-3 text-sm"
+            className="flex gap-2 rounded-xl border border-warning/50 bg-warning/10 p-3 text-sm"
           >
             <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-warning" />
             <ul className="grid min-w-0 gap-1 wrap-anywhere">
@@ -343,7 +345,7 @@ function PreviewForm({
           />
         </Field>
         {account === NEW && (
-          <div className="rounded-lg border p-3">
+          <div className="rounded-xl border p-3">
             <AccountFields idPrefix="new-account" value={created} onChange={setCreated} />
           </div>
         )}
@@ -376,7 +378,7 @@ function RowList({ rows, currency }: { rows: StatementRow[]; currency: string })
       <ul
         aria-label="Transactions in the file"
         tabIndex={all ? 0 : undefined}
-        className="max-h-96 divide-y overflow-y-auto rounded-lg border outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="max-h-96 divide-y overflow-y-auto rounded-xl border outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         {shown.map((row, index) => {
           const title = row.description || row.type || 'Transaction'

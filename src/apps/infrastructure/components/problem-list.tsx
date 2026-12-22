@@ -72,10 +72,10 @@ export function ProblemList({
               ) : (
                 <Link
                   href={href}
-                  className="group/problem flex items-center gap-3 rounded-md py-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="-mx-2 flex min-h-11 items-center gap-3 rounded-lg px-2 py-2 transition-colors duration-150 outline-none hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <ProblemText tone={tone} title={title} detail={detail} />
-                  <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-hover/problem:translate-x-0.5" />
+                  <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
                 </Link>
               )}
             </li>

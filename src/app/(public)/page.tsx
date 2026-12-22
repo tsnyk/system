@@ -14,19 +14,21 @@ export default async function PublicPage() {
     <>
       <ul
         aria-label="In numbers"
-        className="mx-auto grid w-full max-w-7xl grid-cols-3 gap-3 p-4 md:gap-4 md:p-6"
+        className="mx-auto grid w-full max-w-[1280px] grid-cols-3 gap-3 px-4 py-6 sm:gap-4 md:px-6"
       >
         {counts.map(({ label, value, icon: Icon }) => (
           <li key={label} className="animate-item">
             <Card className="h-full">
-              <CardContent className="flex flex-wrap items-center justify-between gap-2">
-                <span>
-                  <span className="block text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
+              <CardContent className="flex flex-wrap items-start justify-between gap-2 max-sm:px-3.5">
+                <span className="min-w-0">
+                  <span className="type-section block tabular-nums sm:type-title">
                     {value?.toLocaleString('en') ?? '–'}
                   </span>
                   <span className="text-sm text-muted-foreground">{label}</span>
                 </span>
-                <Icon className="size-5 text-muted-foreground max-sm:hidden" />
+                <span className="flex size-10 items-center justify-center rounded-xl bg-brand-soft text-brand-soft-foreground max-sm:hidden">
+                  <Icon className="size-5" />
+                </span>
               </CardContent>
             </Card>
           </li>

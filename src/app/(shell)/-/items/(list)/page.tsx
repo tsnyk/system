@@ -9,17 +9,9 @@ import { itemsRepo } from '@/apps/items/service'
 import type { Item } from '@/apps/items/types'
 import { requireSession } from '@/auth/session'
 import { ChevronLeftIcon, ChevronRightIcon, PackageIcon, PackagePlusIcon } from '@/components/icons'
-import { PageContainer, PageHeader } from '@/components/page-header'
 import { Badge } from '@/components/reui/badge'
+import { CardGrid, EmptyState, PageContainer, PageHeader } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/ui/empty'
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
@@ -44,19 +36,13 @@ export default async function ItemsPage({ searchParams }: Props) {
   if (list.total === 0 && !narrowed) {
     return (
       <PageContainer>
-        <Empty className="border">
-          <EmptyHeader className="*:animate-item">
-            <EmptyMedia variant="icon">
-              <PackageIcon />
-            </EmptyMedia>
-            <EmptyTitle>No items yet</EmptyTitle>
-            <EmptyDescription>
-              Keep your keychains, figures, badges and other merch here. Start with a photo and a
-              name.
-            </EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>{addButton}</EmptyContent>
-        </Empty>
+        <PageHeader title="Items" />
+        <EmptyState
+          icon={<PackageIcon />}
+          title="No items yet"
+          description="Keep your keychains, figures, badges and other merch here. Start with a photo and a name."
+          action={addButton}
+        />
       </PageContainer>
     )
   }
@@ -71,16 +57,15 @@ export default async function ItemsPage({ searchParams }: Props) {
       <ItemsToolbar query={query} facets={{ series: facets.series, stores: facets.stores }} />
 
       {list.total === 0 ? (
-        <Empty className="animate-pop border transition-opacity peer-data-pending:opacity-50">
-          <EmptyHeader>
-            <EmptyTitle>No matching items</EmptyTitle>
-            <EmptyDescription>
-              {query.q
-                ? 'Every word has to match. Try fewer words or filters.'
-                : 'Nothing has this combination of filters.'}
-            </EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
+        <EmptyState
+          className="transition-opacity peer-data-pending:opacity-50"
+          title="No matching items"
+          description={
+            query.q
+              ? 'Every word has to match. Try fewer words or filters.'
+              : 'Nothing has this combination of filters.'
+          }
+          action={
             <Button
               variant="outline"
               nativeButton={false}
@@ -88,16 +73,20 @@ export default async function ItemsPage({ searchParams }: Props) {
             >
               Show all items
             </Button>
-          </EmptyContent>
-        </Empty>
+          }
+        />
       ) : (
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 transition-opacity duration-200 peer-data-pending:opacity-50 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+        <CardGrid
+          list
+          min="xs"
+          className="transition-opacity duration-200 peer-data-pending:opacity-50"
+        >
           {list.items.map((item) => (
-            <li key={item.id} className="animate-item">
+            <li key={item.id} className="min-w-0 animate-item">
               <ItemCard item={item} />
             </li>
           ))}
-        </ul>
+        </CardGrid>
       )}
 
       {list.totalPages > 1 && (
@@ -106,7 +95,7 @@ export default async function ItemsPage({ searchParams }: Props) {
             href={list.page > 1 ? itemsHref({ ...query, page: list.page - 1 }) : null}
             label="Previous page"
           >
-            <ChevronLeftIcon className="transition-transform group-hover/button:-translate-x-0.5" />
+            <ChevronLeftIcon />
           </PageLink>
           <span key={list.page} className="animate-pop text-sm text-muted-foreground">
             Page {list.page} of {list.totalPages}
@@ -115,7 +104,7 @@ export default async function ItemsPage({ searchParams }: Props) {
             href={list.page < list.totalPages ? itemsHref({ ...query, page: list.page + 1 }) : null}
             label="Next page"
           >
-            <ChevronRightIcon className="transition-transform group-hover/button:translate-x-0.5" />
+            <ChevronRightIcon />
           </PageLink>
         </nav>
       )}
@@ -127,31 +116,33 @@ function ItemCard({ item }: { item: Item }) {
   return (
     <Link
       href={`/-/items/${item.id}`}
-      className="group/item lift grid gap-2 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      className="group/item flex h-full flex-col overflow-hidden rounded-2xl bg-card text-card-foreground shadow-[0_1px_2px_oklch(0_0_0/4%),0_4px_16px_-8px_oklch(0_0_0/8%)] ring-1 ring-foreground/8 outline-none transition-colors duration-150 hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50 dark:shadow-none dark:ring-foreground/10"
     >
       <div className="relative">
         <ItemPhoto
           src={item.images[0] && photoSrc(item.images[0].file)}
-          className="transition-shadow duration-200 group-hover/item:shadow-lg"
+          className="rounded-none border-0 border-b"
         />
-        <div className="absolute inset-x-1.5 top-1.5 flex items-start justify-between gap-1">
+        <div className="absolute inset-x-2 top-2 flex items-start justify-between gap-1">
           {item.status !== 'owned' && (
             // On its own background: the light badges are see-through, and photos have any colour.
-            <span className="rounded-sm bg-background">
+            <span className="rounded-md bg-background">
               <Badge variant={STATUS[item.status].tone}>{STATUS[item.status].label}</Badge>
             </span>
           )}
           {item.quantity > 1 && (
-            <Badge variant="secondary" className="ml-auto" aria-label={`${item.quantity} pieces`}>
-              ×{item.quantity}
-            </Badge>
+            <span className="ml-auto rounded-md bg-background">
+              <Badge variant="secondary" aria-label={`${item.quantity} pieces`}>
+                ×{item.quantity}
+              </Badge>
+            </span>
           )}
         </div>
       </div>
-      <div className="grid gap-0.5 text-sm">
+      <div className="grid gap-0.5 p-3 sm:p-4">
         <p className="line-clamp-2 font-medium wrap-anywhere">{item.name}</p>
         {item.series && <p className="line-clamp-1 text-muted-foreground">{item.series}</p>}
-        <p className="line-clamp-1 text-xs text-muted-foreground">
+        <p className="line-clamp-1 text-xs leading-4 text-muted-foreground">
           {CATEGORY_LABEL[item.category]}
         </p>
       </div>

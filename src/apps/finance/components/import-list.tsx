@@ -24,13 +24,13 @@ export function ImportList({ imports }: { imports: ImportSummary[] }) {
   }
 
   return (
-    <section aria-labelledby="imports" className="grid gap-2">
-      <h2 id="imports" className="font-medium">
+    <section aria-labelledby="imports" className="grid gap-4">
+      <h2 id="imports" className="type-section">
         Earlier imports
       </h2>
-      <ul className="divide-y rounded-lg border">
+      <ul className="divide-y overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/8 dark:ring-foreground/10">
         {imports.map(({ id, fileName, accountName, from, to, added, createdAt }) => (
-          <li key={id} className="flex animate-item items-center gap-3 p-3 text-sm">
+          <li key={id} className="flex animate-item items-center gap-3 p-4 text-sm sm:px-5">
             <div className="grid min-w-0 flex-1 gap-0.5">
               <span className="font-medium wrap-anywhere">{fileName}</span>
               <span className="text-xs wrap-anywhere text-muted-foreground">

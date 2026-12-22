@@ -15,8 +15,8 @@ import {
 } from '@/apps/items/labels'
 import { ArrowLeftIcon, ArrowUpRightIcon, PencilIcon } from '@/components/icons'
 import { LocalTime } from '@/components/local-time'
-import { PageContainer, PageHeader } from '@/components/page-header'
 import { Badge } from '@/components/reui/badge'
+import { DetailLayout, FactList, PageContainer, PageHeader } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
 
 type Props = { params: Promise<{ id: string }> }
@@ -67,7 +67,7 @@ export default async function ItemPage({ params }: Props) {
   ]
 
   return (
-    <PageContainer className="max-w-5xl">
+    <PageContainer>
       <Button
         variant="ghost"
         size="sm"
@@ -75,78 +75,86 @@ export default async function ItemPage({ params }: Props) {
         nativeButton={false}
         render={<Link href="/-/items" />}
       >
-        <ArrowLeftIcon className="transition-transform group-hover/button:-translate-x-0.5" /> All
-        items
+        <ArrowLeftIcon /> All items
       </Button>
-      <div className="grid gap-6 md:grid-cols-2 md:gap-8">
-        <PhotoGallery images={item.images} name={item.name} />
-        <div className="grid content-start gap-6 *:animate-item">
-          <div className="grid justify-items-start gap-2">
-            {item.status !== 'owned' && <Badge variant={status.tone}>{status.label}</Badge>}
-            <PageHeader
-              title={<span className="wrap-anywhere">{item.name}</span>}
-              description={
-                item.series && (
-                  <ListLink href={itemsHref({ series: item.series })}>{item.series}</ListLink>
-                )
-              }
-            />
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              nativeButton={false}
-              render={<Link href={`/-/items/${item.id}/edit`} />}
-            >
-              <PencilIcon /> Edit
-            </Button>
-            {productPage && (
+      <div className="grid justify-items-start gap-2">
+        {item.status !== 'owned' && <Badge variant={status.tone}>{status.label}</Badge>}
+        <PageHeader
+          className="w-full"
+          title={<span className="wrap-anywhere">{item.name}</span>}
+          description={
+            item.series && (
+              <ListLink href={itemsHref({ series: item.series })}>{item.series}</ListLink>
+            )
+          }
+          actions={
+            <>
               <Button
                 variant="outline"
                 nativeButton={false}
-                render={<a href={productPage} target="_blank" rel="noopener noreferrer" />}
+                render={<Link href={`/-/items/${item.id}/edit`} />}
               >
-                Product page <ArrowUpRightIcon />
+                <PencilIcon /> Edit
               </Button>
+              {productPage && (
+                <Button
+                  variant="outline"
+                  nativeButton={false}
+                  render={<a href={productPage} target="_blank" rel="noopener noreferrer" />}
+                >
+                  Product page <ArrowUpRightIcon />
+                </Button>
+              )}
+              <DeleteItemButton id={item.id} name={item.name} />
+            </>
+          }
+        />
+      </div>
+
+      <DetailLayout
+        aside={
+          <>
+            <FactList
+              items={facts.map(([label, value]) => ({
+                key: label,
+                label,
+                value: value ? <span className="wrap-anywhere">{value}</span> : null,
+              }))}
+            />
+            {item.tags.length > 0 && (
+              <div className="rounded-2xl bg-card p-5 ring-1 ring-foreground/8 dark:ring-foreground/10">
+                <ul aria-label="Tags" className="flex flex-wrap gap-1.5 *:animate-pop">
+                  {item.tags.map((tag) => (
+                    <li key={tag} className="max-w-full">
+                      <Badge
+                        variant="outline"
+                        className="max-w-full"
+                        render={<Link href={itemsHref({ q: tag })} />}
+                      >
+                        <span className="truncate">{tag}</span>
+                      </Badge>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
-            <DeleteItemButton id={item.id} name={item.name} />
-          </div>
-          <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
-            {facts.map(
-              ([label, value]) =>
-                value && (
-                  <div key={label} className="contents">
-                    <dt className="text-muted-foreground">{label}</dt>
-                    <dd className="mb-2 wrap-anywhere sm:mb-0">{value}</dd>
-                  </div>
-                ),
-            )}
-          </dl>
-          {item.notes && (
-            <p className="max-w-prose text-sm leading-relaxed wrap-anywhere whitespace-pre-line">
+            <p className="text-xs leading-4 text-muted-foreground">
+              Added <LocalTime value={item.createdAt} />
+            </p>
+          </>
+        }
+      >
+        <div className="mx-auto w-full max-w-xl">
+          <PhotoGallery images={item.images} name={item.name} />
+        </div>
+        {item.notes && (
+          <div className="animate-item rounded-2xl bg-card p-5 ring-1 ring-foreground/8 dark:ring-foreground/10">
+            <p className="max-w-prose leading-relaxed wrap-anywhere whitespace-pre-line">
               {item.notes}
             </p>
-          )}
-          {item.tags.length > 0 && (
-            <ul aria-label="Tags" className="flex flex-wrap gap-1.5 *:animate-pop">
-              {item.tags.map((tag) => (
-                <li key={tag} className="max-w-full">
-                  <Badge
-                    variant="outline"
-                    className="max-w-full"
-                    render={<Link href={itemsHref({ q: tag })} />}
-                  >
-                    <span className="truncate">{tag}</span>
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="text-xs text-muted-foreground">
-            Added <LocalTime value={item.createdAt} />
-          </p>
-        </div>
-      </div>
+          </div>
+        )}
+      </DetailLayout>
     </PageContainer>
   )
 }

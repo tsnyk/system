@@ -14,7 +14,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground",
-        outline: "border-border bg-transparent dark:bg-input/32",
+        outline: "border-border bg-card dark:bg-input/20",
         secondary: "bg-secondary text-secondary-foreground",
         info: "bg-info text-background",
         success: "bg-success text-white",
@@ -23,7 +23,7 @@ const badgeVariants = cva(
         focus: "bg-focus text-focus-foreground",
         invert: "bg-invert text-invert-foreground",
         "primary-light":
-          "border-primary/10 bg-primary/10 text-primary dark:border-primary/25 dark:bg-primary/15 dark:text-primary",
+          "border-transparent bg-brand-soft text-brand-soft-foreground",
         "warning-light":
           "border-warning/15 bg-warning/10 text-warning-foreground dark:border-warning/25 dark:bg-warning/15 dark:text-warning",
         "success-light":
@@ -52,11 +52,11 @@ const badgeVariants = cva(
           "bg-background border-border text-focus-foreground dark:bg-input/30",
       },
       size: {
-        xs: "px-1 py-0.25 text-[0.6rem] leading-none h-4 min-w-4 gap-1",
-        sm: "px-1 py-0.25 text-[0.625rem] leading-none h-4.5 min-w-4.5 gap-1",
-        default: "px-1.25 py-0.5 text-xs h-5 min-w-5 gap-1",
-        lg: "px-1.5 py-0.5 text-xs h-5.5 min-w-5.5 gap-1",
-        xl: "px-2 py-0.75 text-sm h-6 min-w-6 gap-1.5",
+        xs: "px-1.25 py-0.25 text-[0.6875rem] leading-none h-4.5 min-w-4.5 gap-1",
+        sm: "px-1.5 py-0.25 text-[0.6875rem] leading-none h-5 min-w-5 gap-1",
+        default: "px-2 py-0.5 text-xs h-5.5 min-w-5.5 gap-1",
+        lg: "px-2 py-0.5 text-xs h-6 min-w-6 gap-1",
+        xl: "px-2.5 py-0.75 text-sm h-7 min-w-7 gap-1.5",
       },
       /** `default`: active style radius. `full`: pill radius. */
       radius: {

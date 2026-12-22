@@ -169,7 +169,7 @@ export function ItemLookup({
             {found.existing && (
               <p
                 role="status"
-                className="animate-pop rounded-lg border bg-muted/50 p-3 text-sm wrap-anywhere"
+                className="animate-pop rounded-xl border bg-muted/50 p-3 text-sm wrap-anywhere"
               >
                 Already in your collection:{' '}
                 <Link
@@ -295,7 +295,7 @@ function Results({ products, onApply }: { products: LookupProduct[]; onApply: Ap
       {products.map((product, index) => (
         <li
           key={`${product.source}-${index}`}
-          className="flex animate-item flex-wrap items-center gap-3 rounded-lg border p-3 text-sm sm:flex-nowrap"
+          className="flex animate-item flex-wrap items-center gap-3 rounded-xl border p-3 text-sm sm:flex-nowrap"
         >
           <div className="grid min-w-0 flex-1 basis-full gap-1 sm:basis-auto">
             <p className="font-medium wrap-anywhere">{product.name}</p>

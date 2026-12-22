@@ -23,8 +23,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { EmptyState } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 
@@ -136,13 +136,12 @@ export function TermManager({ kind, terms }: { kind: TermKind; terms: Term[] }) 
             maxLength={100}
             autoComplete="off"
             enterKeyHint="done"
-            className="h-9"
             onChange={(event) => {
               setName(event.target.value)
               setProblem(null)
             }}
           />
-          <Button type="submit" size="lg" disabled={adding || !name.trim()}>
+          <Button type="submit" disabled={adding || !name.trim()}>
             {adding ? <Spinner /> : <PlusIcon />} Add
           </Button>
         </div>
@@ -150,17 +149,9 @@ export function TermManager({ kind, terms }: { kind: TermKind; terms: Term[] }) 
       </form>
 
       {list.length === 0 ? (
-        <Empty className="border">
-          <EmptyHeader className="*:animate-item">
-            <EmptyMedia variant="icon">
-              <text.icon />
-            </EmptyMedia>
-            <EmptyTitle>{text.empty}</EmptyTitle>
-            <EmptyDescription>{text.hint}</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <EmptyState icon={<text.icon />} title={text.empty} description={text.hint} />
       ) : (
-        <ul className="divide-y rounded-lg border">
+        <ul className="divide-y overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/8 dark:ring-foreground/10">
           {list.map((term) => (
             <TermRow
               key={term.id}
@@ -270,7 +261,6 @@ function TermRow({
             readOnly={saving}
             autoComplete="off"
             enterKeyHint="done"
-            className="h-9"
             onChange={(event) => {
               setName(event.target.value)
               setProblem(null)
@@ -305,13 +295,13 @@ function TermRow({
       {term.count > 0 ? (
         <Link
           href={libraryHref({ [kind]: term.name })}
-          className="flex min-h-9 min-w-0 flex-1 items-center justify-between gap-3 rounded-md px-2.5 text-sm transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="flex min-h-10 min-w-0 flex-1 items-center justify-between gap-3 rounded-[10px] px-2.5 text-sm transition-colors duration-150 outline-none hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50 max-sm:min-h-11"
         >
           <span className="min-w-0 font-medium wrap-anywhere">{term.name}</span>
           <span className="shrink-0 text-muted-foreground">{books(term.count)}</span>
         </Link>
       ) : (
-        <div className="flex min-h-9 min-w-0 flex-1 items-center justify-between gap-3 px-2.5 text-sm">
+        <div className="flex min-h-10 min-w-0 flex-1 items-center justify-between gap-3 px-2.5 text-sm">
           <span className="min-w-0 font-medium wrap-anywhere">{term.name}</span>
           <span className="shrink-0 text-muted-foreground">No books</span>
         </div>

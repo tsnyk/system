@@ -4,16 +4,8 @@ import Link from 'next/link'
 import { booksRepo } from '@/apps/books/service'
 import { requireSession } from '@/auth/session'
 import { LayersIcon } from '@/components/icons'
-import { PageContainer, PageHeader } from '@/components/page-header'
+import { EmptyState, PageContainer, PageHeader } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/ui/empty'
 
 import { SeriesList } from './series-list'
 
@@ -29,24 +21,16 @@ export default async function SeriesPage() {
       {series.length > 0 ? (
         <SeriesList series={series} />
       ) : (
-        <Empty className="border">
-          <EmptyHeader className="*:animate-item">
-            <EmptyMedia variant="icon">
-              <LayersIcon />
-            </EmptyMedia>
-            <EmptyTitle>No series yet</EmptyTitle>
-            <EmptyDescription>
-              Books with the same series name are grouped here. The name is often filled in when a
-              book is looked up. You can also type it yourself: open a book, press Edit and fill in
-              Series and Volume.
-            </EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
+        <EmptyState
+          icon={<LayersIcon />}
+          title="No series yet"
+          description="Books with the same series name are grouped here. The name is often filled in when a book is looked up. You can also type it yourself: open a book, press Edit and fill in Series and Volume."
+          action={
             <Button variant="outline" nativeButton={false} render={<Link href="/-/books" />}>
               Open library
             </Button>
-          </EmptyContent>
-        </Empty>
+          }
+        />
       )}
     </PageContainer>
   )

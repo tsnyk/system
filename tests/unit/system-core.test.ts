@@ -81,7 +81,7 @@ describe('sidebar navigation', () => {
       const items = [...(app.nav.create ?? []), ...app.nav.groups.flatMap((group) => group.items)]
       for (const item of items)
         expect(
-          isActive(item.href, { href: `/-/${app.slug}` }) ||
+          isActive(item.href.split('?')[0], { href: `/-/${app.slug}` }) ||
             item.href.startsWith(`/-/${app.slug}/`),
         ).toBe(true)
     }

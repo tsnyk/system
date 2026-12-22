@@ -6,7 +6,7 @@ import { requireAdminPage } from '@/apps/cms/admin/context'
 import { parseListParams } from '@/apps/cms/admin/schemas'
 import { listDocuments } from '@/apps/cms/admin/services/documents'
 import { DocumentsTable } from '@/apps/cms/components/admin/documents-table'
-import { PageContainer, PageHeader } from '@/components/page-header'
+import { PageContainer, PageHeader } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
 
 export const metadata: Metadata = { title: 'Pages' }

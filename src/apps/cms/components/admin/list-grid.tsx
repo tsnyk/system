@@ -136,10 +136,13 @@ export function ListGrid<T extends RowData & { id: number }>({
       }}
       tableLayout={{ headerSticky: true, rowBorder: true, headerBackground: true, width: 'auto' }}
     >
-      <div className="overflow-hidden rounded-xl border bg-card">
-        <div className="flex min-h-14 flex-wrap items-center gap-2 border-b px-3 py-2.5 *:animate-pop">
+      <div className="grid min-w-0 gap-4">
+        <div className="flex min-h-10 min-w-0 flex-wrap items-center gap-2 *:animate-pop">
           {selectedIds.length > 0 && bulkActions ? (
-            <div key="bulk" className="flex w-full flex-wrap items-center gap-2">
+            <div
+              key="bulk"
+              className="glass-strong flex w-full flex-wrap items-center gap-2 rounded-3xl py-1.5 pr-1.5 pl-4 sm:rounded-full"
+            >
               <span className="text-sm font-medium">
                 <span key={selectedIds.length} className="inline-block animate-pop tabular-nums">
                   {selectedIds.length}
@@ -155,13 +158,15 @@ export function ListGrid<T extends RowData & { id: number }>({
             toolbar
           )}
         </div>
-        <div className={cn('transition-opacity duration-200', pending && 'opacity-60')}>
-          <DataGridScrollArea>
-            <DataGridTable />
-          </DataGridScrollArea>
-        </div>
-        <div className="border-t px-3 py-2">
-          <DataGridPagination sizes={[10, 25, 50, 100]} />
+        <div className="min-w-0 overflow-hidden rounded-2xl bg-card shadow-[0_1px_2px_oklch(0_0_0/4%),0_4px_16px_-8px_oklch(0_0_0/8%)] ring-1 ring-foreground/8 dark:shadow-none dark:ring-foreground/10">
+          <div className={cn('transition-opacity duration-200', pending && 'opacity-60')}>
+            <DataGridScrollArea>
+              <DataGridTable />
+            </DataGridScrollArea>
+          </div>
+          <div className="border-t px-3 py-2">
+            <DataGridPagination sizes={[10, 25, 50, 100]} />
+          </div>
         </div>
       </div>
     </DataGrid>

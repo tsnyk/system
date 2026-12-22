@@ -83,7 +83,7 @@ function EditForm({ postId, locale, translation, media, onOpenChange, onSaved }:
         <SheetTitle>{locale ? languageName(locale) : ''} translation</SheetTitle>
         <SheetDescription>Edits here are kept until you translate with AI again.</SheetDescription>
       </SheetHeader>
-      <FieldGroup className="px-4">
+      <FieldGroup className="px-5">
         <Field data-invalid={Boolean(errors.title) || undefined}>
           <FieldLabel htmlFor="tr-title">Title</FieldLabel>
           <Input id="tr-title" value={title} onChange={(e) => setTitle(e.target.value)} />

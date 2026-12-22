@@ -16,7 +16,7 @@ export function ThemeToggle() {
   const { theme, setTheme } = useTheme()
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label="Change theme" className="active:scale-95" />}>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="Change theme" />}>
         {/* Animations restart when an icon is shown, also while next-themes blocks transitions. */}
         <SunIcon className="animate-in fade-in-0 zoom-in-50 spin-in-90 duration-300 ease-out-soft dark:hidden" />
         <MoonIcon className="hidden animate-in fade-in-0 zoom-in-50 -spin-in-90 duration-300 ease-out-soft dark:block" />

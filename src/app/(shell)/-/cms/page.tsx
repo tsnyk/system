@@ -14,12 +14,11 @@ import Link from 'next/link'
 
 import { requireAdminPage } from '@/apps/cms/admin/context'
 import { getDashboardData } from '@/apps/cms/admin/services/dashboard'
-import { PageContainer, PageHeader } from '@/components/page-header'
+import { CardGrid, DetailLayout, EmptyState, PageContainer, PageHeader } from '@/components/shell/page'
 import { StatusBadge } from '@/apps/cms/components/admin/status-badge'
 import { Badge } from '@/components/reui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { LocalTime } from '@/components/local-time'
 
 export default async function DashboardPage() {
@@ -56,27 +55,83 @@ export default async function DashboardPage() {
         }
       />
 
-      <div className="grid gap-4 *:animate-item sm:grid-cols-2 xl:grid-cols-4">
+      <CardGrid min="sm" className="*:animate-item">
         {stats.map((stat) => (
-          <Link key={stat.label} href={stat.href} className="group rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
-            <Card className="h-full lift group-hover:bg-muted/40">
+          <Link key={stat.label} href={stat.href} className="group rounded-2xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+            <Card className="h-full group-hover:bg-accent/60">
               <CardHeader>
                 <CardDescription className="flex items-center gap-2">
                   <stat.icon className="size-4" /> {stat.label}
                 </CardDescription>
-                <CardTitle className="text-3xl font-semibold tabular-nums">{stat.value}</CardTitle>
+                <CardTitle className="type-title tabular-nums">{stat.value}</CardTitle>
                 <CardAction>
-                  <ArrowUpRightIcon className="size-4 text-muted-foreground opacity-0 transition duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+                  <ArrowUpRightIcon className="size-4 text-muted-foreground opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100" />
                 </CardAction>
               </CardHeader>
-              <CardContent className="text-xs text-muted-foreground">{stat.hint}</CardContent>
+              <CardContent className="type-caption text-muted-foreground">{stat.hint}</CardContent>
             </Card>
           </Link>
         ))}
-      </div>
+      </CardGrid>
 
-      <div className="grid gap-4 *:animate-item lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <Card>
+      <DetailLayout
+        aside={
+          <>
+          <Card className="animate-item">
+            <CardHeader>
+              <CardTitle>Upcoming</CardTitle>
+              <CardDescription>Scheduled publishing</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {data.upcoming.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Nothing scheduled.</p>
+              ) : (
+                <ul className="grid gap-3 *:animate-item">
+                  {data.upcoming.map((item) => (
+                    <li key={item.id} className="flex items-start gap-3">
+                      <CalendarClockIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                      <div className="grid min-w-0 gap-0.5">
+                        <Link href={`/-/cms/${item.collection}/${item.docId}`} className="truncate rounded-sm text-sm font-medium hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+                          {item.title}
+                        </Link>
+                        <span className="text-xs text-muted-foreground">
+                          <Badge variant={item.type === 'publish' ? 'info-light' : 'secondary'} size="sm" className="mr-1.5">
+                            {item.type === 'publish' ? 'Publish' : 'Unpublish'}
+                          </Badge>
+                          <LocalTime value={item.waitUntil} />
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="animate-item">
+            <CardHeader>
+              <CardTitle>Library</CardTitle>
+            </CardHeader>
+            <CardContent className="grid grid-cols-2 gap-2 *:animate-item">
+              {library.map((item) => (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className="flex min-w-0 items-center gap-2.5 rounded-xl bg-muted/50 p-3 transition-colors duration-150 hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                >
+                  <item.icon className="size-4 shrink-0 text-muted-foreground" />
+                  <span className="grid min-w-0 leading-tight">
+                    <span className="type-section tabular-nums">{item.value}</span>
+                    <span className="truncate text-xs text-muted-foreground">{item.label}</span>
+                  </span>
+                </Link>
+              ))}
+            </CardContent>
+          </Card>
+          </>
+        }
+      >
+        <Card className="animate-item">
           <CardHeader>
             <CardTitle>Recent posts</CardTitle>
             <CardAction>
@@ -87,27 +142,23 @@ export default async function DashboardPage() {
           </CardHeader>
           <CardContent className="px-0">
             {data.recentPosts.length === 0 ? (
-              <Empty className="py-10">
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <PenSquareIcon />
-                  </EmptyMedia>
-                  <EmptyTitle>No posts yet</EmptyTitle>
-                  <EmptyDescription>Write your first post to see it here.</EmptyDescription>
-                </EmptyHeader>
-                <EmptyContent>
-                  <Button render={<Link href="/-/cms/posts/new" />}>New post</Button>
-                </EmptyContent>
-              </Empty>
+              <EmptyState
+                bare
+                className="py-10"
+                icon={<PenSquareIcon />}
+                title="No posts yet"
+                description="Write your first post to see it here."
+                action={<Button render={<Link href="/-/cms/posts/new" />}>New post</Button>}
+              />
             ) : (
               <ul className="divide-y *:animate-item">
                 {data.recentPosts.map((post) => (
                   <li key={post.id}>
                     <Link
                       href={`/-/cms/posts/${post.id}`}
-                      className="flex items-center gap-3 px-6 py-3 transition-colors hover:bg-muted/40"
+                      className="flex min-w-0 items-center gap-3 px-5 py-3 transition-colors duration-150 outline-none hover:bg-accent/60 focus-visible:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
                     >
-                      <div className="size-10 shrink-0 overflow-hidden rounded-md border bg-muted">
+                      <div className="size-10 shrink-0 overflow-hidden rounded-lg bg-muted ring-1 ring-foreground/8">
                         {post.image?.thumbnailUrl && (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={post.image.thumbnailUrl} alt="" className="size-full object-cover" />
@@ -127,61 +178,7 @@ export default async function DashboardPage() {
             )}
           </CardContent>
         </Card>
-
-        <div className="grid content-start gap-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Upcoming</CardTitle>
-              <CardDescription>Scheduled publishing</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {data.upcoming.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Nothing scheduled.</p>
-              ) : (
-                <ul className="grid gap-3 *:animate-item">
-                  {data.upcoming.map((item) => (
-                    <li key={item.id} className="flex items-start gap-3">
-                      <CalendarClockIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                      <div className="grid min-w-0 gap-0.5">
-                        <Link href={`/-/cms/${item.collection}/${item.docId}`} className="truncate text-sm font-medium hover:underline">
-                          {item.title}
-                        </Link>
-                        <span className="text-xs text-muted-foreground">
-                          <Badge variant={item.type === 'publish' ? 'info-light' : 'secondary'} size="sm" className="mr-1.5">
-                            {item.type === 'publish' ? 'Publish' : 'Unpublish'}
-                          </Badge>
-                          <LocalTime value={item.waitUntil} />
-                        </span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Library</CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-2 *:animate-item">
-              {library.map((item) => (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  className="flex items-center gap-2.5 rounded-lg border p-3 press hover:bg-muted/40"
-                >
-                  <item.icon className="size-4 text-muted-foreground" />
-                  <span className="grid leading-tight">
-                    <span className="text-lg font-semibold tabular-nums">{item.value}</span>
-                    <span className="text-xs text-muted-foreground">{item.label}</span>
-                  </span>
-                </Link>
-              ))}
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+      </DetailLayout>
     </PageContainer>
   )
 }

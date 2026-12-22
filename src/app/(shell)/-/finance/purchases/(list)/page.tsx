@@ -14,9 +14,8 @@ import { getPurchases, getSettings, getTransactions } from '@/apps/finance/servi
 import type { Purchase } from '@/apps/finance/types'
 import { requireSession } from '@/auth/session'
 import { ShoppingBagIcon } from '@/components/icons'
-import { PageContainer, PageHeader } from '@/components/page-header'
+import { EmptyState, PageContainer, PageHeader } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
-import { Empty, EmptyContent, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 
 export const metadata: Metadata = { title: 'Purchases' }
 
@@ -34,26 +33,24 @@ export default async function PurchasesPage() {
   ])
 
   return (
-    <PageContainer className="max-w-4xl">
+    <PageContainer>
       <PageHeader title="Purchases" actions={<AutoPullSwitch autoPull={settings.autoPull} />} />
       <WithoutPrice count={withoutPrice} />
       {purchases.length + waiting.length + removed.length === 0 && (
-        <Empty className="border">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <ShoppingBagIcon />
-            </EmptyMedia>
-            <EmptyTitle>No books or items with a price yet</EmptyTitle>
-          </EmptyHeader>
-          <EmptyContent className="flex-row justify-center">
-            <Button variant="outline" nativeButton={false} render={<Link href="/-/books" />}>
-              Books
-            </Button>
-            <Button variant="outline" nativeButton={false} render={<Link href="/-/items" />}>
-              Items
-            </Button>
-          </EmptyContent>
-        </Empty>
+        <EmptyState
+          icon={<ShoppingBagIcon />}
+          title="No books or items with a price yet"
+          action={
+            <>
+              <Button variant="outline" nativeButton={false} render={<Link href="/-/books" />}>
+                Books
+              </Button>
+              <Button variant="outline" nativeButton={false} render={<Link href="/-/items" />}>
+                Items
+              </Button>
+            </>
+          }
+        />
       )}
       <WaitingCard waiting={waiting} />
       <SuggestionsCard purchases={purchases} suggestions={suggestions} />

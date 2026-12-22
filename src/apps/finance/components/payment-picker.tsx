@@ -89,10 +89,10 @@ export function PaymentList({
   return (
     <ul
       aria-label="Payments"
-      className="divide-y rounded-lg border transition-opacity duration-200 peer-data-pending:opacity-50"
+      className="divide-y overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/8 dark:ring-foreground/10 transition-opacity duration-200 peer-data-pending:opacity-50"
     >
       {sorted.map((transaction) => (
-        <li key={transaction.id} className="grid gap-2 p-3">
+        <li key={transaction.id} className="grid gap-2 p-4">
           <TransactionText transaction={transaction} withDate>
             {fits(transaction) && <Badge variant="secondary">Same amount</Badge>}
           </TransactionText>

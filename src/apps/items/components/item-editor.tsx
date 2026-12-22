@@ -18,7 +18,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardFooter } from '@/components/ui/card'
+import { FormActions, FormSection } from '@/components/shell/page'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
@@ -207,11 +207,7 @@ export function ItemEditor({ item, facets }: { item?: Item; facets: ItemFacets }
     control: ReactNode,
     options: { wide?: boolean; hint?: string } = {},
   ) => (
-    <Field
-      key={key}
-      data-invalid={error?.field === key || undefined}
-      className={options.wide ? 'sm:col-span-2' : undefined}
-    >
+    <Field key={key} data-invalid={error?.field === key || undefined}>
       <FieldLabel htmlFor={key}>
         {FIELD_LABEL[key]}
         {key === 'name' && <span className="text-destructive">*</span>}
@@ -262,7 +258,7 @@ export function ItemEditor({ item, facets }: { item?: Item; facets: ItemFacets }
       <form
         ref={formRef}
         noValidate
-        className="scroll-mt-20"
+        className="grid scroll-mt-20 gap-6"
         onSubmit={(event) => {
           event.preventDefault()
           void save(false)
@@ -282,145 +278,145 @@ export function ItemEditor({ item, facets }: { item?: Item; facets: ItemFacets }
           if (!working) photos.add(event.dataTransfer.files)
         }}
       >
-        <Card>
-          <CardContent className="grid gap-6" inert={working}>
-            <PhotoField {...photos} dragging={dragging} />
-            <div className="grid gap-4 sm:grid-cols-2">
-              {field('name', input('name', { maxLength: 300 }), { wide: true })}
+        <FormSection inert={working}>
+          <PhotoField {...photos} dragging={dragging} />
+        </FormSection>
+        <FormSection inert={working}>
+          {field('name', input('name', { maxLength: 300 }), { wide: true })}
+          {field(
+            'category',
+            <ChoiceInput
+              id="category"
+              choices={CATEGORY_CHOICES}
+              placeholder="Choose a category"
+              value={form.category}
+              onChange={(value) => set('category', value as ItemForm['category'])}
+            />,
+          )}
+          {field(
+            'status',
+            <ChoiceInput
+              id="status"
+              choices={STATUS_CHOICES}
+              value={form.status}
+              onChange={(value) => set('status', value as ItemForm['status'])}
+            />,
+          )}
+          {field('series', suggest('series', facets.series))}
+          {field(
+            'characters',
+            <ListInput
+              id="characters"
+              value={form.characters}
+              onChange={(value) => set('characters', value)}
+              suggestions={facets.characters}
+            />,
+            { hint: 'separate with a comma' },
+          )}
+          {field('store', suggest('store', [...new Set([...facets.stores, DEFAULT_STORE])]))}
+          <div className="grid grid-cols-[1fr_6rem] gap-2">
+            {field('price', input('price', { inputMode: 'decimal' }), { hint: 'for one' })}
+            {field(
+              'currency',
+              <ChoiceInput
+                id="currency"
+                choices={[...new Set([...CURRENCIES, form.currency])].map((value) => ({
+                  value,
+                  label: value,
+                }))}
+                value={form.currency}
+                onChange={(value) => set('currency', value)}
+              />,
+            )}
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {field('quantity', input('quantity', { inputMode: 'numeric' }))}
+            {field('purchasedOn', input('purchasedOn', { type: 'date' }))}
+          </div>
+          {preordered && releaseDate}
+        </FormSection>
+        <FormSection inert={working}>
+          {/* The extra room keeps focus rings from being cut off. */}
+          <SmoothDetails open={Boolean(item)} className="-mx-1">
+            <summary className="flex min-h-10 cursor-pointer items-center rounded-[10px] px-1 type-card-title outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+              More details
+            </summary>
+            <div className="grid gap-4 px-1 pt-4 pb-1">
+              {field('brand', suggest('brand', facets.brands))}
               {field(
-                'category',
+                'condition',
                 <ChoiceInput
-                  id="category"
-                  choices={CATEGORY_CHOICES}
-                  placeholder="Choose a category"
-                  value={form.category}
-                  onChange={(value) => set('category', value as ItemForm['category'])}
+                  id="condition"
+                  choices={CONDITIONS}
+                  value={form.condition}
+                  onChange={(value) => set('condition', value as ItemForm['condition'])}
                 />,
               )}
+              {!preordered && releaseDate}
+              {field('location', suggest('location', facets.locations), { hint: 'shelf, box…' })}
+              {field('orderNumber', input('orderNumber'))}
+              {item && field('barcode', input('barcode', { inputMode: 'numeric' }))}
               {field(
-                'status',
-                <ChoiceInput
-                  id="status"
-                  choices={STATUS_CHOICES}
-                  value={form.status}
-                  onChange={(value) => set('status', value as ItemForm['status'])}
-                />,
+                'storeUrl',
+                input('storeUrl', { type: 'url', inputMode: 'url', placeholder: 'https://…' }),
+                { wide: true },
               )}
-              {field('series', suggest('series', facets.series))}
               {field(
-                'characters',
+                'tags',
                 <ListInput
-                  id="characters"
-                  value={form.characters}
-                  onChange={(value) => set('characters', value)}
-                  suggestions={facets.characters}
+                  id="tags"
+                  value={form.tags}
+                  onChange={(value) => set('tags', value)}
+                  suggestions={facets.tags}
                 />,
-                { hint: 'separate with a comma' },
+                { wide: true, hint: 'separate with a comma' },
               )}
-              {field('store', suggest('store', [...new Set([...facets.stores, DEFAULT_STORE])]))}
-              <div className="grid grid-cols-[1fr_6rem] gap-2">
-                {field('price', input('price', { inputMode: 'decimal' }), { hint: 'for one' })}
-                {field(
-                  'currency',
-                  <ChoiceInput
-                    id="currency"
-                    choices={[...new Set([...CURRENCIES, form.currency])].map((value) => ({
-                      value,
-                      label: value,
-                    }))}
-                    value={form.currency}
-                    onChange={(value) => set('currency', value)}
-                  />,
-                )}
-              </div>
-              {field('quantity', input('quantity', { inputMode: 'numeric' }))}
-              {field('purchasedOn', input('purchasedOn', { type: 'date' }))}
-              {preordered && releaseDate}
+              {field(
+                'notes',
+                <Textarea
+                  id="notes"
+                  rows={4}
+                  value={form.notes}
+                  onChange={(event) => set('notes', event.target.value)}
+                />,
+                { wide: true },
+              )}
             </div>
-            {/* The extra room keeps focus rings from being cut off. */}
-            <SmoothDetails open={Boolean(item)} className="-mx-1">
-              <summary className="cursor-pointer px-1 text-sm font-medium">More details</summary>
-              <div className="grid gap-4 px-1 pt-4 pb-1 sm:grid-cols-2">
-                {field('brand', suggest('brand', facets.brands))}
-                {field(
-                  'condition',
-                  <ChoiceInput
-                    id="condition"
-                    choices={CONDITIONS}
-                    value={form.condition}
-                    onChange={(value) => set('condition', value as ItemForm['condition'])}
-                  />,
-                )}
-                {!preordered && releaseDate}
-                {field('location', suggest('location', facets.locations), { hint: 'shelf, box…' })}
-                {field('orderNumber', input('orderNumber'))}
-                {item && field('barcode', input('barcode', { inputMode: 'numeric' }))}
-                {field(
-                  'storeUrl',
-                  input('storeUrl', { type: 'url', inputMode: 'url', placeholder: 'https://…' }),
-                  { wide: true },
-                )}
-                {field(
-                  'tags',
-                  <ListInput
-                    id="tags"
-                    value={form.tags}
-                    onChange={(value) => set('tags', value)}
-                    suggestions={facets.tags}
-                  />,
-                  { wide: true, hint: 'separate with a comma' },
-                )}
-                {field(
-                  'notes',
-                  <Textarea
-                    id="notes"
-                    rows={4}
-                    value={form.notes}
-                    onChange={(event) => set('notes', event.target.value)}
-                  />,
-                  { wide: true },
-                )}
-              </div>
-            </SmoothDetails>
-          </CardContent>
-          <CardFooter className="flex-wrap justify-end gap-2">
-            {error && (
-              <p
-                key={error.at}
-                role="alert"
-                className="mr-auto animate-shake text-sm text-destructive"
-              >
-                {error.message}
-              </p>
-            )}
-            {phase === 'photos' && (
-              <p role="status" className="mr-auto animate-pop text-sm text-muted-foreground">
-                Saving as soon as the photos are uploaded…
-              </p>
-            )}
+          </SmoothDetails>
+        </FormSection>
+        {error && (
+          <p key={error.at} role="alert" className="animate-shake text-sm text-destructive">
+            {error.message}
+          </p>
+        )}
+        {phase === 'photos' && (
+          <p role="status" className="animate-pop text-sm text-muted-foreground">
+            Saving as soon as the photos are uploaded…
+          </p>
+        )}
+        <FormActions>
+          <Button
+            variant="ghost"
+            nativeButton={false}
+            render={<Link href={item ? `/-/items/${item.id}` : '/-/items'} />}
+          >
+            Cancel
+          </Button>
+          {!item && (
             <Button
-              variant="ghost"
-              nativeButton={false}
-              render={<Link href={item ? `/-/items/${item.id}` : '/-/items'} />}
+              type="button"
+              variant="outline"
+              disabled={working}
+              onClick={() => void save(true)}
             >
-              Cancel
+              Save and add another
             </Button>
-            {!item && (
-              <Button
-                type="button"
-                variant="outline"
-                disabled={working}
-                onClick={() => void save(true)}
-              >
-                Save and add another
-              </Button>
-            )}
-            <Button type="submit" disabled={working}>
-              {phase === 'saved' ? <CheckIcon className="animate-pop" /> : working && <Spinner />}
-              {item ? 'Save changes' : 'Save item'}
-            </Button>
-          </CardFooter>
-        </Card>
+          )}
+          <Button type="submit" disabled={working}>
+            {phase === 'saved' ? <CheckIcon className="animate-pop" /> : working && <Spinner />}
+            {item ? 'Save changes' : 'Save item'}
+          </Button>
+        </FormActions>
       </form>
 
       <AlertDialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>

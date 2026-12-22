@@ -11,8 +11,8 @@ import { libraryHref } from '@/apps/books/library-href'
 import type { Book, BookQuery } from '@/apps/books/types'
 import { ArrowLeftIcon, PencilIcon } from '@/components/icons'
 import { LocalTime } from '@/components/local-time'
-import { PageContainer, PageHeader } from '@/components/page-header'
 import { Badge } from '@/components/reui/badge'
+import { DetailLayout, FactList, PageContainer, PageHeader } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
 import { formatDay, formatMoney } from '@/lib/format'
 
@@ -55,25 +55,21 @@ export default async function BookPage({ params }: Props) {
   const shown = facts.filter(([, value]) => value)
 
   return (
-    <PageContainer className="max-w-4xl">
+    <PageContainer>
       <Button
         variant="ghost"
         size="sm"
-        className="self-start"
+        className="-mb-2 self-start"
         nativeButton={false}
         render={<Link href="/-/books" />}
       >
-        <ArrowLeftIcon className="transition-transform group-hover/button:-translate-x-0.5" />{' '}
-        Library
+        <ArrowLeftIcon /> Library
       </Button>
-      <div className="grid gap-6 sm:grid-cols-[12rem_1fr] sm:gap-8">
-        <BookCover src={book.coverImageUrl} className="w-40 animate-item sm:w-full" />
-        <div className="grid content-start gap-6 *:animate-item">
-          <PageHeader
-            title={<span className="wrap-anywhere">{book.title}</span>}
-            description={book.subtitle}
-          />
-          <div className="flex flex-wrap gap-2">
+      <PageHeader
+        title={<span className="wrap-anywhere">{book.title}</span>}
+        description={book.subtitle}
+        actions={
+          <>
             <Button
               variant="outline"
               nativeButton={false}
@@ -83,54 +79,65 @@ export default async function BookPage({ params }: Props) {
             </Button>
             <AiTagButton id={book.id} expected={await expectsTags(book)} />
             <DeleteBookButton id={book.id} title={book.title} />
-          </div>
-          {shown.length > 0 && (
-            <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
-              {shown.map(([label, value]) => (
-                <div key={label} className="contents">
-                  <dt className="text-muted-foreground">{label}</dt>
-                  <dd className="mb-2 wrap-anywhere sm:mb-0">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          {book.description && (
-            <p className="max-w-prose text-sm leading-relaxed whitespace-pre-line">
+          </>
+        }
+      />
+      <DetailLayout
+        asideFirst
+        aside={
+          <>
+            <div className="flex justify-center rounded-2xl bg-card p-4 ring-1 ring-foreground/8 animate-item dark:ring-foreground/10">
+              <BookCover src={book.coverImageUrl} className="w-40 sm:w-48 lg:w-full" />
+            </div>
+            {shown.length > 0 && (
+              <FactList
+                className="animate-item"
+                items={shown.map(([label, value]) => ({ key: label, label, value }))}
+              />
+            )}
+          </>
+        }
+      >
+        {book.description && (
+          <div className="rounded-2xl bg-card p-5 ring-1 ring-foreground/8 animate-item dark:ring-foreground/10">
+            <p className="max-w-prose leading-relaxed whitespace-pre-line wrap-anywhere">
               {book.description}
             </p>
-          )}
-          {[...book.genres, ...book.subjects].length > 0 && (
-            <ul className="flex flex-wrap gap-1.5 *:animate-pop">
-              {[...new Set([...book.genres, ...book.subjects])].map((tag) => (
-                <li key={tag}>
-                  <Badge variant="outline">{tag}</Badge>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="text-xs text-muted-foreground">
-            Added <LocalTime value={book.createdAt} />
-            {sources.length > 0 && ' · Details from '}
-            {sources.map((source, i) => (
-              <span key={source.providerId}>
-                {i > 0 && ', '}
-                {source.url ? (
-                  <a
-                    href={source.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline underline-offset-2"
-                  >
-                    {source.providerName}
-                  </a>
-                ) : (
-                  source.providerName
-                )}
-              </span>
+          </div>
+        )}
+        {[...book.genres, ...book.subjects].length > 0 && (
+          <ul className="flex flex-wrap gap-1.5 *:animate-pop">
+            {[...new Set([...book.genres, ...book.subjects])].map((tag) => (
+              <li key={tag} className="max-w-full">
+                <Badge variant="outline" className="max-w-full">
+                  <span className="truncate">{tag}</span>
+                </Badge>
+              </li>
             ))}
-          </p>
-        </div>
-      </div>
+          </ul>
+        )}
+        <p className="type-caption text-muted-foreground animate-item">
+          Added <LocalTime value={book.createdAt} />
+          {sources.length > 0 && ' · Details from '}
+          {sources.map((source, i) => (
+            <span key={source.providerId}>
+              {i > 0 && ', '}
+              {source.url ? (
+                <a
+                  href={source.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-2"
+                >
+                  {source.providerName}
+                </a>
+              ) : (
+                source.providerName
+              )}
+            </span>
+          ))}
+        </p>
+      </DetailLayout>
     </PageContainer>
   )
 }
@@ -143,7 +150,10 @@ const filterHref = (by: Filter, name: string) =>
 /** Opens the library with the books that share this name. */
 function LibraryLink({ name, by }: { name: string; by: Filter }) {
   return (
-    <Link href={filterHref(by, name)} className="underline-offset-2 hover:underline">
+    <Link
+      href={filterHref(by, name)}
+      className="rounded-sm underline-offset-2 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
       {name}
     </Link>
   )

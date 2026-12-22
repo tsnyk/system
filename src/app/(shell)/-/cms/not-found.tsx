@@ -1,27 +1,22 @@
-import { FileQuestionIcon } from '@/components/icons'
 import Link from 'next/link'
 
-import { PageContainer } from '@/components/page-header'
+import { FileQuestionIcon } from '@/components/icons'
+import { EmptyState, PageContainer } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 
 export default function AdminNotFound() {
   return (
     <PageContainer className="justify-center">
-      <Empty className="*:animate-item">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <FileQuestionIcon />
-          </EmptyMedia>
-          <EmptyTitle>Not found</EmptyTitle>
-          <EmptyDescription>This item does not exist or was deleted.</EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
+      <EmptyState
+        icon={<FileQuestionIcon />}
+        title="Not found"
+        description="This item does not exist or was deleted."
+        action={
           <Button variant="outline" render={<Link href="/-/cms" />}>
             Back to dashboard
           </Button>
-        </EmptyContent>
-      </Empty>
+        }
+      />
     </PageContainer>
   )
 }

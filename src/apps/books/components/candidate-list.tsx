@@ -35,7 +35,7 @@ function ResultCard({
   return (
     <li
       data-testid={testId}
-      className="flex animate-item flex-wrap gap-4 rounded-lg border p-3 sm:flex-nowrap"
+      className="flex animate-item flex-wrap gap-4 rounded-xl bg-muted/40 p-3 ring-1 ring-foreground/8 sm:flex-nowrap dark:ring-foreground/10"
     >
       <BookCover src={cover} />
       <div className="grid min-w-0 flex-1 content-start gap-1 text-sm">

@@ -25,10 +25,9 @@ import {
   CloudUploadIcon,
   CreditCardIcon,
 } from '@/components/icons'
-import { PageContainer, PageHeader } from '@/components/page-header'
+import { EmptyState, PageContainer, PageHeader } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Empty, EmptyContent, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { cn } from '@/lib/utils'
 
 type Props = { searchParams: Promise<{ month?: string | string[] }> }
@@ -52,26 +51,25 @@ export default async function FinanceOverviewPage({ searchParams }: Props) {
   if (!asked && isEmpty(overview)) {
     return (
       <PageContainer>
-        <Empty className="border">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <CreditCardIcon />
-            </EmptyMedia>
-            <EmptyTitle>No transactions yet</EmptyTitle>
-          </EmptyHeader>
-          <EmptyContent>
-            <Button nativeButton={false} render={<Link href="/-/finance/import" />}>
-              <CloudUploadIcon /> Import statement
-            </Button>
-            <Button
-              variant="outline"
-              nativeButton={false}
-              render={<Link href="/-/finance/purchases" />}
-            >
-              Books and items
-            </Button>
-          </EmptyContent>
-        </Empty>
+        <PageHeader title="Overview" />
+        <EmptyState
+          icon={<CreditCardIcon />}
+          title="No transactions yet"
+          action={
+            <>
+              <Button nativeButton={false} render={<Link href="/-/finance/import" />}>
+                <CloudUploadIcon /> Import statement
+              </Button>
+              <Button
+                variant="outline"
+                nativeButton={false}
+                render={<Link href="/-/finance/purchases" />}
+              >
+                Books and items
+              </Button>
+            </>
+          }
+        />
       </PageContainer>
     )
   }
@@ -86,11 +84,14 @@ export default async function FinanceOverviewPage({ searchParams }: Props) {
       <PageHeader
         title="Overview"
         actions={
-          <nav aria-label="Month" className="flex items-center gap-2">
+          <nav aria-label="Month" className="glass flex items-center gap-1 rounded-full p-1">
             <LinkOrDisabled href={overviewHref(addMonths(month, -1))} label="Previous month">
               <ChevronLeftIcon />
             </LinkOrDisabled>
-            <span aria-live="polite" className="min-w-36 text-center text-sm font-medium">
+            <span
+              aria-live="polite"
+              className="min-w-32 text-center text-sm font-medium sm:min-w-36"
+            >
               {formatMonth(month)}
             </span>
             <LinkOrDisabled
@@ -103,7 +104,7 @@ export default async function FinanceOverviewPage({ searchParams }: Props) {
         }
       />
 
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Income" href={transactionsHref({ month, direction: 'in' })}>
           {formatMoney(income)}
         </Stat>
@@ -119,7 +120,7 @@ export default async function FinanceOverviewPage({ searchParams }: Props) {
         <Stat label="Total balance">{balance === null ? 'Not known' : formatMoney(balance)}</Stat>
       </dl>
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-4 *:animate-item lg:grid-cols-2">
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>
@@ -151,7 +152,7 @@ export default async function FinanceOverviewPage({ searchParams }: Props) {
                         // Without a category, money that came in is income.
                         direction: categoryId === null ? 'out' : undefined,
                       })}
-                      className="group/bar grid gap-1 rounded-sm text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                      className="group/bar grid min-h-11 content-center gap-1.5 rounded-lg text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                     >
                       <span className="flex justify-between gap-4">
                         <span className="min-w-0 wrap-anywhere underline-offset-2 group-hover/bar:underline">
@@ -161,7 +162,11 @@ export default async function FinanceOverviewPage({ searchParams }: Props) {
                       </span>
                       <span aria-hidden className="block h-2 overflow-hidden rounded-full bg-muted">
                         <span
-                          className="block h-full rounded-full bg-primary"
+                          className={cn(
+                            'block h-full rounded-full',
+                            // The largest category stands out; the rest stay calm.
+                            toSatang(amount) === most ? 'bg-primary' : 'bg-foreground/25',
+                          )}
                           style={{ width: `${Math.max(0, (toSatang(amount) / most) * 100)}%` }}
                         />
                       </span>
@@ -189,7 +194,7 @@ export default async function FinanceOverviewPage({ searchParams }: Props) {
                     <li key={account.id}>
                       <Link
                         href={transactionsHref({ account: account.id })}
-                        className="-mx-2 flex items-center justify-between gap-3 rounded-md p-2 text-sm transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                        className="-mx-2 flex items-center justify-between gap-3 rounded-lg p-2 text-sm transition-colors duration-150 outline-none hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50"
                       >
                         <span className="grid min-w-0">
                           <span className="font-medium wrap-anywhere">{account.name}</span>
@@ -221,7 +226,7 @@ export default async function FinanceOverviewPage({ searchParams }: Props) {
             <CardContent>
               <Link
                 href="/-/finance/purchases"
-                className="-mx-2 block rounded-md p-2 text-sm transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="-mx-2 block rounded-lg p-2 text-sm transition-colors duration-150 outline-none hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 <Line label="Books" amount={purchases.books} />
                 <Line label="Items" amount={purchases.items} />
@@ -261,13 +266,10 @@ function Stat({
   children: ReactNode
 }) {
   return (
-    <div className="relative grid content-start gap-1 rounded-xl border bg-card p-3 has-focus-visible:ring-3 has-focus-visible:ring-ring/50 sm:p-4">
+    <div className="relative grid content-start gap-1 rounded-2xl bg-card p-4 shadow-[0_1px_2px_oklch(0_0_0/4%),0_4px_16px_-8px_oklch(0_0_0/8%)] ring-1 ring-foreground/8 transition-colors duration-150 has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-[a:hover]:bg-accent/60 sm:p-5 dark:shadow-none dark:ring-foreground/10">
       <dt className="text-sm text-muted-foreground">
         {href ? (
-          <Link
-            href={href}
-            className="outline-none after:absolute after:inset-0 after:rounded-xl hover:underline"
-          >
+          <Link href={href} className="outline-none after:absolute after:inset-0 after:rounded-2xl">
             {label}
           </Link>
         ) : (
@@ -275,7 +277,12 @@ function Stat({
         )}
       </dt>
       {/* Six digits and satang fit in half a phone screen. */}
-      <dd className={cn('text-base font-semibold wrap-anywhere sm:text-xl', className)}>
+      <dd
+        className={cn(
+          'text-base leading-6 font-semibold tabular-nums wrap-anywhere sm:type-section',
+          className,
+        )}
+      >
         {children}
       </dd>
     </div>

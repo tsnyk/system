@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { requireAdminPage } from '@/apps/cms/admin/context'
 import { listMedia, MEDIA_TYPE_FILTERS } from '@/apps/cms/admin/services/media'
 import { MediaLibrary } from '@/apps/cms/components/admin/media-library'
-import { PageContainer, PageHeader } from '@/components/page-header'
+import { PageContainer, PageHeader } from '@/components/shell/page'
 import { getMaxUploadBytes } from '@/apps/cms/collections/Media'
 
 export const metadata: Metadata = { title: 'Media' }

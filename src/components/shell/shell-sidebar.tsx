@@ -49,11 +49,11 @@ import { appPath, DASHBOARD_PATH } from '@/lib/paths'
 import { cn } from '@/lib/utils'
 import { LEGAL_PAGES } from '@/legal/pages'
 
+import { AppMark } from './app-mark'
 import { findApp, hrefFrom, isActive, SYSTEM_PAGES } from './nav'
 
-/** Press feedback, and a bar that grows at the left edge of the current page's row. */
-const ROW =
-  'transition-[width,height,padding,color,background-color,scale] duration-150 active:scale-[0.97] before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:scale-y-0 before:rounded-full before:bg-primary before:transition-transform before:duration-200 data-active:before:scale-y-100'
+/** Rows tint on hover; the current page's row is accent-tinted (see SidebarMenuButton). */
+const ROW = 'transition-[width,height,padding,color,background-color] duration-150'
 
 function initials(name: string) {
   return (
@@ -86,9 +86,9 @@ function NavUser() {
           />
         }
       >
-        <Avatar className="size-8 rounded-lg">
+        <Avatar className="size-8">
           {user?.imageUrl && <AvatarImage src={user.imageUrl} alt="" />}
-          <AvatarFallback className="rounded-lg">{initials(name)}</AvatarFallback>
+          <AvatarFallback>{initials(name)}</AvatarFallback>
         </Avatar>
         <span className="grid flex-1 text-left text-sm leading-tight">
           <span className="truncate font-medium">{name}</span>
@@ -177,7 +177,7 @@ export function ShellSidebar({
   const closeOnMobile = () => setOpenMobile(false)
 
   return (
-    <Sidebar collapsible="icon" variant="inset">
+    <Sidebar collapsible="icon" variant="floating">
       <div
         key={slug ?? 'main'}
         ref={panel}
@@ -242,14 +242,6 @@ function MenuHeader({
         </span>
       </SidebarMenuButton>
     </SidebarMenuItem>
-  )
-}
-
-function IconTile({ icon: Icon }: { icon: IconType }) {
-  return (
-    <span className="flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-      <Icon className="size-4.5" />
-    </span>
   )
 }
 
@@ -329,7 +321,7 @@ function MainMenu({
                 >
                   <app.icon />
                   <span>{app.name}</span>
-                  <ChevronRightIcon className="ml-auto text-muted-foreground transition-transform duration-200 group-hover/menu-button:translate-x-0.5" />
+                  <ChevronRightIcon className="ml-auto text-muted-foreground" />
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
@@ -359,7 +351,7 @@ function MainMenu({
 }
 
 const CREATE_BUTTON =
-  'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground data-popup-open:bg-primary/90 data-popup-open:text-primary-foreground'
+  'rounded-full bg-primary px-4 font-medium text-primary-foreground hover:bg-[color-mix(in_oklch,var(--primary),var(--foreground)_10%)] hover:text-primary-foreground active:bg-primary active:text-primary-foreground data-popup-open:bg-primary data-popup-open:text-primary-foreground group-data-[collapsible=icon]:rounded-full'
 
 function AppMenu({
   app,
@@ -383,13 +375,13 @@ function AppMenu({
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="sm" onClick={onBack} tooltip="All apps" className={ROW}>
-              <ArrowLeftIcon className="transition-transform duration-200 group-hover/menu-button:-translate-x-0.5" />
+              <ArrowLeftIcon />
               <span>All apps</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <MenuHeader
             href={appPath(app.slug)}
-            icon={brand?.icon ?? <IconTile icon={app.icon} />}
+            icon={brand?.icon ?? <AppMark app={app} tone="solid" size="sm" />}
             name={brand?.name ?? app.name}
             tagline={brand?.tagline}
             onNavigate={onNavigate}
@@ -417,7 +409,7 @@ function AppMenu({
                         <SidebarMenuButton tooltip="Create" className={cn(ROW, CREATE_BUTTON)} />
                       }
                     >
-                      <PlusIcon className="transition-transform duration-200 group-hover/menu-button:rotate-90" />
+                      <PlusIcon />
                       <span>Create</span>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start" className="min-w-48">

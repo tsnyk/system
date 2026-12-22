@@ -4,8 +4,7 @@ import { useState } from 'react'
 
 import { SeriesCard } from '@/apps/books/components/series-card'
 import type { SeriesGroup } from '@/apps/books/types'
-import { SearchIcon } from '@/components/icons'
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
+import { CardGrid, SearchField } from '@/components/shell/page'
 
 const plain = (text: string) => text.normalize('NFKC').toLowerCase()
 
@@ -17,33 +16,28 @@ export function SeriesList({ series }: { series: SeriesGroup[] }) {
 
   return (
     <>
-      <div role="search">
-        <InputGroup>
-          <InputGroupAddon>
-            <SearchIcon />
-          </InputGroupAddon>
-          <InputGroupInput
-            type="search"
+      <div className="grid gap-2">
+        <div role="search" className="md:max-w-sm">
+          <SearchField
             aria-label="Search series by name"
             placeholder="Series name"
-            autoComplete="off"
             value={text}
             onChange={(event) => setText(event.target.value)}
           />
-        </InputGroup>
+        </div>
+        <p role="status" className="type-caption text-muted-foreground">
+          {shown.length === 0
+            ? `No series matching “${text.trim()}”`
+            : `${shown.length} series${words.length ? ` matching “${text.trim()}”` : ''}`}
+        </p>
       </div>
-      <p role="status" className="text-sm text-muted-foreground">
-        {shown.length === 0
-          ? `No series matching “${text.trim()}”`
-          : `${shown.length} series${words.length ? ` matching “${text.trim()}”` : ''}`}
-      </p>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <CardGrid list>
         {shown.map((group) => (
           <li key={group.name} className="min-w-0 animate-item">
             <SeriesCard series={group} />
           </li>
         ))}
-      </ul>
+      </CardGrid>
     </>
   )
 }

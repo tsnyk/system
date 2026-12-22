@@ -74,9 +74,9 @@ export function VersionsSheet({
           <SheetTitle>Version history</SheetTitle>
           <SheetDescription>Restoring a version loads it as a new draft. The live version changes only when you publish.</SheetDescription>
         </SheetHeader>
-        <div className="flex flex-col gap-1 overflow-y-auto px-4 pb-4">
+        <div className="flex flex-col gap-2 overflow-y-auto px-5 pb-5">
           {versions === null ? (
-            Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-14 rounded-lg" />)
+            Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-14 rounded-xl" />)
           ) : versions.length === 0 ? (
             <Empty className="animate-pop">
               <EmptyHeader>
@@ -89,7 +89,7 @@ export function VersionsSheet({
             </Empty>
           ) : (
             versions.map((version) => (
-              <div key={version.id} className="flex animate-item items-center gap-3 rounded-lg border px-3 py-2">
+              <div key={version.id} className="flex animate-item items-center gap-3 rounded-xl bg-card px-3 py-2 ring-1 ring-foreground/8 dark:ring-foreground/10">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{version.title || 'Untitled'}</p>
                   <LocalTime value={version.updatedAt} relative className="block text-xs text-muted-foreground" />

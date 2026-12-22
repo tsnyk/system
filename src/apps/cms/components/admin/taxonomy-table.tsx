@@ -20,6 +20,7 @@ import type { MediaSummary } from '@/apps/cms/admin/services/media'
 import type { TaxonomyRow } from '@/apps/cms/admin/services/taxonomies'
 import { DataGridColumnHeader } from '@/components/reui/data-grid/data-grid-column-header'
 import { Badge } from '@/components/reui/badge'
+import { EmptyState } from '@/components/shell/page'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -232,19 +233,17 @@ export function TaxonomyTable({
         sort={params.sort}
         onRowClick={(row) => setEditing(row)}
         emptyMessage={
-          <div className="grid justify-items-center gap-1 py-10 text-center">
-            <span className="font-medium">{params.q ? 'No matches' : `No ${noun.many} yet`}</span>
-            <span className="text-sm text-muted-foreground">
-              {params.q
-                ? 'Try a different search.'
-                : `Create your first ${noun.one} to get started.`}
-            </span>
-          </div>
+          <EmptyState
+            bare
+            className="py-10"
+            title={params.q ? 'No matches' : `No ${noun.many} yet`}
+            description={params.q ? 'Try a different search.' : `Create your first ${noun.one} to get started.`}
+          />
         }
         toolbar={
-          <div className="ml-auto flex items-center gap-2">
-            <SearchInput placeholder={`Search ${noun.many}`} />
-            <Button onClick={() => setEditing('new')}>
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-2">
+            <SearchInput placeholder={`Search ${noun.many}`} className="min-w-0 flex-1 sm:max-w-sm sm:flex-1" />
+            <Button className="ml-auto" onClick={() => setEditing('new')}>
               <PlusIcon /> New {noun.one}
             </Button>
           </div>
@@ -371,7 +370,7 @@ function TaxonomyEditForm({
             : `Use ${noun.many} to group related posts.`}
         </SheetDescription>
       </SheetHeader>
-      <FieldGroup className="flex-1 overflow-y-auto px-4 *:animate-item">
+      <FieldGroup className="flex-1 overflow-y-auto px-5 *:animate-item">
         <Field data-invalid={Boolean(errors.name) || undefined}>
           <FieldLabel htmlFor="tax-name">Name</FieldLabel>
           <Input

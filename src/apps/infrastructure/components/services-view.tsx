@@ -8,6 +8,7 @@ import type { Option } from './filter-bar'
 
 import { CircleAlertIcon, TriangleAlertIcon } from '@/components/icons'
 import { Badge } from '@/components/reui/badge'
+import { EmptyState, Filters } from '@/components/shell/page'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDate } from '@/lib/format'
@@ -46,8 +47,8 @@ export function ServicesView() {
       live={live}
       skeleton={
         <>
-          <Skeleton className="h-8" />
-          <Skeleton className="h-96 rounded-xl" />
+          <Skeleton className="h-10 max-w-sm rounded-full" />
+          <Skeleton className="h-96 rounded-2xl" />
         </>
       }
     >
@@ -87,7 +88,7 @@ function Units({ services }: { services: Services }) {
   return (
     <>
       {failed.length > 0 && (
-        <p className="flex items-start gap-2 text-sm">
+        <p className="flex items-start gap-2 rounded-2xl border border-destructive/25 bg-destructive/5 px-4 py-3 text-sm">
           <CircleAlertIcon className="mt-0.5 size-4 shrink-0 text-destructive" />
           <span className="min-w-0 wrap-anywhere">
             <span className="font-medium">{failed.length} failed:</span>{' '}
@@ -96,8 +97,12 @@ function Units({ services }: { services: Services }) {
         </p>
       )}
       <div className="grid gap-2">
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <SearchBox label="Search name or description" value={query} onChange={setQuery} />
+        <Filters
+          search={
+            <SearchBox label="Search name or description" value={query} onChange={setQuery} />
+          }
+          activeCount={(type === 'service' ? 0 : 1) + (filter === 'all' ? 0 : 1)}
+        >
           <Choice
             label="Type"
             options={isPublic ? PUBLIC_TYPES : TYPES}
@@ -105,16 +110,14 @@ function Units({ services }: { services: Services }) {
             onChange={setType}
           />
           <Choice label="State" options={FILTERS} value={filter} onChange={setFilter} />
-        </div>
+        </Filters>
         <p className="text-sm text-muted-foreground tabular-nums">
           {shown.length} of {units.length} shown
           {systemState && ` · system state: ${systemState}`}
         </p>
       </div>
       {shown.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-          Nothing matches.
-        </p>
+        <EmptyState title="Nothing matches." />
       ) : (
         <Card className="py-0">
           <ul className="divide-y">
@@ -140,7 +143,7 @@ const COLOURS: Partial<Record<Unit['active'], 'destructive-light' | 'success-lig
 const UnitRow = memo(function UnitRow({ unit }: { unit: Unit }) {
   const { name, description, type, load, active, sub, memory, since, nextRun } = unit
   return (
-    <li className="grid gap-x-6 gap-y-1 px-4 py-2.5 [contain-intrinsic-size:auto_3.75rem] [content-visibility:auto] md:grid-cols-[minmax(0,1fr)_9rem_15rem] md:items-center">
+    <li className="grid gap-x-6 gap-y-1 px-4 py-3 sm:px-5 [contain-intrinsic-size:auto_4rem] [content-visibility:auto] md:grid-cols-[minmax(0,1fr)_9rem_15rem] md:items-center">
       <div className="min-w-0">
         <p className="font-medium wrap-anywhere">{name}</p>
         <p className="text-xs text-muted-foreground wrap-anywhere">{description}</p>

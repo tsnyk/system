@@ -6,8 +6,7 @@ import { PackageIcon } from '@/components/icons'
 import { cn } from '@/lib/utils'
 
 /**
- * A square photo that fades in. A missing or broken one becomes a placeholder. Inside a
- * `group/item` it zooms on hover.
+ * A square photo that fades in. A missing or broken one becomes a placeholder.
  */
 export function ItemPhoto({
   src,
@@ -23,7 +22,7 @@ export function ItemPhoto({
   const [loaded, setLoaded] = useState<string | null>(null)
   const [broken, setBroken] = useState<string | null>(null)
   const frame = cn(
-    'relative aspect-square w-full shrink-0 overflow-hidden rounded-md border bg-muted',
+    'relative aspect-square w-full shrink-0 overflow-hidden rounded-xl border bg-muted',
     className,
   )
 
@@ -51,7 +50,7 @@ export function ItemPhoto({
         onLoad={() => setLoaded(src)}
         onError={() => setBroken(src)}
         className={cn(
-          'absolute inset-0 size-full transition-[opacity,scale] duration-300 group-hover/item:scale-105',
+          'absolute inset-0 size-full transition-opacity duration-300',
           fit === 'cover' ? 'object-cover' : 'object-contain',
           loaded !== src && 'opacity-0',
         )}

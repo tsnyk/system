@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Access denied' }
 
 export default function UnauthorizedPage() {
   return (
-    <Empty className="max-w-md border">
+    <Empty className="max-w-md rounded-3xl bg-card p-8 shadow-xl ring-1 ring-foreground/8 dark:ring-foreground/10">
       <EmptyHeader>
         <EmptyMedia variant="icon" className="animate-shake [animation-delay:250ms]">
           <ShieldAlertIcon />

@@ -3,6 +3,7 @@
 import { SearchIcon, XIcon } from '@/components/icons'
 import { useEffect, useRef, useState } from 'react'
 
+import { searchBarClassName } from '@/components/shell/page'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group'
 import { Spinner } from '@/components/ui/spinner'
 import { useListParams } from '@/hooks/use-list-params'
@@ -33,7 +34,7 @@ export function SearchInput({ placeholder = 'Search…', className }: { placehol
   }, [value, setParams])
 
   return (
-    <InputGroup className={cn('w-full sm:w-64', className)}>
+    <InputGroup className={cn(searchBarClassName, 'w-full sm:w-64', className)}>
       <InputGroupAddon>
         {isPending ? <Spinner /> : <SearchIcon className="animate-pop" />}
       </InputGroupAddon>

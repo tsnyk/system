@@ -1,9 +1,25 @@
+import type { ComponentType } from 'react'
+
+import { BooksLogo, BooksMotif } from '@/apps/books/motif'
 import { BOOKS_NAV } from '@/apps/books/nav'
+import { CmsLogo, CmsMotif } from '@/apps/cms/motif'
 import { CMS_NAV } from '@/apps/cms/nav'
+import { DevicesLogo, DevicesMotif } from '@/apps/devices/motif'
+import { DEVICES_NAV } from '@/apps/devices/nav'
+import { FilesLogo, FilesMotif } from '@/apps/files/motif'
+import { FILES_NAV } from '@/apps/files/nav'
+import { FinanceLogo, FinanceMotif } from '@/apps/finance/motif'
 import { FINANCE_NAV } from '@/apps/finance/nav'
+import { ImmichLogo, ImmichMotif } from '@/apps/immich/motif'
+import { IMMICH_NAV } from '@/apps/immich/nav'
+import { InfrastructureLogo, InfrastructureMotif } from '@/apps/infrastructure/motif'
 import { INFRASTRUCTURE_NAV } from '@/apps/infrastructure/nav'
+import { ItemsLogo, ItemsMotif } from '@/apps/items/motif'
 import { ITEMS_NAV } from '@/apps/items/nav'
 import {
+  DevicesIcon,
+  FolderIcon,
+  ImagesIcon,
   LibraryIcon,
   NewspaperIcon,
   PackageIcon,
@@ -25,6 +41,18 @@ export interface SystemApp {
   nav: AppNav
   /** Base path of the app's API (central API key), if it has one. */
   api?: string
+  /**
+   * OKLCH hue of the app's accent. The shell sets it as `--accent-hue` on the content wrapper
+   * while the app is open (dashboard and system pages: 285, violet).
+   */
+  accentHue: number
+  /**
+   * The app's original background motif: an inline SVG drawn in `currentColor`, from
+   * `src/apps/<slug>/motif.tsx`. The shell draws it very faintly, fixed behind the content.
+   */
+  motif?: ComponentType<{ className?: string }>
+  /** The app's own mark (SVG), from the same file. Falls back to `icon`. */
+  logo?: ComponentType<{ className?: string }>
 }
 
 /** Every app in the system. Adding one here puts it on the dashboard and in the sidebar. */
@@ -40,6 +68,9 @@ export const APPS: SystemApp[] = [
       { title: 'Media', href: '/-/cms/media' },
     ],
     nav: CMS_NAV,
+    accentHue: 25,
+    motif: CmsMotif,
+    logo: CmsLogo,
     api: '/-/cms/api/v1',
   },
   {
@@ -49,6 +80,9 @@ export const APPS: SystemApp[] = [
     icon: LibraryIcon,
     links: [{ title: 'Add book', href: '/-/books/new' }],
     nav: BOOKS_NAV,
+    accentHue: 75,
+    motif: BooksMotif,
+    logo: BooksLogo,
     api: '/-/books/api/v1',
   },
   {
@@ -61,6 +95,9 @@ export const APPS: SystemApp[] = [
       { title: 'Overview', href: '/-/items/overview' },
     ],
     nav: ITEMS_NAV,
+    accentHue: 350,
+    motif: ItemsMotif,
+    logo: ItemsLogo,
     api: '/-/items/api/v1',
   },
   {
@@ -74,7 +111,24 @@ export const APPS: SystemApp[] = [
       { title: 'Purchases', href: '/-/finance/purchases' },
     ],
     nav: FINANCE_NAV,
+    accentHue: 150,
+    motif: FinanceMotif,
+    logo: FinanceLogo,
     api: '/-/finance/api/v1',
+  },
+  {
+    slug: 'files',
+    name: 'Files',
+    description: 'Your files and folders, uploaded here and reachable with the API key.',
+    icon: FolderIcon,
+    links: [
+      { title: 'Search', href: '/-/files/search' },
+    ],
+    nav: FILES_NAV,
+    accentHue: 190,
+    motif: FilesMotif,
+    logo: FilesLogo,
+    api: '/-/files/api/v1',
   },
   {
     slug: 'infrastructure',
@@ -87,6 +141,36 @@ export const APPS: SystemApp[] = [
       { title: 'Services', href: '/-/infrastructure/services' },
     ],
     nav: INFRASTRUCTURE_NAV,
+    accentHue: 225,
+    motif: InfrastructureMotif,
+    logo: InfrastructureLogo,
     api: '/-/infrastructure/api/v1',
+  },
+  {
+    slug: 'devices',
+    name: 'Devices',
+    description: 'Every computer, phone and gadget you own, and what is inside it.',
+    icon: DevicesIcon,
+    links: [{ title: 'Add device', href: '/-/devices/new' }],
+    nav: DEVICES_NAV,
+    accentHue: 260,
+    motif: DevicesMotif,
+    logo: DevicesLogo,
+    api: '/-/devices/api/v1',
+  },
+  {
+    slug: 'immich',
+    name: 'Immich',
+    description: 'Your photos and videos from the Immich server on this machine.',
+    icon: ImagesIcon,
+    links: [
+      { title: 'Albums', href: '/-/immich/albums' },
+      { title: 'Search', href: '/-/immich/search' },
+      { title: 'Upload', href: '/-/immich/upload' },
+    ],
+    nav: IMMICH_NAV,
+    accentHue: 320,
+    motif: ImmichMotif,
+    logo: ImmichLogo,
   },
 ]

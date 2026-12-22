@@ -65,7 +65,7 @@ export function OverviewView() {
             {host.os} · up {formatUptime(host.uptimeSeconds)}
           </>
         ) : (
-          <span className="inline-block h-4 w-64 max-w-full rounded-md bg-muted align-middle" />
+          <span className="inline-block h-4 w-64 max-w-full rounded-sm bg-muted align-middle" />
         )
       }
       live={{ ...live, refresh }}
@@ -121,8 +121,10 @@ function Panel({
   return (
     <Card className={cn('min-w-0', className)}>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Icon className="size-4 text-muted-foreground" />
+        <CardTitle className="flex items-center gap-2.5">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-muted text-muted-foreground">
+            <Icon className="size-4" />
+          </span>
           <h2>{title}</h2>
         </CardTitle>
       </CardHeader>
@@ -141,9 +143,7 @@ function Headline({ value, note }: { value: string; note?: ReactNode }) {
     <p className="flex h-9 items-baseline gap-2">
       <span
         className={
-          value === NOT_REPORTED
-            ? 'text-base text-muted-foreground'
-            : 'text-3xl font-semibold tracking-tight tabular-nums'
+          value === NOT_REPORTED ? 'text-base text-muted-foreground' : 'type-title tabular-nums'
         }
       >
         {value}
@@ -400,13 +400,13 @@ function DiskIoCard({ diskIo }: Pick<Metrics, 'diskIo'>) {
 function OverviewSkeleton() {
   return (
     <>
-      <Skeleton className="h-11 rounded-xl" />
+      <Skeleton className="h-11 rounded-2xl" />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <Skeleton className="h-80 rounded-xl" />
-        <Skeleton className="h-80 rounded-xl" />
-        <Skeleton className="h-80 rounded-xl" />
+        <Skeleton className="h-80 rounded-2xl" />
+        <Skeleton className="h-80 rounded-2xl" />
+        <Skeleton className="h-80 rounded-2xl" />
       </div>
-      <Skeleton className="h-96 rounded-xl" />
+      <Skeleton className="h-96 rounded-2xl" />
     </>
   )
 }

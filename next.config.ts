@@ -36,17 +36,19 @@ const nextConfig: NextConfig = {
   // Never copy local data or secrets into the build output.
   outputFileTracingExcludes: { '/**': ['./data/**', './.env*', './.git/**'] },
   reactStrictMode: true,
+  // Lets `pnpm dev` be opened from other devices on the local network.
+  allowedDevOrigins: ['192.168.1.36', '100.90.1.1', 'localhost', '127.0.0.1'],
   experimental: {
     serverActions: {
-      // Media uploads go through a server action. This is a fixed ceiling baked in
-      // at build time; the per-file limit is MEDIA_MAX_FILE_SIZE_MB (default 10),
-      // enforced at runtime, which must stay below it.
-      bodySizeLimit: '50mb',
+      // Global upload ceiling, baked in at build time. Per-app limits (such as
+      // MEDIA_MAX_FILE_SIZE_MB, default 10) are enforced at runtime and must stay below it.
+      // The reverse proxy in front (Caddy) must allow at least this much too.
+      bodySizeLimit: '100mb',
     },
     // The admin upload route (/-/cms/media/upload) passes through src/proxy.ts, which
     // buffers request bodies up to this size (Next.js default: 10 MB). Keep it in step
     // with the server action limit above.
-    proxyClientMaxBodySize: '50mb',
+    proxyClientMaxBodySize: '100mb',
   },
   async redirects() {
     // Addresses from before the apps moved below /-, and from when the CMS was a standalone app.

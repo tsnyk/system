@@ -19,8 +19,9 @@ export function axisTop(satang: number[]): number {
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 })
 
 const SERIES = [
-  { key: 'income', label: 'Income', bar: 'bg-foreground' },
-  { key: 'spending', label: 'Spending', bar: 'bg-chart-2' },
+  // Calm neutral for income, the accent for spending (what the page is about).
+  { key: 'income', label: 'Income', bar: 'bg-foreground/30' },
+  { key: 'spending', label: 'Spending', bar: 'bg-primary' },
 ] as const
 
 /** Two columns per month, on one scale. A month leads to its overview. */
@@ -33,7 +34,7 @@ export function MonthChart({ months, selected }: { months: MonthSummary[]; selec
       <ul aria-label="Legend" className="flex gap-4 text-xs text-muted-foreground">
         {SERIES.map(({ key, label, bar }) => (
           <li key={key} className="flex items-center gap-1.5">
-            <span aria-hidden className={cn('size-2.5 rounded-xs', bar)} />
+            <span aria-hidden className={cn('size-2.5 rounded-[3px]', bar)} />
             {label}
           </li>
         ))}
@@ -68,8 +69,8 @@ export function MonthChart({ months, selected }: { months: MonthSummary[]; selec
                     aria-current={month === selected ? 'date' : undefined}
                     aria-label={`${formatMonth(month)}: income ${formatMoney(income)}, spending ${formatMoney(spending)}`}
                     className={cn(
-                      'group/month flex h-full flex-col rounded-md outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50',
-                      month === selected && 'bg-muted',
+                      'group/month flex h-full flex-col rounded-lg transition-colors duration-150 outline-none hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50',
+                      month === selected && 'bg-brand-soft hover:bg-brand-soft',
                     )}
                   >
                     <span aria-hidden className="flex h-44 items-end justify-center gap-0.5 px-0.5">
@@ -84,8 +85,8 @@ export function MonthChart({ months, selected }: { months: MonthSummary[]; selec
                     <span
                       aria-hidden
                       className={cn(
-                        'flex h-6 items-end justify-center text-[0.625rem] sm:text-xs',
-                        month === selected && 'font-semibold text-foreground',
+                        'flex h-6 items-end justify-center text-[11px] sm:text-xs',
+                        month === selected && 'font-semibold text-brand-soft-foreground',
                       )}
                     >
                       <span className="sm:hidden">{formatMonthShort(month).slice(0, 1)}</span>
@@ -93,7 +94,7 @@ export function MonthChart({ months, selected }: { months: MonthSummary[]; selec
                     </span>
                     <span
                       aria-hidden
-                      className="pointer-events-none absolute top-0 left-1/2 z-10 hidden gap-1 rounded-md bg-popover px-2.5 py-2 text-popover-foreground shadow-md ring-1 ring-foreground/10 group-hover/month:grid group-focus-visible/month:grid"
+                      className="pointer-events-none absolute top-0 left-1/2 z-10 hidden gap-1 rounded-xl bg-popover px-3 py-2 text-popover-foreground shadow-md ring-1 ring-foreground/10 group-hover/month:grid group-focus-visible/month:grid"
                       style={{ transform: `translateX(-${share}%)` }}
                     >
                       <span className="whitespace-nowrap text-muted-foreground">
@@ -101,7 +102,7 @@ export function MonthChart({ months, selected }: { months: MonthSummary[]; selec
                       </span>
                       {SERIES.map(({ key, label, bar }) => (
                         <span key={key} className="flex items-center gap-1.5 whitespace-nowrap">
-                          <span className={cn('h-0.5 w-3', bar)} />
+                          <span className={cn('h-0.5 w-3 rounded-full', bar)} />
                           <strong className="font-semibold">{formatMoney(values[key])}</strong>
                           <span className="text-muted-foreground">{label}</span>
                         </span>
@@ -116,11 +117,11 @@ export function MonthChart({ months, selected }: { months: MonthSummary[]; selec
       </div>
 
       <details className="group/details pt-6">
-        <summary className="flex w-fit cursor-pointer list-none items-center gap-1 rounded-md text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-10 w-fit cursor-pointer list-none items-center gap-1 rounded-lg text-sm text-muted-foreground transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
           <ChevronRightIcon className="size-4 transition-transform group-open/details:rotate-90" />
           Show as a table
         </summary>
-        <table className="mt-3 w-full text-xs tabular-nums sm:text-sm [&_tbody_tr]:border-t [&_td]:py-1.5 [&_td]:pl-2 [&_td]:text-right [&_th]:py-1.5 [&_th]:font-medium">
+        <table className="mt-1 w-full text-xs tabular-nums sm:text-sm [&_tbody_tr]:border-t [&_td]:py-1.5 [&_td]:pl-2 [&_td]:text-right [&_th]:py-1.5 [&_th]:font-medium">
           <thead className="text-xs text-muted-foreground">
             <tr>
               <th scope="col" className="text-left">

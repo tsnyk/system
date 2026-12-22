@@ -209,7 +209,7 @@ export function BookLookup({
           <p
             ref={notice}
             role="status"
-            className="animate-pop scroll-mt-20 rounded-lg border bg-muted/50 p-3 text-sm"
+            className="animate-pop scroll-mt-20 rounded-xl bg-muted/60 p-3 text-sm wrap-anywhere"
           >
             Already in your library:{' '}
             <Link
@@ -316,7 +316,7 @@ function LinkSearch({
           </a>{' '}
           or SE-ED, then paste the address of the book’s page here.
         </FieldDescription>
-        <div className="flex gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
           <Input
             id="book-link"
             type="url"
@@ -388,7 +388,7 @@ function TitleSearch({ isbn, onApply }: { isbn: string | null; onApply: Apply })
 
   return (
     <section aria-label="Search by title" className="grid animate-item gap-3 border-t pt-5">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3">
         {TITLE_FIELDS.map(({ key, label }) => (
           <Field key={key}>
             <FieldLabel htmlFor={`search-${key}`}>

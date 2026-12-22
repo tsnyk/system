@@ -75,7 +75,7 @@ export function CustomizationForm({ branding }: { branding: SystemBranding }) {
           <div
             aria-label="Preview"
             role="group"
-            className="grid gap-4 rounded-xl bg-sidebar p-4 ring-1 ring-foreground/10 sm:grid-cols-2"
+            className="grid gap-4 rounded-2xl bg-muted/60 p-4 ring-1 ring-foreground/8 sm:grid-cols-2"
           >
             <div className="flex min-w-0 items-center gap-2.5">
               <SystemIcon key={iconUrl} src={iconUrl} className="animate-pop" />
@@ -171,7 +171,7 @@ function ImageField({
     <Field>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <div className="flex items-center gap-4">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-muted ring-1 ring-foreground/10">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-muted ring-1 ring-foreground/8">
           {preview}
         </span>
         <input

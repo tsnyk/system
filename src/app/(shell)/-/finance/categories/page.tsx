@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'Categories' }
 export default async function CategoriesPage() {
   await requireSession()
   return (
-    <PageContainer className="max-w-3xl">
+    <PageContainer>
       <CategoryManager categories={await listCategories()} />
     </PageContainer>
   )

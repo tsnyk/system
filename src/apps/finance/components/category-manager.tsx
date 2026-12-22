@@ -5,11 +5,10 @@ import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 
 import { PencilIcon, PlusIcon, ShapesIcon, Trash2Icon } from '@/components/icons'
-import { PageHeader } from '@/components/page-header'
+import { CardGrid, EmptyState, PageHeader, PageSection } from '@/components/shell/page'
 import { Badge } from '@/components/reui/badge'
 import { ListInput } from '@/components/suggest-input'
 import { Button } from '@/components/ui/button'
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { addToList, type ListValue } from '@/lib/list-value'
@@ -45,24 +44,16 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
         }
       />
       {groups.length === 0 ? (
-        <Empty className="border">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <ShapesIcon />
-            </EmptyMedia>
-            <EmptyTitle>No categories yet</EmptyTitle>
-          </EmptyHeader>
-        </Empty>
+        <EmptyState icon={<ShapesIcon />} title="No categories yet" />
       ) : (
         groups.map(({ kind, items }) => (
-          <section key={kind} className="grid gap-2">
-            <h2 className="text-sm font-medium text-muted-foreground">{KIND_LABEL[kind]}</h2>
-            <ul className="divide-y rounded-lg border">
+          <PageSection key={kind} title={KIND_LABEL[kind]}>
+            <CardGrid list>
               {items.map((category) => (
                 <CategoryRow key={category.id} category={category} />
               ))}
-            </ul>
-          </section>
+            </CardGrid>
+          </PageSection>
         ))
       )}
     </>
@@ -80,10 +71,10 @@ function CategoryRow({ category }: { category: Category }) {
   }
 
   return (
-    <li className="flex animate-item items-start gap-1 p-2">
-      <div className="grid min-w-0 flex-1 gap-1.5 px-2 py-1.5 text-sm">
+    <li className="flex h-full min-w-0 animate-item items-start gap-1 p-2 rounded-2xl bg-card shadow-[0_1px_2px_oklch(0_0_0/4%),0_4px_16px_-8px_oklch(0_0_0/8%)] ring-1 ring-foreground/8 dark:shadow-none dark:ring-foreground/10">
+      <div className="grid min-w-0 flex-1 gap-2 px-2 py-2 text-sm">
         <div className="flex items-baseline justify-between gap-3">
-          <span className="min-w-0 font-medium wrap-anywhere">{name}</span>
+          <span className="min-w-0 type-card-title wrap-anywhere">{name}</span>
           {transactions > 0 && (
             <Link
               href={transactionsHref({ category: id })}

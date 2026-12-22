@@ -31,6 +31,7 @@ import {
 } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
+import { formLayoutClassName } from '@/components/shell/page'
 import { cn } from '@/lib/utils'
 
 import { createBookAction, updateBookAction } from '../actions'
@@ -206,7 +207,7 @@ export function BookEditor({
       )
 
     return (
-      <Field key={key} className={cn('wide' in def && 'sm:col-span-2')}>
+      <Field key={key}>
         <FieldLabel htmlFor={key}>
           {label}
           {'required' in def && <span className="text-destructive">*</span>}
@@ -224,7 +225,7 @@ export function BookEditor({
   const [titleField, ...otherFields] = MAIN_FIELDS
 
   return (
-    <div className="grid grid-cols-1 gap-6">
+    <div className={formLayoutClassName}>
       <BookLookup
         key={round}
         isbn={isbn}
@@ -247,13 +248,13 @@ export function BookEditor({
           <CardHeader>
             <CardTitle>Details</CardTitle>
           </CardHeader>
-          <CardContent className="grid gap-6 md:grid-cols-[8rem_1fr]">
+          <CardContent className="grid gap-6">
             <BookCover
               src={form.values.coverImageUrl.replace(/^http:/i, 'https:')}
-              className="w-32"
+              className="w-28"
             />
-            <div className="grid gap-6">
-              <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid min-w-0 gap-6">
+              <div className="grid gap-4">
                 {field(titleField)}
                 <CategoryField
                   value={form.values.category}
@@ -277,19 +278,19 @@ export function BookEditor({
               </div>
               {/* The extra room keeps focus rings from being cut off. */}
               <SmoothDetails open={Boolean(book)} className="-mx-1">
-                <summary className="cursor-pointer px-1 text-sm font-medium">More details</summary>
-                <div className="grid gap-4 px-1 pt-4 pb-1 sm:grid-cols-2">
-                  {MORE_FIELDS.map(field)}
-                </div>
+                <summary className="cursor-pointer rounded-[10px] px-1 py-2 text-sm font-medium">
+                  More details
+                </summary>
+                <div className="grid gap-4 px-1 pt-4 pb-1">{MORE_FIELDS.map(field)}</div>
               </SmoothDetails>
             </div>
           </CardContent>
-          <CardFooter className="flex-wrap justify-end gap-2">
+          <CardFooter className="flex-col-reverse items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
             {error && (
               <p
                 key={error.at}
                 role="alert"
-                className="mr-auto animate-shake text-sm text-destructive"
+                className="animate-shake text-sm text-destructive wrap-anywhere max-sm:order-last sm:mr-auto"
               >
                 {error.message}{' '}
                 {error.existing && (
@@ -391,7 +392,7 @@ function CategoryField({
           href="/-/books/categories"
           target="_blank"
           onClick={() => window.addEventListener('focus', () => router.refresh(), { once: true })}
-          className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+          className="relative touch-target rounded-sm text-xs text-muted-foreground underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           Manage categories
         </Link>

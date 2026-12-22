@@ -8,6 +8,7 @@ import { AnimatePresence, motion } from 'motion/react'
 
 import { listMediaAction } from '@/apps/cms/admin/actions/media'
 import type { MediaSummary } from '@/apps/cms/admin/services/media'
+import { EmptyState } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -17,7 +18,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
 import { Input } from '@/components/ui/input'
@@ -151,26 +151,22 @@ function PickerBody({
               <div className="grid grid-cols-3 gap-2 *:animate-pop sm:grid-cols-4">
                 {Array.from({ length: 8 }, (_, i) => (
                   <div key={i}>
-                    <Skeleton className="aspect-4/3 rounded-lg" />
+                    <Skeleton className="aspect-4/3 rounded-xl" />
                   </div>
                 ))}
               </div>
             ) : rows.length === 0 ? (
-              <Empty className="animate-pop border">
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <ImageIcon />
-                  </EmptyMedia>
-                  <EmptyTitle>{query ? 'No matching images' : 'No images yet'}</EmptyTitle>
-                  <EmptyDescription>
-                    {query ? 'Try a different search.' : 'Upload your first image to get started.'}
-                  </EmptyDescription>
-                </EmptyHeader>
-                <Button variant="outline" size="sm" onClick={() => setTab('upload')}>
-                  <ImageUpIcon />
-                  Upload an image
-                </Button>
-              </Empty>
+              <EmptyState
+                icon={<ImageIcon />}
+                title={query ? 'No matching images' : 'No images yet'}
+                description={query ? 'Try a different search.' : 'Upload your first image to get started.'}
+                action={
+                  <Button variant="outline" onClick={() => setTab('upload')}>
+                    <ImageUpIcon />
+                    Upload an image
+                  </Button>
+                }
+              />
             ) : (
               <div
                 className={cn(
@@ -187,7 +183,7 @@ function PickerBody({
                       onClick={() => setSelected(media)}
                       onDoubleClick={() => choose(media)}
                       className={cn(
-                        'group relative animate-pop overflow-hidden rounded-lg bg-muted text-left press ring-1 ring-foreground/10 outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                        'group relative animate-pop overflow-hidden rounded-xl bg-muted text-left press ring-1 ring-foreground/10 outline-none hover:opacity-90 focus-visible:ring-3 focus-visible:ring-ring/50',
                         isSelected && 'ring-2 ring-primary',
                       )}
                       aria-pressed={isSelected}
@@ -199,7 +195,7 @@ function PickerBody({
                           src={media.thumbnailUrl}
                           alt={media.alt}
                           loading="lazy"
-                          className="aspect-4/3 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                          className="aspect-4/3 w-full object-cover"
                         />
                       ) : (
                         <div className="flex aspect-4/3 items-center justify-center">

@@ -1,6 +1,7 @@
 'use client'
 
 import { SearchIcon } from '@/components/icons'
+import { searchBarClassName } from '@/components/shell/page'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
 import {
   Select,
@@ -25,7 +26,7 @@ export function SearchBox({
   onChange: (value: string) => void
 }) {
   return (
-    <InputGroup className="sm:flex-1">
+    <InputGroup className={searchBarClassName}>
       <InputGroupAddon>
         <SearchIcon />
       </InputGroupAddon>
@@ -53,7 +54,7 @@ export function Choice<T extends string>({
 }) {
   return (
     <Select items={options} value={value} onValueChange={(next) => next && onChange(next as T)}>
-      <SelectTrigger aria-label={label} className="w-full sm:w-44">
+      <SelectTrigger aria-label={label} className="w-full md:w-44">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

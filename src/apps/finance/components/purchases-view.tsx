@@ -164,7 +164,7 @@ export function RemovedPurchases({ removed }: { removed: PurchaseSource[] }) {
 
   return (
     <details className="group/details">
-      <summary className="flex w-fit cursor-pointer list-none items-center gap-1 rounded-md text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-10 w-fit cursor-pointer list-none items-center gap-1 rounded-lg text-sm transition-colors duration-150 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
         <ChevronRightIcon className="size-4 transition-transform group-open/details:rotate-90" />
         Removed ({removed.length.toLocaleString('en')})
       </summary>
@@ -236,7 +236,7 @@ export function SuggestionsCard({
               {covered.map((purchase) => (
                 <PurchaseText key={purchase.id} purchase={purchase} />
               ))}
-              <div className="rounded-md bg-muted p-2">
+              <div className="rounded-xl bg-muted p-3">
                 <TransactionText transaction={transaction} withDate />
               </div>
               <div className="flex justify-end">
@@ -316,7 +316,7 @@ export function MatchedCard({
                 purchase={purchase}
                 payment={
                   payment && (
-                    <div className="rounded-md bg-muted p-2">
+                    <div className="rounded-xl bg-muted p-3">
                       <TransactionText transaction={payment} withDate />
                     </div>
                   )

@@ -43,7 +43,7 @@ export function PhotoField({
     <section
       aria-label="Photos"
       className={cn(
-        'grid gap-4 rounded-lg border border-dashed p-4 transition-colors',
+        'grid gap-4 rounded-xl border border-dashed p-4 transition-colors duration-150',
         dragging && 'border-primary bg-primary/5',
       )}
     >
@@ -92,7 +92,7 @@ export function PhotoField({
       </div>
 
       {photos.length > 0 && (
-        <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-5">
+        <ol className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-3">
           {photos.map((photo, index) => (
             <li key={photo.key} className="grid animate-pop content-start gap-1">
               <PhotoTile photo={photo} index={index} />

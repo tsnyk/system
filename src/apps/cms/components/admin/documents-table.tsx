@@ -25,6 +25,7 @@ import { ListGrid, type GridColumn } from '@/apps/cms/components/admin/list-grid
 import { SearchInput } from '@/apps/cms/components/admin/search-input'
 import { StatusBadge } from '@/apps/cms/components/admin/status-badge'
 import { Badge } from '@/components/reui/badge'
+import { EmptyState, Filters } from '@/components/shell/page'
 import { DataGridColumnHeader } from '@/components/reui/data-grid/data-grid-column-header'
 import { Button } from '@/components/ui/button'
 import {
@@ -74,7 +75,7 @@ function OptionFilter({
       value={value ? String(value) : 'all'}
       onValueChange={(next) => setParams({ [param]: next && next !== 'all' ? String(next) : null })}
     >
-      <SelectTrigger size="sm" className="w-40" aria-label={`Filter by ${label.toLowerCase()}`}>
+      <SelectTrigger className="w-full md:w-44" aria-label={`Filter by ${label.toLowerCase()}`}>
         <SelectValue>{selected ? selected.name : `All ${label.toLowerCase()}`}</SelectValue>
       </SelectTrigger>
       <SelectContent>
@@ -121,7 +122,7 @@ export function DocumentsTable({
           const doc = row.original
           return (
             <div className="flex min-w-0 items-center gap-3">
-              <div className="size-9 shrink-0 overflow-hidden rounded-md border bg-muted">
+              <div className="size-9 shrink-0 overflow-hidden rounded-lg bg-muted ring-1 ring-foreground/8">
                 {doc.image?.thumbnailUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={doc.image.thumbnailUrl} alt="" className="size-full object-cover" loading="lazy" />
@@ -147,7 +148,7 @@ export function DocumentsTable({
           autoSize: true,
           skeleton: (
             <div className="flex items-center gap-3">
-              <Skeleton className="size-9 rounded-md" />
+              <Skeleton className="size-9 rounded-lg" />
               <div className="grid gap-1.5">
                 <Skeleton className="h-3.5 w-40" />
                 <Skeleton className="h-3 w-24" />
@@ -279,46 +280,55 @@ export function DocumentsTable({
         pending={isPending}
         onRowClick={(row) => router.push(editHref(row.id))}
         emptyMessage={
-          <div className="grid justify-items-center gap-1 py-10 text-center">
-            <span className="font-medium">{hasFilters ? 'No matches' : `No ${noun}s yet`}</span>
-            <span className="text-sm text-muted-foreground">
-              {hasFilters ? 'Try a different search or filter.' : `Create your first ${noun} to get started.`}
-            </span>
-          </div>
+          <EmptyState
+            bare
+            className="py-10"
+            title={hasFilters ? 'No matches' : `No ${noun}s yet`}
+            description={hasFilters ? 'Try a different search or filter.' : `Create your first ${noun} to get started.`}
+          />
         }
         toolbar={
-          <>
-            <Tabs value={params.status} onValueChange={(value) => setParams({ status: String(value) })}>
-              <TabsList>
-                {STATUS_TABS.map((tab) => (
-                  <TabsTrigger key={tab.value} value={tab.value}>
-                    {tab.label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-            <div className="ml-auto flex flex-wrap items-center gap-2">
-              {isPosts && categories.length > 0 && (
-                <OptionFilter
-                  param="category"
-                  label="Categories"
-                  options={categories}
-                  value={params.category}
-                  setParams={setParams}
-                />
-              )}
-              {isPosts && tags.length > 0 && (
-                <OptionFilter
-                  param="tag"
-                  label="Tags"
-                  options={tags}
-                  value={params.tag}
-                  setParams={setParams}
-                />
-              )}
-              <SearchInput placeholder={`Search ${noun}s`} />
+          <div className="grid w-full min-w-0 gap-2">
+            <div className="max-w-full overflow-x-auto">
+              <Tabs value={params.status} onValueChange={(value) => setParams({ status: String(value) })}>
+                <TabsList>
+                  {STATUS_TABS.map((tab) => (
+                    <TabsTrigger key={tab.value} value={tab.value}>
+                      {tab.label}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </Tabs>
             </div>
-          </>
+            <Filters
+              search={<SearchInput placeholder={`Search ${noun}s`} className="sm:w-full" />}
+              activeCount={(params.category ? 1 : 0) + (params.tag ? 1 : 0)}
+              onClear={() => setParams({ category: null, tag: null })}
+            >
+              {isPosts && (categories.length > 0 || tags.length > 0) ? (
+                <>
+                  {categories.length > 0 && (
+                    <OptionFilter
+                      param="category"
+                      label="Categories"
+                      options={categories}
+                      value={params.category}
+                      setParams={setParams}
+                    />
+                  )}
+                  {tags.length > 0 && (
+                    <OptionFilter
+                      param="tag"
+                      label="Tags"
+                      options={tags}
+                      value={params.tag}
+                      setParams={setParams}
+                    />
+                  )}
+                </>
+              ) : undefined}
+            </Filters>
+          </div>
         }
         bulkActions={(ids, clear) => (
           <>

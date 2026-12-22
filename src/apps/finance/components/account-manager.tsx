@@ -5,9 +5,8 @@ import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 
 import { CreditCardIcon, PencilIcon, PlusIcon, Trash2Icon } from '@/components/icons'
-import { PageHeader } from '@/components/page-header'
+import { CardGrid, EmptyState, PageHeader } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 
 import { deleteAccountAction, saveAccountAction } from '../actions'
 import { attempt } from '../attempt'
@@ -37,20 +36,13 @@ export function AccountManager({ accounts }: { accounts: Account[] }) {
         }
       />
       {accounts.length === 0 ? (
-        <Empty className="border">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <CreditCardIcon />
-            </EmptyMedia>
-            <EmptyTitle>No accounts yet</EmptyTitle>
-          </EmptyHeader>
-        </Empty>
+        <EmptyState icon={<CreditCardIcon />} title="No accounts yet" />
       ) : (
-        <ul className="divide-y rounded-lg border">
+        <CardGrid list>
           {accounts.map((account) => (
             <AccountRow key={account.id} account={account} />
           ))}
-        </ul>
+        </CardGrid>
       )}
     </>
   )
@@ -67,10 +59,10 @@ function AccountRow({ account }: { account: Account }) {
   }
 
   return (
-    <li className="flex animate-item items-center gap-1 p-2">
+    <li className="flex h-full min-w-0 animate-item items-center gap-1 p-2 rounded-2xl bg-card shadow-[0_1px_2px_oklch(0_0_0/4%),0_4px_16px_-8px_oklch(0_0_0/8%)] ring-1 ring-foreground/8 dark:shadow-none dark:ring-foreground/10">
       <Link
         href={transactionsHref({ account: id })}
-        className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-3 rounded-md px-2 py-1 text-sm transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm transition-colors duration-150 outline-none hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <span className="grid min-w-0">
           <span className="font-medium wrap-anywhere">{name}</span>

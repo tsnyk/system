@@ -87,6 +87,11 @@ const envSchema = z
     ITEMS_ANIMATE_SHOP_ENABLED: flagFromEnv(true),
     ITEMS_UPCITEMDB_ENABLED: flagFromEnv(true),
 
+    // Files: where the stored files are kept, and the largest file one upload may carry
+    // (below the global 100 MB request limit in next.config.ts)
+    FILES_DIR: z.string().default('files'),
+    FILES_MAX_FILE_SIZE_MB: intFromEnv(100, 1, 100),
+
     // Infrastructure: the helper that reads this machine's state
     INFRASTRUCTURE_HELPER_URL: z.preprocess(
       (value) => value || undefined,
@@ -96,9 +101,19 @@ const envSchema = z
         .transform((url) => url.replace(/\/+$/, '')),
     ),
 
+    // Immich: the photo server on this machine, and an API key made in Immich
+    IMMICH_URL: z.preprocess(
+      (value) => value || undefined,
+      z
+        .url({ protocol: /^https?$/ })
+        .default('http://127.0.0.1:2283')
+        .transform((url) => url.replace(/\/+$/, '').replace(/\/api$/, '')),
+    ),
+    IMMICH_API_KEY: optionalText,
+
     // Media
     MEDIA_DIR: z.string().default('media'),
-    MEDIA_MAX_FILE_SIZE_MB: intFromEnv(10, 1, 200),
+    MEDIA_MAX_FILE_SIZE_MB: intFromEnv(10, 1, 100),
 
     // Observability
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),

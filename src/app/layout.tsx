@@ -44,8 +44,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#0a0a0a' },
+    { media: '(prefers-color-scheme: light)', color: '#f7f7f9' },
+    { media: '(prefers-color-scheme: dark)', color: '#0e0e11' },
   ],
 }
 
@@ -65,8 +65,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             disableTransitionOnChange
           >
             <TooltipProvider>{children}</TooltipProvider>
-            {/* At the top, below the header: at the bottom they cover the buttons of forms. */}
-            <Toaster position="top-center" offset={{ top: 64 }} mobileOffset={{ top: 64 }} />
+            {/* At the top, below the floating header: at the bottom they cover the buttons of forms. */}
+            <Toaster position="top-center" offset={{ top: 80 }} mobileOffset={{ top: 72 }} />
           </ThemeProvider>
         </body>
       </html>

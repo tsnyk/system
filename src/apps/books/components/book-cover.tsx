@@ -7,13 +7,13 @@ import { cn } from '@/lib/utils'
 
 /**
  * Covers load straight from the source site, without a referrer, and fade in. A missing or
- * broken image becomes a placeholder. Inside a `group/book` the cover zooms on hover.
+ * broken image becomes a placeholder. The frame is solid, with a hairline ring.
  */
 export function BookCover({ src, className }: { src?: string | null; className?: string }) {
   const [loaded, setLoaded] = useState<string | null>(null)
   const [broken, setBroken] = useState<string | null>(null)
   const frame = cn(
-    'relative aspect-2/3 w-16 shrink-0 self-start overflow-hidden rounded-md border bg-muted',
+    'relative aspect-2/3 w-16 shrink-0 self-start overflow-hidden rounded-[10px] bg-muted ring-1 ring-foreground/8 dark:ring-foreground/10',
     className,
   )
 
@@ -40,7 +40,7 @@ export function BookCover({ src, className }: { src?: string | null; className?:
         onLoad={() => setLoaded(src)}
         onError={() => setBroken(src)}
         className={cn(
-          'absolute inset-0 size-full object-cover transition-[opacity,scale] duration-300 group-hover/book:scale-105',
+          'absolute inset-0 size-full object-cover transition-opacity duration-300',
           loaded !== src && 'opacity-0',
         )}
       />

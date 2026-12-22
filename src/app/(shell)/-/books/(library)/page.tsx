@@ -11,17 +11,9 @@ import type { Book } from '@/apps/books/types'
 import { volumeLabel } from '@/apps/books/volumes'
 import { requireSession } from '@/auth/session'
 import { BookPlusIcon, ChevronLeftIcon, ChevronRightIcon, LibraryIcon } from '@/components/icons'
-import { PageContainer, PageHeader } from '@/components/page-header'
 import { Badge } from '@/components/reui/badge'
+import { CardGrid, EmptyState, PageContainer, PageHeader } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/ui/empty'
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
@@ -47,18 +39,13 @@ export default async function LibraryPage({ searchParams }: Props) {
   if (list.total === 0 && !narrowed) {
     return (
       <PageContainer>
-        <Empty className="border">
-          <EmptyHeader className="*:animate-item">
-            <EmptyMedia variant="icon">
-              <LibraryIcon />
-            </EmptyMedia>
-            <EmptyTitle>No books yet</EmptyTitle>
-            <EmptyDescription>
-              Scan or type an ISBN and the details are looked up for you.
-            </EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>{addButton}</EmptyContent>
-        </Empty>
+        <PageHeader title="Library" />
+        <EmptyState
+          icon={<LibraryIcon />}
+          title="No books yet"
+          description="Scan or type an ISBN and the details are looked up for you."
+          action={addButton}
+        />
       </PageContainer>
     )
   }
@@ -82,34 +69,39 @@ export default async function LibraryPage({ searchParams }: Props) {
       <LibraryToolbar query={query} facets={facets} languages={languageChoices(languages, query)} />
 
       {list.total === 0 ? (
-        <Empty className="animate-pop border transition-opacity peer-data-pending:opacity-50">
-          <EmptyHeader>
-            <EmptyTitle>No matching books</EmptyTitle>
-            <EmptyDescription>
-              {query.q
-                ? 'Every word has to match. Try fewer words or filters.'
-                : 'Nothing has this combination of filters.'}
-            </EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent className="flex-row flex-wrap justify-center">
-            {query.q && describeQuery({ ...query, q: '' }) && (
-              <Button
-                variant="outline"
-                nativeButton={false}
-                render={<Link href={libraryHref({ q: query.q })} />}
-              >
-                Clear filters
+        <EmptyState
+          className="transition-opacity peer-data-pending:opacity-50"
+          title="No matching books"
+          description={
+            query.q
+              ? 'Every word has to match. Try fewer words or filters.'
+              : 'Nothing has this combination of filters.'
+          }
+          action={
+            <>
+              {query.q && describeQuery({ ...query, q: '' }) && (
+                <Button
+                  variant="outline"
+                  nativeButton={false}
+                  render={<Link href={libraryHref({ q: query.q })} />}
+                >
+                  Clear filters
+                </Button>
+              )}
+              <Button variant="outline" nativeButton={false} render={<Link href="/-/books" />}>
+                Show all books
               </Button>
-            )}
-            <Button variant="outline" nativeButton={false} render={<Link href="/-/books" />}>
-              Show all books
-            </Button>
-          </EmptyContent>
-        </Empty>
+            </>
+          }
+        />
       ) : (
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 transition-opacity duration-200 peer-data-pending:opacity-50 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+        <CardGrid
+          list
+          min="xs"
+          className="transition-opacity duration-200 peer-data-pending:opacity-50"
+        >
           {list.books.map((book) => (
-            <li key={book.id} className="animate-item">
+            <li key={book.id} className="min-w-0 animate-item">
               <BookCard
                 book={book}
                 showCategory={!query.category}
@@ -117,7 +109,7 @@ export default async function LibraryPage({ searchParams }: Props) {
               />
             </li>
           ))}
-        </ul>
+        </CardGrid>
       )}
 
       {list.totalPages > 1 && (
@@ -126,7 +118,7 @@ export default async function LibraryPage({ searchParams }: Props) {
             href={list.page > 1 ? libraryHref({ ...query, page: list.page - 1 }) : null}
             label="Previous page"
           >
-            <ChevronLeftIcon className="transition-transform group-hover/button:-translate-x-0.5" />
+            <ChevronLeftIcon />
           </PageLink>
           <span key={list.page} className="animate-pop text-sm text-muted-foreground">
             Page {list.page} of {list.totalPages}
@@ -137,7 +129,7 @@ export default async function LibraryPage({ searchParams }: Props) {
             }
             label="Next page"
           >
-            <ChevronRightIcon className="transition-transform group-hover/button:translate-x-0.5" />
+            <ChevronRightIcon />
           </PageLink>
         </nav>
       )}
@@ -181,13 +173,10 @@ function BookCard({
   return (
     <Link
       href={`/-/books/${book.id}`}
-      className="group/book lift grid gap-2 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      className="grid h-full content-start gap-3 rounded-2xl bg-card p-2 pb-3 text-card-foreground ring-1 ring-foreground/8 outline-none transition-colors duration-150 hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50 dark:ring-foreground/10"
     >
       <div className="relative">
-        <BookCover
-          src={book.coverImageUrl}
-          className="w-full transition-shadow duration-200 group-hover/book:shadow-lg"
-        />
+        <BookCover src={book.coverImageUrl} className="w-full" />
         {showCategory && book.category && (
           <Badge
             variant="secondary"
@@ -197,12 +186,14 @@ function BookCard({
           </Badge>
         )}
       </div>
-      <div className="grid gap-0.5 text-sm">
+      <div className="grid gap-0.5 px-1.5">
         {showVolume && book.volumeNumber && (
-          <p className="text-base font-semibold wrap-anywhere">{volumeLabel(book.volumeNumber)}</p>
+          <p className="type-card-title font-semibold wrap-anywhere">
+            {volumeLabel(book.volumeNumber)}
+          </p>
         )}
         <p className="line-clamp-2 font-medium wrap-anywhere">{book.title}</p>
-        <p className="line-clamp-1 text-muted-foreground">
+        <p className="type-caption line-clamp-1 text-muted-foreground">
           {book.authors.join(', ') || book.publisher}
         </p>
       </div>

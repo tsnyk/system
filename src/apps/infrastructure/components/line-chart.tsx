@@ -47,7 +47,7 @@ export function LineChart({
     return (
       <figure className="grid gap-2">
         <figcaption className="text-sm font-medium">{title}</figcaption>
-        <p className="flex h-32 items-center justify-center rounded-md bg-muted/50 text-sm text-muted-foreground">
+        <p className="flex h-32 items-center justify-center rounded-xl bg-muted/50 text-sm text-muted-foreground">
           Nothing measured yet
         </p>
       </figure>
@@ -130,10 +130,10 @@ export function LineChart({
                 vectorEffect="non-scaling-stroke"
               />
             ))}
-            <path d={areas} className="fill-info/10" />
+            <path d={areas} className="fill-primary/10" />
             <path
               d={lines}
-              className="fill-none stroke-info"
+              className="fill-none stroke-primary"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -148,7 +148,7 @@ export function LineChart({
               />
               {point.value !== null && (
                 <span
-                  className="absolute size-2 -translate-1/2 rounded-full bg-info ring-2 ring-card"
+                  className="absolute size-2 -translate-1/2 rounded-full bg-primary ring-2 ring-card"
                   style={{
                     left: `${left}%`,
                     top: `${100 - Math.min(point.value / max, 1) * 100}%`,
@@ -157,7 +157,7 @@ export function LineChart({
               )}
               {/* Shifted by its own share, so it never leaves the chart. */}
               <span
-                className="absolute bottom-full z-10 mb-1 rounded-md bg-popover px-2 py-1 whitespace-nowrap text-popover-foreground shadow-md ring-1 ring-foreground/10"
+                className="absolute bottom-full z-10 mb-1 rounded-xl bg-popover px-2.5 py-1.5 whitespace-nowrap text-popover-foreground shadow-md ring-1 ring-foreground/10"
                 style={{ left: `${left}%`, transform: `translateX(-${left}%)` }}
               >
                 <strong className="font-semibold">

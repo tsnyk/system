@@ -26,7 +26,8 @@ export function LevelNote({ level, className }: { level: Level; className?: stri
 }
 
 const FILLS = {
-  normal: ['bg-info/15', 'bg-info'],
+  // Calm by default: a neutral track with the accent; colour only when something is wrong.
+  normal: ['bg-foreground/8', 'bg-primary'],
   warning: ['bg-warning/20', 'bg-warning'],
   critical: ['bg-destructive/15', 'bg-destructive'],
 }
@@ -112,7 +113,7 @@ export function Disclosure({
       className="group/details"
       onToggle={(event) => onOpenChange?.(event.currentTarget.open)}
     >
-      <summary className="flex w-fit cursor-pointer list-none items-center gap-1 rounded-md text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-10 w-fit cursor-pointer list-none items-center gap-1 rounded-lg text-sm text-muted-foreground transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
         <ChevronRightIcon className="size-4 transition-transform group-open/details:rotate-90" />
         {summary}
       </summary>
@@ -137,7 +138,7 @@ export function TableBox({
       aria-label={label}
       tabIndex={0}
       className={cn(
-        'overflow-auto rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+        'max-w-full overflow-auto rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
         className,
       )}
     >
