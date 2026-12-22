@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-# Personal CMS: production image (Next.js standalone output).
+# System dashboard: production image (Next.js standalone output).
 # Multi-stage: dependencies → build → minimal non-root runtime.
 
 ARG NODE_IMAGE=node:24.24.0-trixie-slim
@@ -33,8 +33,8 @@ RUN NODE_ENV=production \
 
 # ---------------------------------------------------------------- runtime
 FROM ${NODE_IMAGE} AS runner
-LABEL org.opencontainers.image.title="cms" \
-      org.opencontainers.image.description="Personal headless CMS (Payload + Next.js + PostgreSQL)" \
+LABEL org.opencontainers.image.title="system" \
+      org.opencontainers.image.description="Private dashboard for personal apps (Next.js + Clerk + PostgreSQL)" \
       org.opencontainers.image.licenses="UNLICENSED"
 
 ENV NODE_ENV=production \
@@ -47,16 +47,16 @@ WORKDIR /app
 
 # Application files are owned by root and read-only for the runtime user. Only
 # the media directory and Next's cache directory are writable.
-RUN groupadd --system --gid 1001 cms \
- && useradd --system --uid 1001 --gid cms --no-create-home --shell /usr/sbin/nologin cms \
+RUN groupadd --system --gid 1001 app \
+ && useradd --system --uid 1001 --gid app --no-create-home --shell /usr/sbin/nologin app \
  && mkdir -p /app/media /app/.next/cache \
- && chown cms:cms /app/media /app/.next/cache
+ && chown app:app /app/media /app/.next/cache
 
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public
 
-USER cms
+USER app
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 \

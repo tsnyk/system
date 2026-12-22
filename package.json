@@ -1,8 +1,8 @@
 {
-  "name": "personal-cms",
+  "name": "system",
   "version": "1.0.0",
   "private": true,
-  "description": "Personal headless CMS built on Payload, Next.js, PostgreSQL and Clerk.",
+  "description": "Private dashboard that hosts all personal apps behind one Clerk sign-in and one API key.",
   "license": "UNLICENSED",
   "type": "module",
   "packageManager": "pnpm@10.34.10",
