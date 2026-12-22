@@ -2,7 +2,7 @@ import { ClerkProvider } from '@clerk/nextjs'
 import { shadcn } from '@clerk/ui/themes'
 import { GeistMono } from 'geist/font/mono'
 import type { Metadata, Viewport } from 'next'
-import { Poppins } from 'next/font/google'
+import { IBM_Plex_Sans_Thai, Poppins } from 'next/font/google'
 import type React from 'react'
 
 import { SYSTEM_NAME } from '@/components/system-brand'
@@ -15,6 +15,14 @@ import { cn } from '@/lib/utils'
 import './globals.css'
 
 const poppins = Poppins({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-poppins' })
+
+// Poppins has no Thai letters. Browsers download this one only when a page contains Thai.
+const thai = IBM_Plex_Sans_Thai({
+  subsets: ['thai'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-thai',
+  preload: false,
+})
 
 // Clerk keys are read from the runtime environment, so never prerender.
 export const dynamic = 'force-dynamic'
@@ -38,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <html
         lang="en"
         suppressHydrationWarning
-        className={cn(poppins.variable, GeistMono.variable)}
+        className={cn(poppins.variable, thai.variable, GeistMono.variable)}
       >
         <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
           <ThemeProvider
