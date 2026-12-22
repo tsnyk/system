@@ -1,6 +1,7 @@
 import { Pool } from 'pg'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
+import { booksAiRepo, getBooksAiSettings, tagBooks } from '@/apps/books/ai/tagger'
 import { createBooksApi } from '@/apps/books/api/router'
 import { BooksRepo, DuplicateIsbnError } from '@/apps/books/db/books'
 import { PgCacheStore } from '@/apps/books/db/cache'
@@ -33,7 +34,9 @@ beforeAll(async () => {
 afterAll(closeBooksPool)
 
 beforeEach(async () => {
-  await pool.query('TRUNCATE books.books, books.cache, books.categories, books.tags CASCADE')
+  await pool.query(
+    'TRUNCATE books.books, books.cache, books.categories, books.tags, books.ai_settings CASCADE',
+  )
   seed = new MockProvider('seed', 'th', [
     rec('seed', { isbn13: TH, title: 'การ์ตูน One Piece เล่ม 100' }),
   ])
@@ -60,11 +63,65 @@ async function call(
   return { status: response.status, headers: response.headers, json: await response.json() }
 }
 
+describe('AI tags', () => {
+  /** Answers with these tags for every book in the question. */
+  const ask = (tags: string[]) => async (_model: string, prompt: string) => {
+    const { books } = JSON.parse(prompt.slice(prompt.lastIndexOf('\n') + 1))
+    return { books: books.map(({ id }: { id: number }) => ({ id, tags })) }
+  }
+
+  it('adds tags to one book and keeps its own', async () => {
+    const { id, aiTaggedAt } = await repo.create({ title: 'A', tags: ['Mine', 'romance'] })
+    expect(aiTaggedAt).toBeNull()
+    expect(await tagBooks({ id }, ask(['Romance', 'Yuri/GL']))).toEqual({
+      looked: 1,
+      last: id,
+      changed: 1,
+    })
+    const book = await repo.get(id)
+    expect(book?.tags).toEqual(['Mine', 'romance', 'Yuri/GL'])
+    expect(book?.aiTaggedAt).toEqual(expect.any(String))
+    expect(await tagBooks({ id }, ask(['Yuri/GL']))).toMatchObject({ changed: 0 })
+    await expect(tagBooks({ id: id + 1 }, ask([]))).rejects.toThrow('no longer exists')
+  })
+
+  it('works through the library in batches', async () => {
+    for (let i = 0; i < 12; i++) await repo.create({ title: `Book ${i}` })
+    expect(await booksAiRepo.counts()).toEqual({ total: 12, untagged: 12 })
+    const first = await tagBooks({ scope: 'new', after: 0 }, ask(['Drama']))
+    expect(first).toMatchObject({ looked: 10, changed: 10 })
+    const second = await tagBooks({ scope: 'new', after: first.last! }, ask([]))
+    expect(second).toMatchObject({ looked: 2, changed: 0 })
+    expect(await tagBooks({ scope: 'new', after: second.last! }, ask([]))).toMatchObject({
+      last: null,
+    })
+    expect(await booksAiRepo.counts()).toEqual({ total: 12, untagged: 0 })
+    expect(await tagBooks({ scope: 'all', after: 0 }, ask(['Drama']))).toMatchObject({ looked: 10 })
+  })
+
+  it('leaves books alone when the answer is unusable', async () => {
+    const { id } = await repo.create({ title: 'A' })
+    await expect(tagBooks({ id }, async () => ({}))).rejects.toThrow('no usable answer')
+    expect((await repo.get(id))?.aiTaggedAt).toBeNull()
+  })
+
+  it('remembers the settings', async () => {
+    expect(await getBooksAiSettings()).toMatchObject({ autoTag: true, allowNewTags: true })
+    const settings = { model: 'gemini-test', autoTag: false, allowNewTags: false }
+    await booksAiRepo.saveSettings({ ...settings, autoTag: true })
+    await booksAiRepo.saveSettings(settings)
+    expect(await getBooksAiSettings()).toEqual(settings)
+    const { id } = await repo.create({ title: 'A' })
+    await tagBooks({ id }, ask(['Brand new']))
+    expect((await repo.get(id))?.tags).toEqual([])
+  })
+})
+
 describe('migrations', () => {
   it('are safe to run twice, also at the same time', async () => {
     await Promise.all([migrateBooks(pool), migrateBooks(pool)])
     const { rows } = await pool.query('SELECT version FROM books.schema_migrations')
-    expect(rows).toEqual([{ version: 1 }, { version: 2 }])
+    expect(rows).toEqual([{ version: 1 }, { version: 2 }, { version: 3 }])
   })
 
   it('upgrade version 1 with books in it, and add the first categories only once', async () => {

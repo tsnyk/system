@@ -186,6 +186,15 @@ export function offerFromAggregated(
   return offer
 }
 
+/** For a book that is added to a series: its name there wins over the sources' spelling. */
+export function withoutSeries(offer: MetadataOffer): MetadataOffer {
+  const values = { ...offer.values }
+  const sources = { ...offer.sources }
+  delete values.series
+  delete sources.series
+  return { ...offer, values, sources }
+}
+
 /** Fields holding the user's own (or saved) value that the offer would replace. */
 export function overwriteConflicts(form: FormState, offer: MetadataOffer): FieldKey[] {
   return FIELDS.map((field) => field.key).filter((key) => {

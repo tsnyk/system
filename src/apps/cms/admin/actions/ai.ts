@@ -15,10 +15,16 @@ import {
   type TranslationSummary,
 } from '@/apps/cms/admin/services/ai/translations'
 
+/** The keys are shown in the CMS and in Books. */
+function revalidateKeys() {
+  revalidatePath('/-/cms/ai')
+  revalidatePath('/-/books/ai')
+}
+
 export async function saveAiKeyAction(id: number | null, values: unknown): Promise<ActionResult<AiKeySummary>> {
   return adminAction(async (ctx) => {
     const key = await saveAiKey(ctx, id === null ? null : idSchema.parse(id), values)
-    revalidatePath('/-/cms/ai')
+    revalidateKeys()
     return key
   })
 }
@@ -26,7 +32,7 @@ export async function saveAiKeyAction(id: number | null, values: unknown): Promi
 export async function deleteAiKeyAction(id: number): Promise<ActionResult> {
   return adminAction(async (ctx) => {
     await deleteAiKey(ctx, idSchema.parse(id))
-    revalidatePath('/-/cms/ai')
+    revalidateKeys()
     return undefined
   })
 }

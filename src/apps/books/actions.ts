@@ -1,10 +1,13 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
 import { ZodError } from 'zod'
 
 import { getSession } from '@/auth/session'
 
+import { aiSettingsSchema } from './ai/settings'
+import { booksAiRepo, tagNewBook } from './ai/tagger'
 import { DuplicateIsbnError } from './db/books'
 import { DuplicateTermError } from './db/terms'
 import { jsonLogger } from './log'
@@ -52,6 +55,7 @@ async function bookAction<T>(
 export async function createBookAction(input: unknown): Promise<BookActionResult<{ id: number }>> {
   return bookAction(async () => {
     const { id } = await booksRepo.create(bookCreateSchema.parse(input))
+    after(() => tagNewBook(id))
     revalidatePath('/-/books', 'layout')
     return { id }
   })
@@ -71,6 +75,14 @@ export async function updateBookAction(
 /** The caller leaves the book's page and refreshes; revalidating here would first flash its 404. */
 export async function deleteBookAction(id: number): Promise<BookActionResult<true>> {
   return bookAction(async () => (await booksRepo.delete(bookIdSchema.parse(id))) || null)
+}
+
+export async function saveBooksAiSettingsAction(input: unknown): Promise<BookActionResult<true>> {
+  return bookAction(async () => {
+    await booksAiRepo.saveSettings(aiSettingsSchema.parse(input))
+    revalidatePath('/-/books/ai')
+    return true as const
+  })
 }
 
 const TERM_GONE = 'It no longer exists. Reload the page.'

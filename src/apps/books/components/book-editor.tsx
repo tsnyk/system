@@ -45,6 +45,7 @@ import {
   MAIN_FIELDS,
   MORE_FIELDS,
   overwriteConflicts,
+  withoutSeries,
   type BookOptions,
   type FieldKey,
   type FormState,
@@ -60,19 +61,29 @@ type SaveError = { at: number; message: string; existing?: { id: number; title: 
 
 const HIGHLIGHT = 'bg-info/15 dark:bg-info/25'
 
+function newForm(series: string): FormState {
+  const form = emptyForm()
+  return { ...form, values: { ...form.values, series } }
+}
+
 /** Adds a book, or edits `book`. */
 export function BookEditor({
   book,
+  series = '',
   providers,
   options,
 }: {
   book?: Book
+  /** the series a new book is added to */
+  series?: string
   providers: ProviderInfo[]
   options: BookOptions
 }) {
   const router = useRouter()
   const [isbn, setIsbn] = useState(book?.isbn13 ?? '')
-  const [form, setForm] = useState<FormState>(() => (book ? formFromBook(book) : emptyForm()))
+  const [form, setForm] = useState<FormState>(() => (book ? formFromBook(book) : newForm(series)))
+  /** counts the books added with "Add again": each starts with a fresh lookup */
+  const [round, setRound] = useState(0)
   const [offer, setOffer] = useState<MetadataOffer | null>(null)
   const [pending, setPending] = useState<{ offer: MetadataOffer; conflicts: FieldKey[] } | null>(
     null,
@@ -99,16 +110,15 @@ export function BookEditor({
     if (!isbn.trim() && next.isbn13) setIsbn(next.isbn13)
     toast.success('Details filled in. Check them, then save.')
   }
-  const requestApply = (next: MetadataOffer, { show = false } = {}) => {
+  const requestApply = (found: MetadataOffer, { show = false } = {}) => {
+    const next = series && form.values.series === series ? withoutSeries(found) : found
     if (show) details.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     const conflicts = overwriteConflicts(form, next)
     if (conflicts.length > 0) setPending({ offer: next, conflicts })
     else apply(next)
   }
 
-  const save = async (event: FormEvent) => {
-    event.preventDefault()
-    const at = event.timeStamp
+  const save = async (at: number, again = false) => {
     if (savingRef.current) return
     const built = buildBookInput({ form, isbn, offer, book })
     if (!built.ok) {
@@ -123,6 +133,18 @@ export function BookEditor({
       const result = book
         ? await updateBookAction(book.id, built.input)
         : await createBookAction(built.input)
+      if (result.ok && again) {
+        toast.success(`“${built.input.title}” added.`)
+        setIsbn('')
+        setForm(newForm(series))
+        setOffer(null)
+        setHighlighted([])
+        setRound((count) => count + 1)
+        window.scrollTo({ top: 0 })
+        savingRef.current = false
+        setSaving(false)
+        return
+      }
       if (result.ok) {
         setSaved(true)
         toast.success(book ? 'Changes saved.' : 'Book added.')
@@ -193,6 +215,7 @@ export function BookEditor({
   return (
     <div className="grid gap-6">
       <BookLookup
+        key={round}
         isbn={isbn}
         onIsbnChange={setIsbn}
         onApply={requestApply}
@@ -200,7 +223,15 @@ export function BookEditor({
         bookId={book?.id}
       />
 
-      <form ref={details} onSubmit={save} noValidate className="scroll-mt-20">
+      <form
+        ref={details}
+        onSubmit={(event: FormEvent) => {
+          event.preventDefault()
+          void save(event.timeStamp)
+        }}
+        noValidate
+        className="scroll-mt-20"
+      >
         <Card>
           <CardHeader>
             <CardTitle>Details</CardTitle>
@@ -267,9 +298,19 @@ export function BookEditor({
             >
               Cancel
             </Button>
+            {!book && (
+              <Button
+                variant="outline"
+                title="Add this book, then start with the next one"
+                disabled={saving || !form.values.title.trim()}
+                onClick={(event) => void save(event.timeStamp, true)}
+              >
+                Add again
+              </Button>
+            )}
             <Button type="submit" disabled={saving || !form.values.title.trim()}>
               {saved ? <CheckIcon className="animate-pop" /> : saving && <Spinner />}
-              {book ? 'Save changes' : 'Add book'}
+              {book ? 'Save changes' : 'Add to library'}
             </Button>
           </CardFooter>
         </Card>

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
+import { expectsTags } from '@/apps/books/ai/tagger'
+import { AiTagButton } from '@/apps/books/components/ai-tag-button'
 import { BookCover } from '@/apps/books/components/book-cover'
 import { DeleteBookButton } from '@/apps/books/components/delete-book-button'
 import { getBookOr404 } from '@/apps/books/get-book'
@@ -67,7 +69,7 @@ export default async function BookPage({ params }: Props) {
             title={<span className="wrap-anywhere">{book.title}</span>}
             description={book.subtitle}
           />
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
               nativeButton={false}
@@ -75,6 +77,7 @@ export default async function BookPage({ params }: Props) {
             >
               <PencilIcon /> Edit
             </Button>
+            <AiTagButton id={book.id} expected={await expectsTags(book)} />
             <DeleteBookButton id={book.id} title={book.title} />
           </div>
           {shown.length > 0 && (

@@ -8,6 +8,8 @@ export interface NavItem {
   icon: IconType
   /** Highlight on exactly this page only, not on the pages below it. */
   exact?: boolean
+  /** On the page `from`, its query parameter `param` is passed on to `href`. */
+  carry?: { from: string; param: string }
 }
 
 /** An app's sidebar menu. The same data feeds the breadcrumbs and the "Jump to" menu. */
@@ -21,6 +23,16 @@ export interface AppNav {
 
 export function isActive(pathname: string, item: Pick<NavItem, 'href' | 'exact'>): boolean {
   return pathname === item.href || (!item.exact && pathname.startsWith(`${item.href}/`))
+}
+
+/** The item's address when it is opened from this page. */
+export function hrefFrom(
+  { href, carry }: NavItem,
+  pathname: string,
+  params: Pick<URLSearchParams, 'get'>,
+): string {
+  const value = carry?.from === pathname ? params.get(carry.param) : null
+  return carry && value ? `${href}?${new URLSearchParams({ [carry.param]: value })}` : href
 }
 
 export function findApp(apps: SystemApp[], pathname: string): SystemApp | undefined {

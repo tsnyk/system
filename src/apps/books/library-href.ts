@@ -16,3 +16,7 @@ export function libraryHref(query: Partial<LibraryQuery>): string {
   if (query.page && query.page > 1) params.set('page', String(query.page))
   return params.size ? `/-/books?${params}` : '/-/books'
 }
+
+/** The "Add book" page; within a series, the new book belongs to it. */
+export const addBookHref = (series?: string) =>
+  series ? `/-/books/new?${new URLSearchParams({ series })}` : '/-/books/new'

@@ -65,7 +65,7 @@ export const CREDITS: { title: string; items: Credit[] }[] = [
       { name: 'Open Library', url: 'https://openlibrary.org', use: 'Book details' },
       { name: 'Google Books', url: 'https://books.google.com', use: 'Book details' },
       { name: 'Crossref', url: 'https://www.crossref.org', use: 'Scholarly book details' },
-      { name: 'Gemini', url: 'https://ai.google.dev', use: 'Translations in the CMS' },
+      { name: 'Gemini', url: 'https://ai.google.dev', use: 'Translations in the CMS, tags in Books' },
     ],
   },
   {

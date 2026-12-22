@@ -104,8 +104,8 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-function setup(strict = false) {
-  const editor = <BookEditor providers={PROVIDERS} options={OPTIONS} />
+function setup(strict = false, series?: string) {
+  const editor = <BookEditor providers={PROVIDERS} options={OPTIONS} series={series} />
   const view = render(strict ? <StrictMode>{editor}</StrictMode> : editor)
   return {
     ...view,
@@ -455,10 +455,60 @@ describe('results', () => {
 })
 
 describe('saving', () => {
+  it('"Add again" saves and starts over', async () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+    const { user, isbn, button, field } = setup()
+    await user.type(isbn, VALID)
+    await user.click(button())
+    await user.click(await screen.findByRole('button', { name: 'Use' }))
+    await user.click(screen.getByRole('button', { name: 'Add again' }))
+    await waitFor(() => expect(field(/^Title\*/).value).toBe(''))
+    expect(createBookAction).toHaveBeenCalledTimes(1)
+    expect(push).not.toHaveBeenCalled()
+    expect(screen.queryByRole('button', { name: 'Use' })).toBeNull()
+    expect(field(/^ISBN/).value).toBe('')
+
+    await user.type(field(/^Title\*/), 'Next')
+    await user.click(screen.getByRole('button', { name: 'Add to library' }))
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/-/books/7'))
+    expect(vi.mocked(createBookAction).mock.calls[1][0]).toMatchObject({
+      title: 'Next',
+      isbn13: null,
+      publisher: null,
+      matchType: 'manual',
+    })
+  })
+
+  it('"Add again" keeps everything when saving fails', async () => {
+    vi.mocked(createBookAction).mockResolvedValue({ ok: false, error: 'Nope.' })
+    const { user, field } = setup()
+    await user.type(field(/^Title/), 'X')
+    await user.click(screen.getByRole('button', { name: 'Add again' }))
+    expect((await screen.findByRole('alert')).textContent).toContain('Nope.')
+    expect(field(/^Title/).value).toBe('X')
+  })
+
+  it('a book added to a series keeps the name of that series', async () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+    const record = { ...candidate.record, series: 'Other spelling' }
+    answer = async () => found({ candidates: [{ ...candidate, record }] })
+    const { user, isbn, button, field } = setup(false, 'My series')
+    expect(field(/^Series/).value).toBe('My series')
+    await user.type(isbn, VALID)
+    await user.click(button())
+    await user.click(await screen.findByRole('button', { name: 'Use' }))
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    expect(field(/^Title\*/).value).toBe('Provider Title')
+    await user.click(screen.getByRole('button', { name: 'Add again' }))
+    await waitFor(() => expect(field(/^Title\*/).value).toBe(''))
+    expect(vi.mocked(createBookAction).mock.calls[0][0]).toMatchObject({ series: 'My series' })
+    expect(field(/^Series/).value).toBe('My series')
+  })
+
   it('works with only a title', async () => {
     const { user, field } = setup()
     await user.type(field(/^Title/), 'หนังสือทดสอบ')
-    await user.click(screen.getByRole('button', { name: 'Add book' }))
+    await user.click(screen.getByRole('button', { name: 'Add to library' }))
     await waitFor(() => expect(push).toHaveBeenCalledWith('/-/books/7'))
     expect(vi.mocked(createBookAction).mock.calls[0][0]).toMatchObject({
       title: 'หนังสือทดสอบ',
@@ -472,7 +522,7 @@ describe('saving', () => {
     await user.type(isbn, VALID)
     await user.click(button())
     await user.click(await screen.findByRole('button', { name: 'Use' }))
-    await user.click(screen.getByRole('button', { name: 'Add book' }))
+    await user.click(screen.getByRole('button', { name: 'Add to library' }))
     await waitFor(() => expect(createBookAction).toHaveBeenCalledTimes(1))
     expect(vi.mocked(createBookAction).mock.calls[0][0]).toMatchObject({
       title: 'Provider Title',
@@ -491,7 +541,7 @@ describe('saving', () => {
     })
     const { user, field } = setup()
     await user.type(field(/^Title/), 'X')
-    await user.click(screen.getByRole('button', { name: 'Add book' }))
+    await user.click(screen.getByRole('button', { name: 'Add to library' }))
     expect((await screen.findByRole('link', { name: 'Open it' })).getAttribute('href')).toBe(
       '/-/books/3',
     )

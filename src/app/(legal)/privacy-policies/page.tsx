@@ -80,7 +80,8 @@ export default function PrivacyPage() {
               </li>
               <li>
                 <strong>Google Gemini</strong> receives a text when it is translated with AI in the
-                CMS.
+                CMS, and the details of a book (title, people, description, tags) when AI looks for its
+                tags.
               </li>
               <li>
                 <strong>Git hosts</strong> chosen by the owner receive backups of the CMS content.

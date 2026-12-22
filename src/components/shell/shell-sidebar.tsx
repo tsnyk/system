@@ -2,7 +2,7 @@
 
 import { useClerk, useUser } from '@clerk/nextjs'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { useRef, useState, type ReactNode } from 'react'
 
 import { APPS, type SystemApp } from '@/apps/registry'
@@ -49,7 +49,7 @@ import { appPath, DASHBOARD_PATH } from '@/lib/paths'
 import { cn } from '@/lib/utils'
 import { LEGAL_PAGES } from '@/legal/pages'
 
-import { findApp, isActive, SYSTEM_PAGES } from './nav'
+import { findApp, hrefFrom, isActive, SYSTEM_PAGES } from './nav'
 
 /** Press feedback, and a bar that grows at the left edge of the current page's row. */
 const ROW =
@@ -374,6 +374,7 @@ function AppMenu({
   onBack: () => void
   onNavigate: () => void
 }) {
+  const params = useSearchParams()
   const create = app.nav.create ?? []
   const [first] = create
   return (
@@ -402,7 +403,7 @@ function AppMenu({
               <SidebarMenuItem>
                 {create.length === 1 ? (
                   <SidebarMenuButton
-                    render={<Link href={first.href} onClick={onNavigate} />}
+                    render={<Link href={hrefFrom(first, pathname, params)} onClick={onNavigate} />}
                     tooltip={first.title}
                     className={cn(ROW, CREATE_BUTTON)}
                   >
@@ -423,7 +424,9 @@ function AppMenu({
                       {create.map((item) => (
                         <DropdownMenuItem
                           key={item.href}
-                          render={<Link href={item.href} onClick={onNavigate} />}
+                          render={
+                            <Link href={hrefFrom(item, pathname, params)} onClick={onNavigate} />
+                          }
                         >
                           <item.icon /> {item.title}
                         </DropdownMenuItem>

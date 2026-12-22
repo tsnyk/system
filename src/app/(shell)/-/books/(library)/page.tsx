@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 import { BookCover } from '@/apps/books/components/book-cover'
 import { LibraryToolbar } from '@/apps/books/components/library-toolbar'
-import { libraryHref, type LibraryQuery } from '@/apps/books/library-href'
+import { addBookHref, libraryHref, type LibraryQuery } from '@/apps/books/library-href'
 import { bookListSchema } from '@/apps/books/schema'
 import { booksRepo } from '@/apps/books/service'
 import type { Book } from '@/apps/books/types'
@@ -37,7 +37,7 @@ export default async function LibraryPage({ searchParams }: Props) {
   const narrowed = describeQuery(query)
 
   const addButton = (
-    <Button nativeButton={false} render={<Link href="/-/books/new" />}>
+    <Button nativeButton={false} render={<Link href={addBookHref(query.series)} />}>
       <BookPlusIcon /> Add book
     </Button>
   )

@@ -27,6 +27,17 @@ groups the books of a series. The library can be searched, sorted and filtered b
   keeps its source, and disagreements are shown. Title results are approximate and never combined.
 - An ISBN can be in the library once.
 
+## AI tags
+
+`/-/books/ai` lets Gemini choose tags (Yuri/GL, Romance, Isekai, …) for the books. It runs after a book
+is added in the dashboard (can be turned off), for one book with "Find tags" on its page, or for many
+from the AI page. Books added through the API are picked up by "Tag new books".
+
+- Tags are only added, never removed or renamed. Existing tags are preferred over new ones, and new
+  ones can be forbidden.
+- Google receives title, people, publisher, category, genres and the start of the description.
+- The API keys are the ones of the CMS (`src/apps/cms/admin/services/ai`), stored encrypted there.
+
 ## Code
 
 ```
@@ -35,6 +46,7 @@ src/apps/books/
 ├── providers/    One adapter per source, HTTP client, rate limits
 ├── db/           Tables, migrations and queries (PostgreSQL schema "books")
 ├── api/          /-/books/api/v1
+├── ai/           Tags from Gemini: prompt, checking the answer, settings
 ├── components/   UI
 ├── scan.ts       Camera and barcode reading (zxing-wasm, loaded when first used)
 ├── form.ts       Editor state: applying results, building the saved book

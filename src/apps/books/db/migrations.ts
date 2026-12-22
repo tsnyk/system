@@ -75,6 +75,17 @@ const MIGRATIONS: string[] = [
   -- Only here, so they stay away once the user deletes them.
   INSERT INTO books.categories (name) VALUES ('Manga'), ('Light novel');
   `,
+  `
+  -- When the AI last looked for tags; null = not yet.
+  ALTER TABLE books.books ADD COLUMN ai_tagged_at timestamptz;
+
+  CREATE TABLE books.ai_settings (
+    only_row boolean PRIMARY KEY DEFAULT true CHECK (only_row),
+    model text NOT NULL,
+    auto_tag boolean NOT NULL,
+    allow_new_tags boolean NOT NULL
+  );
+  `,
 ]
 
 const LOCK_ID = 7_266_001

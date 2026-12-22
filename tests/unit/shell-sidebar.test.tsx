@@ -8,8 +8,11 @@ import { SidebarProvider } from '@/components/ui/sidebar'
 
 vi.setConfig({ testTimeout: 30_000 })
 
-const location = vi.hoisted(() => ({ pathname: '/-' }))
-vi.mock('next/navigation', () => ({ usePathname: () => location.pathname }))
+const location = vi.hoisted(() => ({ pathname: '/-', search: '' }))
+vi.mock('next/navigation', () => ({
+  usePathname: () => location.pathname,
+  useSearchParams: () => new URLSearchParams(location.search),
+}))
 vi.mock('next/link', () => ({
   default: ({ href, onClick, ...props }: React.ComponentProps<'a'>) => (
     <a
@@ -74,5 +77,14 @@ describe('sidebar', () => {
     await user.click(back()!)
     rerender(at('/-/cms/tags'))
     expect(link('Tags')).toBeTruthy()
+  })
+
+  it('adds a book to the series that is open', () => {
+    location.search = '?series=One+Piece&sort=series'
+    const { rerender } = render(at('/-/books'))
+    expect(link('Add book')!.getAttribute('href')).toBe('/-/books/new?series=One+Piece')
+    rerender(at('/-/books/new'))
+    expect(link('Add book')!.getAttribute('href')).toBe('/-/books/new')
+    location.search = ''
   })
 })

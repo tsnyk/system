@@ -1,8 +1,23 @@
-import { BookPlusIcon, LayersIcon, LibraryIcon, ShapesIcon, TagIcon } from '@/components/icons'
+import {
+  BookPlusIcon,
+  LayersIcon,
+  LibraryIcon,
+  ShapesIcon,
+  SparklesIcon,
+  TagIcon,
+} from '@/components/icons'
 import type { AppNav } from '@/components/shell/nav'
 
 export const BOOKS_NAV: AppNav = {
-  create: [{ title: 'Add book', href: '/-/books/new', icon: BookPlusIcon }],
+  create: [
+    {
+      title: 'Add book',
+      href: '/-/books/new',
+      icon: BookPlusIcon,
+      // Within a series, the new book belongs to it.
+      carry: { from: '/-/books', param: 'series' },
+    },
+  ],
   groups: [
     {
       label: 'Collection',
@@ -16,6 +31,7 @@ export const BOOKS_NAV: AppNav = {
       items: [
         { title: 'Categories', href: '/-/books/categories', icon: ShapesIcon },
         { title: 'Tags', href: '/-/books/tags', icon: TagIcon },
+        { title: 'AI', href: '/-/books/ai', icon: SparklesIcon },
       ],
     },
   ],

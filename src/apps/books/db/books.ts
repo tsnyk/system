@@ -62,7 +62,7 @@ const TAGS = `ARRAY(
 )`
 const SELECT = `id, ${FIELDS.map(([field, column]) => `${column} AS "${field}"`).join(', ')},
   ${CATEGORY} AS category, ${TAGS} AS tags,
-  created_at AS "createdAt", updated_at AS "updatedAt"`
+  ai_tagged_at AS "aiTaggedAt", created_at AS "createdAt", updated_at AS "updatedAt"`
 
 // The app trims what it stores; this also covers blanks written by other means.
 const SERIES = "nullif(btrim(series), '')"
@@ -97,9 +97,14 @@ const MOST_USED = 'mode() WITHIN GROUP (ORDER BY name)'
 
 const escapeLike = (term: string) => term.replace(/[\\%_]/g, (char) => `\\${char}`)
 
-type BookRow = Omit<Book, 'createdAt' | 'updatedAt'> & { createdAt: Date; updatedAt: Date }
+type BookRow = Omit<Book, 'aiTaggedAt' | 'createdAt' | 'updatedAt'> & {
+  aiTaggedAt: Date | null
+  createdAt: Date
+  updatedAt: Date
+}
 const fromRow = (row: BookRow): Book => ({
   ...row,
+  aiTaggedAt: row.aiTaggedAt?.toISOString() ?? null,
   createdAt: row.createdAt.toISOString(),
   updatedAt: row.updatedAt.toISOString(),
 })
@@ -184,6 +189,25 @@ export class BooksRepo {
       )
       return rowCount ? id : null
     })
+  }
+
+  /** Adds tags the AI found and notes that it looked. Returns whether any of them was new. */
+  async addAiTags(id: number, names: string[]): Promise<boolean> {
+    const added = await this.transaction(async (client) => {
+      const tagIds = await ensureTerms(client, 'tag', names)
+      const { rowCount } = await client.query(
+        'UPDATE books.books SET ai_tagged_at = now() WHERE id = $1',
+        [id],
+      )
+      if (!rowCount) return null
+      const inserted = await client.query(
+        `INSERT INTO books.book_tags (book_id, tag_id)
+         SELECT $1, unnest($2::integer[]) ON CONFLICT DO NOTHING`,
+        [id, tagIds],
+      )
+      return inserted.rowCount ?? 0
+    })
+    return Boolean(added)
   }
 
   async delete(id: number): Promise<boolean> {

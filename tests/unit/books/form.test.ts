@@ -224,6 +224,7 @@ describe('book schema', () => {
 })
 
 const emptyBook: Book = {
+  aiTaggedAt: null,
   id: 1,
   isbn10: null,
   isbn13: null,

@@ -117,7 +117,8 @@ function KeyDialog({
   )
 }
 
-function KeysCard({ keys, maxKeys }: { keys: AiKeySummary[]; maxKeys: number }) {
+/** Also used by Books: the keys are shared. */
+export function KeysCard({ keys, maxKeys }: { keys: AiKeySummary[]; maxKeys: number }) {
   const router = useRouter()
   const [editing, setEditing] = useState<AiKeySummary | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -142,7 +143,7 @@ function KeysCard({ keys, maxKeys }: { keys: AiKeySummary[]; maxKeys: number }) 
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-col divide-y">
-        {keys.length === 0 && <p className="animate-pop text-sm text-muted-foreground">No keys yet. Add one to start translating.</p>}
+        {keys.length === 0 && <p className="animate-pop text-sm text-muted-foreground">No keys yet.</p>}
         <AnimatePresence>
           {keys.map((key, index) => (
             <motion.div
@@ -197,7 +198,7 @@ function KeysCard({ keys, maxKeys }: { keys: AiKeySummary[]; maxKeys: number }) 
         open={deleting !== null}
         onOpenChange={(o) => !o && setDeleting(null)}
         title={`Delete ${deleting?.name ?? 'key'}?`}
-        description="The key is removed from the CMS. It stays valid in Google AI Studio."
+        description="The CMS and Books can no longer use it. It stays valid in Google AI Studio."
         confirmLabel="Delete"
         destructive
         onConfirm={async () => {

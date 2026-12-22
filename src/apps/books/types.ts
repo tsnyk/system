@@ -214,11 +214,16 @@ export interface Book {
   metadataSources: Record<string, { providerId: ProviderId; providerName: string; url?: string }>
   matchConfidence: number | null
   matchType: MatchType | 'manual' | null
+  /** when the AI last looked for tags */
+  aiTaggedAt: string | null
   createdAt: string
   updatedAt: string
 }
 export type BookInput = Pick<Book, 'title'> &
-  Partial<{ [K in keyof Omit<Book, 'id' | 'title' | 'createdAt' | 'updatedAt'>]: Book[K] | null }>
+  Partial<{
+    [K in keyof Omit<Book, 'id' | 'title' | 'aiTaggedAt' | 'createdAt' | 'updatedAt'>]:
+      Book[K] | null
+  }>
 
 export const BOOK_SORTS = ['recent', 'title', 'series'] as const
 export type BookSort = (typeof BOOK_SORTS)[number]
