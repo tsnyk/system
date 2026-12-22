@@ -1,0 +1,18 @@
+[
+  {
+    "next": 1797917526654157,
+    "left": 1797917526654157,
+    "last": 1797913980869586,
+    "passed": 44434476476,
+    "unit": "anacron.timer",
+    "activates": "anacron.service"
+  },
+  {
+    "next": 0,
+    "left": 0,
+    "last": 1797913510506140,
+    "passed": 43964113029,
+    "unit": "idle.timer",
+    "activates": "idle.service"
+  }
+]

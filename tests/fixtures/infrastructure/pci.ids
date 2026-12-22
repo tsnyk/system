@@ -1,0 +1,9 @@
+# Excerpt of the PCI ID list
+1001  Kolter Electronic
+	98e4  Not this one
+1002  Advanced Micro Devices, Inc. [AMD/ATI]
+	98c9  Mullins/Beema Audio
+	98e4  Stoney [Radeon R2/R3/R4/R5 Graphics]
+		1025 1192  Subsystem line
+1003  ULSI Systems
+	0201  US201

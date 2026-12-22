@@ -1,0 +1,37 @@
+[
+  {
+    "Id": "8ee067275df2541f72767cc31eacf461425472a91b4db2686e9103729a562eb1",
+    "Names": ["/system-app-1"],
+    "Image": "local/system:local",
+    "Command": "node server.js --token=not-for-anyone",
+    "Created": 1797909123,
+    "Ports": [
+      { "IP": "0.0.0.0", "PrivatePort": 3000, "PublicPort": 9568, "Type": "tcp" },
+      { "IP": "::", "PrivatePort": 3000, "PublicPort": 9568, "Type": "tcp" },
+      { "IP": "127.0.0.1", "PrivatePort": 80, "PublicPort": 8080, "Type": "tcp" },
+      { "PrivatePort": 443, "Type": "tcp" }
+    ],
+    "Labels": {
+      "com.docker.compose.project": "system",
+      "com.docker.compose.project.working_dir": "/srv/private",
+      "secret": "not-for-anyone"
+    },
+    "State": "running",
+    "Status": "Up About an hour (healthy)",
+    "Health": { "Status": "healthy", "FailingStreak": 0 },
+    "Mounts": [{ "Type": "bind", "Source": "/srv/private", "Destination": "/data" }]
+  },
+  {
+    "Id": "449ef4de9c8b541f72767cc31eacf461425472a91b4db2686e9103729a562eb1",
+    "Names": ["/backend-api-1"],
+    "Image": "backend-api",
+    "Command": "npm start",
+    "Created": 1797800000,
+    "Ports": [],
+    "Labels": {},
+    "State": "exited",
+    "Status": "Exited (137) 2 days ago",
+    "Health": { "Status": "unhealthy", "FailingStreak": 9 },
+    "Mounts": []
+  }
+]

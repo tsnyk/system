@@ -1,0 +1,9 @@
+519 2826 0:122 / / ro,relatime master:1693 - overlay overlay rw,lowerdir=/var/lib/snapshots/3875/fs
+2945 519 8:3 /var/lib/docker/containers/aaaaaaaaaaaa/hosts /etc/hosts ro,relatime - ext4 /dev/sda3 rw,errors=remount-ro
+2946 2947 8:3 /srv/shared /host/root/var/shared ro,relatime master:1 - ext4 /dev/sda3 rw,errors=remount-ro
+2947 519 8:3 / /host/root ro,relatime master:1 - ext4 /dev/sda3 rw,errors=remount-ro
+2948 2947 0:6 / /host/root/dev ro,nosuid,relatime master:2 - devtmpfs udev rw,size=5794732k,mode=755,inode64
+2999 2947 0:36 / /host/root/tmp ro,nosuid,nodev master:31 - tmpfs tmpfs rw,size=5847596k,inode64
+3000 2947 8:1 / /host/root/boot/efi ro,relatime master:47 - vfat /dev/sda1 rw,fmask=0077,dmask=0077,errors=remount-ro
+3001 2947 0:58 / /host/root/var/lib/docker/rootfs/overlayfs/bbbbbbbbbbbb ro,relatime master:292 - overlay overlay rw,lowerdir=/var/lib/snapshots/613/fs
+3002 2947 8:17 / /host/root/media/My\040disk ro,relatime master:48 - ext4 /dev/sdb1 rw

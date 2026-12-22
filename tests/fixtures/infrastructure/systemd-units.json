@@ -1,0 +1,106 @@
+[
+  {
+    "unit": "dev-disk-by\\x2ddiskseq-1.device",
+    "load": "loaded",
+    "active": "active",
+    "sub": "plugged",
+    "job": "",
+    "description": "WDC_WD10SPZX-21Z10T0"
+  },
+  {
+    "unit": "-.mount",
+    "load": "loaded",
+    "active": "active",
+    "sub": "mounted",
+    "job": "",
+    "description": "Root Mount"
+  },
+  {
+    "unit": "home.mount",
+    "load": "not-found",
+    "active": "inactive",
+    "sub": "dead",
+    "job": "",
+    "description": "home.mount"
+  },
+  {
+    "unit": "var-lib-docker-rootfs-overlayfs-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.mount",
+    "load": "loaded",
+    "active": "active",
+    "sub": "mounted",
+    "job": "",
+    "description": "/var/lib/docker/rootfs/overlayfs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+    "unit": "cron.service",
+    "load": "loaded",
+    "active": "active",
+    "sub": "running",
+    "job": "",
+    "description": "Regular background program processing daemon"
+  },
+  {
+    "unit": "docker.service",
+    "load": "loaded",
+    "active": "active",
+    "sub": "running",
+    "job": "",
+    "description": "Docker Application Container Engine"
+  },
+  {
+    "unit": "nmbd.service",
+    "load": "loaded",
+    "active": "failed",
+    "sub": "failed",
+    "job": "",
+    "description": "Samba NMB Daemon"
+  },
+  {
+    "unit": "dbus.socket",
+    "load": "loaded",
+    "active": "active",
+    "sub": "running",
+    "job": "",
+    "description": "D-Bus System Message Bus Socket"
+  },
+  {
+    "unit": "dev-disk-by\\x2ddiskseq-1\\x2dpart2.swap",
+    "load": "loaded",
+    "active": "active",
+    "sub": "active",
+    "job": "",
+    "description": "/dev/disk/by-diskseq/1-part2"
+  },
+  {
+    "unit": "dev-disk-by\\x2did-ata\\x2dWDC_WD10SPZX\\x2d21Z10T0_WD\\x2dTEST00000001\\x2dpart2.swap",
+    "load": "loaded",
+    "active": "active",
+    "sub": "active",
+    "job": "",
+    "description": "/dev/disk/by-id/ata-WDC_WD10SPZX-21Z10T0_WD-TEST00000001-part2"
+  },
+  {
+    "unit": "dev-disk-by\\x2did-wwn\\x2d0x5000000000000001\\x2dpart2.swap",
+    "load": "loaded",
+    "active": "active",
+    "sub": "active",
+    "job": "",
+    "description": "/dev/disk/by-id/wwn-0x5000000000000001-part2"
+  },
+  {
+    "unit": "basic.target",
+    "load": "loaded",
+    "active": "active",
+    "sub": "active",
+    "job": "",
+    "description": "Basic System"
+  },
+  {
+    "unit": "anacron.timer",
+    "load": "loaded",
+    "active": "active",
+    "sub": "waiting",
+    "job": "",
+    "description": "Trigger anacron every hour"
+  }
+]
