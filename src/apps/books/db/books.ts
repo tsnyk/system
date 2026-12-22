@@ -43,6 +43,8 @@ const COLUMNS: Record<Field, string> = {
   metadataSources: 'metadata_sources',
   matchConfidence: 'match_confidence',
   matchType: 'match_type',
+  price: 'price',
+  purchasedOn: 'purchased_on',
 }
 const FIELDS = Object.entries(COLUMNS) as [Field, string][]
 /** Stored when one of these fields is cleared; the same as the column defaults. */
@@ -60,7 +62,10 @@ const TAGS = `ARRAY(
   SELECT name FROM books.book_tags JOIN books.tags ON tags.id = tag_id
   WHERE book_id = books.id ORDER BY name COLLATE books.natural_order
 )`
-const SELECT = `id, ${FIELDS.map(([field, column]) => `${column} AS "${field}"`).join(', ')},
+// As text: pg would turn a date into a Date in the server's time zone.
+const read = (column: string) =>
+  column === 'purchased_on' ? `to_char(${column}, 'YYYY-MM-DD')` : column
+const SELECT = `id, ${FIELDS.map(([field, column]) => `${read(column)} AS "${field}"`).join(', ')},
   ${CATEGORY} AS category, ${TAGS} AS tags,
   ai_tagged_at AS "aiTaggedAt", created_at AS "createdAt", updated_at AS "updatedAt"`
 
@@ -108,6 +113,13 @@ const fromRow = (row: BookRow): Book => ({
   createdAt: row.createdAt.toISOString(),
   updatedAt: row.updatedAt.toISOString(),
 })
+
+export interface BookPurchase {
+  refId: number
+  title: string
+  amount: string
+  boughtOn: string
+}
 
 export class DuplicateIsbnError extends Error {
   constructor(readonly existing: { id: number; title: string }) {
@@ -200,6 +212,41 @@ export class BooksRepo {
          OR (language IS NULL AND isbn13 IS NOT NULL) ORDER BY id`,
     )
     return rows.map(fromRow)
+  }
+
+  /** Books without a price that have an ISBN to look one up with, by id. */
+  async withoutPrice(after: number, limit: number): Promise<{ id: number; isbn13: string }[]> {
+    const pool = await this.getPool()
+    const { rows } = await pool.query<{ id: number; isbn13: string }>(
+      `SELECT id, isbn13 FROM books.books
+       WHERE price IS NULL AND isbn13 IS NOT NULL AND id > $1 ORDER BY id LIMIT $2`,
+      [after, limit],
+    )
+    return rows
+  }
+
+  /** What was paid for each book; without a purchase date, the day it was added counts. */
+  async purchases(): Promise<{ purchases: BookPurchase[]; withoutPrice: number }> {
+    const pool = await this.getPool()
+    const { rows } = await pool.query<BookPurchase>(
+      `SELECT id AS "refId", title, price AS amount,
+         to_char(coalesce(purchased_on, (created_at AT TIME ZONE 'Asia/Bangkok')::date), 'YYYY-MM-DD') AS "boughtOn"
+       FROM books.books WHERE price > 0 ORDER BY id`,
+    )
+    const count = await pool.query<{ count: number }>(
+      'SELECT count(*)::int AS count FROM books.books WHERE price IS NULL',
+    )
+    return { purchases: rows, withoutPrice: count.rows[0].count }
+  }
+
+  /** Never replaces a price that was entered meanwhile. */
+  async fillPrice(id: number, price: string): Promise<boolean> {
+    const pool = await this.getPool()
+    const { rowCount } = await pool.query(
+      'UPDATE books.books SET price = $2, updated_at = now() WHERE id = $1 AND price IS NULL',
+      [id, price],
+    )
+    return Boolean(rowCount)
   }
 
   /** Adds tags the AI found and notes that it looked. Returns whether any of them was new. */

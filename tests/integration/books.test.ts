@@ -117,6 +117,20 @@ describe('AI tags', () => {
   })
 })
 
+it('keeps what was paid, for Finance', async () => {
+  const paid = await repo.create({ title: 'A', price: '115.5', purchasedOn: '2026-03-01' })
+  expect(paid).toMatchObject({ price: '115.50', purchasedOn: '2026-03-01' })
+  const other = await repo.create({ title: 'B', isbn13: TH })
+  expect(await repo.withoutPrice(0, 5)).toEqual([{ id: other.id, isbn13: TH }])
+  expect(await repo.purchases()).toEqual({
+    purchases: [{ refId: paid.id, title: 'A', amount: '115.50', boughtOn: '2026-03-01' }],
+    withoutPrice: 1,
+  })
+  expect(await repo.fillPrice(other.id, '99')).toBe(true)
+  expect(await repo.fillPrice(other.id, '1')).toBe(false)
+  expect((await repo.purchases()).withoutPrice).toBe(0)
+})
+
 it('finds the books to clean up', async () => {
   await repo.create({ title: 'Fine', category: 'Manga' })
   const { id } = await repo.create({ title: '[สตูล] การ์ตูน A เล่ม 3', category: 'Manga' })
@@ -128,7 +142,7 @@ describe('migrations', () => {
   it('are safe to run twice, also at the same time', async () => {
     await Promise.all([migrateBooks(pool), migrateBooks(pool)])
     const { rows } = await pool.query('SELECT version FROM books.schema_migrations')
-    expect(rows).toEqual([{ version: 1 }, { version: 2 }, { version: 3 }, { version: 4 }])
+    expect(rows).toEqual([{ version: 1 }, { version: 2 }, { version: 3 }, { version: 4 }, { version: 5 }])
   })
 
   it('upgrade version 1 with books in it, and add the first categories only once', async () => {

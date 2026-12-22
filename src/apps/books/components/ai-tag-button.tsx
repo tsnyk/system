@@ -8,7 +8,7 @@ import { SparklesIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 
-import { requestTags } from '../request-tags'
+import { requestTags } from '../request'
 
 const CHECK_EVERY_MS = 3_000
 const CHECKS = 10

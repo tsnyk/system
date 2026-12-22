@@ -82,6 +82,7 @@ export function FilterToolbar({
   query: FilterQuery
   href: (query: FilterQuery) => string
   filters: FilterField[]
+  /** empty: the list has one fixed order */
   sorts: Choice[]
   searchLabel: string
   placeholder: string
@@ -152,18 +153,20 @@ export function FilterToolbar({
           className={className}
         />
       ))}
-      <Select items={sorts} value={current.sort} onValueChange={(sort) => sort && go({ sort })}>
-        <SelectTrigger aria-label="Sort by" className={cn(className, 'md:ml-auto')}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {sorts.map(({ value, label }) => (
-            <SelectItem key={value} value={value}>
-              {label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      {sorts.length > 0 && (
+        <Select items={sorts} value={current.sort} onValueChange={(sort) => sort && go({ sort })}>
+          <SelectTrigger aria-label="Sort by" className={cn(className, 'md:ml-auto')}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {sorts.map(({ value, label }) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
     </>
   )
 

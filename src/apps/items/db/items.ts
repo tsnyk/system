@@ -82,6 +82,14 @@ const fromRow = (row: ItemRow): Item => ({
   updatedAt: row.updatedAt.toISOString(),
 })
 
+export interface ItemPurchase {
+  refId: number
+  title: string
+  amount: string
+  currency: string
+  boughtOn: string
+}
+
 export class ItemsRepo {
   constructor(
     private readonly getPool: () => Promise<Pool>,
@@ -118,6 +126,21 @@ export class ItemsRepo {
       [...params, limit, (current - 1) * limit],
     )
     return { items: rows.map(fromRow), total, page: current, limit, totalPages }
+  }
+
+  /** What was paid for each item that was bought; without a purchase date, the day it was added counts. */
+  async purchases(): Promise<{ purchases: ItemPurchase[]; withoutPrice: number }> {
+    const pool = await this.getPool()
+    const bought = `status IN ('owned', 'sold')`
+    const { rows } = await pool.query<ItemPurchase>(
+      `SELECT id AS "refId", name AS title, (price * quantity)::numeric(14, 2) AS amount, currency,
+         to_char(coalesce(purchased_on, (created_at AT TIME ZONE 'Asia/Bangkok')::date), 'YYYY-MM-DD') AS "boughtOn"
+       FROM items.items WHERE ${bought} AND price > 0 ORDER BY id`,
+    )
+    const count = await pool.query<{ count: number }>(
+      `SELECT count(*)::int AS count FROM items.items WHERE ${bought} AND price IS NULL`,
+    )
+    return { purchases: rows, withoutPrice: count.rows[0].count }
   }
 
   async get(id: number): Promise<Item | null> {

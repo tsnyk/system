@@ -5,7 +5,7 @@
  *   misconfigured container never starts serving requests.
  * - Initializes Payload eagerly, which applies pending database migrations
  *   (production) and starts the scheduled-publishing job runner.
- * - Applies the migrations of the books and items apps and of the system's settings.
+ * - Applies the migrations of the books, items and finance apps and of the system's settings.
  * - Installs graceful-shutdown handlers that close the database pools.
  */
 export async function register() {
@@ -30,8 +30,9 @@ export async function register() {
 
   const { closeBooksPool, getBooksPool } = await import('./apps/books/db/pool')
   const { closeItemsPool, getItemsPool } = await import('./apps/items/db/pool')
+  const { closeFinancePool, getFinancePool } = await import('./apps/finance/db/pool')
   const { closeSystemPool, getSystemPool } = await import('./system/db')
-  await Promise.all([getBooksPool(), getItemsPool(), getSystemPool()])
+  await Promise.all([getBooksPool(), getItemsPool(), getFinancePool(), getSystemPool()])
 
   let shuttingDown = false
   const shutdown = (signal: string) => {
@@ -40,7 +41,13 @@ export async function register() {
     payload.logger.info({ msg: 'Shutting down', signal })
     const force = setTimeout(() => process.exit(0), 10_000)
     force.unref()
-    Promise.all([payload.db.destroy?.(), closeBooksPool(), closeItemsPool(), closeSystemPool()])
+    Promise.all([
+      payload.db.destroy?.(),
+      closeBooksPool(),
+      closeItemsPool(),
+      closeFinancePool(),
+      closeSystemPool(),
+    ])
       .catch(() => undefined)
       .finally(() => process.exit(0))
   }

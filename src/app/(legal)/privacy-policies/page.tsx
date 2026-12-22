@@ -27,10 +27,17 @@ export default function PrivacyPage() {
                 uploaded.
               </li>
               <li>
+                <strong>Finance:</strong> transactions from the bank statements you upload or enter
+                yourself, your categories, and the last four digits of an account number. Statements
+                are read on this server; the file and its password are not kept, and nothing is sent
+                to other services.
+              </li>
+              <li>
                 <strong>Keys you enter:</strong> credentials for Git and AI services, encrypted.
               </li>
               <li>
-                <strong>Book lookups:</strong> searched ISBNs and what was found, for up to 14 days.
+                <strong>Lookups:</strong> searched ISBNs and barcodes, and what was found, for up to
+                14 days.
               </li>
               <li>
                 <strong>State of this machine:</strong> Infrastructure reads its hardware, disks,
@@ -73,6 +80,11 @@ export default function PrivacyPage() {
                 <strong>Bookshops and libraries</strong> (SE-ED, Naiin, Open Library, and if turned on
                 Google Books and Crossref) receive the ISBN, title or link you search for. The request
                 comes from this server.
+              </li>
+              <li>
+                <strong>Shops for items</strong> (animate Bangkok, animate.shop and the barcode
+                database UPCitemdb) receive the barcode or link you look up. The request comes from
+                this server, which also copies the product photo from animate Bangkok.
               </li>
               <li>
                 <strong>Image hosts:</strong> book covers load straight from those sites, so they see

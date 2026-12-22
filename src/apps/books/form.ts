@@ -20,6 +20,7 @@ interface FieldDef {
   required?: boolean
   multiline?: boolean
   wide?: boolean
+  type?: 'date'
 }
 
 const LIST_HINT = 'separate with ;'
@@ -35,6 +36,8 @@ export const MAIN_FIELDS = [
   { key: 'language', label: 'Language', hint: 'e.g. th, ja, en' },
   { key: 'publicationDate', label: 'Publication date' },
   { key: 'pageCount', label: 'Pages' },
+  { key: 'price', label: 'Price', hint: 'THB' },
+  { key: 'purchasedOn', label: 'Bought on', type: 'date' },
   { key: 'coverImageUrl', label: 'Cover image URL', wide: true },
   { key: 'description', label: 'Description', multiline: true, wide: true },
 ] as const satisfies readonly FieldDef[]
@@ -132,6 +135,11 @@ export function editField(form: FormState, key: FieldKey, value: string): FormSt
   return { ...form, values: { ...form.values, [key]: value }, sources, filled }
 }
 
+/** "115 THB" → "115"; '' for other currencies. */
+export function priceInBaht(price: unknown): string {
+  return /^(\d{1,10}(?:\.\d{1,2})?)(?:\s*THB)?$/i.exec(String(price ?? '').trim())?.[1] ?? ''
+}
+
 /** Shops rarely name the language; the ISBN usually tells. */
 function withLanguage(offer: MetadataOffer): MetadataOffer {
   const language = editionLanguage(offer.isbn13, offer.values.language)
@@ -155,7 +163,8 @@ export function offerFromCandidate(
     isbn13: (isExact(matchType) && searchedIsbn) || (record.isbn13 ?? record.isbns[0] ?? null),
   }
   for (const { key } of FIELDS) {
-    const text = toText(record[key])
+    const value = key in record ? record[key as keyof typeof record] : undefined
+    const text = key === 'price' ? priceInBaht(record.price) : toText(value)
     if (!text) continue
     offer.values[key] = text
     offer.sources[key] = {
@@ -183,7 +192,7 @@ export function offerFromAggregated(
   }
   for (const { key } of FIELDS) {
     const field = aggregated.fields[key as keyof NormalizedRecord]
-    const text = toText(field?.value)
+    const text = key === 'price' ? priceInBaht(field?.value) : toText(field?.value)
     if (!field || !text) continue
     const url = urls.get(field.providerId)
     offer.values[key] = text
@@ -325,6 +334,8 @@ export function buildBookInput({
       pageCount,
       description: text('description'),
       coverImageUrl: text('coverImageUrl'),
+      price: text('price')?.replaceAll(',', '') ?? null,
+      purchasedOn: text('purchasedOn'),
       genres: splitList(values.genres),
       subjects: splitList(values.subjects),
       country: text('country'),

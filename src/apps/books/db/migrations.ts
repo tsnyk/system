@@ -90,6 +90,12 @@ const MIGRATIONS: string[] = [
   -- Remembered lookups may still have a shop's name in front of the title.
   DELETE FROM books.cache WHERE key LIKE 'lookup:%';
   `,
+  `
+  -- What was paid, in THB. The Finance app reads both.
+  ALTER TABLE books.books
+    ADD COLUMN price numeric(12, 2) CHECK (price >= 0),
+    ADD COLUMN purchased_on date;
+  `,
 ]
 
 const LOCK_ID = 7_266_001

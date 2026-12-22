@@ -8,7 +8,7 @@ import { createBookAction } from '@/apps/books/actions'
 import { setAutoUse } from '@/apps/books/auto-use'
 import { BookEditor } from '@/apps/books/components/book-editor'
 import type { BookOptions } from '@/apps/books/form'
-import { scanCamera } from '@/apps/books/scan'
+import { scanCamera } from '@/components/scanner/scan'
 import type { Candidate, MetadataSearchResponse, ProviderInfo } from '@/apps/books/types'
 
 // Simulated typing is slow on a busy machine.
@@ -17,8 +17,8 @@ vi.setConfig({ testTimeout: 30_000 })
 const push = vi.fn()
 const stopCamera = vi.fn()
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }))
-vi.mock('@/apps/books/scan', async (original) => ({
-  ...(await original<typeof import('@/apps/books/scan')>()),
+vi.mock('@/components/scanner/scan', async (original) => ({
+  ...(await original<typeof import('@/components/scanner/scan')>()),
   scanCamera: vi.fn(() => () => stopCamera()),
 }))
 vi.mock('@/apps/books/actions', () => ({ createBookAction: vi.fn(), updateBookAction: vi.fn() }))

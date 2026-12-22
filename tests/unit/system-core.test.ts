@@ -71,6 +71,7 @@ describe('sidebar navigation', () => {
     expect(crumbs('/-')).toEqual(['Dashboard'])
     expect(crumbs('/-/api')).toEqual(['Dashboard', 'API'])
     expect(crumbs('/-/cms/posts/12')).toEqual(['CMS', 'Posts', 'Edit'])
+    expect(crumbs('/-/finance/import')).toEqual(['Finance', 'Import statement'])
     expect(crumbs('/-/books/series')).toEqual(['Books', 'Series'])
     expect(crumbs('/-/books/12/edit')).toEqual(['Books', 'Book', 'Edit'])
   })

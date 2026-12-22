@@ -14,6 +14,7 @@ import { LocalTime } from '@/components/local-time'
 import { PageContainer, PageHeader } from '@/components/page-header'
 import { Badge } from '@/components/reui/badge'
 import { Button } from '@/components/ui/button'
+import { formatDay, formatMoney } from '@/lib/format'
 
 type Props = { params: Promise<{ id: string }> }
 
@@ -40,6 +41,8 @@ export default async function BookPage({ params }: Props) {
     ['ISBN', isbnText(book)],
     ['Published', book.publicationDate],
     ['Pages', book.pageCount],
+    ['Price', book.price && formatMoney(book.price, 'THB')],
+    ['Bought', book.purchasedOn && formatDay(book.purchasedOn)],
     ['Language', book.language && languageName(book.language)],
     ['Format', book.format],
     ['Edition', book.edition],

@@ -23,7 +23,7 @@ import { Switch } from '@/components/ui/switch'
 
 import { saveBooksAiSettingsAction } from '../actions'
 import type { AiCounts, BooksAiSettings, TagScope } from '../ai/settings'
-import { requestTags } from '../request-tags'
+import { requestTags } from '../request'
 
 const books = (count: number) => `${count} ${count === 1 ? 'book' : 'books'}`
 

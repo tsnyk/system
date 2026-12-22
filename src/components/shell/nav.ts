@@ -66,6 +66,7 @@ export function breadcrumbsFor(
     const label =
       items.find((item) => item.href === href)?.title ??
       { new: 'New', edit: 'Edit' }[segments[i]] ??
+      app.nav.create?.find((item) => item.href === href)?.title ??
       (/^\d+$/.test(segments[i]) ? (app.nav.itemLabel ?? 'Edit') : null)
     if (label) crumbs.push({ label, href })
   }

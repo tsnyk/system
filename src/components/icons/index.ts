@@ -117,6 +117,10 @@ export { Thermometer as ThermometerIcon } from './thermometer'
 export { Camera as CameraIcon } from './camera'
 export { Layers as LayersIcon } from './layers'
 export { Shapes as ShapesIcon } from './shapes'
+export { Wallet as WalletIcon } from './wallet'
+export { ArrowLeftRight as ArrowLeftRightIcon } from './arrow-left-right'
+export { CreditCard as CreditCardIcon } from './credit-card'
+export { ShoppingBag as ShoppingBagIcon } from './shopping-bag'
 
 // Coolicons
 export { ArchiveRestore as ArchiveRestoreIcon } from './archive-restore'

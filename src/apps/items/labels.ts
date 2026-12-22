@@ -66,21 +66,7 @@ export const SORT_CHOICES: { value: ItemSort; label: string }[] = [
   { value: 'price', label: 'Price' },
 ]
 
-/** "2026-03-01" → "1 Mar 2026". A plain day: read and written as UTC, so no time zone shifts it. */
-export function formatDay(day: string): string {
-  const date = new Date(`${day}T00:00:00Z`)
-  if (Number.isNaN(date.getTime())) return day
-  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' }).format(date)
-}
-
-/** "350.00", "THB" → "THB 350.00". */
-export function formatMoney(amount: string, currency: string): string {
-  try {
-    return new Intl.NumberFormat('en', { style: 'currency', currency }).format(Number(amount))
-  } catch {
-    return `${currency} ${amount}` // not a currency code
-  }
-}
+export { formatDay, formatMoney } from '@/lib/format'
 
 /** The address if it is safe to link to (http or https), otherwise null. */
 export function httpUrl(value: string | null): string | null {

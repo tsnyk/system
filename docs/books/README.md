@@ -55,7 +55,7 @@ src/apps/books/
 ├── api/          /-/books/api/v1
 ├── ai/           Tags from Gemini: prompt, checking the answer, settings
 ├── components/   UI
-├── scan.ts       Camera and barcode reading (zxing-wasm, loaded when first used)
+├── isbn-scan.ts  What the camera accepts; the scanner itself is in src/components/scanner
 ├── form.ts       Editor state: applying results, building the saved book
 ├── schema.ts     Input validation, shared by UI and API
 └── actions.ts    Create, update, delete (Clerk session)

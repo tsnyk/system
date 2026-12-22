@@ -1,8 +1,16 @@
 import { BOOKS_NAV } from '@/apps/books/nav'
 import { CMS_NAV } from '@/apps/cms/nav'
+import { FINANCE_NAV } from '@/apps/finance/nav'
 import { INFRASTRUCTURE_NAV } from '@/apps/infrastructure/nav'
 import { ITEMS_NAV } from '@/apps/items/nav'
-import { LibraryIcon, NewspaperIcon, PackageIcon, ServerIcon, type IconType } from '@/components/icons'
+import {
+  LibraryIcon,
+  NewspaperIcon,
+  PackageIcon,
+  ServerIcon,
+  WalletIcon,
+  type IconType,
+} from '@/components/icons'
 import type { AppNav } from '@/components/shell/nav'
 
 export interface SystemApp {
@@ -54,6 +62,19 @@ export const APPS: SystemApp[] = [
     ],
     nav: ITEMS_NAV,
     api: '/-/items/api/v1',
+  },
+  {
+    slug: 'finance',
+    name: 'Finance',
+    description: 'Your money: bank statements, and what your books and items cost.',
+    icon: WalletIcon,
+    links: [
+      { title: 'Import statement', href: '/-/finance/import' },
+      { title: 'Transactions', href: '/-/finance/transactions' },
+      { title: 'Purchases', href: '/-/finance/purchases' },
+    ],
+    nav: FINANCE_NAV,
+    api: '/-/finance/api/v1',
   },
   {
     slug: 'infrastructure',

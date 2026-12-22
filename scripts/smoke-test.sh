@@ -115,6 +115,18 @@ check "POST items write key → 201" 201 "$(status -X POST "${WRITE[@]}" -d "{\"
 check "photo without key → 401" 401 "$(status "$ITEMS/images/$PHOTO")"
 check "photo reads back as WebP" WEBP "$(curl -s "${READ[@]}" "$ITEMS/images/$PHOTO" | head -c 12 | tail -c 4 | tr -d '\0')"
 
+echo "==> Finance API"
+FINANCE="$BASE/-/finance/api/v1"
+PAYMENT='{"date":"2026-01-02","amount":"-20.50","description":"smoke coffee"}'
+check "GET transactions without key → 401" 401 "$(status "$FINANCE/transactions")"
+for path in overview transactions accounts categories purchases; do
+  check "GET $path read key → 403" 403 "$(status "${READ[@]}" "$FINANCE/$path")"
+  check "GET $path write key → 200" 200 "$(status "${WRITE[@]}" "$FINANCE/$path")"
+done
+check "POST transactions read key → 403" 403 "$(status "${READ[@]}" -d "$PAYMENT" "$FINANCE/transactions")"
+check "POST transactions write key → 201" 201 "$(status "${WRITE[@]}" -d "$PAYMENT" "$FINANCE/transactions")"
+check "statement upload without sign-in is refused" 1 "$([ "$(status -F file=@"$WORKDIR/photo.png" "$BASE/-/finance/import/upload")" != 200 ] && echo 1 || echo 0)"
+
 echo "==> Infrastructure API"
 METRICS="$BASE/-/infrastructure/api/v1/metrics"
 check "GET metrics without key → 401" 401 "$(status "$METRICS")"
@@ -129,7 +141,7 @@ check "metrics without the helper → 503" 503 "$(status "${READ[@]}" "$METRICS"
 check "the app works without the helper" 200 "$(status "$BASE/api/health")"
 
 echo "==> Pages"
-for page in -/items -/infrastructure; do
+for page in -/items -/finance -/infrastructure; do
   check "GET /$page → /sign-in" 1 "$(header location "$BASE/$page" | grep -c '/sign-in' || true)"
 done
 for page in terms privacy-policies credits; do
@@ -191,15 +203,19 @@ echo smoke >"$WORKDIR/data/cms/media/smoke.txt"
 helper cms-helper backup
 helper books-helper backup
 helper items-helper backup
+helper finance-helper backup
 CMS_BACKUP="$(helper cms-helper list | tail -n 1)"
 BOOKS_BACKUP="$(helper books-helper list | tail -n 1)"
 ITEMS_BACKUP="$(helper items-helper list | tail -n 1)"
+FINANCE_BACKUP="$(helper finance-helper list | tail -n 1)"
+check "finance export has the payment" 1 "$(helper finance-helper export | grep -c 'smoke coffee')"
 check "books export has the book" 1 "$(helper books-helper export | grep -c ',x,')"
 check "restore is refused while the app runs" 1 "$(helper books-helper restore "$BOOKS_BACKUP" && echo 0 || echo 1)"
 sql() { compose exec -T db psql -U cms -d cms -tAc "$1"; }
 sql "delete from books.books" >/dev/null
 sql "delete from items.images" >/dev/null
 sql "delete from items.items" >/dev/null
+sql "delete from finance.transactions" >/dev/null
 PHOTO_SUM="$(sha256sum <"$WORKDIR/data/items/images/$PHOTO")"
 rm "$WORKDIR/data/items/images/$PHOTO"
 sql "drop table payload_migrations" >/dev/null
@@ -214,9 +230,11 @@ check "app stops promptly on SIGTERM (<15s)" 1 "$([ "$elapsed" -lt 15 ] && echo 
 echo "==> Restore"
 check "restore books" 0 "$(helper books-helper restore "$BOOKS_BACKUP" >/dev/null; echo $?)"
 check "restore items" 0 "$(helper items-helper restore "$ITEMS_BACKUP" >/dev/null; echo $?)"
+check "restore finance" 0 "$(helper finance-helper restore "$FINANCE_BACKUP" >/dev/null; echo $?)"
 check "restore cms" 0 "$(helper cms-helper restore "$CMS_BACKUP" >/dev/null; echo $?)"
 check "book is back" 1 "$(sql "select count(*) from books.books")"
 check "item is back with its photo" 1 "$(sql "select count(*) from items.items i join items.images p on p.item_id = i.id")"
+check "payment is back" 1 "$(sql "select count(*) from finance.transactions")"
 check "photo file is back" "$PHOTO_SUM" "$(sha256sum <"$WORKDIR/data/items/images/$PHOTO" || true)"
 check "file is back" smoke "$(cat "$WORKDIR/data/cms/media/smoke.txt")"
 compose up -d >/dev/null 2>&1

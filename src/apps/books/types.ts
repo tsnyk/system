@@ -214,6 +214,10 @@ export interface Book {
   metadataSources: Record<string, { providerId: ProviderId; providerName: string; url?: string }>
   matchConfidence: number | null
   matchType: MatchType | 'manual' | null
+  /** what was paid in THB, as a decimal string ("115.00") so no satang are lost */
+  price: string | null
+  /** YYYY-MM-DD */
+  purchasedOn: string | null
   /** when the AI last looked for tags */
   aiTaggedAt: string | null
   createdAt: string

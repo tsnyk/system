@@ -9,6 +9,7 @@ import {
   formFromBook,
   offerFromCandidate,
   overwriteConflicts,
+  priceInBaht,
 } from '@/apps/books/form'
 import { bookCreateSchema, bookPatchSchema } from '@/apps/books/schema'
 import type { Book, Candidate, NormalizedRecord } from '@/apps/books/types'
@@ -225,6 +226,8 @@ describe('book schema', () => {
 
 const emptyBook: Book = {
   aiTaggedAt: null,
+  price: null,
+  purchasedOn: null,
   id: 1,
   isbn10: null,
   isbn13: null,
@@ -258,3 +261,12 @@ const emptyBook: Book = {
   createdAt: '',
   updatedAt: '',
 }
+
+describe('price', () => {
+  it.each([
+    ['115 THB', '115'],
+    ['115.50', '115.50'],
+    ['12 USD', ''],
+    [undefined, ''],
+  ])('%s', (price, baht) => expect(priceInBaht(price)).toBe(baht))
+})

@@ -59,6 +59,11 @@ import { BookLookup } from './book-lookup'
 /** `at` tells apart two errors with the same message, so that each one shakes. */
 type SaveError = { at: number; message: string; existing?: { id: number; title: string } }
 
+const INPUT_MODE: Partial<Record<FieldKey, 'numeric' | 'decimal'>> = {
+  pageCount: 'numeric',
+  price: 'decimal',
+}
+
 const HIGHLIGHT = 'bg-info/15 dark:bg-info/25'
 
 function newForm(series: string): FormState {
@@ -195,7 +200,10 @@ export function BookEditor({
         </div>
       )
     } else if ('multiline' in def) control = <Textarea rows={5} {...props} />
-    else control = <Input inputMode={key === 'pageCount' ? 'numeric' : undefined} {...props} />
+    else
+      control = (
+        <Input type={'type' in def ? def.type : undefined} inputMode={INPUT_MODE[key]} {...props} />
+      )
 
     return (
       <Field key={key} className={cn('wide' in def && 'sm:col-span-2')}>

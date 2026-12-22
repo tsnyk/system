@@ -24,6 +24,7 @@ Addresses without `/-`, such as `/cms/…`, `/books/…` and `/public`, are the 
 | CMS | `/-/cms` | `/-/cms/api/v1` | [docs/cms](docs/cms/README.md) |
 | Books | `/-/books` | `/-/books/api/v1` | [docs/books](docs/books/README.md) |
 | Items | `/-/items` | `/-/items/api/v1` | [docs/items](docs/items/README.md) |
+| Finance | `/-/finance` | `/-/finance/api/v1` | [docs/finance](docs/finance/README.md) |
 | Infrastructure | `/-/infrastructure` | `/-/infrastructure/api/v1` | [docs/infrastructure](docs/infrastructure/README.md) |
 
 The CMS also mounts Payload's REST API at `/-/cms/api/<collection>`. It requires the Clerk
@@ -39,6 +40,7 @@ src/
 │   ├── cms/        Everything only the CMS uses (Payload config, migrations, UI, API)
 │   ├── books/      Book library: metadata lookup, own database schema, UI, API
 │   ├── items/      Merch collection: photos, own database schema, UI, API
+│   ├── finance/    Bank statements and what books and items cost, own database schema, UI, API
 │   └── infrastructure/  Live state of the machine, read through its helper
 ├── auth/           Clerk allowlist and session guard, shared
 ├── components/     Shared UI: shadcn/ui (ui/), icons/, theme

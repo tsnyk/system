@@ -69,6 +69,16 @@ const fields = {
   genres: textList,
   subjects: textList,
   country: optionalText(64),
+  price: z
+    .string()
+    .trim()
+    .regex(/^(\d{1,10}(\.\d{1,2})?)?$/, 'Enter an amount like 115 or 115.50')
+    .nullish()
+    .transform((price) => (price === '' ? null : price)),
+  purchasedOn: z
+    .union([z.literal(''), z.iso.date().refine((date) => date >= '1900-01-01', 'Too long ago')])
+    .nullish()
+    .transform((date) => (date === '' ? null : date)),
   category: termName.nullish().transform((name) => (name === '' ? null : name)),
   tags: z
     .array(termName)
