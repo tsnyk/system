@@ -119,7 +119,7 @@ run server-side on every admin page, server action and REST call, whether or not
 
 ### Repository layout
 
-See the [main README](../../README.md#layout). CMS code is in `src/apps/cms`, its routes in `src/app/cms`.
+See the [main README](../../README.md#layout). CMS code is in `src/apps/cms`, its routes in `src/app/(shell)/cms`.
 
 ## 3. Technology stack
 

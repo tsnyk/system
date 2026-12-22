@@ -38,7 +38,7 @@ export default buildConfig({
   telemetry: false,
 
   // Payload's bundled admin panel is not mounted (there is no Payload admin route):
-  // the editorial UI is the custom Next.js app under src/app/cms, which talks to
+  // the editorial UI is the custom Next.js app under src/app/(shell)/cms, which talks to
   // Payload through the Local API. `user` still names the auth collection.
   admin: {
     user: Users.slug,

@@ -24,7 +24,7 @@ session, except image files (`/cms/api/media/file/*`), which are public so websi
 
 ```
 src/
-├── app/            Routes: page.tsx (dashboard), (auth)/, api/health, <app>/
+├── app/            Routes: (shell)/ (dashboard and apps, with the sidebar), (auth)/, api/health
 ├── apps/
 │   ├── registry.ts Apps shown on the dashboard
 │   ├── cms/        Everything only the CMS uses (Payload config, migrations, UI, API)
@@ -38,11 +38,11 @@ src/
 
 ## Adding an app
 
-1. Put its code in `src/apps/<app>/` and its routes in `src/app/<app>/`.
-2. Add it to `src/apps/registry.ts`.
+1. Put its code in `src/apps/<app>/` and its routes in `src/app/(shell)/<app>/`.
+2. Add it to `src/apps/registry.ts` with its sidebar menu (`nav`, see `src/apps/books/nav.ts`).
 3. Pages: call `requireSession()` (`src/auth/session.ts`) in the app's layout **and** pages, and
    check `getSession()` in every server action. The proxy also blocks signed-out visitors.
-4. API routes in `src/app/<app>/api/`: the proxy does not cover these, so each one must check the
+4. API routes in `src/app/(shell)/<app>/api/`: the proxy does not cover these, so each one must check the
    central key itself. `createApiGuard` (`src/lib/api/guard.ts`) does that and limits the rate.
    Require the `write` scope for anything that changes data.
 5. Add its helper, `helpers/apps/<app>.sh` ([docs/helpers.md](docs/helpers.md)).

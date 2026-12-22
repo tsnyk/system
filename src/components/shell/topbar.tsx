@@ -1,12 +1,12 @@
 'use client'
 
-import { ImageUpIcon, PenSquareIcon, PlusIcon, SearchIcon, SquareUserRoundIcon } from '@/components/icons'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { Fragment, useEffect, useState } from 'react'
 
+import { APPS } from '@/apps/registry'
 import { useAccountDialog } from '@/components/account-dialog'
-import { NAV_GROUPS, breadcrumbsFor } from '@/apps/cms/components/admin/nav'
+import { LayoutDashboardIcon, SearchIcon, SquareUserRoundIcon } from '@/components/icons'
 import { ThemeToggle } from '@/components/theme-toggle'
 import {
   Breadcrumb,
@@ -25,17 +25,12 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-  CommandSeparator,
 } from '@/components/ui/command'
 import { Kbd, KbdGroup } from '@/components/ui/kbd'
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 
-const ACTIONS = [
-  { title: 'New post', href: '/cms/posts/new', icon: PenSquareIcon },
-  { title: 'New page', href: '/cms/pages/new', icon: PlusIcon },
-  { title: 'Upload media', href: '/cms/media?upload=1', icon: ImageUpIcon },
-]
+import { breadcrumbsFor, findApp } from './nav'
 
 function CommandMenu({
   open,
@@ -46,6 +41,9 @@ function CommandMenu({
 }) {
   const router = useRouter()
   const account = useAccountDialog()
+  // The app you are in comes first.
+  const current = findApp(APPS, usePathname())
+  const apps = current ? [current, ...APPS.filter((app) => app !== current)] : APPS
   const go = (href: string) => {
     onOpenChange(false)
     router.push(href)
@@ -61,13 +59,11 @@ function CommandMenu({
         <CommandInput placeholder="Type a command or search…" />
         <CommandList>
           <CommandEmpty>No results.</CommandEmpty>
-          <CommandGroup heading="Create">
-            {ACTIONS.map((action) => (
-              <CommandItem key={action.href} value={action.title} onSelect={() => go(action.href)}>
-                <action.icon />
-                {action.title}
-              </CommandItem>
-            ))}
+          <CommandGroup heading="System">
+            <CommandItem value="Dashboard" onSelect={() => go('/')}>
+              <LayoutDashboardIcon />
+              Dashboard
+            </CommandItem>
             <CommandItem
               value="Account & connections"
               onSelect={() => {
@@ -79,19 +75,20 @@ function CommandMenu({
               Account &amp; connections
             </CommandItem>
           </CommandGroup>
-          <CommandSeparator />
-          {NAV_GROUPS.map((group) => (
-            <CommandGroup key={group.label} heading={group.label}>
-              {group.items.map((item) => (
-                <CommandItem
-                  key={item.href}
-                  value={`Go to ${item.title}`}
-                  onSelect={() => go(item.href)}
-                >
-                  <item.icon />
-                  {item.title}
-                </CommandItem>
-              ))}
+          {apps.map((app) => (
+            <CommandGroup key={app.slug} heading={app.name}>
+              {[...(app.nav.create ?? []), ...app.nav.groups.flatMap((group) => group.items)].map(
+                (item) => (
+                  <CommandItem
+                    key={item.href}
+                    value={`${app.name} ${item.title}`}
+                    onSelect={() => go(item.href)}
+                  >
+                    <item.icon />
+                    {item.title}
+                  </CommandItem>
+                ),
+              )}
             </CommandGroup>
           ))}
         </CommandList>
@@ -102,7 +99,7 @@ function CommandMenu({
 
 export function Topbar() {
   const pathname = usePathname()
-  const crumbs = breadcrumbsFor(pathname)
+  const crumbs = breadcrumbsFor(findApp(APPS, pathname), pathname)
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
