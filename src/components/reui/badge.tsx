@@ -16,7 +16,7 @@ const badgeVariants = cva(
         default: "bg-primary text-primary-foreground",
         outline: "border-border bg-transparent dark:bg-input/32",
         secondary: "bg-secondary text-secondary-foreground",
-        info: "bg-info text-white",
+        info: "bg-info text-background",
         success: "bg-success text-white",
         warning: "bg-warning text-white",
         destructive: "bg-destructive text-white",
