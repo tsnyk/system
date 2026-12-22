@@ -1,0 +1,53 @@
+import { Badge } from '@/components/reui/badge'
+
+import { STATUS, statusText } from '../labels'
+import type { ProviderInfo, ProviderResult } from '../types'
+
+/** What each metadata source did in the last search, or is doing now. */
+export function SourceStatus({
+  providers,
+  results,
+  running,
+}: {
+  providers: ProviderInfo[]
+  results: ProviderResult[] | null
+  running: boolean
+}) {
+  const rows = results
+    ? results
+        .filter((result) => result.status !== 'disabled')
+        .map((result) => ({
+          id: result.providerId,
+          name: result.providerName,
+          tone: STATUS[result.status].tone,
+          label: statusText(result),
+          note: result.cache === 'hit' || result.cache === 'negative_hit' ? 'from cache' : null,
+          title: result.message,
+        }))
+    : providers
+        .filter((provider) => provider.enabled && provider.supports.includes('isbn'))
+        .map((provider) => ({
+          id: provider.providerId,
+          name: provider.providerName,
+          ...STATUS[running ? 'searching' : 'waiting'],
+          note: null,
+          title: undefined,
+        }))
+
+  if (rows.length === 0) {
+    return <p className="text-sm text-muted-foreground">Every metadata source is turned off.</p>
+  }
+  return (
+    <ul aria-label="Sources" className="flex flex-wrap gap-x-6 gap-y-2">
+      {rows.map((row) => (
+        <li key={row.id} title={row.title} className="flex items-center gap-2 text-sm">
+          {row.name}
+          <Badge variant={row.tone} data-testid={`status-${row.id}`}>
+            {row.label}
+          </Badge>
+          {row.note && <span className="text-xs text-muted-foreground">{row.note}</span>}
+        </li>
+      ))}
+    </ul>
+  )
+}
