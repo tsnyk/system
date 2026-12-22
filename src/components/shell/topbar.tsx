@@ -6,7 +6,12 @@ import { Fragment, useEffect, useState } from 'react'
 
 import { APPS } from '@/apps/registry'
 import { useAccountDialog } from '@/components/account-dialog'
-import { LayoutDashboardIcon, SearchIcon, SquareUserRoundIcon } from '@/components/icons'
+import {
+  LayoutDashboardIcon,
+  PaletteIcon,
+  SearchIcon,
+  SquareUserRoundIcon,
+} from '@/components/icons'
 import { ThemeToggle } from '@/components/theme-toggle'
 import {
   Breadcrumb,
@@ -67,6 +72,10 @@ function CommandMenu({
             <CommandItem value="Dashboard" onSelect={() => go('/')}>
               <LayoutDashboardIcon />
               Dashboard
+            </CommandItem>
+            <CommandItem value="Customization" onSelect={() => go('/customization')}>
+              <PaletteIcon />
+              Customization
             </CommandItem>
             <CommandItem
               value="Account & connections"

@@ -5,16 +5,20 @@ import type { Metadata, Viewport } from 'next'
 import { IBM_Plex_Sans_Thai, Poppins } from 'next/font/google'
 import type React from 'react'
 
-import { SYSTEM_NAME } from '@/components/system-brand'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { getClerkProviderProps } from '@/lib/clerk'
 import { cn } from '@/lib/utils'
+import { getSystemBranding } from '@/system/branding'
 
 import './globals.css'
 
-const poppins = Poppins({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-poppins' })
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-poppins',
+})
 
 // Poppins has no Thai letters. Browsers download this one only when a page contains Thai.
 const thai = IBM_Plex_Sans_Thai({
@@ -27,10 +31,15 @@ const thai = IBM_Plex_Sans_Thai({
 // Clerk keys are read from the runtime environment, so never prerender.
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
-  title: { default: SYSTEM_NAME, template: `%s · ${SYSTEM_NAME}` },
-  robots: { index: false, follow: false },
-  icons: { icon: '/favicon.svg' },
+export async function generateMetadata(): Promise<Metadata> {
+  const { name, iconUrl, faviconUrl } = await getSystemBranding()
+  return {
+    title: { default: name, template: `%s · ${name}` },
+    applicationName: name,
+    appleWebApp: { title: name },
+    robots: { index: false, follow: false },
+    icons: { icon: faviconUrl ?? '/favicon.svg', ...(iconUrl && { apple: iconUrl }) },
+  }
 }
 
 export const viewport: Viewport = {

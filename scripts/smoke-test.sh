@@ -155,6 +155,15 @@ check "GET /cms/posts/new → /sign-in" 1 "$(header location "$BASE/cms/posts/ne
 check "forged __session cookie still redirected" 307 "$(status -H 'Cookie: __session=eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1c2VyX3Ntb2tldGVzdCJ9.; __client_uat=9999999999' "$BASE/cms")"
 check "GET /sign-in → 200" 200 "$(status "$BASE/sign-in")"
 
+echo "==> Public page"
+check "GET /public → 200" 200 "$(status "$BASE/public")"
+check "public live data without a key → 200" 200 "$(status "$BASE/public/live/metrics")"
+check "public live data hides the host name" 0 "$(curl -s "$BASE/public/live/metrics" | grep -c "\"name\":\"$(hostname)\"" || true)"
+check "private live data without sign-in is refused" 307 "$(status "$BASE/infrastructure/live/metrics")"
+check "GET /customization → /sign-in" 1 "$(header location "$BASE/customization" | grep -c '/sign-in' || true)"
+check "GET /manifest.webmanifest → 200" 200 "$(status "$BASE/manifest.webmanifest")"
+check "no own icon → 404" 404 "$(status "$BASE/branding/icon")"
+
 echo "==> Security headers"
 check "X-Content-Type-Options" nosniff "$(header x-content-type-options "$BASE/sign-in")"
 check "X-Frame-Options" SAMEORIGIN "$(header x-frame-options "$BASE/sign-in")"

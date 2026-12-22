@@ -6,7 +6,15 @@ import { SIGN_IN_PATH, UNAUTHORIZED_PATH } from '@/lib/clerk'
 import { getEnv } from '@/lib/env'
 import { LEGAL_PAGES } from '@/legal/pages'
 
-const PUBLIC_PATHS = [SIGN_IN_PATH, UNAUTHORIZED_PATH, ...LEGAL_PAGES.map((page) => page.href)]
+const PUBLIC_PATHS = [
+  SIGN_IN_PATH,
+  UNAUTHORIZED_PATH,
+  '/public',
+  // Name and icons, which the sign-in page and phones need
+  '/branding',
+  '/manifest.webmanifest',
+  ...LEGAL_PAGES.map((page) => page.href),
+]
 
 /**
  * Next.js proxy (formerly "middleware") for the dashboard and every app's pages.

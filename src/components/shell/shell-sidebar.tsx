@@ -12,8 +12,9 @@ import {
   ChevronRightIcon,
   ChevronsUpDownIcon,
   InfoIcon,
+  MonitorIcon,
+  PaletteIcon,
   LayoutDashboardIcon,
-  LayoutGridIcon,
   LogOutIcon,
   PlusIcon,
   ShieldCheckIcon,
@@ -21,7 +22,7 @@ import {
   SquareUserRoundIcon,
   type IconType,
 } from '@/components/icons'
-import { SYSTEM_NAME } from '@/components/system-brand'
+import { SYSTEM_NAME, SystemIcon, type SystemLook } from '@/components/system-brand'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
   DropdownMenu,
@@ -137,6 +138,12 @@ const LEGAL_ICONS: Record<(typeof LEGAL_PAGES)[number]['href'], IconType> = {
   '/credits': SparklesIcon,
 }
 
+/** Pages that can be read without signing in. */
+const ABOUT = [
+  { title: 'Public page', href: '/public', icon: MonitorIcon },
+  ...LEGAL_PAGES.map((page) => ({ ...page, icon: LEGAL_ICONS[page.href] })),
+]
+
 /** Replaces an app's name and icon at the top of its menu. */
 export interface AppBrand {
   name: string
@@ -149,7 +156,13 @@ export interface AppBrand {
  * It follows the page: opening an app shows that app's menu. "All apps" goes back to the main
  * menu without leaving the page.
  */
-export function ShellSidebar({ brands }: { brands: Partial<Record<string, AppBrand>> }) {
+export function ShellSidebar({
+  brands,
+  system = { name: SYSTEM_NAME, iconUrl: null },
+}: {
+  brands: Partial<Record<string, AppBrand>>
+  system?: SystemLook
+}) {
   const pathname = usePathname()
   const { setOpenMobile } = useSidebar()
   // A menu picked by hand lasts until the page changes.
@@ -189,6 +202,7 @@ export function ShellSidebar({ brands }: { brands: Partial<Record<string, AppBra
           />
         ) : (
           <MainMenu
+            system={system}
             pathname={pathname}
             currentSlug={currentApp?.slug}
             onOpenApp={pick}
@@ -248,11 +262,13 @@ function IconTile({ icon: Icon }: { icon: IconType }) {
 }
 
 function MainMenu({
+  system,
   pathname,
   currentSlug,
   onOpenApp,
   onNavigate,
 }: {
+  system: SystemLook
   pathname: string
   currentSlug: string | undefined
   onOpenApp: (slug: string) => void
@@ -264,8 +280,8 @@ function MainMenu({
         <SidebarMenu>
           <MenuHeader
             href="/"
-            icon={<IconTile icon={LayoutGridIcon} />}
-            name={SYSTEM_NAME}
+            icon={<SystemIcon src={system.iconUrl} />}
+            name={system.name}
             onNavigate={onNavigate}
           />
         </SidebarMenu>
@@ -283,6 +299,17 @@ function MainMenu({
               >
                 <LayoutDashboardIcon />
                 <span>Dashboard</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                render={<Link href="/customization" onClick={onNavigate} />}
+                isActive={pathname === '/customization'}
+                tooltip="Customization"
+                className={ROW}
+              >
+                <PaletteIcon />
+                <span>Customization</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -317,22 +344,19 @@ function MainMenu({
         <SidebarGroup className="mt-auto">
           <SidebarGroupLabel>About</SidebarGroupLabel>
           <SidebarMenu>
-            {LEGAL_PAGES.map(({ title, href }) => {
-              const Icon = LEGAL_ICONS[href]
-              return (
-                <SidebarMenuItem key={href}>
-                  <SidebarMenuButton
-                    size="sm"
-                    render={<Link href={href} onClick={onNavigate} />}
-                    tooltip={title}
-                    className={ROW}
-                  >
-                    <Icon />
-                    <span>{title}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              )
-            })}
+            {ABOUT.map(({ title, href, icon: Icon }) => (
+              <SidebarMenuItem key={href}>
+                <SidebarMenuButton
+                  size="sm"
+                  render={<Link href={href} onClick={onNavigate} />}
+                  tooltip={title}
+                  className={ROW}
+                >
+                  <Icon />
+                  <span>{title}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>

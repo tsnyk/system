@@ -6,13 +6,14 @@ import { SystemBrand } from '@/components/system-brand'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Button } from '@/components/ui/button'
 import { LEGAL_PAGES } from '@/legal/pages'
+import { getSystemBranding } from '@/system/branding'
 
 /** Public pages, readable without signing in, so they stand outside the sidebar. */
-export default function LegalLayout({ children }: { children: React.ReactNode }) {
+export default async function LegalLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-4">
       <header className="flex animate-in items-center justify-between gap-4 py-4 duration-300 fade-in-0">
-        <SystemBrand />
+        <SystemBrand {...(await getSystemBranding())} />
         <div className="flex items-center gap-1.5">
           <Button variant="ghost" size="sm" nativeButton={false} render={<Link href="/" />}>
             <ArrowLeftIcon className="transition-transform group-hover/button:-translate-x-0.5" />

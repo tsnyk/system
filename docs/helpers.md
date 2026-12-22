@@ -18,10 +18,12 @@ data/
 ├── books/
 │   ├── config.env        optional: settings of Books
 │   └── backups/
-└── items/
-    ├── config.env        optional: settings of Items
-    ├── images/           item photos
-    └── backups/
+├── items/
+│   ├── config.env        optional: settings of Items
+│   ├── images/           item photos
+│   └── backups/
+└── system/
+    └── backups/          name and icons of the system
 ```
 
 Folders are created on the first start, owned by `SYSTEM_UID`. A `config.env` holds the same

@@ -26,12 +26,18 @@ export function findApp(apps: SystemApp[], pathname: string): SystemApp | undefi
   return apps.find((app) => isActive(pathname, { href: `/${app.slug}` }))
 }
 
+/** Pages of the system itself, next to the dashboard. */
+const SYSTEM_PAGES = [{ label: 'Customization', href: '/customization' }]
+
 /** Breadcrumbs from the URL: /cms/posts/12 → CMS › Posts › Edit. */
 export function breadcrumbsFor(
   app: SystemApp | undefined,
   pathname: string,
 ): { label: string; href: string }[] {
-  if (!app) return [{ label: 'Dashboard', href: '/' }]
+  if (!app) {
+    const page = SYSTEM_PAGES.find(({ href }) => href === pathname)
+    return [{ label: 'Dashboard', href: '/' }, ...(page ? [page] : [])]
+  }
   const items = app.nav.groups.flatMap((group) => group.items)
   const crumbs = [{ label: app.name, href: `/${app.slug}` }]
   const segments = pathname.split('/').filter(Boolean)

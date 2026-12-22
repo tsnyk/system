@@ -144,6 +144,14 @@ services:
     volumes:
       - ${SYSTEM_DATA_DIR:-./data}/items:/data
 
+  # Settings of the system itself, such as its name and icons.
+  system-helper:
+    <<: *helper
+    image: ${SYSTEM_REGISTRY:-ghcr.io/tsnyk}/system-system-helper:${SYSTEM_VERSION:-latest}
+    environment: *helper-environment
+    volumes:
+      - ${SYSTEM_DATA_DIR:-./data}/system:/data
+
   # Tells the Infrastructure app about this machine. It only reads: every mount is read-only, Docker
   # is asked with GET requests only, and it answers fixed questions inside the internal network.
   # Still, treat it as trusted software: whoever controls it can use the Docker socket under /run,

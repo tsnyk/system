@@ -9,6 +9,7 @@ import { ShellSidebar } from '@/components/shell/shell-sidebar'
 import { Topbar } from '@/components/shell/topbar'
 import { MotionPreferences } from '@/components/motion-preferences'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
+import { getSystemBranding } from '@/system/branding'
 
 /**
  * Sidebar and top bar around the dashboard and every app. It stays mounted while moving between
@@ -16,13 +17,18 @@ import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
  */
 export default async function ShellLayout({ children }: { children: React.ReactNode }) {
   await requireSession()
-  const [branding, cookieStore] = await Promise.all([getBranding(), cookies()])
+  const [branding, system, cookieStore] = await Promise.all([
+    getBranding(),
+    getSystemBranding(),
+    cookies(),
+  ])
   const sidebarOpen = cookieStore.get('sidebar_state')?.value !== 'false'
 
   return (
     <AccountDialogProvider>
       <SidebarProvider defaultOpen={sidebarOpen}>
         <ShellSidebar
+          system={{ name: system.name, iconUrl: system.iconUrl }}
           brands={{
             cms: {
               name: branding.name,

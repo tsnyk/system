@@ -8,6 +8,8 @@ Private dashboard for all my apps: one Next.js project, one Clerk sign-in, one A
 | `/<app>/…` | An app's pages | Clerk session + allowlist |
 | `/<app>/api/…` | An app's API | Central API key (`Authorization: Bearer …`) |
 | `/sign-in`, `/unauthorized` | Auth pages | Public |
+| `/customization` | Name, app icon and favicon of the system (`src/system/`) | Clerk session + allowlist |
+| `/public` | Status of this machine and number of posts, books and items. Filtered by `src/public/redact.ts` | Public |
 | `/terms`, `/privacy-policies`, `/credits` | About the system (`src/legal/`) | Public |
 | `/api/health` | Health probe | Public |
 
@@ -36,6 +38,8 @@ src/
 │   └── infrastructure/  Live state of the machine, read through its helper
 ├── auth/           Clerk allowlist and session guard, shared
 ├── components/     Shared UI: shadcn/ui (ui/), icons/, theme
+├── public/         The page everyone can see, and the filter for its data
+├── system/         Settings of the system itself: name and icons (PostgreSQL schema `system`)
 ├── legal/          Text and credits of the public information pages
 ├── lib/api/        Central API keys, rate limiter, JSON responses, shared
 ├── lib/env.ts      Environment validation
