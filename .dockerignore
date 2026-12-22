@@ -10,6 +10,7 @@
 .next
 node_modules
 media
+items
 data
 backups
 coverage

@@ -80,6 +80,18 @@ const envSchema = z
     BOOKS_CROSSREF_MAILTO: optionalText,
     BOOKS_GOOGLE_API_KEY: optionalText,
 
+    // Items: where the photos are kept
+    ITEMS_DIR: z.string().default('items'),
+
+    // Infrastructure: the helper that reads this machine's state
+    INFRASTRUCTURE_HELPER_URL: z.preprocess(
+      (value) => value || undefined,
+      z
+        .url({ protocol: /^https?$/ })
+        .default('http://infrastructure-helper:9100')
+        .transform((url) => url.replace(/\/+$/, '')),
+    ),
+
     // Media
     MEDIA_DIR: z.string().default('media'),
     MEDIA_MAX_FILE_SIZE_MB: intFromEnv(10, 1, 200),
