@@ -7,6 +7,7 @@ import { requireSession } from '@/auth/session'
 import { AccountDialogProvider } from '@/components/account-dialog'
 import { ShellSidebar } from '@/components/shell/shell-sidebar'
 import { Topbar } from '@/components/shell/topbar'
+import { MotionPreferences } from '@/components/motion-preferences'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 
 /**
@@ -32,7 +33,7 @@ export default async function ShellLayout({ children }: { children: React.ReactN
         />
         <SidebarInset className="min-w-0">
           <Topbar />
-          <div className="flex flex-1 flex-col">{children}</div>
+          <div className="flex flex-1 flex-col"><MotionPreferences>{children}</MotionPreferences></div>
         </SidebarInset>
       </SidebarProvider>
     </AccountDialogProvider>
