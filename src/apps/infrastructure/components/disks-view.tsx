@@ -1,5 +1,7 @@
 'use client'
 
+import { use } from 'react'
+
 import type { Disks, Drive } from '../types'
 
 import { LocalTime } from '@/components/local-time'
@@ -18,7 +20,7 @@ import {
   fullness,
   NOT_REPORTED,
 } from '../format'
-import { useLive } from '../use-live'
+import { LiveSourceContext, useLive } from '../use-live'
 import { LivePage } from './live-page'
 import { Disclosure, Fact, LevelNote, Meter, TableBox } from './parts'
 import { canFillUp } from './problems'
@@ -130,6 +132,7 @@ function verdict({ smart }: Drive) {
 
 function DriveCard({ drive }: { drive: Drive }) {
   const { device, model, serial, firmware, kind, size, smart, smartError } = drive
+  const { isPublic } = use(LiveSourceContext)
   const { Icon, colour, text } = verdict(drive)
   const worn = smart?.wearPercent ?? null
   const wear =
@@ -191,8 +194,12 @@ function DriveCard({ drive }: { drive: Drive }) {
               )}
             </>
           )}
-          <Fact label="Serial number">{serial ?? NOT_REPORTED}</Fact>
-          <Fact label="Firmware">{firmware ?? NOT_REPORTED}</Fact>
+          {!isPublic && (
+            <>
+              <Fact label="Serial number">{serial ?? NOT_REPORTED}</Fact>
+              <Fact label="Firmware">{firmware ?? NOT_REPORTED}</Fact>
+            </>
+          )}
           {smart && (
             <Fact label="Checked">
               <LocalTime value={smart.checkedAt} />

@@ -57,8 +57,12 @@ export function OverviewView() {
       description={
         host ? (
           <>
-            <span className="font-medium text-foreground">{host.name}</span> · {host.os} · up{' '}
-            {formatUptime(host.uptimeSeconds)}
+            {host.name && (
+              <>
+                <span className="font-medium text-foreground">{host.name}</span> ·{' '}
+              </>
+            )}
+            {host.os} · up {formatUptime(host.uptimeSeconds)}
           </>
         ) : (
           <span className="inline-block h-4 w-64 max-w-full rounded-md bg-muted align-middle" />

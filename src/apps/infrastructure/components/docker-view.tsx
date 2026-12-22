@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { use, useState, type ReactNode } from 'react'
 
 import type { Container, Docker } from '../types'
 import type { ContainerFilter } from './lists'
@@ -18,7 +18,7 @@ import {
   formatSize,
   NOT_REPORTED,
 } from '../format'
-import { useLive } from '../use-live'
+import { LiveSourceContext, useLive } from '../use-live'
 import { Choice, SearchBox } from './filter-bar'
 import { groupContainers, hasProblem } from './lists'
 import { LivePage } from './live-page'
@@ -53,6 +53,7 @@ export function DockerView() {
 
 function Containers({ docker }: { docker: Docker }) {
   const { error, version, images, containers } = docker
+  const { isPublic } = use(LiveSourceContext)
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<ContainerFilter>('all')
 
@@ -82,10 +83,14 @@ function Containers({ docker }: { docker: Docker }) {
         <Total label="Images">
           {images ? `${images.count}, ${formatSize(images.size)}` : NOT_REPORTED}
         </Total>
-        <Total label="Docker version">{version ?? NOT_REPORTED}</Total>
+        {!isPublic && <Total label="Docker version">{version ?? NOT_REPORTED}</Total>}
       </dl>
       <div className="flex flex-col gap-2 sm:flex-row">
-        <SearchBox label="Search name, image, project or port" value={query} onChange={setQuery} />
+        <SearchBox
+          label={isPublic ? 'Search name or project' : 'Search name, image, project or port'}
+          value={query}
+          onChange={setQuery}
+        />
         <Choice label="State" options={FILTERS} value={filter} onChange={setFilter} />
       </div>
       {groups.length === 0 ? (
@@ -154,7 +159,7 @@ function ContainerRow({ container }: { container: Container }) {
     <li className="grid gap-x-6 gap-y-2 py-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_minmax(0,1.4fr)]">
       <div className="min-w-0">
         <p className="font-medium wrap-anywhere">{name}</p>
-        <p className="text-xs text-muted-foreground wrap-anywhere">{image}</p>
+        {image && <p className="text-xs text-muted-foreground wrap-anywhere">{image}</p>}
       </div>
       <div className="flex min-w-0 flex-col items-start gap-1">
         <StateBadge container={container} />

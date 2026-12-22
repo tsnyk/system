@@ -1,14 +1,20 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { createContext, use, useCallback, useEffect, useRef, useState } from 'react'
 
-import type { LiveResult, Topic, TopicData } from './types'
+import { mergeHistory } from './history'
+import { useChosenInterval } from './interval'
+import type { HistoryPoint, LiveResult, Metrics, Topic, TopicData } from './types'
 
-export const INTERVALS: Record<Topic, number> = {
-  metrics: 3_000,
+/**
+ * Asking more often than this brings nothing new: the helper itself looks at Docker and systemd
+ * every few seconds only, because they answer slowly.
+ */
+const FASTEST: Record<Topic, number> = {
+  metrics: 1_000,
   docker: 5_000,
   services: 5_000,
-  disks: 60_000,
+  disks: 10_000,
 }
 const MAX_BACKOFF = 60_000
 /** When to give up on an answer. The first SMART check of all drives takes up to a minute. */
@@ -18,6 +24,21 @@ const TIMEOUTS: Record<Topic, number> = {
   services: 15_000,
   disks: 65_000,
 }
+
+/** Where the views get their data. The public page has its own, filtered source. */
+export interface LiveSource {
+  /** URL before "/<topic>" */
+  base: string
+  /** Some details are missing on purpose, and links into the app would lead nowhere. */
+  isPublic: boolean
+  /** never ask more often than this */
+  minInterval: number
+}
+export const LiveSourceContext = createContext<LiveSource>({
+  base: '/infrastructure/live',
+  isPublic: false,
+  minInterval: 0,
+})
 
 const UNREACHABLE = 'Could not reach the server.'
 const UNEXPECTED = 'The server sent an unexpected answer.'
@@ -34,17 +55,28 @@ export interface Live<T> {
   /** The owner asked for a refresh that has not been answered yet. */
   refreshing: boolean
   refresh: () => void
+  /** ms between two requests, and the shortest that can be chosen for this topic */
+  interval: number
+  fastest: number
 }
 
 type Answer<T extends Topic> = LiveResult<T> | { ok: 'ended' }
 
-async function ask<T extends Topic>(topic: T, signal: AbortSignal): Promise<Answer<T>> {
-  const response = await fetch(`/infrastructure/live/${topic}`, {
-    signal,
-    cache: 'no-store',
-    // The proxy redirects an expired session to the sign-in page.
-    redirect: 'manual',
-  })
+async function ask<T extends Topic>(
+  base: string,
+  topic: T,
+  since: string | undefined,
+  signal: AbortSignal,
+): Promise<Answer<T>> {
+  const response = await fetch(
+    `${base}/${topic}${since ? `?since=${encodeURIComponent(since)}` : ''}`,
+    {
+      signal,
+      cache: 'no-store',
+      // The proxy redirects an expired session to the sign-in page.
+      redirect: 'manual',
+    },
+  )
   if (response.type === 'opaqueredirect' || response.status === 401 || response.status === 403)
     return { ok: 'ended' }
   const result = (await response.json().catch((error) => {
@@ -64,9 +96,16 @@ async function ask<T extends Topic>(topic: T, signal: AbortSignal): Promise<Answ
  */
 export function useLive<T extends Topic>(
   topic: T,
-  interval: number = INTERVALS[topic],
+  /** Slower than the user's choice, for pages that need a topic only on the side. */
+  atLeast = 0,
 ): Live<TopicData[T]> {
-  const [state, setState] = useState<Omit<Live<TopicData[T]>, 'refresh'>>({
+  const { base, minInterval } = use(LiveSourceContext)
+  const chosen = useChosenInterval()
+  const fastest = Math.max(FASTEST[topic], minInterval, atLeast)
+  const interval = Math.max(chosen, fastest)
+  // Kept over a change of the interval, so the chart does not start again.
+  const history = useRef<HistoryPoint[]>([])
+  const [state, setState] = useState<Omit<Live<TopicData[T]>, 'refresh' | 'interval' | 'fastest'>>({
     data: null,
     receivedAt: null,
     error: null,
@@ -95,7 +134,7 @@ export function useLive<T extends Topic>(
       const timeout = setTimeout(() => controller.abort(), TIMEOUTS[topic])
       let answer: Answer<T>
       try {
-        answer = await ask(topic, controller.signal)
+        answer = await ask(base, topic, history.current.at(-1)?.at, controller.signal)
       } catch {
         answer = { ok: false, error: UNREACHABLE }
       }
@@ -110,7 +149,12 @@ export function useLive<T extends Topic>(
       }
       if (answer.ok) {
         failures = 0
-        const { data } = answer
+        let { data } = answer
+        if (topic === 'metrics') {
+          const merged = mergeHistory(history.current, data as Metrics)
+          history.current = merged.history
+          data = merged as TopicData[T]
+        }
         setState({ data, receivedAt: Date.now(), error: null, ended: false, refreshing: false })
       } else {
         failures++
@@ -140,8 +184,8 @@ export function useLive<T extends Topic>(
       current?.abort()
       document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [topic, interval])
+  }, [base, topic, interval])
 
   const refresh = useCallback(() => run.current?.(), [])
-  return { ...state, refresh }
+  return { ...state, refresh, interval, fastest }
 }

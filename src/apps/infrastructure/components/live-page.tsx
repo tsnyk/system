@@ -8,6 +8,13 @@ import { CircleAlertIcon, RefreshCwIcon, ServerIcon } from '@/components/icons'
 import { PageContainer, PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -18,6 +25,7 @@ import {
 import { cn } from '@/lib/utils'
 
 import { formatAge } from '../format'
+import { chooseInterval, INTERVAL_CHOICES } from '../interval'
 
 function Age({ since }: { since: number }) {
   const [now, setNow] = useState(() => Date.now())
@@ -55,10 +63,33 @@ function LiveStatus({ live }: { live: Live<unknown> }) {
           'Loading'
         )}
       </span>
+      <IntervalSelect interval={live.interval} fastest={live.fastest} />
       <Button variant="outline" onClick={refresh} disabled={refreshing || ended}>
         <RefreshCwIcon className={refreshing ? 'animate-spin' : undefined} /> Refresh
       </Button>
     </>
+  )
+}
+
+function IntervalSelect({ interval, fastest }: Pick<Live<unknown>, 'interval' | 'fastest'>) {
+  const choices = INTERVAL_CHOICES.filter(({ value }) => value >= fastest)
+  return (
+    <Select
+      items={choices}
+      value={interval}
+      onValueChange={(value) => value !== null && chooseInterval(value)}
+    >
+      <SelectTrigger aria-label="Update every" title="Update every">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {choices.map(({ value, label }) => (
+          <SelectItem key={value} value={value}>
+            {label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   )
 }
 

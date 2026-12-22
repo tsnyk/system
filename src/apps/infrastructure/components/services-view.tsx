@@ -1,6 +1,6 @@
 'use client'
 
-import { memo, useDeferredValue, useMemo, useState } from 'react'
+import { memo, use, useDeferredValue, useMemo, useState } from 'react'
 
 import type { Services, Unit } from '../types'
 import type { UnitFilter } from './lists'
@@ -13,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { formatDate } from '@/lib/format'
 
 import { formatMemory, NOT_REPORTED, unitStateLabel } from '../format'
-import { useLive } from '../use-live'
+import { LiveSourceContext, useLive } from '../use-live'
 import { Choice, SearchBox } from './filter-bar'
 import { filterUnits } from './lists'
 import { LivePage } from './live-page'
@@ -28,6 +28,8 @@ const TYPES: Option<Unit['type'] | 'all'>[] = [
   { value: 'swap', label: 'Swap' },
   { value: 'all', label: 'All types' },
 ]
+/** The other types are not sent to the public page. */
+const PUBLIC_TYPES = TYPES.filter(({ value }) => ['service', 'timer', 'all'].includes(value))
 const FILTERS: Option<UnitFilter>[] = [
   { value: 'all', label: 'Any state' },
   { value: 'failed', label: 'Failed' },
@@ -57,6 +59,7 @@ export function ServicesView() {
 
 function Units({ services }: { services: Services }) {
   const { error, units, systemState } = services
+  const { isPublic } = use(LiveSourceContext)
   const [query, setQuery] = useState('')
   const [type, setType] = useState<Unit['type'] | 'all'>('service')
   const [filter, setFilter] = useState<UnitFilter>('all')
@@ -96,7 +99,12 @@ function Units({ services }: { services: Services }) {
       <div className="grid gap-2">
         <div className="flex flex-col gap-2 sm:flex-row">
           <SearchBox label="Search name or description" value={query} onChange={setQuery} />
-          <Choice label="Type" options={TYPES} value={type} onChange={setType} />
+          <Choice
+            label="Type"
+            options={isPublic ? PUBLIC_TYPES : TYPES}
+            value={type}
+            onChange={setType}
+          />
           <Choice label="State" options={FILTERS} value={filter} onChange={setFilter} />
         </div>
         <p className="text-sm text-muted-foreground tabular-nums">

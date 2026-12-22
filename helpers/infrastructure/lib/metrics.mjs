@@ -190,4 +190,4 @@ function answer() {
 }
 
 // Several open pages share one reading, which also keeps the time between two samples useful.
-export const readMetrics = cached(answer, { ttl: 1500, maxStale: 0 })
+export const readMetrics = cached(answer, { ttl: 900, maxStale: 0 })

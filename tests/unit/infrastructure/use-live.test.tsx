@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { LineChart } from '@/apps/infrastructure/components/line-chart'
 import { LivePage } from '@/apps/infrastructure/components/live-page'
+import { chooseInterval, DEFAULT_INTERVAL } from '@/apps/infrastructure/interval'
 import { useLive, type Live } from '@/apps/infrastructure/use-live'
 
 // Rendering is slow on a busy machine.
@@ -14,7 +15,7 @@ const answer =
   (body: unknown, status = 200) =>
   () =>
     Promise.resolve(new Response(JSON.stringify(body), { status }))
-const good = (value: number) => answer({ ok: true, data: { value } })
+const good = (value: number) => answer({ ok: true, data: { value, history: [] } })
 const failure = answer({ ok: false, error: 'The helper does not answer.' })
 
 let hidden = false
@@ -35,6 +36,7 @@ afterEach(() => {
   fetchMock.mockReset()
   vi.unstubAllGlobals()
   vi.useRealTimers()
+  chooseInterval(DEFAULT_INTERVAL)
 })
 
 describe('useLive', () => {
@@ -51,9 +53,9 @@ describe('useLive', () => {
     finish(await good(1)())
     await pass(0)
     expect(result.current).toMatchObject({ data: { value: 1 }, refreshing: false })
-    await pass(3_000)
+    await pass(1_000)
     expect(fetchMock).toHaveBeenCalledTimes(2)
-    expect(result.current.data).toEqual({ value: 2 })
+    expect(result.current.data).toMatchObject({ value: 2 })
   })
 
   it('stops while the tab is hidden and refreshes at once when it returns', async () => {
@@ -73,13 +75,13 @@ describe('useLive', () => {
   it('keeps the last data after an error, slows down, and recovers', async () => {
     fetchMock.mockImplementationOnce(good(1)).mockImplementation(failure)
     const { result } = renderHook(() => useLive('metrics'))
-    await pass(3_000)
+    await pass(1_000)
     const { receivedAt } = result.current
     expect(result.current).toMatchObject({
       data: { value: 1 },
       error: 'The helper does not answer.',
     })
-    await pass(5_900)
+    await pass(1_900)
     expect(fetchMock).toHaveBeenCalledTimes(2)
     await pass(100)
     expect(fetchMock).toHaveBeenCalledTimes(3)
@@ -89,7 +91,7 @@ describe('useLive', () => {
     act(() => result.current.refresh())
     await pass(0)
     expect(result.current).toMatchObject({ data: { value: 3 }, error: null })
-    await pass(3_000)
+    await pass(1_000)
     expect(fetchMock).toHaveBeenCalledTimes(5)
   })
 
@@ -120,7 +122,7 @@ describe('useLive', () => {
   ])('stops when the session has ended (%s)', async (_name, ended) => {
     fetchMock.mockImplementationOnce(good(1)).mockImplementation(ended)
     const { result } = renderHook(() => useLive('metrics'))
-    await pass(3_000)
+    await pass(1_000)
     expect(result.current).toMatchObject({ ended: true, data: { value: 1 } })
     act(() => setHidden(false))
     act(() => result.current.refresh())
@@ -140,6 +142,42 @@ describe('useLive', () => {
   })
 })
 
+describe('update interval', () => {
+  it('follows the choice, but asks a slow topic no faster than it changes', async () => {
+    fetchMock.mockImplementation(good(1))
+    const metrics = renderHook(() => useLive('metrics'))
+    const docker = renderHook(() => useLive('docker'))
+    expect(metrics.result.current.interval).toBe(1_000)
+    expect(docker.result.current.interval).toBe(5_000)
+
+    act(() => chooseInterval(60_000))
+    expect(metrics.result.current.interval).toBe(60_000)
+    expect(docker.result.current.interval).toBe(60_000)
+    expect(localStorage.getItem('infrastructure-interval')).toBe('60000')
+    await pass(0)
+    fetchMock.mockClear()
+    await pass(59_000)
+    expect(fetchMock).not.toHaveBeenCalled()
+    await pass(1_000)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('asks only for new history and adds it to what is there', async () => {
+    const point = (at: string) => ({ at, cpu: 1 })
+    const withHistory = (...times: string[]) =>
+      answer({ ok: true, data: { history: times.map(point) } })
+    fetchMock.mockImplementationOnce(withHistory('10:00', '10:10'))
+    fetchMock.mockImplementationOnce(withHistory('10:20'))
+    fetchMock.mockImplementation(withHistory())
+    const { result } = renderHook(() => useLive('metrics'))
+    await pass(1_000)
+    expect(fetchMock.mock.calls[0][0]).toBe('/infrastructure/live/metrics')
+    expect(fetchMock.mock.calls[1][0]).toBe('/infrastructure/live/metrics?since=10%3A10')
+    await pass(1_000)
+    expect(result.current.data?.history.map(({ at }) => at)).toEqual(['10:00', '10:10', '10:20'])
+  })
+})
+
 describe('LivePage', () => {
   it('marks outdated data with its age, outside of what is announced', async () => {
     const live: Live<string> = {
@@ -149,6 +187,8 @@ describe('LivePage', () => {
       ended: false,
       refreshing: false,
       refresh: vi.fn(),
+      interval: 1_000,
+      fastest: 1_000,
     }
     render(
       <LivePage title="Overview" description="" live={live} skeleton="loading">
