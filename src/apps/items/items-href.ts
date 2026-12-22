@@ -13,3 +13,5 @@ export function itemsHref(query: Partial<Omit<ItemQuery, 'limit'>>): string {
   if (query.page && query.page > 1) params.set('page', String(query.page))
   return params.size ? `/items?${params}` : '/items'
 }
+
+export const photoSrc = (file: string) => `/items/images/${encodeURIComponent(file)}`

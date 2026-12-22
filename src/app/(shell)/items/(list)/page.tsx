@@ -1,8 +1,8 @@
 import Link from 'next/link'
 
-import { ItemPhoto, photoSrc } from '@/apps/items/components/item-photo'
+import { ItemPhoto } from '@/apps/items/components/item-photo'
 import { ItemsToolbar } from '@/apps/items/components/items-toolbar'
-import { itemsHref } from '@/apps/items/items-href'
+import { itemsHref, photoSrc } from '@/apps/items/items-href'
 import { CATEGORY_LABEL, STATUS } from '@/apps/items/labels'
 import { itemListSchema } from '@/apps/items/schema'
 import { itemsRepo } from '@/apps/items/service'

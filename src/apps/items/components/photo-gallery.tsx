@@ -6,7 +6,9 @@ import { cn } from '@/lib/utils'
 
 import type { ItemImage } from '../types'
 
-import { ItemPhoto, photoSrc } from './item-photo'
+import { photoSrc } from '../items-href'
+
+import { ItemPhoto } from './item-photo'
 
 /** One large photo, and thumbnails to choose it when there are several. */
 export function PhotoGallery({ images, name }: { images: ItemImage[]; name: string }) {

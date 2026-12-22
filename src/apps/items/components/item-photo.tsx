@@ -5,8 +5,6 @@ import { useState } from 'react'
 import { PackageIcon } from '@/components/icons'
 import { cn } from '@/lib/utils'
 
-export const photoSrc = (file: string) => `/items/images/${encodeURIComponent(file)}`
-
 /**
  * A square photo that fades in. A missing or broken one becomes a placeholder. Inside a
  * `group/item` it zooms on hover.
