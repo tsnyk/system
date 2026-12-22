@@ -1,10 +1,18 @@
-import type { BookSort } from './types'
+import type { BookQuery } from './types'
 
-/** Library URL without parameters that are at their default. */
-export function libraryHref({ q, sort, page = 1 }: { q: string; sort: BookSort; page?: number }) {
+export type LibraryQuery = Omit<BookQuery, 'limit'>
+
+const FILTERS = ['q', 'category', 'tag', 'series', 'author', 'publisher', 'language'] as const
+
+/** Library URL without empty parameters and without those at their default. */
+export function libraryHref(query: Partial<LibraryQuery>): string {
   const params = new URLSearchParams()
-  if (q) params.set('q', q)
-  if (sort !== 'recent') params.set('sort', sort)
-  if (page > 1) params.set('page', String(page))
+  for (const key of FILTERS) {
+    const value = query[key]
+    if (value) params.set(key, value)
+  }
+  // Within a series the default order is by volume, so any order chosen there is written down.
+  if (query.sort && (query.sort !== 'recent' || query.series)) params.set('sort', query.sort)
+  if (query.page && query.page > 1) params.set('page', String(query.page))
   return params.size ? `/books?${params}` : '/books'
 }

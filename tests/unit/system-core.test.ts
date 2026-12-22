@@ -69,6 +69,7 @@ describe('sidebar navigation', () => {
   it('builds breadcrumbs from the menus', () => {
     expect(crumbs('/')).toEqual(['Dashboard'])
     expect(crumbs('/cms/posts/12')).toEqual(['CMS', 'Posts', 'Edit'])
+    expect(crumbs('/books/series')).toEqual(['Books', 'Series'])
     expect(crumbs('/books/12/edit')).toEqual(['Books', 'Book', 'Edit'])
   })
 

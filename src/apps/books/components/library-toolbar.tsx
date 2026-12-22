@@ -1,22 +1,9 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
-import { useState, useTransition } from 'react'
+import { asChoices, FilterToolbar, type Choice } from '@/components/filter-toolbar'
 
-import { SearchIcon } from '@/components/icons'
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
-import { Spinner } from '@/components/ui/spinner'
-
-import type { BookSort } from '../types'
-
-import { libraryHref } from '../library-href'
+import { libraryHref, type LibraryQuery } from '../library-href'
+import type { BookFacets, BookSort } from '../types'
 
 const SORTS: { value: BookSort; label: string }[] = [
   { value: 'recent', label: 'Recently added' },
@@ -24,53 +11,47 @@ const SORTS: { value: BookSort; label: string }[] = [
   { value: 'series', label: 'Series and volume' },
 ]
 
-export function LibraryToolbar({ q, sort }: { q: string; sort: BookSort }) {
-  const router = useRouter()
-  const [pending, startTransition] = useTransition()
-  const [query, setQuery] = useState(q)
-  const go = (next: { q: string; sort: BookSort }) =>
-    startTransition(() => router.push(libraryHref(next)))
-
+export function LibraryToolbar({
+  query,
+  facets,
+  languages,
+}: {
+  query: Omit<LibraryQuery, 'page'>
+  facets: Omit<BookFacets, 'languages'>
+  languages: Choice[]
+}) {
   return (
-    // What follows on the page fades while the new list loads (peer-data-pending).
-    <div data-pending={pending || undefined} className="peer flex flex-col gap-2 sm:flex-row">
-      <form
-        role="search"
-        className="flex-1"
-        onSubmit={(event) => {
-          event.preventDefault()
-          go({ q: query.trim(), sort })
-        }}
-      >
-        <InputGroup>
-          <InputGroupAddon>
-            {pending ? <Spinner /> : <SearchIcon className="animate-pop" />}
-          </InputGroupAddon>
-          <InputGroupInput
-            type="search"
-            aria-label="Search your library"
-            placeholder="Title, author, series, publisher or ISBN"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value)
-              // The browser's clear button (×) should show everything again.
-              if (!event.target.value && q) go({ q: '', sort })
-            }}
-          />
-        </InputGroup>
-      </form>
-      <Select items={SORTS} value={sort} onValueChange={(value) => value && go({ q, sort: value })}>
-        <SelectTrigger aria-label="Sort by" className="w-full sm:w-48">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {SORTS.map(({ value, label }) => (
-            <SelectItem key={value} value={value}>
-              {label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
+    <FilterToolbar
+      query={{ ...query }}
+      href={(next) => libraryHref(next as Partial<LibraryQuery>)}
+      // A series is read by volume. Any other order stays when the series filter goes.
+      withChange={(change) => {
+        if (change.series) return { ...change, sort: 'series' }
+        if ('series' in change && query.sort === 'series') return { ...change, sort: 'recent' }
+        return change
+      }}
+      filters={[
+        {
+          key: 'category',
+          label: 'Category',
+          any: 'All categories',
+          choices: asChoices(facets.categories),
+        },
+        { key: 'tag', label: 'Tag', any: 'All tags', choices: asChoices(facets.tags) },
+        { key: 'series', label: 'Series', any: 'All series', choices: asChoices(facets.series) },
+        { key: 'author', label: 'Author', any: 'All authors', choices: asChoices(facets.authors) },
+        {
+          key: 'publisher',
+          label: 'Publisher',
+          any: 'All publishers',
+          choices: asChoices(facets.publishers),
+        },
+        { key: 'language', label: 'Language', any: 'All languages', choices: languages },
+      ]}
+      sorts={SORTS}
+      searchLabel="Search your library"
+      placeholder="Title, author, series, publisher or ISBN"
+      showLabel="Show books"
+    />
   )
 }

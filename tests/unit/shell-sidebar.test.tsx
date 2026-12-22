@@ -55,6 +55,8 @@ describe('sidebar', () => {
     expect(link('Library')).toBeTruthy()
     rerender(at('/books'))
     expect(link('Add book')).toBeTruthy()
+    expect(link('Series')!.getAttribute('href')).toBe('/books/series')
+    expect(link('Categories')).toBeTruthy()
     rerender(at('/cms/posts'))
     expect(link('Posts')).toBeTruthy()
     expect(link('My site')).toBeTruthy()

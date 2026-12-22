@@ -9,7 +9,10 @@ export default function LibraryLoading() {
         <Skeleton className="h-7 w-32" />
         <Skeleton className="h-4 w-20" />
       </div>
-      <Skeleton className="h-8 w-full" />
+      <div className="grid gap-2">
+        <Skeleton className="h-8 w-full" />
+        <Skeleton className="hidden h-8 w-full md:block" />
+      </div>
       <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
         {Array.from({ length: 12 }, (_, i) => (
           <div key={i} className="grid gap-2">
