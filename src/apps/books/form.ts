@@ -86,6 +86,8 @@ export interface FormState {
 /** Metadata the user can apply: one candidate, or the combination of all exact matches. */
 export interface MetadataOffer {
   values: Partial<FormValues>
+  /** the title before it was cleaned up, if it was: it can name the kind of book */
+  sourceTitle?: string
   sources: FormSources
   matchType: MatchType
   confidence: number | null
@@ -161,6 +163,7 @@ export function offerFromCandidate(
 ): MetadataOffer {
   const offer: MetadataOffer = {
     values: {},
+    sourceTitle: record.sourceTitle,
     sources: {},
     matchType,
     confidence: score,
@@ -190,6 +193,7 @@ export function offerFromAggregated(
   const urls = new Map(exact.map(({ record }) => [record.providerId, record.providerUrl]))
   const offer: MetadataOffer = {
     values: {},
+    sourceTitle: aggregated.fields.sourceTitle?.value as string | undefined,
     sources: {},
     matchType: exact[0]?.matchType ?? 'exact_isbn',
     confidence: exact[0]?.score ?? null,
@@ -269,15 +273,17 @@ export function applyOffer(
 /** After `applyOffer`: guesses series and category from the offer, if they are still empty. */
 export function applyGuesses(
   form: FormState,
-  { values: found }: MetadataOffer,
+  { values: found, sourceTitle = found.title }: MetadataOffer,
   options: BookOptions,
 ): FormState {
   const about = [found.genres, found.subjects, found.format].flatMap((text) =>
     splitList(text ?? ''),
   )
+  // The user's own series can have the kind of book in its name, which the clean title lacks.
+  const known = guessSeries({ ...found, title: sourceTitle }, options.series)
   const guesses = {
-    series: guessSeries(found, options.series),
-    category: guessCategory({ title: found.title, about }, options.categories),
+    series: options.series.includes(known) ? known : guessSeries(found, options.series),
+    category: guessCategory({ title: sourceTitle, about }, options.categories),
   }
   const next = { ...form, values: { ...form.values }, filled: new Set(form.filled) }
   for (const key of ['series', 'category'] as const) {

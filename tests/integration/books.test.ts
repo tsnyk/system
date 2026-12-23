@@ -109,9 +109,18 @@ describe('AI tags', () => {
   })
 
   it('remembers the settings', async () => {
-    expect(await getBooksAiSettings()).toMatchObject({ autoTag: true, allowNewTags: true })
-    const settings = { model: 'gemini-test', autoTag: false, allowNewTags: false }
-    await booksAiRepo.saveSettings({ ...settings, autoTag: true })
+    expect(await getBooksAiSettings()).toMatchObject({
+      autoTag: true,
+      allowNewTags: true,
+      cleanTitles: true,
+    })
+    const settings = {
+      model: 'gemini-test',
+      autoTag: false,
+      allowNewTags: false,
+      cleanTitles: false,
+    }
+    await booksAiRepo.saveSettings({ ...settings, autoTag: true, cleanTitles: true })
     await booksAiRepo.saveSettings(settings)
     expect(await getBooksAiSettings()).toEqual(settings)
     const { id } = await repo.create({ title: 'A' })
@@ -225,7 +234,20 @@ describe('migrations', () => {
   it('are safe to run twice, also at the same time', async () => {
     await Promise.all([migrateBooks(pool), migrateBooks(pool)])
     const { rows } = await pool.query('SELECT version FROM books.schema_migrations')
-    expect(rows).toEqual([{ version: 1 }, { version: 2 }, { version: 3 }, { version: 4 }, { version: 5 }])
+    expect(rows).toEqual([{ version: 1 }, { version: 2 }, { version: 3 }, { version: 4 }, { version: 5 }, { version: 6 }, { version: 7 }])
+  })
+
+  it('turn on cleaning up titles for settings that were saved before', async () => {
+    await pool.query('DROP SCHEMA books CASCADE')
+    await migrateBooks(pool, 6)
+    await pool.query(`INSERT INTO books.ai_settings VALUES (true, 'gemini-test', false, true)`)
+    await migrateBooks(pool)
+    expect(await booksAiRepo.settings()).toEqual({
+      model: 'gemini-test',
+      autoTag: false,
+      allowNewTags: true,
+      cleanTitles: true,
+    })
   })
 
   it('upgrade version 1 with books in it, and add the first categories only once', async () => {

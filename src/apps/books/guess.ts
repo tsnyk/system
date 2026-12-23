@@ -3,7 +3,8 @@ import { normKey } from './discovery/text'
 /** "เล่ม 3", "Vol. 3", "#3", "第3巻": what comes before it is the name of the series. */
 const VOLUME = /(?:เล่ม(?:ที่)?|(?<![a-z])vol(?:ume)?s?\.?|#|第|巻)\s*[\d๐-๙]+|(?<![\d.])\d+\s*巻/i
 /** Shops put the kind of book in front of the name. "Comic Girls" is a name, so only Thai words count. */
-const KIND_PREFIX = /^(?:หนังสือ)?(?:การ์ตูน|มังงะ|ไลท์\s?โนเวล|นิยาย)\s+(?=\S)/
+export const KIND_OF_BOOK = '(?:หนังสือ)?(?:การ์ตูน|มังงะ|ไลท์\\s?โนเวล|นิยาย)'
+const KIND_PREFIX = new RegExp(`^${KIND_OF_BOOK}\\s+(?=\\S)`)
 
 const tidy = (text: string) => text.trim().replace(/[\s,:;|\-–—([{（［「『]+$/, '')
 
@@ -24,7 +25,8 @@ export function guessSeries(
   return before === null ? '' : short
 }
 
-function beforeVolume(title: string, volumeNumber?: string): string | null {
+/** What stands in front of the volume; null if the title does not name one. */
+export function beforeVolume(title: string, volumeNumber?: string): string | null {
   const marker = VOLUME.exec(title)
   if (marker) return title.slice(0, marker.index)
   // "ONE PIECE 1": the number can be part of the name, unless the record says that it is the volume.

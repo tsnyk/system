@@ -11,6 +11,8 @@ export const aiSettingsSchema = z.strictObject({
   autoTag: z.boolean(),
   /** may create tags that do not exist yet */
   allowNewTags: z.boolean(),
+  /** ask about looked-up titles that the rules in `title.ts` cannot decide */
+  cleanTitles: z.boolean(),
 })
 export type BooksAiSettings = z.infer<typeof aiSettingsSchema>
 

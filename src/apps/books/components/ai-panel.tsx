@@ -194,6 +194,14 @@ function SettingsCard({ settings, hasKeys }: { settings: BooksAiSettings; hasKey
             onCheckedChange={(allowNewTags) => void change({ allowNewTags })}
           />
         </Field>
+        <Field orientation="horizontal">
+          <FieldLabel htmlFor="ai-titles">Clean up looked-up titles</FieldLabel>
+          <Switch
+            id="ai-titles"
+            checked={values.cleanTitles}
+            onCheckedChange={(cleanTitles) => void change({ cleanTitles })}
+          />
+        </Field>
         <Field>
           <FieldLabel htmlFor="ai-model">Model</FieldLabel>
           <Select

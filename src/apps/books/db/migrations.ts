@@ -115,6 +115,9 @@ const MIGRATIONS: string[] = [
     updated_at timestamptz NOT NULL DEFAULT now()
   );
   `,
+  `
+  ALTER TABLE books.ai_settings ADD COLUMN clean_titles boolean NOT NULL DEFAULT true;
+  `,
 ]
 
 const LOCK_ID = 7_266_001

@@ -16,13 +16,18 @@ import { ANSWER_SCHEMA, BATCH_SIZE, buildPrompt, readAnswer } from './suggest'
 
 export const booksAiRepo = new BooksAiRepo(getBooksPool)
 
-const DEFAULTS: BooksAiSettings = { model: DEFAULT_AI_MODEL, autoTag: true, allowNewTags: true }
+const DEFAULTS: BooksAiSettings = {
+  model: DEFAULT_AI_MODEL,
+  autoTag: true,
+  allowNewTags: true,
+  cleanTitles: true,
+}
 
 export const getBooksAiSettings = async (): Promise<BooksAiSettings> =>
   (await booksAiRepo.settings()) ?? DEFAULTS
 
 /** The Gemini keys are shared with the CMS, where they are stored encrypted. */
-async function hasAiKey(): Promise<boolean> {
+export async function hasAiKey(): Promise<boolean> {
   const keys = await listAiKeys({ payload: await getPayloadClient() })
   return keys.some((key) => key.enabled)
 }

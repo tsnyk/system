@@ -32,7 +32,8 @@ Parameters of `GET /books`, all optional; a book must match all of them:
 | `page`, `limit` | `limit`: 1–200, default 48 |
 
 `requestId` is any id you generate. Repeating a search with the same id within 10 minutes returns the
-same result. A search can take several seconds.
+same result. A search can take several seconds. Titles and series are what the source wrote, so a
+shop's "การ์ตูน" can stand in front; only the dashboard's own lookups clean them up.
 
 Answers are `{ "success": true, "data": … }` (lists add `pagination`) or
 `{ "success": false, "error": { "code", "message", "details"? } }`.

@@ -63,6 +63,8 @@ export interface NormalizedRecord {
   /** every ISBN string the provider listed (normalized to 13 where possible) */
   isbns: string[]
   title?: string
+  /** the title as the source wrote it; only set where `title` was cleaned up (`clean-lookup.ts`) */
+  sourceTitle?: string
   subtitle?: string
   originalTitle?: string
   alternativeTitles?: string[]

@@ -8,7 +8,7 @@ import type { Book } from './types'
  */
 const PLACE = /^\s*[[【]\s*([฀-๿][฀-๿\s.\d]{0,39})[\]】]\s*(?=\S)/
 /** Brackets that say something about the book itself. */
-const ABOUT_THE_BOOK = /ฉบับ|พิเศษ|ชุด|เล่ม|ปก|ตอน|ภาค|นิยาย|การ์ตูน|มังงะ|โนเวล|จบ/
+export const ABOUT_THE_BOOK = /ฉบับ|พิเศษ|ชุด|เล่ม|ปก|ตอน|ภาค|นิยาย|การ์ตูน|มังงะ|โนเวล|จบ/
 /** "[ชื่อเรื่อง] เล่ม 2": the brackets hold the name itself. */
 const ONLY_VOLUME = /^(?:เล่ม|vol|#|\d|[(（])/i
 

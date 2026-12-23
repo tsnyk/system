@@ -73,6 +73,23 @@ web app of its own; it has its own sign-in page, `/bookcheck/sign-in`.
   database.
 - The check is the same as on `/-/books/check` (`use-isbn-check.ts`), which does not look up details.
 
+## Clean titles
+
+Shops put more than the name into a title: "[สตูล] การ์ตูน One Piece เล่ม 100 (พร้อมส่ง)". A looked-up
+title or series arrives without that on Add book, in the wish form and on Bookcheck: "One Piece เล่ม 100".
+
+- Rules (`title.ts`) always apply. They remove the kind of book (การ์ตูน, มังงะ, ไลท์โนเวล, นิยาย, …), a
+  branch in brackets and promotion text. Volume, subtitle and words such as "ฉบับพิเศษ" or "Box Set" stay.
+- Gemini is asked only about titles the rules cannot decide, for example "การ์ตูนวันพีซ", or "การ์ตูน" in
+  front of a title without a volume. It gets those titles and nothing else.
+- Gemini only names the parts to remove. They are used if they are words of a shop at the start or the
+  end, and name and volume remain; otherwise the result of the rules counts.
+- It has 3.5 seconds. After an error or a timeout the rules' result is used, and Gemini is not asked again
+  for 2 minutes. An answer is remembered for 14 days.
+- "Clean up looked-up titles" on `/-/books/ai` turns off Gemini here, not the rules.
+- Matching and scores use the title as the source wrote it, and so does the guess of the category. The
+  API returns that title too. Saved books are not changed.
+
 ## AI tags
 
 `/-/books/ai` lets Gemini choose tags (Yuri/GL, Romance, Isekai, …) for the books. It runs after a book
@@ -92,9 +109,11 @@ src/apps/books/
 ├── providers/    One adapter per source, HTTP client, rate limits
 ├── db/           Tables, migrations and queries (PostgreSQL schema "books")
 ├── api/          /-/books/api/v1
-├── ai/           Tags from Gemini: prompt, checking the answer, settings
+├── ai/           Tags and titles from Gemini: prompts, checking the answers, settings
 ├── components/   UI
 ├── isbn-scan.ts  What the camera accepts; the scanner itself is in src/components/scanner
+├── title.ts      What a shop adds to a title
+├── clean-lookup.ts  Applies it, and the AI, to a finished lookup
 ├── form.ts       Editor state: applying results, building the saved book
 ├── wish-form.ts  The same for a wish
 ├── wishlist.ts   The wishes, in the shape the wishlist pages show

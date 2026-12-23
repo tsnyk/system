@@ -10,18 +10,27 @@ export class BooksAiRepo {
   async settings(): Promise<BooksAiSettings | null> {
     const pool = await this.getPool()
     const { rows } = await pool.query<BooksAiSettings>(
-      `SELECT model, auto_tag AS "autoTag", allow_new_tags AS "allowNewTags" FROM books.ai_settings`,
+      `SELECT model, auto_tag AS "autoTag", allow_new_tags AS "allowNewTags",
+              clean_titles AS "cleanTitles"
+       FROM books.ai_settings`,
     )
     return rows[0] ?? null
   }
 
-  async saveSettings({ model, autoTag, allowNewTags }: BooksAiSettings): Promise<void> {
+  async saveSettings({
+    model,
+    autoTag,
+    allowNewTags,
+    cleanTitles,
+  }: BooksAiSettings): Promise<void> {
     const pool = await this.getPool()
     await pool.query(
-      `INSERT INTO books.ai_settings (model, auto_tag, allow_new_tags) VALUES ($1, $2, $3)
+      `INSERT INTO books.ai_settings (model, auto_tag, allow_new_tags, clean_titles)
+       VALUES ($1, $2, $3, $4)
        ON CONFLICT (only_row) DO UPDATE
-       SET model = excluded.model, auto_tag = excluded.auto_tag, allow_new_tags = excluded.allow_new_tags`,
-      [model, autoTag, allowNewTags],
+       SET model = excluded.model, auto_tag = excluded.auto_tag,
+           allow_new_tags = excluded.allow_new_tags, clean_titles = excluded.clean_titles`,
+      [model, autoTag, allowNewTags, cleanTitles],
     )
   }
 
