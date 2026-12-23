@@ -14,6 +14,7 @@
 #   data/cms/media/          uploads
 #   data/items/images/       item photos
 #   data/files/storage/      stored files of the Files app
+#   data/system/background/  the own background (image or video)
 
 name: system
 
@@ -84,6 +85,7 @@ services:
       MEDIA_DIR: /app/media
       ITEMS_DIR: /app/items
       FILES_DIR: /app/files
+      BACKGROUND_DIR: /app/background
       EXPLORER_ROOT: /explorer
       # Immich runs on this machine, outside this project (docs/immich/README.md).
       IMMICH_URL: ${IMMICH_URL:-http://host.docker.internal:2283}
@@ -98,6 +100,7 @@ services:
       - ${SYSTEM_DATA_DIR:-./data}/cms/media:/app/media
       - ${SYSTEM_DATA_DIR:-./data}/items/images:/app/items
       - ${SYSTEM_DATA_DIR:-./data}/files/storage:/app/files
+      - ${SYSTEM_DATA_DIR:-./data}/system/background:/app/background
       # Explorer: the home folder of the user running Compose. Text files can be edited there
       # (EXPLORER_READ_ONLY=true prevents it; secrets are never reachable either way).
       - ${EXPLORER_HOST_DIR:-${HOME}}:/explorer
@@ -110,6 +113,8 @@ services:
       items-helper:
         condition: service_healthy
       files-helper:
+        condition: service_healthy
+      system-helper:
         condition: service_healthy
       # Not infrastructure-helper: the app works without it.
     networks:
@@ -185,7 +190,7 @@ services:
     volumes:
       - ${SYSTEM_DATA_DIR:-./data}/devices:/data
 
-  # Settings of the system itself, such as its name and icons.
+  # Settings of the system itself, such as its name, icons and background.
   system-helper:
     <<: *helper
     image: ${SYSTEM_REGISTRY:-ghcr.io/tsnyk}/system-system-helper:${SYSTEM_VERSION:-latest}

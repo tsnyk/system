@@ -1,10 +1,13 @@
+import { readdir } from 'node:fs/promises'
+
 import { Pool } from 'pg'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import sharp from 'sharp'
 
 import { GET } from '@/app/branding/[image]/route'
-import { saveBrandingAction } from '@/system/actions'
-import { getSystemBranding, saveSystemBranding } from '@/system/branding'
+import { saveBackgroundAction, saveBrandingAction } from '@/system/actions'
+import { storeBackgroundImage, storeBackgroundVideo } from '@/system/background-files'
+import { getSystemBackground, getSystemBranding, saveSystemBranding } from '@/system/branding'
 import { closeSystemPool, getSystemPool } from '@/system/db'
 
 const session = vi.hoisted(() => ({ status: 'ok' }))
@@ -108,5 +111,67 @@ describe('customization', () => {
     expect(await save({ name: 'Hacked' })).toMatchObject({ ok: false })
     session.status = 'ok'
     expect((await getSystemBranding()).name).toBe('System')
+  })
+})
+
+describe('background', () => {
+  const files = async () => (await readdir(process.env.BACKGROUND_DIR!)).sort()
+  const options = { dim: 60, blur: 4, x: 10, y: 90 }
+  const uploadImage = async (color: string) =>
+    storeBackgroundImage((await image(color)).stream() as unknown as AsyncIterable<Uint8Array>)
+  const uploadVideo = () =>
+    storeBackgroundVideo(
+      (async function* () {
+        yield Buffer.from('\0\0\0\x20ftypisom\0\0\x02\0isomiso2avc1mp41', 'latin1')
+      })(),
+    )
+
+  it('starts with the built-in one', async () => {
+    expect(await getSystemBackground()).toBeNull()
+  })
+
+  it('saves files and options, and removes the files they replace', async () => {
+    const first = { ...(await uploadImage('red')), video: null, ...options }
+    expect(await saveBackgroundAction(first)).toEqual({ ok: true })
+    expect(await getSystemBackground()).toEqual(first)
+
+    // Only the options: the files stay.
+    expect(await saveBackgroundAction({ ...first, blur: 0 })).toEqual({ ok: true })
+    expect(await files()).toEqual([first.image, first.small].sort())
+
+    const second = { ...(await uploadImage('blue')), video: await uploadVideo(), ...options }
+    expect(await saveBackgroundAction(second)).toEqual({ ok: true })
+    expect(await getSystemBackground()).toEqual(second)
+    expect(await files()).toEqual([second.image, second.small, second.video].sort())
+    // The rest of the branding is untouched.
+    await save({ name: 'Home' })
+    expect(await getSystemBackground()).toEqual(second)
+  })
+
+  it('refuses files that are not there, wrong values and signed-out visitors', async () => {
+    const before = (await getSystemBackground())!
+    const missing = '0b0f1c2e-1111-4222-8333-444455556666.webp'
+    for (const wrong of [
+      { ...before, image: missing },
+      { ...before, image: '../../etc/passwd' },
+      { ...before, video: before.image },
+      { ...before, dim: 96 },
+      { ...before, x: -1 },
+      { ...before, blur: '1' },
+      'x',
+    ]) {
+      expect(await saveBackgroundAction(wrong)).toMatchObject({ ok: false })
+    }
+    session.status = 'signed-out'
+    expect(await saveBackgroundAction(null)).toMatchObject({ ok: false })
+    session.status = 'ok'
+    expect(await getSystemBackground()).toEqual(before)
+    expect(await files()).toHaveLength(3)
+  })
+
+  it('goes back to the built-in one and leaves no file', async () => {
+    expect(await saveBackgroundAction(null)).toEqual({ ok: true })
+    expect(await getSystemBackground()).toBeNull()
+    expect(await files()).toEqual([])
   })
 })

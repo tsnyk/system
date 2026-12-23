@@ -9,7 +9,7 @@ import { ShellSidebar } from '@/components/shell/shell-sidebar'
 import { Topbar } from '@/components/shell/topbar'
 import { MotionPreferences } from '@/components/motion-preferences'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
-import { getSystemBranding } from '@/system/branding'
+import { getSystemBackground, getSystemBranding } from '@/system/branding'
 
 /**
  * Sidebar and top bar around the dashboard and every app. It stays mounted while moving between
@@ -17,13 +17,14 @@ import { getSystemBranding } from '@/system/branding'
  *
  * Desktop: a floating glass sidebar inset 12px from the edges and one floating glass header pill;
  * the page itself is centred up to 1280px (PageContainer). Phones: the sidebar is a sheet.
- * ShellBackdrop sets the open app's accent and draws its motif behind everything.
+ * ShellBackdrop sets the open app's accent and draws its motif, or the own background, behind everything.
  */
 export default async function ShellLayout({ children }: { children: React.ReactNode }) {
   await requireSession()
-  const [branding, system, cookieStore] = await Promise.all([
+  const [branding, system, background, cookieStore] = await Promise.all([
     getBranding(),
     getSystemBranding(),
+    getSystemBackground(),
     cookies(),
   ])
   const sidebarOpen = cookieStore.get('sidebar_state')?.value !== 'false'
@@ -35,7 +36,7 @@ export default async function ShellLayout({ children }: { children: React.ReactN
           system={{ name: system.name, iconUrl: system.iconUrl, accent: system.accent }}
           brands={{ cms: { name: branding.name } }}
         />
-        <ShellBackdrop systemAccent={system.accent} />
+        <ShellBackdrop systemAccent={system.accent} background={background} />
         {/* Clear of the home indicator, and of the notch in landscape: from md the sidebar is on
             the left and keeps that side clear itself. */}
         <SidebarInset className="min-w-0 bg-transparent pr-(--safe-right) pb-(--safe-bottom) max-md:pl-(--safe-left)">

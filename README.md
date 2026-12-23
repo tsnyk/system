@@ -12,7 +12,7 @@ Private dashboard for all my apps: one Next.js project, one Clerk sign-in, one A
 | `/bookcheck/sign-in`, `/bookcheck/manifest.webmanifest`, `/bookcheck/icons/*` | Its sign-in page, manifest and icons (`public/bookcheck/icons/`) | Public |
 | `/sign-in`, `/unauthorized` | Auth pages | Public |
 | `/-/wishlist` | Everything you want but do not have yet: books (`books.wishlist`) and items with the status “wishlist” (`src/wishlist/`) | Clerk session + allowlist |
-| `/-/customization` | Name, app icon, favicon and accent colour of the system (`src/system/`) | Clerk session + allowlist |
+| `/-/customization` | Name, app icon, favicon, accent colour and own background (image or video) of the system (`src/system/`) | Clerk session + allowlist |
 | `/-/api` | The API's addresses and keys | Clerk session + allowlist |
 | `/terms`, `/privacy-policies`, `/credits` | About the system (`src/legal/`) | Public |
 | `/api/health` | Health probe | Public |
@@ -54,7 +54,7 @@ src/
 ├── auth/           Clerk allowlist and session guard, shared
 ├── components/     Shared UI: shadcn/ui (ui/), icons/, theme
 ├── public/         The page everyone can see, and the filter for its data
-├── system/         Settings of the system itself: name and icons (PostgreSQL schema `system`)
+├── system/         Settings of the system itself: name, icons, colour and background (PostgreSQL schema `system`)
 ├── legal/          Text and credits of the public information pages
 ├── lib/api/        Central API keys, rate limiter, JSON responses, shared
 ├── lib/env.ts      Environment validation

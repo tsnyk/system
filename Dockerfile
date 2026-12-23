@@ -43,16 +43,17 @@ ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
     MEDIA_DIR=/app/media \
     ITEMS_DIR=/app/items \
-    FILES_DIR=/app/files
+    FILES_DIR=/app/files \
+    BACKGROUND_DIR=/app/background
 
 WORKDIR /app
 
 # Application files are owned by root and read-only for the runtime user. Only
-# the media, items and files directories and Next's cache directory are writable.
+# the media, items, files and background directories and Next's cache directory are writable.
 RUN groupadd --system --gid 1001 app \
  && useradd --system --uid 1001 --gid app --no-create-home --shell /usr/sbin/nologin app \
- && mkdir -p /app/media /app/items /app/files /app/.next/cache \
- && chown app:app /app/media /app/items /app/files /app/.next/cache
+ && mkdir -p /app/media /app/items /app/files /app/background /app/.next/cache \
+ && chown app:app /app/media /app/items /app/files /app/background /app/.next/cache
 
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static

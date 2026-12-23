@@ -6,8 +6,10 @@ import { useEffect, useLayoutEffect, useRef, type ComponentType } from 'react'
 import { APPS } from '@/apps/registry'
 import { cn } from '@/lib/utils'
 import type { Accent } from '@/system/accent'
+import type { SystemBackground } from '@/system/background'
 
 import { PageAccent } from './app-mark'
+import { CustomBackground } from './custom-background'
 import { findApp } from './nav'
 import { SystemMotif } from './system-motif'
 
@@ -31,14 +33,24 @@ const DRIFT_CLASS = 'animate-motif-drift'
  * - a brighter copy of the same motif shows through a soft spot that trails the pointer on a
  *   spring, and a click sends a ring out from where it landed.
  * The page's glows come from `body::before` in globals.css. Reduced motion stops all of it.
+ * An own `background` (/-/customization) replaces the motif and the glows, in every app.
  */
-export function ShellBackdrop({ systemAccent }: { systemAccent: Accent }) {
+export function ShellBackdrop({
+  systemAccent,
+  background,
+}: {
+  systemAccent: Accent
+  background: SystemBackground | null
+}) {
   const app = findApp(APPS, usePathname())
   const Motif = app ? app.motif : SystemMotif
   return (
     <>
       <PageAccent accent={app?.accentHue ?? systemAccent} />
-      {Motif && <AnimatedMotif key={app?.slug ?? 'system'} Motif={Motif} />}
+      <CustomBackground
+        background={background}
+        fallback={Motif && <AnimatedMotif key={app?.slug ?? 'system'} Motif={Motif} />}
+      />
     </>
   )
 }

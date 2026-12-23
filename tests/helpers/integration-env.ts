@@ -37,6 +37,7 @@ Object.assign(process.env, {
   SYSTEM_API_RATE_LIMIT_PER_MINUTE: '1000',
   SYSTEM_API_AUTH_FAILURES_PER_MINUTE: '1000',
   MEDIA_DIR: mkdtempSync(path.join(tmpdir(), 'cms-media-')),
+  BACKGROUND_DIR: mkdtempSync(path.join(tmpdir(), 'system-background-')),
   MEDIA_MAX_FILE_SIZE_MB: '1',
   PAYLOAD_JOBS_AUTORUN: 'false',
   LOG_LEVEL: process.env.TEST_LOG_LEVEL ?? 'warn',

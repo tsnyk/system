@@ -11,6 +11,7 @@ import {
   ScanBarcodeIcon,
   SearchIcon,
 } from '@/components/icons'
+import { CustomBackground } from '@/components/shell/custom-background'
 import { Button } from '@/components/ui/button'
 import { FieldError } from '@/components/ui/field'
 import {
@@ -22,6 +23,7 @@ import {
 import { Spinner } from '@/components/ui/spinner'
 import { BOOKCHECK_SIGN_IN_PATH } from '@/lib/paths'
 import { cn } from '@/lib/utils'
+import type { SystemBackground } from '@/system/background'
 
 import {
   searchLibraryAction,
@@ -49,7 +51,7 @@ const onTouchScreen = () => window.matchMedia('(pointer: coarse)').matches
 const outside = { target: '_blank', rel: 'noopener' }
 
 /** The whole Bookcheck web app: the answer in the middle, the controls within reach of a thumb. */
-export function Bookcheck() {
+export function Bookcheck({ background = null }: { background?: SystemBackground | null }) {
   const isbn = useIsbnCheck()
   const [matches, setMatches] = useState<LibraryMatches | null>(null)
   const [searching, setSearching] = useState(false)
@@ -95,12 +97,17 @@ export function Bookcheck() {
 
   return (
     <div className="relative isolate flex min-h-dvh flex-col pt-[calc(var(--safe-top)+1rem)] pr-[calc(var(--safe-right)+1rem)] pb-[calc(var(--safe-bottom)+1rem)] pl-[calc(var(--safe-left)+1rem)]">
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 -z-1 text-primary opacity-[0.1] [mask-image:radial-gradient(ellipse_at_center,transparent_20%,black_80%)]"
-      >
-        <BooksMotif className="size-full" />
-      </div>
+      <CustomBackground
+        background={background}
+        fallback={
+          <div
+            aria-hidden
+            className="pointer-events-none fixed inset-0 -z-1 text-primary opacity-[0.1] [mask-image:radial-gradient(ellipse_at_center,transparent_20%,black_80%)]"
+          >
+            <BooksMotif className="size-full" />
+          </div>
+        }
+      />
 
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6">
         <header className="flex items-center gap-2.5">

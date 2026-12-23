@@ -3,6 +3,12 @@ import { createHash } from 'node:crypto'
 import { SYSTEM_NAME } from '@/components/system-brand'
 
 import { accentFromHex, DEFAULT_ACCENT, type Accent } from './accent'
+import {
+  BACKGROUND_DEFAULTS,
+  type BackgroundFiles,
+  type BackgroundOptions,
+  type SystemBackground,
+} from './background'
 import { getSystemPool } from './db'
 
 /** Server only. Name, app icon, favicon and colour of the system, set on /-/customization. */
@@ -27,6 +33,13 @@ interface Stored {
   /** Chosen before there was a free choice of colour; `accent_color` wins */
   accent_hue: number | null
   accent_color: string | null
+  background_image: string | null
+  background_small: string | null
+  background_video: string | null
+  background_dim: number
+  background_blur: number
+  background_x: number
+  background_y: number
 }
 
 const BUILT_IN: Stored = {
@@ -35,7 +48,16 @@ const BUILT_IN: Stored = {
   favicon: null,
   accent_hue: null,
   accent_color: null,
+  background_image: null,
+  background_small: null,
+  background_video: null,
+  background_dim: BACKGROUND_DEFAULTS.dim,
+  background_blur: BACKGROUND_DEFAULTS.blur,
+  background_x: BACKGROUND_DEFAULTS.x,
+  background_y: BACKGROUND_DEFAULTS.y,
 }
+
+const COLUMNS = Object.keys(BUILT_IN) as (keyof Stored)[]
 
 /** Every page shows the name, so it is kept in memory. One process serves the whole system. */
 const globalStore = globalThis as typeof globalThis & { __systemBranding?: Stored }
@@ -43,9 +65,7 @@ const globalStore = globalThis as typeof globalThis & { __systemBranding?: Store
 async function load(): Promise<Stored> {
   if (!globalStore.__systemBranding) {
     const pool = await getSystemPool()
-    const { rows } = await pool.query<Stored>(
-      'SELECT name, icon, favicon, accent_hue, accent_color FROM system.branding',
-    )
+    const { rows } = await pool.query<Stored>(`SELECT ${COLUMNS.join(', ')} FROM system.branding`)
     globalStore.__systemBranding = rows[0] ?? BUILT_IN
   }
   return globalStore.__systemBranding
@@ -78,11 +98,52 @@ export async function getBrandingImage(image: BrandingImage): Promise<Buffer | n
   return (await load())[image]
 }
 
+/**
+ * The own background, or null for the built-in one. Only for pages behind the session: the public
+ * ones must not even know its address. Never fails.
+ */
+export async function getSystemBackground(): Promise<SystemBackground | null> {
+  const stored = await load().catch(() => BUILT_IN)
+  const files = filesOf(stored)
+  return (
+    files && {
+      ...files,
+      dim: stored.background_dim,
+      blur: stored.background_blur,
+      x: stored.background_x,
+      y: stored.background_y,
+    }
+  )
+}
+
+const filesOf = (stored: Stored): BackgroundFiles | null =>
+  stored.background_image && stored.background_small
+    ? {
+        image: stored.background_image,
+        small: stored.background_small,
+        video: stored.background_video,
+      }
+    : null
+
+/** Null: back to the built-in background, options included. */
+export async function saveSystemBackground(
+  background: (BackgroundFiles & BackgroundOptions) | null,
+): Promise<void> {
+  const options = background ?? BACKGROUND_DEFAULTS
+  await saveSystemBranding({
+    background_image: background?.image ?? null,
+    background_small: background?.small ?? null,
+    background_video: background?.video ?? null,
+    background_dim: options.dim,
+    background_blur: options.blur,
+    background_x: options.x,
+    background_y: options.y,
+  })
+}
+
 /** `undefined` keeps what is stored, `null` goes back to the built-in one. */
 export async function saveSystemBranding(change: Partial<Stored>): Promise<void> {
-  const fields = (['name', 'icon', 'favicon', 'accent_hue', 'accent_color'] as const).filter(
-    (key) => change[key] !== undefined,
-  )
+  const fields = COLUMNS.filter((key) => change[key] !== undefined)
   if (fields.length === 0) return
   const pool = await getSystemPool()
   await pool.query(

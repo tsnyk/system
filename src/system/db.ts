@@ -30,6 +30,20 @@ const MIGRATIONS: string[] = [
   ALTER TABLE system.branding ADD COLUMN accent_color text
     CHECK (accent_color ~ '^#[0-9a-f]{6}$');
   `,
+  `
+  -- The own background behind the pages. The files are in BACKGROUND_DIR (videos are large); these are
+  -- their random names. A video also has its picture: shown first, and whenever it does not play.
+  ALTER TABLE system.branding
+    ADD COLUMN background_image text CHECK (background_image ~ '^[0-9a-f-]{36}[.]webp$'),
+    ADD COLUMN background_small text CHECK (background_small ~ '^[0-9a-f-]{36}[.]webp$'),
+    ADD COLUMN background_video text CHECK (background_video ~ '^[0-9a-f-]{36}[.](mp4|webm)$'),
+    ADD COLUMN background_dim smallint NOT NULL DEFAULT 70 CHECK (background_dim BETWEEN 0 AND 95),
+    ADD COLUMN background_blur smallint NOT NULL DEFAULT 0 CHECK (background_blur BETWEEN 0 AND 40),
+    ADD COLUMN background_x smallint NOT NULL DEFAULT 50 CHECK (background_x BETWEEN 0 AND 100),
+    ADD COLUMN background_y smallint NOT NULL DEFAULT 50 CHECK (background_y BETWEEN 0 AND 100),
+    ADD CHECK ((background_image IS NULL) = (background_small IS NULL)),
+    ADD CHECK (background_video IS NULL OR background_image IS NOT NULL);
+  `,
 ]
 const LOCK_ID = 7_266_003
 

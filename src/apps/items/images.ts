@@ -5,13 +5,14 @@ import path from 'node:path'
 import sharp from 'sharp'
 
 import { getEnv } from '@/lib/env'
+import { detectImageType } from '@/lib/image-type'
 
 import { ImageError, ImagesRepo } from './db/images'
 import { getItemsPool } from './db/pool'
 import { IMAGE_FILE } from './schema'
 import type { ItemImage } from './types'
 
-export { ImageError }
+export { detectImageType, ImageError }
 
 export const MAX_IMAGE_BYTES = 15 * 1024 * 1024
 /** Above the 50 megapixels of current phones, low enough to decode without running out of memory. */
@@ -22,26 +23,6 @@ const imagesRepo = new ImagesRepo(getItemsPool)
 
 const filePath = (file: string) =>
   path.join(/* turbopackIgnore: true */ path.resolve(getEnv().ITEMS_DIR), file)
-
-/** What the bytes say, whatever the file is called. Only these ever reach the decoder. */
-export function detectImageType(
-  data: Buffer,
-): 'jpeg' | 'png' | 'gif' | 'webp' | 'avif' | 'heic' | null {
-  const ascii = (start: number, end: number) => data.toString('latin1', start, end)
-  if (data.length < 16) return null
-  if (data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff) return 'jpeg'
-  if (ascii(0, 8) === '\x89PNG\r\n\x1a\n') return 'png'
-  if (/^GIF8[79]a$/.test(ascii(0, 6))) return 'gif'
-  if (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') return 'webp'
-  if (ascii(4, 8) === 'ftyp') {
-    // Major brand, version, then compatible brands.
-    const size = Math.min(data.readUInt32BE(0), 256)
-    const brands = [ascii(8, 12), ...(ascii(16, size).match(/.{4}/gs) ?? [])]
-    if (brands.some((brand) => brand === 'avif' || brand === 'avis')) return 'avif'
-    if (brands.some((brand) => /^(hei[cxms]|hev[cxms]|mif1|msf1)$/.test(brand))) return 'heic'
-  }
-  return null
-}
 
 /** Turns any accepted photo into an upright WebP without metadata (photos contain GPS). */
 export async function processImage(

@@ -80,6 +80,9 @@ const envSchema = z
     BOOKS_CROSSREF_MAILTO: optionalText,
     BOOKS_GOOGLE_API_KEY: optionalText,
 
+    // The own background of the system's pages (/-/customization): where its files are kept
+    BACKGROUND_DIR: z.string().default('background'),
+
     // Items: where the photos are kept
     ITEMS_DIR: z.string().default('items'),
     // Items: sources for product lookups

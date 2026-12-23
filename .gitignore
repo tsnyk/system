@@ -23,6 +23,7 @@ next-env.d.ts
 /media
 /items
 /files
+/background
 /data
 /backups
 

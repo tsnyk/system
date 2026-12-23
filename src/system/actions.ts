@@ -1,11 +1,14 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { z } from 'zod'
 
 import { getSession } from '@/auth/session'
 
 import { parseHex } from './accent'
-import { saveSystemBranding } from './branding'
+import { BACKGROUND_FILE, MAX_BLUR, MAX_DIM } from './background'
+import { statBackground, sweepBackgrounds } from './background-files'
+import { getSystemBackground, saveSystemBackground, saveSystemBranding } from './branding'
 import { IconError, MAX_ICON_BYTES, processIcon } from './icon-image'
 import { MAX_NAME_LENGTH } from './limits'
 
@@ -68,6 +71,49 @@ export async function saveBrandingAction(form: FormData): Promise<SaveResult> {
     if (error instanceof IconError) return { ok: false, error: error.message }
     console.error(
       JSON.stringify({ level: 'error', msg: 'save_branding_failed', err: String(error) }),
+    )
+    return { ok: false, error: 'Something went wrong. Please try again.' }
+  }
+}
+
+const percent = z.number().int().min(0).max(100)
+const file = z.string().regex(BACKGROUND_FILE)
+const backgroundSchema = z
+  .object({
+    image: file.endsWith('.webp'),
+    small: file.endsWith('.webp'),
+    video: file.refine((name) => !name.endsWith('.webp')).nullable(),
+    dim: percent.max(MAX_DIM),
+    blur: percent.max(MAX_BLUR),
+    x: percent,
+    y: percent,
+  })
+  .nullable()
+
+/** Saves the background with files that were uploaded before; null goes back to the built-in one. */
+export async function saveBackgroundAction(input: unknown): Promise<SaveResult> {
+  const session = await getSession()
+  if (session.status !== 'ok') return { ok: false, error: 'Your session has ended. Sign in again.' }
+  const parsed = backgroundSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, error: 'These settings are not valid.' }
+  const background = parsed.data
+  try {
+    if (background) {
+      const names = [background.image, background.small, background.video]
+      for (const name of names) {
+        if (name && !(await statBackground(name))) {
+          return { ok: false, error: 'The file is no longer there. Choose it again.' }
+        }
+      }
+    }
+    const before = await getSystemBackground()
+    await saveSystemBackground(background)
+    await sweepBackgrounds(background, before)
+    revalidatePath('/', 'layout')
+    return { ok: true }
+  } catch (error) {
+    console.error(
+      JSON.stringify({ level: 'error', msg: 'save_background_failed', err: String(error) }),
     )
     return { ok: false, error: 'Something went wrong. Please try again.' }
   }

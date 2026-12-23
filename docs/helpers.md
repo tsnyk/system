@@ -68,9 +68,13 @@ docker compose run --rm -T books-helper export > books.csv
 | Finance: `export` | Transactions as CSV |
 | Devices: `export` | Devices as CSV (without photos) |
 
-A backup holds only that app: its database tables, and its files (CMS uploads, item photos). It is written to
+A backup holds only that app: its database tables, and its files (CMS uploads, item photos, stored
+files, the system's own background). It is written to
 `data/<app>/backups/<UTC time>/` with checksums. `BACKUP_EVERY_HOURS` (24, `0` = off) and
 `BACKUP_KEEP_DAYS` (14, `0` = forever) control the schedule; the newest backup is never removed.
+
+A background video is in every daily backup of `system-helper`: 50 MB with the default 14 days needs
+about 700 MB. A lower `BACKUP_KEEP_DAYS` or a smaller video helps.
 
 Copy the backups to another machine too: here they are on the same disk as the data.
 
@@ -84,7 +88,8 @@ docker compose up -d
 ```
 
 The current state is backed up first (`…-before-restore`), and replaced uploads are kept as
-`data/cms/media.before-restore-…` (Items: `data/items/images.before-restore-…`). If the database restore fails, the database stays as it was.
+`data/cms/media.before-restore-…` (Items: `data/items/images.before-restore-…`, own
+background: `data/system/background.before-restore-…`). If the database restore fails, the database stays as it was.
 Backups made by the old `backup.sh` of the standalone CMS work too: copy the folder into
 `data/cms/backups/`.
 
