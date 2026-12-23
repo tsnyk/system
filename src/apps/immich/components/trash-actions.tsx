@@ -9,9 +9,9 @@ import { Button } from '@/components/ui/button'
 import { emptyTrashAction, restoreTrashAction } from '../actions'
 import { formatCount } from '../format'
 import { Confirm } from './confirm'
+import { RELOAD_EVENT } from './events'
 
-/** Timelines on the page load again when this is sent. */
-export const RELOAD_EVENT = 'immich:reload'
+export { RELOAD_EVENT }
 
 export function TrashActions() {
   const [pending, startTransition] = useTransition()

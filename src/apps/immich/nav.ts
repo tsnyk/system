@@ -1,5 +1,6 @@
 import {
   ArchiveIcon,
+  CalendarIcon,
   CloudUploadIcon,
   CompassIcon,
   HardDriveIcon,
@@ -9,6 +10,7 @@ import {
   SearchIcon,
   Settings2Icon,
   Trash2Icon,
+  UserIcon,
   UsersIcon,
 } from '@/components/icons'
 import type { AppNav } from '@/components/shell/nav'
@@ -24,6 +26,7 @@ export const IMMICH_NAV: AppNav = {
         { title: 'Search', href: '/-/immich/search', icon: SearchIcon },
         { title: 'Albums', href: '/-/immich/albums', icon: LayersIcon },
         { title: 'People', href: '/-/immich/people', icon: UsersIcon },
+        { title: 'Memories', href: '/-/immich/memories', icon: CalendarIcon },
       ],
     },
     {
@@ -38,6 +41,7 @@ export const IMMICH_NAV: AppNav = {
       label: 'Server',
       items: [
         { title: 'Storage', href: '/-/immich/server', icon: HardDriveIcon },
+        { title: 'Account', href: '/-/immich/account', icon: UserIcon },
         { title: 'Settings', href: '/-/immich/settings', icon: Settings2Icon },
       ],
     },

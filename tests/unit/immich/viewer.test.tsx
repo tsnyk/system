@@ -8,7 +8,12 @@ import { Viewer } from '@/apps/immich/components/viewer'
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 vi.setConfig({ testTimeout: 30_000 })
 // The details never arrive; the photos do not need them.
-beforeEach(() => vi.stubGlobal('fetch', vi.fn(() => new Promise(() => undefined))))
+beforeEach(() =>
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => new Promise(() => undefined)),
+  ),
+)
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()

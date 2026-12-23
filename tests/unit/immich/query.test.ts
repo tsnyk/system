@@ -27,7 +27,12 @@ describe('timelineQuery', () => {
   })
 
   it('ignores unknown names and refuses bad values', () => {
-    expect(timelineQuery(params('userId=x&withPartners=true'))).toEqual({})
+    expect(timelineQuery(params('userId=x&key=y'))).toEqual({})
+    expect(timelineQuery(params('withPartners=true&withStacked=true'))).toEqual({
+      withPartners: 'true',
+      withStacked: 'true',
+    })
+    expect(timelineQuery(params('tagId=1'))).toBeNull()
     expect(timelineQuery(params('albumId=../../admin'))).toBeNull()
     expect(timelineQuery(params('isTrashed=yes'))).toBeNull()
     expect(timelineQuery(params('visibility=locked'))).toBeNull()
@@ -62,13 +67,18 @@ describe('mediaTarget', () => {
   it('maps our file addresses to Immich', () => {
     expect(mediaTarget(['asset', ID, 'thumbnail'], params(''))).toEqual({
       path: `/assets/${ID}/thumbnail`,
-      query: { size: 'thumbnail' },
+      query: { size: 'thumbnail', edited: true },
     })
     expect(mediaTarget(['asset', ID, 'thumbnail'], params('size=preview'))?.query).toEqual({
       size: 'preview',
+      edited: true,
     })
+    expect(
+      mediaTarget(['asset', ID, 'thumbnail'], params('size=fullsize&unedited=1'))?.query,
+    ).toEqual({ size: 'fullsize', edited: false })
     expect(mediaTarget(['asset', ID, 'original'], params('download=1'))).toEqual({
       path: `/assets/${ID}/original`,
+      query: { edited: true },
       download: true,
     })
     expect(mediaTarget(['asset', ID, 'video'], params(''))).toEqual({
@@ -79,7 +89,7 @@ describe('mediaTarget', () => {
 
   it('knows nothing else', () => {
     expect(mediaTarget(['asset', 'x', 'thumbnail'], params(''))).toBeNull()
-    expect(mediaTarget(['asset', ID, 'thumbnail'], params('size=fullsize'))).toBeNull()
+    expect(mediaTarget(['asset', ID, 'thumbnail'], params('size=huge'))).toBeNull()
     expect(mediaTarget(['asset', ID, 'thumbnail', 'more'], params(''))).toBeNull()
     expect(mediaTarget(['asset', ID], params(''))).toBeNull()
     expect(mediaTarget(['person', ID, 'x'], params(''))).toBeNull()
@@ -89,7 +99,10 @@ describe('mediaTarget', () => {
   it('matches the addresses our pages build', () => {
     const url = new URL(thumbnailSrc(ID, 'preview'), 'https://cms.test')
     const segments = url.pathname.split('/').slice(4)
-    expect(mediaTarget(segments, url.searchParams)?.query).toEqual({ size: 'preview' })
+    expect(mediaTarget(segments, url.searchParams)?.query).toEqual({
+      size: 'preview',
+      edited: true,
+    })
   })
 })
 
@@ -97,7 +110,12 @@ describe('searchRequest', () => {
   it('uses smart search for words', () => {
     expect(searchRequest({ query: ' dog on a beach ' })).toEqual({
       path: '/search/smart',
-      body: { size: 120, withExif: true, query: 'dog on a beach' },
+      body: {
+        size: 120,
+        withExif: true,
+        filter: { visibility: { in: ['timeline', 'archive'] } },
+        query: 'dog on a beach',
+      },
     })
   })
 
@@ -120,17 +138,50 @@ describe('searchRequest', () => {
       body: {
         size: 120,
         withExif: true,
-        originalFileName: 'IMG_20',
-        city: 'Bangkok',
-        takenAfter: '2024-01-01T00:00:00.000Z',
-        takenBefore: '2024-01-31T23:59:59.999Z',
+        filter: {
+          visibility: { in: ['timeline', 'archive'] },
+          originalFileName: { like: 'IMG_20' },
+          city: { eq: 'Bangkok' },
+          takenAt: { gte: '2024-01-01T00:00:00.000Z', lte: '2024-01-31T23:59:59.999Z' },
+        },
+        orderBy: { field: 'localDateTime', direction: 'desc' },
         cursor: 'abc',
-        order: 'desc',
       },
     })
-    expect(searchRequest({ mode: 'ocr', query: 'receipt' })?.body).toMatchObject({ ocr: 'receipt' })
+    expect(searchRequest({ mode: 'ocr', query: 'receipt' })?.body).toMatchObject({
+      filter: { ocr: { matches: 'receipt' } },
+    })
     expect(searchRequest({ mode: 'description', query: 'party' })?.body).toMatchObject({
-      description: 'party',
+      filter: { description: { like: 'party' } },
+    })
+  })
+
+  it('passes on every kind of filter', () => {
+    expect(
+      searchRequest({
+        mode: 'filename',
+        type: 'VIDEO',
+        isFavorite: false,
+        isNotInAlbum: true,
+        isUntagged: true,
+        rating: 0,
+        archive: 'only',
+        personIds: [ID],
+        albumIds: [ID],
+        oldestFirst: true,
+      })?.body,
+    ).toMatchObject({
+      filter: {
+        visibility: { eq: 'archive' },
+        type: { eq: 'VIDEO' },
+        isFavorite: { eq: false },
+        hasAlbums: { eq: false },
+        hasTags: { eq: false },
+        rating: { eq: null },
+        personIds: { all: [ID] },
+        albumIds: { any: [ID] },
+      },
+      orderBy: { field: 'localDateTime', direction: 'asc' },
     })
   })
 

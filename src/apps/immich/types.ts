@@ -25,6 +25,9 @@ export interface TimeBucketAssets {
   localOffsetHours: number[]
   duration: (number | null)[]
   livePhotoVideoId: (string | null)[]
+  ownerId?: string[]
+  /** [id of the stack, number of photos in it as text], when stacks were asked for. */
+  stack?: ([string, string] | null)[]
 }
 
 export interface Exif {
@@ -57,6 +60,7 @@ export interface Person {
   isFavorite?: boolean
   thumbnailPath?: string | null
   updatedAt?: string
+  color?: string | null
 }
 
 export interface Asset {
@@ -79,7 +83,116 @@ export interface Asset {
   livePhotoVideoId?: string | null
   exifInfo?: Exif
   people?: Person[]
-  tags?: { id: string; name: string; value: string }[]
+  tags?: Tag[]
+  ownerId?: string
+  owner?: ImmichUser
+  originalPath?: string
+  isEdited?: boolean
+  isOffline?: boolean
+  stack?: { id: string; primaryAssetId: string; assetCount: number } | null
+}
+
+export interface Tag {
+  id: string
+  parentId?: string | null
+  name: string
+  /** The whole path, such as "travel/japan". */
+  value: string
+  color?: string | null
+}
+
+/** A face on a photo, in the pixels of an imageWidth × imageHeight picture. */
+export interface Face {
+  id: string
+  imageWidth: number
+  imageHeight: number
+  boundingBoxX1: number
+  boundingBoxX2: number
+  boundingBoxY1: number
+  boundingBoxY2: number
+  sourceType?: string
+  person: Person | null
+}
+
+/** A piece of text found in a photo; corners as parts (0 to 1) of its width and height. */
+export interface OcrText {
+  id: string
+  text: string
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+  x3: number
+  y3: number
+  x4: number
+  y4: number
+}
+
+export type AssetEdit =
+  | { action: 'crop'; parameters: { x: number; y: number; width: number; height: number } }
+  | { action: 'rotate'; parameters: { angle: number } }
+  | { action: 'mirror'; parameters: { axis: 'horizontal' | 'vertical' } }
+
+export interface Stack {
+  id: string
+  primaryAssetId: string
+  assets: Asset[]
+}
+
+export interface Place {
+  name: string
+  latitude: number
+  longitude: number
+  admin1name?: string
+  admin2name?: string
+}
+
+export interface Activity {
+  id: string
+  createdAt: string
+  user: ImmichUser
+  assetId: string | null
+  type: 'comment' | 'like'
+  comment?: string | null
+}
+
+export interface ServerFeatures {
+  /** The settings come from a file and cannot be changed. */
+  configFile?: boolean
+  smartSearch: boolean
+  facialRecognition: boolean
+  duplicateDetection: boolean
+  map: boolean
+  trash: boolean
+  ocr: boolean
+  reverseGeocoding: boolean
+  email: boolean
+  passwordLogin: boolean
+}
+
+export interface Preferences {
+  albums: { defaultAssetOrder: 'asc' | 'desc' }
+  folders: { enabled: boolean; sidebarWeb: boolean }
+  memories: { enabled: boolean; duration: number; sidebarWeb: boolean }
+  people: {
+    enabled: boolean
+    sidebarWeb: boolean
+    minimumFaces?: number
+    updateStrategy: 'self' | 'everyone'
+  }
+  ratings: { enabled: boolean }
+  sharedLinks: { enabled: boolean; sidebarWeb: boolean }
+  tags: { enabled: boolean; sidebarWeb: boolean }
+  emailNotifications: { enabled: boolean; albumInvite: boolean; albumUpdate: boolean }
+  download: { archiveSize: number; includeEmbeddedVideos: boolean }
+}
+
+/** What the browser needs to know about the server and the account behind the key. */
+export interface ServerInfo {
+  user: ImmichUser | null
+  features: ServerFeatures | null
+  ratings: boolean
+  trashDays: number | null
 }
 
 export interface AlbumUser {
@@ -100,6 +213,9 @@ export interface Album {
   startDate?: string
   endDate?: string
   isPinned?: boolean
+  isActivityEnabled?: boolean
+  order?: 'asc' | 'desc'
+  hasSharedLink?: boolean
 }
 
 export interface People {
@@ -170,9 +286,33 @@ export interface ImmichUser {
   name: string | null
   email: string
   isAdmin?: boolean
+  avatarColor?: string | null
+  /** Empty or null without a picture. */
+  profileImagePath?: string | null
+  profileChangedAt?: string
+  quotaSizeInBytes?: number | null
+  quotaUsageInBytes?: number | null
 }
 
 export interface UploadResult {
   id: string
   status: 'created' | 'duplicate'
+}
+
+export interface ApiKey {
+  id: string
+  name: string
+  createdAt: string
+  updatedAt: string
+  permissions: string[]
+}
+
+export interface ImmichSession {
+  id: string
+  createdAt: string
+  updatedAt: string
+  current: boolean
+  deviceType: string | null
+  deviceOS: string | null
+  appVersion: string | null
 }

@@ -1,5 +1,8 @@
+import { isTrustedRequestOrigin } from '@/auth/origin'
 import { getSession } from '@/auth/session'
+import { getEnv } from '@/lib/env'
 
+import { getQueues } from './admin'
 import {
   immich,
   immichError,
@@ -9,8 +12,20 @@ import {
   type ImmichResult,
 } from './client'
 import { MAX_UPLOAD_BYTES } from './href'
+import { getMarkers, markerQuery, photosById } from './map'
+import { getMemories } from './memories'
 import { mediaTarget, searchRequest, timelineQuery } from './query'
+import { readData } from './reads'
 import { getAlbumsOf, getAsset } from './service'
+import {
+  cancelUpload,
+  checkUpload,
+  downloadArchive,
+  planDownload,
+  sendPart,
+  startUpload,
+  uploadState,
+} from './transfers'
 import type { SearchPage, TimeBucket, TimeBucketAssets, UploadResult } from './types'
 
 /**
@@ -68,6 +83,8 @@ export async function dataGet(request: Request, segments: string[]): Promise<Res
   const problem = await sessionProblem()
   if (problem) return problem
   const params = new URL(request.url).searchParams
+  const read = readData(segments, params)
+  if (read) return answer(await read)
   const [what, id, ...rest] = segments
   if (rest.length > 0) return badRequest()
 
@@ -76,10 +93,23 @@ export async function dataGet(request: Request, segments: string[]): Promise<Res
     if (!query) return badRequest()
     return answer(await immich<TimeBucket[]>('/timeline/buckets', { query }))
   }
+  if (what === 'markers' && id === undefined) {
+    const query = markerQuery(params)
+    return query ? answer(await getMarkers(query)) : badRequest()
+  }
+  if (what === 'memories' && id === undefined) {
+    const memories = await getMemories(params.get('for') ?? '')
+    return memories ? answer(memories) : badRequest()
+  }
+  if (what === 'queues' && id === undefined) return answer(await getQueues())
   if (what === 'bucket' && id === undefined) {
     const query = timelineQuery(params, { bucket: true })
     if (!query) return badRequest()
     return answer(await immich<TimeBucketAssets>('/timeline/bucket', { query }))
+  }
+  if (what === 'upload-state' && isUuid(id)) {
+    const state = await uploadState(id)
+    return state ? answer(state) : badRequest()
   }
   if (what === 'asset' && isUuid(id)) {
     const [asset, albums] = await Promise.all([getAsset(id), getAlbumsOf(id)])
@@ -91,11 +121,39 @@ export async function dataGet(request: Request, segments: string[]): Promise<Res
 }
 
 export async function dataPost(request: Request, segments: string[]): Promise<Response> {
+  const allowedOrigin = new URL(getEnv().PUBLIC_SERVER_URL).origin
+  const { headers, method } = request
+  if (!isTrustedRequestOrigin({ allowedOrigin, headers, method })) {
+    return json({ error: 'Cross-origin request rejected.' }, 403)
+  }
   const problem = await sessionProblem()
   if (problem) return problem
   const [what, ...rest] = segments
+  if (what === 'upload-part' && rest.length === 1) {
+    const sent = await sendPart(rest[0], new URL(request.url).searchParams, request)
+    return sent ? answer(sent) : badRequest()
+  }
+  if (what === 'upload-cancel' && rest.length === 1) {
+    const cancelled = await cancelUpload(rest[0])
+    return cancelled ? answer(cancelled) : badRequest()
+  }
   if (rest.length > 0) return badRequest()
 
+  if (what === 'archive') return downloadArchive(await request.formData().catch(() => null))
+  if (what === 'upload-start' || what === 'upload-check' || what === 'download-plan') {
+    const body = await request.json().catch(() => null)
+    const call = {
+      'upload-start': startUpload,
+      'upload-check': checkUpload,
+      'download-plan': planDownload,
+    }[what]
+    const result = await call(body)
+    return result ? answer<unknown>(result) : badRequest()
+  }
+  if (what === 'photos') {
+    const photos = await photosById(await request.json().catch(() => null))
+    return photos ? answer(photos) : badRequest()
+  }
   if (what === 'search') {
     const body = await request.json().catch(() => null)
     const call = searchRequest(body)

@@ -3,13 +3,16 @@ import { cache } from 'react'
 import { immich, immichError, isUuid, type ImmichResult } from './client'
 import type {
   Album,
+  ApiKey,
   Asset,
   AssetStats,
   ExploreField,
+  ImmichSession,
   ImmichUser,
   People,
   Person,
   PersonStatistics,
+  Preferences,
   ServerStats,
   ServerStorage,
   ServerVersion,
@@ -86,3 +89,11 @@ export function restoreAssets(ids: string[]) {
 
 export const restoreTrash = () => immich<{ count: number }>('/trash/restore', { method: 'POST' })
 export const emptyTrash = () => immich<{ count: number }>('/trash/empty', { method: 'POST' })
+
+/** Everyone with an account on this Immich. */
+export const getUsers = () => immich<ImmichUser[]>('/users')
+export const getPreferences = () => immich<Preferences>('/users/me/preferences')
+export const getApiKeys = () => immich<ApiKey[]>('/api-keys')
+/** The key these pages use. */
+export const getOwnApiKey = () => immich<ApiKey>('/api-keys/me')
+export const getSessions = () => immich<ImmichSession[]>('/sessions')

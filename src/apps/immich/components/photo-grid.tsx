@@ -1,13 +1,14 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { CheckIcon, HeartIcon, PlayIcon } from '@/components/icons'
+import { CheckIcon, CirclePlayIcon, HeartIcon, LayersIcon, PlayIcon } from '@/components/icons'
 import { cn } from '@/lib/utils'
 
 import { formatDuration } from '../format'
 import { thumbnailSrc } from '../href'
 import { justify } from '../layout'
+import type { Asset } from '../types'
 import { SIZES } from '../view'
 import { useImmichView } from './view-context'
 
@@ -18,6 +19,33 @@ export interface GridAsset {
   isFavorite: boolean
   isImage: boolean
   duration: number | null
+  /** Changes when the picture does. */
+  version?: string
+  ownerId?: string
+  /** The stack this photo stands for in the timeline. */
+  stack?: { id: string; count: number } | null
+  /** The video part of a motion photo. */
+  liveVideoId?: string | null
+  /** The day it was taken there, as YYYY-MM-DD. */
+  day?: string
+}
+
+/** A photo from a search, an album or another list of Immich, as a tile. */
+export function assetToTile(asset: Asset): GridAsset {
+  const width = asset.width ?? asset.exifInfo?.exifImageWidth
+  const height = asset.height ?? asset.exifInfo?.exifImageHeight
+  return {
+    id: asset.id,
+    ratio: width && height ? width / height : 1,
+    isFavorite: asset.isFavorite,
+    isImage: asset.type !== 'VIDEO',
+    duration: asset.duration,
+    version: asset.thumbhash ?? undefined,
+    ownerId: asset.ownerId,
+    stack: asset.stack ? { id: asset.stack.id, count: asset.stack.assetCount } : null,
+    liveVideoId: asset.livePhotoVideoId,
+    day: asset.localDateTime?.slice(0, 10),
+  }
 }
 
 export const GAP = 4
@@ -47,6 +75,45 @@ export interface TileHandlers {
   selecting: boolean
   onOpen: (id: string) => void
   onToggle: (id: string, range: boolean) => void
+  /** Chooses a whole day or month, or leaves it out again. */
+  onSelectMany?: (ids: string[], on: boolean) => void
+}
+
+/** A finger that stays this long on a photo chooses it. */
+const LONG_PRESS_MS = 450
+
+function useLongPress(onLongPress: () => void) {
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const pressed = useRef(false)
+  const cancel = () => clearTimeout(timer.current)
+  useEffect(() => cancel, [])
+  return {
+    /** True once after a long press: the click that follows it is not one. */
+    wasPressed: () => {
+      const value = pressed.current
+      pressed.current = false
+      return value
+    },
+    handlers: {
+      onPointerDown: (event: React.PointerEvent) => {
+        pressed.current = false
+        if (event.pointerType === 'mouse') return
+        cancel()
+        timer.current = setTimeout(() => {
+          pressed.current = true
+          navigator.vibrate?.(10)
+          onLongPress()
+        }, LONG_PRESS_MS)
+      },
+      onPointerUp: cancel,
+      onPointerCancel: cancel,
+      onPointerLeave: cancel,
+      onContextMenu: (event: React.MouseEvent) => {
+        // On touch screens a long press would open the browser's own menu over the photo.
+        if (window.matchMedia('(pointer: coarse)').matches) event.preventDefault()
+      },
+    },
+  }
 }
 
 /** Photos in justified rows, edge to edge. */
@@ -104,12 +171,14 @@ function Tile({
   const { selected, selecting, onOpen, onToggle } = handlers
   const isSelected = selected.has(item.id)
   const duration = item.isImage ? null : formatDuration(item.duration)
+  const press = useLongPress(() => onToggle(item.id, false))
   const label = `${item.isImage ? 'Photo' : 'Video'}${item.isFavorite ? ', favorite' : ''}`
   return (
     <div
       className="group/tile relative shrink-0 overflow-hidden rounded-md bg-muted"
       style={{ width, height }}
       data-selected={isSelected || undefined}
+      data-photo={item.id}
     >
       <button
         type="button"
@@ -118,12 +187,17 @@ function Tile({
             ? `${isSelected ? 'Unselect' : 'Select'} ${label.toLowerCase()}`
             : `Open ${label.toLowerCase()}`
         }
-        className="absolute inset-0 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
-        onClick={(event) => (selecting ? onToggle(item.id, event.shiftKey) : onOpen(item.id))}
+        className="absolute inset-0 outline-none select-none [-webkit-touch-callout:none] focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
+        {...press.handlers}
+        onClick={(event) => {
+          if (press.wasPressed()) return
+          if (selecting || event.shiftKey) onToggle(item.id, event.shiftKey)
+          else onOpen(item.id)
+        }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- our own proxy, already sized by Immich */}
         <img
-          src={thumbnailSrc(item.id)}
+          src={thumbnailSrc(item.id, 'thumbnail', item.version)}
           alt=""
           loading="lazy"
           decoding="async"
@@ -154,6 +228,18 @@ function Tile({
       >
         {isSelected && <CheckIcon className="size-3.5" />}
       </button>
+
+      {(item.stack || item.liveVideoId) && (
+        <span className="pointer-events-none absolute top-1.5 right-1.5 flex items-center gap-1 rounded-full bg-black/45 px-1.5 py-0.5 text-xs font-medium text-white tabular-nums">
+          {item.stack && (
+            <>
+              <span className="sr-only">Stack of </span>
+              {item.stack.count} <LayersIcon className="size-3.5" />
+            </>
+          )}
+          {item.liveVideoId && <CirclePlayIcon className="size-3.5" aria-label="Motion photo" />}
+        </span>
+      )}
 
       {(item.isFavorite || duration || !item.isImage) && (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between bg-linear-to-t from-black/50 to-transparent px-2 pt-6 pb-1.5 text-white">

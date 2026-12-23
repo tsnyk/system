@@ -41,8 +41,9 @@ export function monthLabel(timeBucket: string): string {
  * it was taken in.
  */
 export function localDay(fileCreatedAt: string, offsetHours: number): string {
-  const ms =
-    new Date(fileCreatedAt).getTime() + (Number.isFinite(offsetHours) ? offsetHours : 0) * 3_600_000
+  // Immich leaves out the "Z" in a time bucket; without it the browser would read its own time zone.
+  const utc = /(Z|[+-]\d{2}:?\d{2})$/.test(fileCreatedAt) ? fileCreatedAt : `${fileCreatedAt}Z`
+  const ms = new Date(utc).getTime() + (Number.isFinite(offsetHours) ? offsetHours : 0) * 3_600_000
   return Number.isNaN(ms) ? fileCreatedAt.slice(0, 10) : new Date(ms).toISOString().slice(0, 10)
 }
 

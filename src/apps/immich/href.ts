@@ -5,16 +5,34 @@
 
 export const IMMICH_PATH = '/-/immich'
 
-export type ThumbnailSize = 'thumbnail' | 'preview'
+export type ThumbnailSize = 'thumbnail' | 'preview' | 'fullsize'
 
-export const thumbnailSrc = (id: string, size: ThumbnailSize = 'thumbnail') =>
-  `${IMMICH_PATH}/media/asset/${id}/thumbnail${size === 'preview' ? '?size=preview' : ''}`
+/** `version` changes when the picture does (its thumbhash), so an edited photo is not an old copy. */
+export function thumbnailSrc(id: string, size: ThumbnailSize = 'thumbnail', version?: string) {
+  const query = new URLSearchParams()
+  if (size !== 'thumbnail') query.set('size', size)
+  if (version) query.set('v', version)
+  return `${IMMICH_PATH}/media/asset/${id}/thumbnail${query.size ? `?${query}` : ''}`
+}
+
+/** The file itself, shown rather than downloaded. */
+export const originalSrc = (id: string, { unedited = false, version = '' } = {}) => {
+  const query = new URLSearchParams()
+  if (unedited) query.set('unedited', '1')
+  if (version) query.set('v', version)
+  return `${IMMICH_PATH}/media/asset/${id}/original${query.size ? `?${query}` : ''}`
+}
 
 export const videoSrc = (id: string) => `${IMMICH_PATH}/media/asset/${id}/video`
 
 export const downloadHref = (id: string) => `${IMMICH_PATH}/media/asset/${id}/original?download=1`
 
-export const personFaceSrc = (id: string) => `${IMMICH_PATH}/media/person/${id}`
+/** `version` is the person's updatedAt: their picture can change. */
+export const personFaceSrc = (id: string, version?: string) =>
+  `${IMMICH_PATH}/media/person/${id}${version ? `?v=${encodeURIComponent(version)}` : ''}`
+
+export const userPictureSrc = (id: string, version?: string) =>
+  `${IMMICH_PATH}/media/user/${id}${version ? `?v=${encodeURIComponent(version)}` : ''}`
 
 export const albumHref = (id: string) => `${IMMICH_PATH}/albums/${id}`
 export const personHref = (id: string) => `${IMMICH_PATH}/people/${id}`
@@ -23,6 +41,15 @@ export const personHref = (id: string) => `${IMMICH_PATH}/people/${id}`
 export interface TimelineFilter {
   albumId?: string
   personId?: string
+  tagId?: string
+  /** Only the photos of this partner. */
+  partnerId?: string
+  /** Stacked photos as one, with their number. */
+  withStacked?: boolean
+  /** Also the photos of partners who are shown in the timeline. */
+  withPartners?: boolean
+  /** False: only photos without a place. */
+  hasCoordinates?: boolean
   isFavorite?: boolean
   isTrashed?: boolean
   visibility?: 'timeline' | 'archive'
@@ -53,3 +80,14 @@ export const uploadUrl = () => `${IMMICH_PATH}/data/upload`
  * Caddy); the multipart wrapping needs a little room.
  */
 export const MAX_UPLOAD_BYTES = 99 * 1024 * 1024
+
+/** Larger files go in parts of this size, one after the other. */
+export const UPLOAD_PART_BYTES = 32 * 1024 * 1024
+/** From this size on a file goes in parts, so a broken connection does not start it over. */
+export const PARTS_FROM_BYTES = 64 * 1024 * 1024
+
+export const dataUrl = (path: string, query: Record<string, string | undefined> = {}) => {
+  const params = new URLSearchParams()
+  for (const [name, value] of Object.entries(query)) if (value) params.set(name, value)
+  return `${IMMICH_PATH}/data/${path}${params.size ? `?${params}` : ''}`
+}

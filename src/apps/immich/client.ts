@@ -261,3 +261,24 @@ async function readText(response: Response): Promise<string> {
   }
   return Buffer.concat(chunks).toString('utf8')
 }
+
+/** A small file (a preview) as bytes, for work on the server. Never throws. */
+export async function immichStreamBytes(
+  path: string,
+  query?: Query,
+): Promise<ImmichResult<Buffer>> {
+  const config = immichConfig()
+  if (!config) return { ok: false, error: immichError('not-configured') }
+  try {
+    const response = await fetch(buildImmichUrl(config.url, path, query), {
+      headers: { 'x-api-key': config.apiKey },
+      cache: 'no-store',
+      redirect: 'error',
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    })
+    if (!response.ok) return { ok: false, error: errorForStatus(response.status) }
+    return { ok: true, data: Buffer.from(await response.arrayBuffer()) }
+  } catch (error) {
+    return { ok: false, error: errorForException(error) }
+  }
+}

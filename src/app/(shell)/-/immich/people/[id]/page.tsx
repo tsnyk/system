@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 
 import { Facts } from '@/apps/immich/components/facts'
 import { ImmichPage } from '@/apps/immich/components/page'
+import { PersonActions } from '@/apps/immich/components/person-actions'
 import { ImmichProblem } from '@/apps/immich/components/problem'
 import { Timeline } from '@/apps/immich/components/timeline'
 import { formatCount, personName, shortDateLabel } from '@/apps/immich/format'
@@ -43,7 +44,7 @@ export default async function ImmichPersonPage({ params }: Props) {
         <span className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element -- our own proxy */}
           <img
-            src={personFaceSrc(person.id)}
+            src={personFaceSrc(person.id, person.updatedAt)}
             alt=""
             className="size-12 rounded-full bg-muted object-cover"
           />
@@ -51,6 +52,7 @@ export default async function ImmichPersonPage({ params }: Props) {
         </span>
       }
       description="Every photo and video this person is in."
+      actions={<PersonActions person={person} />}
     >
       <CrumbLabel href={`/-/immich/people/${id}`} label={person.name?.trim() || 'Person'} />
       <Facts
@@ -69,6 +71,7 @@ export default async function ImmichPersonPage({ params }: Props) {
       <Timeline
         mode="person"
         filter={{ personId: person.id, visibility: 'timeline' }}
+        context={{ person: { id: person.id, name: personName(person.name) } }}
         empty={{
           title: 'No photos of this person',
           description: 'Immich has not matched any photos to this face.',
