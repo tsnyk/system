@@ -12,7 +12,7 @@ groups the books of a series. The library can be searched, sorted and filtered b
 
 - Other websites are contacted only when someone presses a search button or scans a barcode with the
   camera ("Scan"). Typing, pasting, a hardware scanner (they end with Enter), opening a page or
-  reloading never starts a lookup.
+  reloading never starts a lookup. The one exception is [Bookcheck](#bookcheck).
 - Camera pictures and photos of barcodes are read in the browser and never sent anywhere. The camera
   needs HTTPS (or localhost) and is off as soon as a code is found, the dialog closes or the page is
   hidden. Only ISBNs (978/979) are accepted, after two equal readings.
@@ -37,7 +37,8 @@ groups the books of a series. The library can be searched, sorted and filtered b
 ## Wishlist
 
 `/-/books/wishlist` lists the books you want; `/-/wishlist` shows them together with the items. Only the
-title is required. "Look up" in the form asks the same sources as Add book, and only when pressed.
+title is required. "Look up" in the form asks the same sources as Add book, and only when pressed
+([Bookcheck](#bookcheck) opens the form with its answer).
 
 - Wishes have a table of their own, `books.wishlist`. They are not in the library, its counts, Finance or
   the API.
@@ -55,10 +56,22 @@ web app of its own; it has its own sign-in page, `/bookcheck/sign-in`.
 
 - Scan the barcode or type the ISBN; the answer comes by itself. Words and Enter list the matching
   books in the library (the first 10).
-- It asks only our own database and needs a connection. If the server cannot be reached, the typed
-  number stays and can be tried again.
-- "Open book" and "Add book" lead to the dashboard and open outside the web app.
-- The check is the same as on `/-/books/check` (`use-isbn-check.ts`).
+- The answer ("In your library", "Not in your library", "On your wishlist") comes from our own database
+  and never waits for anything else. If the server cannot be reached, the typed number stays and can be
+  tried again.
+- The book's details follow below it. A book in the library shows what is stored about it; no other
+  website is asked.
+- Any other book is looked up by itself as soon as its ISBN is complete, scanned or typed, with the same
+  sources, cache and limits as on Add book, and the same choice of the best exact match
+  (`use-book-info.ts`). For a book on the wishlist the lookup only fills the gaps. The next ISBN aborts
+  it. If it fails, "Try again" repeats only the lookup.
+- "Add to wishlist" adds a missing book without leaving the web app. The form opens filled in with the
+  details; if they arrive later, they fill in what is still empty.
+- "Search Google" is a link to a search for the title (with series and volume if the title lacks them), or
+  for the ISBN while the title is unknown. Nothing is sent to Google before it is pressed.
+- "Open book", "Add book" and "Search Google" open outside the web app. Title search asks only our own
+  database.
+- The check is the same as on `/-/books/check` (`use-isbn-check.ts`), which does not look up details.
 
 ## AI tags
 
