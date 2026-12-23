@@ -21,6 +21,7 @@ and items cost. API: [API.md](API.md).
 - Without a payment, books and items count in the category "Books & hobby" (also when renamed), or in
   none once that is deleted.
 - **Totals** are in THB; other currencies are listed apart. "Now" is the time in Thailand.
+  The percentage after a net is its share of the income; without income there is none.
 - The category decides where an amount counts: a refund in an expense category lowers its spending,
   in the totals as well as in the category, which can become negative. Transfers between your own
   accounts count nowhere, and neither does a book matched with one. Without a category, money in is

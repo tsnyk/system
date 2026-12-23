@@ -44,6 +44,17 @@ export function formatMoney(
   }
 }
 
+/** Net as a share of income: "+24%", "-12.5%"; null without income to compare it with. */
+export function formatNetShare(net: Money, income: Money): string | null {
+  const whole = toSatang(income)
+  if (whole <= 0) return null
+  return new Intl.NumberFormat('en', {
+    style: 'percent',
+    maximumFractionDigits: 1,
+    signDisplay: 'exceptZero',
+  }).format(toSatang(net) / whole)
+}
+
 /** What someone typed ("1,234.5", "฿99") as money above zero, otherwise null. */
 export function parseAmount(text: string): Money | null {
   const plain = text.replace(/[\s,฿]/g, '')

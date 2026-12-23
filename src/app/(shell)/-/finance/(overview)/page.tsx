@@ -10,6 +10,7 @@ import {
   formatDay,
   formatMoney,
   formatMonth,
+  formatNetShare,
   monthOf,
   today,
   toSatang,
@@ -17,7 +18,7 @@ import {
 import { bankLine } from '@/apps/finance/labels'
 import { parseMonth } from '@/apps/finance/schema'
 import { getOverview } from '@/apps/finance/service'
-import type { FinanceOverview } from '@/apps/finance/types'
+import type { FinanceOverview, Money } from '@/apps/finance/types'
 import { requireSession } from '@/auth/session'
 import {
   ChevronLeftIcon,
@@ -112,12 +113,7 @@ export default async function FinanceOverviewPage({ searchParams }: Props) {
         <Stat label="Spending" href={transactionsHref({ month, direction: 'out' })}>
           {formatMoney(spending)}
         </Stat>
-        <Stat
-          label="Net"
-          className={toSatang(net) > 0 ? 'text-success-foreground dark:text-success' : undefined}
-        >
-          {formatMoney(net, 'THB', { signed: true })}
-        </Stat>
+        <NetStat label="Net" net={net} income={income} />
         <Stat label="Total balance">{balance === null ? 'Not known' : formatMoney(balance)}</Stat>
       </dl>
 
@@ -137,15 +133,12 @@ export default async function FinanceOverviewPage({ searchParams }: Props) {
           <Stat label="Total spending" href={transactionsHref({ direction: 'out' })}>
             {formatMoney(allTime.spending)}
           </Stat>
-          <Stat
+          <NetStat
             label="Total net"
-            className={cn(
-              'max-lg:col-span-2',
-              toSatang(allTime.net) > 0 && 'text-success-foreground dark:text-success',
-            )}
-          >
-            {formatMoney(allTime.net, 'THB', { signed: true })}
-          </Stat>
+            net={allTime.net}
+            income={allTime.income}
+            cardClassName="max-lg:col-span-2"
+          />
         </dl>
       </section>
 
@@ -287,15 +280,23 @@ function Stat({
   label,
   href,
   className,
+  cardClassName,
   children,
 }: {
   label: string
   href?: string
+  /** of the number */
   className?: string
+  cardClassName?: string
   children: ReactNode
 }) {
   return (
-    <div className="relative grid content-start gap-1 rounded-2xl bg-card p-4 shadow-[0_1px_2px_oklch(0_0_0/4%),0_4px_16px_-8px_oklch(0_0_0/8%)] ring-1 ring-foreground/8 transition-colors duration-150 has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-[a:hover]:bg-accent/60 sm:p-5 dark:shadow-none dark:ring-foreground/10">
+    <div
+      className={cn(
+        'relative grid content-start gap-1 rounded-2xl bg-card p-4 shadow-[0_1px_2px_oklch(0_0_0/4%),0_4px_16px_-8px_oklch(0_0_0/8%)] ring-1 ring-foreground/8 transition-colors duration-150 has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-[a:hover]:bg-accent/60 sm:p-5 dark:shadow-none dark:ring-foreground/10',
+        cardClassName,
+      )}
+    >
       <dt className="text-sm text-muted-foreground">
         {href ? (
           <Link href={href} className="outline-none after:absolute after:inset-0 after:rounded-2xl">
@@ -315,6 +316,41 @@ function Stat({
         {children}
       </dd>
     </div>
+  )
+}
+
+/** Net in green or red, with its share of the income in brackets. */
+function NetStat({
+  label,
+  net,
+  income,
+  cardClassName,
+}: {
+  label: string
+  net: Money
+  income: Money
+  cardClassName?: string
+}) {
+  const satang = toSatang(net)
+  const share = formatNetShare(net, income)
+  return (
+    <Stat
+      label={label}
+      className={cn(
+        satang > 0 && 'text-success-foreground dark:text-success',
+        satang < 0 && 'text-destructive',
+      )}
+      cardClassName={cardClassName}
+    >
+      {formatMoney(net, 'THB', { signed: true })}
+      {share && (
+        <>
+          {' '}
+          {/* Goes to the next line in one piece when the card is narrow. */}
+          <span className="inline-block text-sm font-normal whitespace-nowrap">({share})</span>
+        </>
+      )}
+    </Stat>
   )
 }
 

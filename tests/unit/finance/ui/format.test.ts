@@ -11,6 +11,7 @@ import {
   addMonths,
   formatMoney,
   formatMonth,
+  formatNetShare,
   formatPeriod,
   formatWeekday,
   fromSatang,
@@ -37,6 +38,29 @@ it('writes money', () => {
   expect(formatMoney('1500.00', 'JPY')).toBe('¥1,500')
   expect(formatMoney('123456789012345.67')).toBe('฿123,456,789,012,345.67')
   expect(formatMoney('5.00', 'not one')).toBe('not one 5.00')
+})
+
+it('writes the net as a share of the income', () => {
+  expect(formatNetShare('250.00', '1000.00')).toBe('+25%')
+  expect(formatNetShare('-250.00', '1000.00')).toBe('-25%')
+  expect(formatNetShare('1000.00', '1000.00')).toBe('+100%')
+  expect(formatNetShare('333.33', '1000.00')).toBe('+33.3%')
+  expect(formatNetShare('-666.67', '1000.00')).toBe('-66.7%')
+  // Spending above the income.
+  expect(formatNetShare('-1500.00', '1000.00')).toBe('-150%')
+  expect(formatNetShare('-12345.60', '1000.00')).toBe('-1,234.6%')
+})
+
+it('writes a net share of zero without a sign', () => {
+  expect(formatNetShare('0.00', '1000.00')).toBe('0%')
+  expect(formatNetShare('0.01', '1000.00')).toBe('0%')
+  expect(formatNetShare('-0.01', '1000.00')).toBe('0%')
+})
+
+it('has no net share without income', () => {
+  expect(formatNetShare('-500.00', '0.00')).toBeNull()
+  expect(formatNetShare('0.00', '0.00')).toBeNull()
+  expect(formatNetShare('-500.00', '-100.00')).toBeNull()
 })
 
 it('reads typed amounts', () => {
