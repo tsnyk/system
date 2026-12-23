@@ -248,7 +248,7 @@ export function ToolbarPlugin() {
   return (
     <>
       <div
-        className="relative z-[5] flex flex-wrap items-center gap-0.5 rounded-t-2xl border-b bg-card/95 px-1.5 py-1 backdrop-blur supports-backdrop-filter:bg-card/85 md:sticky md:top-[8.5rem]"
+        className="relative z-[5] flex flex-wrap items-center gap-0.5 rounded-t-2xl border-b bg-card/95 px-1.5 py-1 backdrop-blur supports-backdrop-filter:bg-card/85 md:sticky md:top-[calc(var(--safe-top)+8.5rem)]"
         role="toolbar"
         aria-label="Formatting"
       >

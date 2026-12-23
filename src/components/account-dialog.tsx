@@ -37,13 +37,13 @@ export function AccountDialogProvider({ children }: { children: ReactNode }) {
       >
         <DialogContent
           overlayClassName="bg-black/30 supports-backdrop-filter:backdrop-blur-md"
-          className="w-auto max-w-[calc(100%-2rem)] overflow-hidden p-0 sm:max-w-fit"
+          className="w-auto overflow-hidden p-0 sm:max-w-fit"
         >
           <DialogTitle className="sr-only">Account</DialogTitle>
           <DialogDescription className="sr-only">
             Your profile, sign-in methods and connected accounts.
           </DialogDescription>
-          <div className="max-h-[85dvh] overflow-y-auto">
+          <div className="max-h-[85dvh] overflow-y-auto overscroll-contain">
             <UserProfile
               routing="hash"
               appearance={{

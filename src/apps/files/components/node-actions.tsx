@@ -392,7 +392,7 @@ function MoveDialog({ node, open, onOpenChange }: DialogProps) {
         <div
           role="listbox"
           aria-label="Folders"
-          className="-mx-1 grid max-h-72 min-h-24 content-start gap-0.5 overflow-y-auto px-1"
+          className="-mx-1 grid max-h-72 min-h-24 content-start gap-0.5 overflow-y-auto overscroll-contain px-1"
         >
           {folders === null && !error && (
             <div className="flex items-center justify-center gap-2 py-8 text-muted-foreground">

@@ -50,7 +50,12 @@ export function Filters({
 }) {
   const [open, setOpen] = useState(false)
   return (
-    <div className={cn('flex min-w-0 flex-col gap-2 md:flex-row md:flex-wrap md:items-center', className)}>
+    <div
+      className={cn(
+        'flex min-w-0 flex-col gap-2 md:flex-row md:flex-wrap md:items-center',
+        className,
+      )}
+    >
       <div className="flex min-w-0 gap-2 md:contents">
         {search && <div className="min-w-0 flex-1 md:max-w-sm">{search}</div>}
         {children && (
@@ -71,7 +76,9 @@ export function Filters({
             <SheetHeader>
               <SheetTitle>{label}</SheetTitle>
             </SheetHeader>
-            <div className="grid gap-3 overflow-y-auto px-5 py-1 *:w-full">{children}</div>
+            <div className="grid min-h-0 gap-3 overflow-y-auto overscroll-contain px-5 py-1 *:w-full">
+              {children}
+            </div>
             <SheetFooter className="flex-row">
               {onClear && (
                 <Button

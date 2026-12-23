@@ -257,7 +257,7 @@ export function FolderBrowser({
       <div
         aria-hidden={!dragging}
         className={cn(
-          'pointer-events-none fixed inset-3 z-30 grid place-items-center rounded-3xl border-2 border-dashed border-primary/60 bg-primary/8 opacity-0 transition-opacity duration-150',
+          'pointer-events-none fixed top-[calc(0.75rem+var(--safe-top))] right-[calc(0.75rem+var(--safe-right))] bottom-[max(0.75rem,var(--safe-bottom))] left-[calc(0.75rem+var(--safe-left))] z-30 grid place-items-center rounded-3xl border-2 border-dashed border-primary/60 bg-primary/8 opacity-0 transition-opacity duration-150',
           dragging && 'opacity-100',
         )}
       >

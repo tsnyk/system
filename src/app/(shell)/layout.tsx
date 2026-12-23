@@ -43,7 +43,9 @@ export default async function ShellLayout({ children }: { children: React.ReactN
           }}
         />
         <ShellBackdrop />
-        <SidebarInset className="min-w-0 bg-transparent">
+        {/* Clear of the home indicator, and of the notch in landscape: from md the sidebar is on
+            the left and keeps that side clear itself. */}
+        <SidebarInset className="min-w-0 bg-transparent pr-(--safe-right) pb-(--safe-bottom) max-md:pl-(--safe-left)">
           <Topbar />
           <div className="flex min-w-0 flex-1 flex-col">
             <MotionPreferences>{children}</MotionPreferences>

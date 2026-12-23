@@ -146,7 +146,7 @@ function PickerBody({
               </InputGroupAddon>
             )}
           </InputGroup>
-          <div className="-mx-1 min-h-64 overflow-y-auto px-1">
+          <div className="-mx-1 min-h-64 overflow-y-auto overscroll-contain px-1">
             {rows.length === 0 && loading ? (
               <div className="grid grid-cols-3 gap-2 *:animate-pop sm:grid-cols-4">
                 {Array.from({ length: 8 }, (_, i) => (

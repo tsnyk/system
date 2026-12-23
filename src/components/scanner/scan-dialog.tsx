@@ -76,7 +76,7 @@ export function ScanDialog({
         Scan
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
+        <DialogContent className="max-h-[calc(100dvh-2rem-var(--safe-top)-var(--safe-bottom))] overflow-y-auto sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Scan the barcode</DialogTitle>
             <DialogDescription>{settings.text.description}</DialogDescription>

@@ -138,8 +138,9 @@ export function Topbar() {
 
   return (
     // One floating glass pill: 8px from the edges on phones, 12px on desktop (where the sidebar
-    // already keeps 12px on its left).
-    <header className="glass animate-header-in sticky top-2 z-20 mx-2 mt-2 flex h-14 shrink-0 items-center gap-1.5 rounded-full px-2 md:top-3 md:mt-3 md:mr-3 md:ml-0">
+    // already keeps 12px on its left), below the status bar. `top` and the margin are the same, so
+    // it stays where it is when the page scrolls.
+    <header className="glass animate-header-in sticky top-[calc(var(--safe-top)+0.5rem)] z-20 mx-2 mt-[calc(var(--safe-top)+0.5rem)] flex h-14 shrink-0 items-center gap-1.5 rounded-full px-2 md:top-[calc(var(--safe-top)+0.75rem)] md:mt-[calc(var(--safe-top)+0.75rem)] md:mr-3 md:ml-0">
       <SidebarTrigger size="icon" />
       <Separator orientation="vertical" className="mr-1.5 data-[orientation=vertical]:h-5" />
       <Breadcrumb className="min-w-0 flex-1">

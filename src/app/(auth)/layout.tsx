@@ -1,13 +1,18 @@
 import type React from 'react'
 
-import { LegalLinks, PublicBackdrop, PublicHeader } from '@/components/shell/public-frame'
+import {
+  LegalLinks,
+  PublicBackdrop,
+  publicFrameClassName,
+  PublicHeader,
+} from '@/components/shell/public-frame'
 import { SystemBrand } from '@/components/system-brand'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { getSystemBranding } from '@/system/branding'
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <main className="flex min-h-dvh flex-col">
+    <main className={publicFrameClassName}>
       <PublicBackdrop />
       <PublicHeader brand={<SystemBrand {...await getSystemBranding()} />} width="max-w-3xl">
         <ThemeToggle />

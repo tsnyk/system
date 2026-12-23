@@ -24,6 +24,7 @@ import {
   XIcon,
 } from '@/components/icons'
 import { Button } from '@/components/ui/button'
+import { TouchScrollLock } from '@/components/ui/touch-scroll-lock'
 import { cn } from '@/lib/utils'
 
 import {
@@ -92,9 +93,10 @@ export function Viewer({
     <DialogPrimitive.Root open={item !== null} onOpenChange={(open) => !open && onOpen(null)}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black duration-300 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
+        <TouchScrollLock />
         <DialogPrimitive.Popup
           aria-label="Photo viewer"
-          className="dark fixed inset-0 z-50 flex flex-col bg-neutral-950 text-neutral-50 outline-none duration-300 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 lg:flex-row"
+          className="dark fixed inset-0 z-50 flex flex-col bg-neutral-950 pt-(--safe-top) pr-(--safe-right) pb-(--safe-bottom) pl-(--safe-left) text-neutral-50 outline-none duration-300 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 lg:flex-row"
         >
           {item && (
             <ViewerBody
@@ -282,7 +284,7 @@ function ViewerBody({
       {showInfo && (
         <aside
           aria-label="Details"
-          className="max-h-[45dvh] shrink-0 overflow-y-auto border-t border-white/10 bg-neutral-900 p-5 duration-300 animate-in fade-in-0 slide-in-from-bottom-4 lg:max-h-none lg:w-90 lg:border-t-0 lg:border-l lg:slide-in-from-right-4 lg:slide-in-from-bottom-0"
+          className="max-h-[45dvh] shrink-0 overflow-y-auto overscroll-contain border-t border-white/10 bg-neutral-900 p-5 duration-300 animate-in fade-in-0 slide-in-from-bottom-4 lg:max-h-none lg:w-90 lg:border-t-0 lg:border-l lg:slide-in-from-right-4 lg:slide-in-from-bottom-0"
         >
           <InfoPanel loaded={loaded} />
         </aside>

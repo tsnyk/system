@@ -208,7 +208,7 @@ function SelectionBar({
     <div
       role="toolbar"
       aria-label="Selected photos"
-      className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-fit animate-in items-center gap-1 rounded-full p-1.5 pl-2 fade-in-0 slide-in-from-bottom-4 duration-300"
+      className="glass fixed right-[calc(0.75rem+var(--safe-right))] bottom-[max(0.75rem,var(--safe-bottom))] left-[calc(0.75rem+var(--safe-left))] z-40 mx-auto flex max-w-fit animate-in items-center gap-1 rounded-full p-1.5 pl-2 fade-in-0 slide-in-from-bottom-4 duration-300"
     >
       <Button variant="ghost" size="icon" onClick={onClear} aria-label="Clear the selection">
         <XIcon />

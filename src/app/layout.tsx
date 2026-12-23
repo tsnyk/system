@@ -43,6 +43,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
+  // iPhone app: without it the page starts below the status bar but is as tall as the screen, so the
+  // difference scrolls and moves the header and open sheets. Everything that
+  // touches an edge adds the --safe-* insets (globals.css).
+  viewportFit: 'cover',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#f7f7f9' },
     { media: '(prefers-color-scheme: dark)', color: '#0e0e11' },
@@ -66,7 +70,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           >
             <TooltipProvider>{children}</TooltipProvider>
             {/* At the top, below the floating header: at the bottom they cover the buttons of forms. */}
-            <Toaster position="top-center" offset={{ top: 80 }} mobileOffset={{ top: 72 }} />
+            <Toaster
+              position="top-center"
+              offset={{ top: 'calc(var(--safe-top) + 80px)' }}
+              mobileOffset={{ top: 'calc(var(--safe-top) + 72px)' }}
+            />
           </ThemeProvider>
         </body>
       </html>

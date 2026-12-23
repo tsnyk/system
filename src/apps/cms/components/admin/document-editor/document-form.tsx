@@ -246,7 +246,7 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
       }}
     >
       {/* Action bar */}
-      <div className="pointer-events-none sticky top-12 z-10 mx-auto w-full max-w-[1280px] px-4 pt-6 md:top-14 md:px-6">
+      <div className="pointer-events-none sticky top-[calc(var(--safe-top)+3rem)] z-10 mx-auto w-full max-w-[1280px] px-4 pt-6 md:top-[calc(var(--safe-top)+3.5rem)] md:px-6">
         <div className="glass-strong pointer-events-auto flex min-h-14 flex-wrap items-center gap-2 rounded-3xl px-3 py-2 sm:rounded-full sm:pr-2 sm:pl-5">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <h1 className="type-card-title truncate font-semibold">{title || (id ? 'Untitled' : `New ${noun}`)}</h1>
@@ -521,7 +521,7 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
         </div>
 
         {/* Sidebar */}
-        <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-40 lg:self-start">
+        <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--safe-top)+10rem)] lg:self-start">
           <Card size="sm">
             <CardHeader>
               <CardTitle>Publishing</CardTitle>

@@ -205,6 +205,19 @@
   --glow-3: oklch(0.45 0.1 calc(var(--h) - 35) / 18%);
 }
 
+/*
+ * SAFE AREAS. The page fills the whole screen (`viewportFit: 'cover'` in layout.tsx), so on phones
+ * it also lies under the status bar, the notch and the home indicator. Whatever touches an edge
+ * adds the inset of that edge to its normal distance, e.g. `top-[calc(var(--safe-top)+0.5rem)]`.
+ * In a normal browser tab they are all 0.
+ */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -229,8 +242,26 @@
     animation: var(--animate-glow-drift);
     will-change: transform;
   }
+  /*
+   * The status bar's background: content scrolling past the header fades out under the clock.
+   * Below the header (z-20), dialogs and sheets. Its height follows the inset, so without one
+   * there is nothing.
+   */
+  body::after {
+    content: '';
+    position: fixed;
+    z-index: 19;
+    inset: 0 0 auto;
+    height: calc(var(--safe-top) * 1.25);
+    pointer-events: none;
+    background-color: color-mix(in oklch, var(--background) 80%, transparent);
+    backdrop-filter: blur(18px);
+    mask-image: linear-gradient(black 80%, transparent);
+  }
   html {
     @apply font-sans;
+    /* Scrolling to something (`scroll-mt-*`) stops below the header, which sits below the inset. */
+    scroll-padding-top: var(--safe-top);
   }
   /* The browser's own clear button (×) in search fields is blue. */
   ::-webkit-search-cancel-button {

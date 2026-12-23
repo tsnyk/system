@@ -17,6 +17,10 @@ export function PublicBackdrop() {
   return <SystemBackdrop />
 }
 
+/** For the outermost element of such a page: keeps it clear of the notch and the home indicator. */
+export const publicFrameClassName =
+  'flex min-h-dvh flex-col pr-(--safe-right) pb-(--safe-bottom) pl-(--safe-left)'
+
 /**
  * Floating glass header pill: `brand` on the left, `children` (actions) on the right.
  * `width` is the max width of the column it lines up with.
@@ -33,7 +37,13 @@ export function PublicHeader({
   sticky?: boolean
 }) {
   return (
-    <div className={cn('z-20 px-2 pt-2 md:px-3 md:pt-3', sticky && 'sticky top-0')}>
+    <div
+      className={cn(
+        // The padding holds the status bar's height too, so a sticky header never moves.
+        'z-20 px-2 pt-[calc(var(--safe-top)+0.5rem)] md:px-3 md:pt-[calc(var(--safe-top)+0.75rem)]',
+        sticky && 'sticky top-0',
+      )}
+    >
       <header
         className={cn(
           'glass mx-auto flex h-14 w-full animate-page items-center justify-between gap-3 rounded-full pr-2 pl-3',

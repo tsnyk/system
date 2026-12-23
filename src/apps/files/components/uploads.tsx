@@ -173,7 +173,7 @@ export function UploadPanel({
   return (
     <section
       aria-label="Uploads"
-      className="glass-strong animate-page fixed inset-x-3 bottom-3 z-40 grid max-h-[60dvh] gap-3 rounded-3xl p-4 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[24rem]"
+      className="glass-strong animate-page fixed right-[calc(0.75rem+var(--safe-right))] bottom-[max(0.75rem,var(--safe-bottom))] left-[calc(0.75rem+var(--safe-left))] z-40 grid max-h-[60dvh] gap-3 rounded-3xl p-4 sm:right-[calc(1.5rem+var(--safe-right))] sm:bottom-[max(1.5rem,var(--safe-bottom))] sm:left-auto sm:w-[24rem]"
     >
       <div className="flex items-center justify-between gap-3">
         <div className="grid min-w-0 gap-0.5">

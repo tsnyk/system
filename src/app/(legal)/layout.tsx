@@ -2,7 +2,12 @@ import Link from 'next/link'
 import type React from 'react'
 
 import { ArrowLeftIcon } from '@/components/icons'
-import { LegalLinks, PublicBackdrop, PublicHeader } from '@/components/shell/public-frame'
+import {
+  LegalLinks,
+  PublicBackdrop,
+  publicFrameClassName,
+  PublicHeader,
+} from '@/components/shell/public-frame'
 import { SystemBrand } from '@/components/system-brand'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Button } from '@/components/ui/button'
@@ -12,7 +17,7 @@ import { getSystemBranding } from '@/system/branding'
 /** Public pages, readable without signing in, so they stand outside the sidebar. */
 export default async function LegalLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className={publicFrameClassName}>
       <PublicBackdrop />
       <PublicHeader brand={<SystemBrand {...await getSystemBranding()} />} width="max-w-3xl" sticky>
         <Button variant="ghost" nativeButton={false} render={<Link href={DASHBOARD_PATH} />}>

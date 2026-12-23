@@ -187,7 +187,7 @@ function Sidebar({
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
-          className="glass-sidebar w-(--sidebar-width) max-w-[calc(100%-1.5rem)] gap-0 overflow-hidden p-0 text-sidebar-foreground [&>button]:hidden"
+          className="glass-sidebar w-(--sidebar-width) gap-0 overflow-hidden p-0 text-sidebar-foreground [&>button]:hidden"
           style={
             {
               "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
@@ -207,7 +207,8 @@ function Sidebar({
 
   return (
     <div
-      className="group peer hidden text-sidebar-foreground md:block"
+      // --edge: the notch, on the sidebar's side of the screen.
+      className="group peer hidden text-sidebar-foreground [--edge:var(--safe-left)] data-[side=right]:[--edge:var(--safe-right)] md:block"
       data-state={state}
       data-collapsible={state === "collapsed" ? collapsible : ""}
       data-variant={variant}
@@ -218,23 +219,24 @@ function Sidebar({
       <div
         data-slot="sidebar-gap"
         className={cn(
-          "relative w-(--sidebar-width) bg-transparent transition-[width] duration-300 ease-(--ease-panel)",
+          "relative w-[calc(var(--sidebar-width)+var(--edge))] bg-transparent transition-[width] duration-300 ease-(--ease-panel)",
           "group-data-[collapsible=offcanvas]:w-0",
           "group-data-[side=right]:rotate-180",
           variant === "floating" || variant === "inset"
-            ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(6)))]"
-            : "group-data-[collapsible=icon]:w-(--sidebar-width-icon)"
+            ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(6))+var(--edge))]"
+            : "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+var(--edge))]"
         )}
       />
       <div
         data-slot="sidebar-container"
         data-side={side}
         className={cn(
-          "fixed inset-y-0 z-30 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-300 ease-(--ease-panel) data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] md:flex",
+          "fixed inset-y-0 z-30 hidden h-svh w-[calc(var(--sidebar-width)+var(--edge))] transition-[left,right,width] duration-300 ease-(--ease-panel) data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc((var(--sidebar-width)+var(--edge))*-1)] data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc((var(--sidebar-width)+var(--edge))*-1)] md:flex",
+          "group-data-[side=left]:pl-(--edge) group-data-[side=right]:pr-(--edge)",
           // Adjust the padding for floating and inset variants.
           variant === "floating" || variant === "inset"
-            ? "p-3 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(6))+2px)]"
-            : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l",
+            ? "p-3 pt-[calc(0.75rem+var(--safe-top))] pb-[max(0.75rem,var(--safe-bottom))] group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(6))+2px+var(--edge))] group-data-[side=left]:pl-[calc(0.75rem+var(--edge))] group-data-[side=right]:pr-[calc(0.75rem+var(--edge))]"
+            : "pt-(--safe-top) pb-(--safe-bottom) group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+var(--edge))] group-data-[side=left]:border-r group-data-[side=right]:border-l",
           className
         )}
         {...props}
@@ -371,7 +373,7 @@ function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="sidebar-content"
       data-sidebar="content"
       className={cn(
-        "no-scrollbar flex min-h-0 flex-1 flex-col gap-0 overflow-auto group-data-[collapsible=icon]:overflow-hidden",
+        "no-scrollbar flex min-h-0 flex-1 flex-col gap-0 overflow-auto in-data-[mobile=true]:overscroll-contain group-data-[collapsible=icon]:overflow-hidden",
         className
       )}
       {...props}

@@ -661,7 +661,7 @@ function MediaSheet({
                 · Uploaded <LocalTime value={media.createdAt} />
               </SheetDescription>
             </SheetHeader>
-            <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 *:animate-item">
+            <div className="flex flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 *:animate-item">
               {media.url && (
                 <a
                   href={media.url}

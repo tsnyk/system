@@ -4,7 +4,12 @@ import type React from 'react'
 import { getSession } from '@/auth/session'
 import { ArrowRightIcon } from '@/components/icons'
 import { MotionPreferences } from '@/components/motion-preferences'
-import { LegalLinks, PublicBackdrop, PublicHeader } from '@/components/shell/public-frame'
+import {
+  LegalLinks,
+  PublicBackdrop,
+  publicFrameClassName,
+  PublicHeader,
+} from '@/components/shell/public-frame'
 import { SystemBrand } from '@/components/system-brand'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Button } from '@/components/ui/button'
@@ -16,7 +21,7 @@ import { getSystemBranding } from '@/system/branding'
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const signedIn = (await getSession()).status === 'ok'
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className={publicFrameClassName}>
       <PublicBackdrop />
       <PublicHeader brand={<SystemBrand {...await getSystemBranding()} />} sticky>
         <ThemeToggle />

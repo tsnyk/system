@@ -53,7 +53,7 @@ export function EditDialog({
         setOpen(true)
       })}
       <Dialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>
-        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+        <DialogContent className="max-h-[calc(100dvh-2rem-var(--safe-top)-var(--safe-bottom))] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="pr-8 wrap-anywhere">{title}</DialogTitle>
           </DialogHeader>

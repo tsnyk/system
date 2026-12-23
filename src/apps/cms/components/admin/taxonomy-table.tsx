@@ -370,7 +370,7 @@ function TaxonomyEditForm({
             : `Use ${noun.many} to group related posts.`}
         </SheetDescription>
       </SheetHeader>
-      <FieldGroup className="flex-1 overflow-y-auto px-5 *:animate-item">
+      <FieldGroup className="flex-1 overflow-y-auto overscroll-contain px-5 *:animate-item">
         <Field data-invalid={Boolean(errors.name) || undefined}>
           <FieldLabel htmlFor="tax-name">Name</FieldLabel>
           <Input

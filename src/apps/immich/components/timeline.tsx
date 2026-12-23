@@ -229,7 +229,7 @@ function MonthSection({
         // Days stand on their own; the month is only named for screen readers.
         <h2 className="sr-only">{label}</h2>
       ) : (
-        <h2 className="glass sticky top-20 z-10 w-fit rounded-full px-3.5 py-1 type-card-title">
+        <h2 className="glass sticky top-[calc(var(--safe-top)+5rem)] z-10 w-fit rounded-full px-3.5 py-1 type-card-title">
           {label}
           <span className="ml-2 type-caption text-muted-foreground">
             {formatCount(bucket.count, 'item')}
@@ -242,7 +242,7 @@ function MonthSection({
             <div key={day || 'month'} className="grid gap-2">
               {day &&
                 (byDay ? (
-                  <h3 className="glass sticky top-20 z-10 w-fit rounded-full px-3.5 py-1 type-card-title">
+                  <h3 className="glass sticky top-[calc(var(--safe-top)+5rem)] z-10 w-fit rounded-full px-3.5 py-1 type-card-title">
                     {dayLabel(day)}
                     <span className="ml-2 type-caption text-muted-foreground">
                       {formatCount(items.length, 'item')}

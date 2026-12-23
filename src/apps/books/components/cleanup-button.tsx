@@ -76,7 +76,7 @@ export function CleanupButton() {
             </DialogTitle>
             <DialogDescription>Untick a book to leave it as it is.</DialogDescription>
           </DialogHeader>
-          <ul className="grid max-h-[50vh] gap-4 overflow-y-auto text-sm">
+          <ul className="grid max-h-[50vh] gap-4 overflow-y-auto overscroll-contain text-sm">
             {plan.map(({ id, title, changes }) => (
               <li key={id} className="flex gap-3">
                 <Checkbox

@@ -264,7 +264,7 @@ export function FilterToolbar({
           <SheetHeader>
             <SheetTitle>Filters</SheetTitle>
           </SheetHeader>
-          <div className="grid gap-3 overflow-y-auto px-5 py-1">{controls('w-full')}</div>
+          <div className="grid min-h-0 gap-3 overflow-y-auto overscroll-contain px-5 py-1">{controls('w-full')}</div>
           <SheetFooter className="flex-row">
             <Button
               variant="outline"

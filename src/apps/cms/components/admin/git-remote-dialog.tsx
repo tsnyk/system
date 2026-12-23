@@ -122,7 +122,7 @@ export function GitRemoteDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !isSubmitting && onOpenChange(next)}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[calc(90vh-var(--safe-top)-var(--safe-bottom))] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{remote ? `Edit ${remote.name}` : 'Add git remote'}</DialogTitle>
           <DialogDescription>An HTTPS repository to back content up to.</DialogDescription>
