@@ -90,11 +90,12 @@ function NavUser() {
           {user?.imageUrl && <AvatarImage src={user.imageUrl} alt="" />}
           <AvatarFallback>{initials(name)}</AvatarFallback>
         </Avatar>
-        <span className="grid flex-1 text-left text-sm leading-tight">
+        {/* Both gone when collapsed, or they would push the picture out of the button. */}
+        <span className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
           <span className="truncate font-medium">{name}</span>
           <span className="truncate text-xs text-muted-foreground">{email}</span>
         </span>
-        <ChevronsUpDownIcon className="ml-auto size-4" />
+        <ChevronsUpDownIcon className="ml-auto size-4 group-data-[collapsible=icon]:hidden" />
       </DropdownMenuTrigger>
       <DropdownMenuContent
         side={isMobile ? 'bottom' : 'right'}
