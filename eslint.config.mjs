@@ -23,6 +23,8 @@ const eslintConfig = [
       '.next/',
       'node_modules/',
       'data/',
+      // The map's worker, copied from maplibre-gl as it is.
+      'public/maplibre/',
       'src/apps/cms/payload-types.ts',
       'src/apps/cms/migrations/*.ts',
       'next-env.d.ts',
