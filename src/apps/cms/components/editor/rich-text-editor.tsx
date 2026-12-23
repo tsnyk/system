@@ -130,10 +130,10 @@ export function RichTextEditor({
                   aria-describedby={describedBy}
                   aria-invalid={invalid || undefined}
                   aria-label="Content"
-                  className="min-h-[420px] px-6 py-4 text-[15px] outline-none [&_.lexical-indent]:pl-6"
+                  className="min-h-[420px] px-6 py-4 text-[15px] outline-none pointer-coarse:text-[16px] [&_.lexical-indent]:pl-6"
                   aria-placeholder={placeholder}
                   placeholder={
-                    <div className="pointer-events-none absolute top-4 left-6 right-6 text-[15px] leading-7 text-muted-foreground select-none">
+                    <div className="pointer-events-none absolute top-4 left-6 right-6 text-[15px] leading-7 text-muted-foreground pointer-coarse:text-[16px] select-none">
                       {placeholder}
                     </div>
                   }

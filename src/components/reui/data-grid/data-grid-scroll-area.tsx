@@ -479,7 +479,7 @@ function DataGridScrollArea({
           <ScrollAreaPrimitive.Viewport
             ref={viewportRef}
             data-slot="scroll-area-viewport"
-            className="size-full"
+            className="size-full overscroll-x-contain"
           >
             <ScrollAreaPrimitive.Content data-slot="scroll-area-content">
               {children}

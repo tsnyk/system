@@ -85,7 +85,7 @@ async function ServerContent() {
 
       {server.ok && (
         <PageSection title="Everyone on this server" description="Only administrators see this.">
-          <div className="overflow-x-auto rounded-[18px] bg-card ring-1 ring-foreground/8 dark:ring-foreground/10">
+          <div className="overflow-x-auto overscroll-x-contain rounded-[18px] bg-card ring-1 ring-foreground/8 dark:ring-foreground/10">
             <table className="w-full min-w-md text-left text-sm">
               <thead className="border-b text-xs text-muted-foreground">
                 <tr>

@@ -138,7 +138,7 @@ export function TableBox({
       aria-label={label}
       tabIndex={0}
       className={cn(
-        'max-w-full overflow-auto rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+        'max-w-full overflow-auto overscroll-x-contain rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
         className,
       )}
     >

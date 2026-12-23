@@ -68,7 +68,7 @@ export function CodeBlock({ nodeKey, fields }: { nodeKey: NodeKey; fields: CodeB
         </div>
       </div>
       <textarea
-        className="field-sizing-content block min-h-24 w-full resize-none bg-transparent p-3 font-mono text-[13px] leading-relaxed outline-none"
+        className="field-sizing-content block min-h-24 w-full resize-none bg-transparent p-3 font-mono text-[13px] leading-relaxed outline-none pointer-coarse:text-[16px]"
         spellCheck={false}
         readOnly={!editable}
         defaultValue={fields.code}

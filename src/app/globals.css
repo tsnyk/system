@@ -258,10 +258,33 @@
     backdrop-filter: blur(18px);
     mask-image: linear-gradient(black 80%, transparent);
   }
+  /*
+   * The page never moves sideways. Set on both: <html>'s overflow applies to the window, which iOS
+   * can still drag, so <body> cuts off what sticks out itself. `clip` rather than `hidden`, which
+   * would make <body> a scroller and break sticky headers. Wide content scrolls in its own box.
+   */
+  html,
+  body {
+    overflow-x: clip;
+  }
   html {
     @apply font-sans;
+    /* A double tap never zooms the page (pinching still does): zoomed in, it can be dragged sideways. */
+    touch-action: manipulation;
     /* Scrolling to something (`scroll-mt-*`) stops below the header, which sits below the inset. */
     scroll-padding-top: var(--safe-top);
+  }
+  /*
+   * iOS zooms in on a focused field with text below 16px and stays zoomed, so the whole page can be
+   * dragged sideways afterwards. On touch screens small text in fields is therefore 16px.
+   */
+  @media (pointer: coarse) {
+    input:not([type='file']),
+    textarea,
+    select {
+      --text-xs: 1rem;
+      --text-sm: 1rem;
+    }
   }
   /* The browser's own clear button (×) in search fields is blue. */
   ::-webkit-search-cancel-button {

@@ -13,7 +13,7 @@ export function LinkTabs({
   current: string
 }) {
   return (
-    <nav aria-label={label} className="max-w-full overflow-x-auto">
+    <nav aria-label={label} className="max-w-full overflow-x-auto overscroll-x-contain">
       <ul className="inline-flex gap-1 rounded-[10px] bg-muted p-1">
         {tabs.map((tab) => {
           const active = tab.value === current

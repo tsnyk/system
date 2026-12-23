@@ -289,7 +289,7 @@ export function DocumentsTable({
         }
         toolbar={
           <div className="grid w-full min-w-0 gap-2">
-            <div className="max-w-full overflow-x-auto">
+            <div className="max-w-full overflow-x-auto overscroll-x-contain">
               <Tabs value={params.status} onValueChange={(value) => setParams({ status: String(value) })}>
                 <TabsList>
                   {STATUS_TABS.map((tab) => (
