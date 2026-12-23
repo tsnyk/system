@@ -1,8 +1,10 @@
 import {
   ArchiveIcon,
+  BellIcon,
   CalendarIcon,
   CloudUploadIcon,
   CompassIcon,
+  FolderIcon,
   HardDriveIcon,
   HeartIcon,
   ImagesIcon,
@@ -11,6 +13,7 @@ import {
   SearchIcon,
   Settings2Icon,
   Share2Icon,
+  TagIcon,
   Trash2Icon,
   UserIcon,
   UsersIcon,
@@ -37,6 +40,8 @@ export const IMMICH_NAV: AppNav = {
       label: 'Collections',
       items: [
         { title: 'Favorites', href: '/-/immich/favorites', icon: HeartIcon },
+        { title: 'Tags', href: '/-/immich/tags', icon: TagIcon },
+        { title: 'Folders', href: '/-/immich/folders', icon: FolderIcon },
         { title: 'Archive', href: '/-/immich/archive', icon: ArchiveIcon },
         { title: 'Trash', href: '/-/immich/trash', icon: Trash2Icon },
       ],
@@ -44,6 +49,7 @@ export const IMMICH_NAV: AppNav = {
     {
       label: 'Server',
       items: [
+        { title: 'Notifications', href: '/-/immich/notifications', icon: BellIcon },
         { title: 'Storage', href: '/-/immich/server', icon: HardDriveIcon },
         { title: 'Account', href: '/-/immich/account', icon: UserIcon },
         { title: 'Settings', href: '/-/immich/settings', icon: Settings2Icon },
