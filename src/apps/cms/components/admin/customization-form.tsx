@@ -14,7 +14,7 @@ import type { BrandingData } from '@/apps/cms/admin/services/branding'
 import type { MediaSummary } from '@/apps/cms/admin/services/media'
 import { BrandIcon } from '@/apps/cms/components/brand-icon'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
@@ -124,7 +124,10 @@ export function CustomizationForm({ initial }: { initial: BrandingData }) {
     <form onSubmit={submit} className="flex flex-col gap-6 *:animate-item">
       <Card>
         <CardHeader>
-          <CardTitle>Sidebar</CardTitle>
+          <CardTitle>Name and icon</CardTitle>
+          <CardDescription>
+            The sidebar shows only the name, below the name of the system.
+          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
           {/* Live preview */}
@@ -169,7 +172,7 @@ export function CustomizationForm({ initial }: { initial: BrandingData }) {
                   />
                 )}
               />
-              <FieldDescription>A square image looks best. It is shown at 32×32.</FieldDescription>
+              <FieldDescription>A square image looks best.</FieldDescription>
             </Field>
             <Field data-invalid={Boolean(errors.name) || undefined}>
               <FieldLabel htmlFor="branding-name">Name</FieldLabel>

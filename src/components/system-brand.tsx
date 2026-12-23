@@ -7,6 +7,8 @@ export const SYSTEM_NAME = 'System'
 export interface SystemLook {
   name: string
   iconUrl: string | null
+  /** OKLCH hue of the system's own accent, chosen on /-/customization */
+  accentHue: number
 }
 
 export function SystemIcon({ src, className }: { src?: string | null; className?: string }) {

@@ -1,5 +1,9 @@
 /** The private part of the system. Everything below it needs a session (or, for APIs, a key). */
 export const DASHBOARD_PATH = '/-'
 
+/** The Bookcheck web app: one full page outside the shell, installable, with its own sign-in page. */
+export const BOOKCHECK_PATH = '/bookcheck'
+export const BOOKCHECK_SIGN_IN_PATH = `${BOOKCHECK_PATH}/sign-in`
+
 /** An app's pages; its API is at `<this>/api`. */
 export const appPath = (slug: string) => `${DASHBOARD_PATH}/${slug}`

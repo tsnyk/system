@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server'
 import { isAllowedClerkUser } from '@/auth/allowlist'
 import { SIGN_IN_PATH, UNAUTHORIZED_PATH } from '@/lib/clerk'
 import { getEnv } from '@/lib/env'
+import { BOOKCHECK_PATH, BOOKCHECK_SIGN_IN_PATH } from '@/lib/paths'
 import { LEGAL_PAGES } from '@/legal/pages'
 
 const PUBLIC_PATHS = [
@@ -14,8 +15,15 @@ const PUBLIC_PATHS = [
   // Name and icons, which the sign-in page and phones need
   '/branding',
   '/manifest.webmanifest',
+  // The same for Bookcheck, the only parts of it that work signed out
+  BOOKCHECK_SIGN_IN_PATH,
+  `${BOOKCHECK_PATH}/manifest.webmanifest`,
+  `${BOOKCHECK_PATH}/icons`,
   ...LEGAL_PAGES.map((page) => page.href),
 ]
+
+const isUnder = (pathname: string, path: string) =>
+  pathname === path || pathname.startsWith(`${path}/`)
 
 /**
  * Next.js proxy (formerly "middleware") for the dashboard and every app's pages.
@@ -25,8 +33,8 @@ const PUBLIC_PATHS = [
  * security boundary: pages and server actions check the session themselves
  * (src/auth/session.ts). Here we:
  *   - let Clerk refresh/handshake the session cookie on page navigations, and
- *   - send signed-out visitors to /sign-in and non-allowlisted users to /unauthorized
- *     before any HTML is rendered.
+ *   - send signed-out visitors to /sign-in (Bookcheck: its own sign-in page) and
+ *     non-allowlisted users to /unauthorized before any HTML is rendered.
  *
  * API routes (/api and /-/<app>/api) are not matched: they authenticate each request
  * themselves with the central API key (src/lib/api/keys.ts) and never read Clerk cookies here.
@@ -35,7 +43,7 @@ export default clerkMiddleware(
   async (auth, req) => {
     const { pathname, search } = req.nextUrl
     if (pathname === '/') return
-    if (PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`))) return
+    if (PUBLIC_PATHS.some((path) => isUnder(pathname, path))) return
 
     const env = getEnv()
     const { isAuthenticated, userId, redirectToSignIn } = await auth()
@@ -47,11 +55,12 @@ export default clerkMiddleware(
       return NextResponse.redirect(new URL(UNAUTHORIZED_PATH, env.PUBLIC_SERVER_URL))
     }
   },
-  () => {
+  (req) => {
     const env = getEnv()
     return {
       publishableKey: env.CLERK_PUBLISHABLE_KEY,
-      signInUrl: SIGN_IN_PATH,
+      // Bookcheck is installed as an app of its own and must not leave its scope to sign in.
+      signInUrl: isUnder(req.nextUrl.pathname, BOOKCHECK_PATH) ? BOOKCHECK_SIGN_IN_PATH : SIGN_IN_PATH,
       authorizedParties: [new URL(env.PUBLIC_SERVER_URL).origin],
       jwtKey: env.CLERK_JWT_KEY,
     }

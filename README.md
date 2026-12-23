@@ -8,8 +8,10 @@ Private dashboard for all my apps: one Next.js project, one Clerk sign-in, one A
 | `/-` | Dashboard: every app | Clerk session + allowlist |
 | `/-/<app>/…` | An app's pages | Clerk session + allowlist |
 | `/-/<app>/api/…` | An app's API | Central API key (`Authorization: Bearer …`) |
+| `/bookcheck` | Bookcheck: is a book already in the library? A full page that installs as its own web app | Clerk session + allowlist |
+| `/bookcheck/sign-in`, `/bookcheck/manifest.webmanifest`, `/bookcheck/icons/*` | Its sign-in page, manifest and icons (`public/bookcheck/icons/`) | Public |
 | `/sign-in`, `/unauthorized` | Auth pages | Public |
-| `/-/customization` | Name, app icon and favicon of the system (`src/system/`) | Clerk session + allowlist |
+| `/-/customization` | Name, app icon, favicon and accent colour of the system (`src/system/`) | Clerk session + allowlist |
 | `/-/api` | The API's addresses and keys | Clerk session + allowlist |
 | `/terms`, `/privacy-policies`, `/credits` | About the system (`src/legal/`) | Public |
 | `/api/health` | Health probe | Public |
@@ -85,7 +87,8 @@ helpers/            One helper container per app, and the one that reads the mac
   empty/error/loading states).
 - Each app sets `accentHue` (OKLCH hue) in the registry and keeps an original background motif and
   logo in `src/apps/<slug>/motif.tsx`. `data-accent` with an inline `--accent-hue` re-tints a subtree
-  (`accentScope()` in `@/components/shell/app-mark`). The dashboard and system pages use 285 (violet).
+  (`accentScope()` in `@/components/shell/app-mark`). The dashboard, system pages
+  and public pages use the colour set on `/-/customization`, 285 (violet) by default.
 - Corners: `rounded-sm` badge 6px, `rounded-lg` input/tabs 10px, `rounded-xl` menu 14px,
   `rounded-2xl` card 18px, `rounded-3xl` sidebar/sheet/dialog 24px, `rounded-full` buttons, header,
   search. Type: `type-title`, `type-section`, `type-card-title`, `type-body`, `type-caption`.

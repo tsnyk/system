@@ -3,7 +3,7 @@ import type React from 'react'
 import type { SystemApp } from '@/apps/registry'
 import { cn } from '@/lib/utils'
 
-/** The hue of the dashboard and the system's own pages (violet). */
+/** The built-in hue of the system's own pages (violet), until another is set on /-/customization. */
 export const SYSTEM_ACCENT_HUE = 285
 
 /**
@@ -16,6 +16,15 @@ export function accentScope(hue: number): {
   style: React.CSSProperties
 } {
   return { 'data-accent': '', style: { '--accent-hue': hue } as React.CSSProperties }
+}
+
+/**
+ * Sets the accent of the whole page. A <style> in the HTML, so the first paint has the right
+ * colour, and not an inline style on <html>: a later one (the open app's) can then replace it.
+ */
+export function PageAccent({ hue }: { hue: number }) {
+  // Number() because this ends up in CSS: nothing but a number may get through.
+  return <style>{`:root{--accent-hue:${Number(hue)}}`}</style>
 }
 
 /**

@@ -20,9 +20,9 @@ export const getSession = cache(async (): Promise<Session> => {
 })
 
 /** For pages and layouts: redirects anyone who may not use the system. */
-export async function requireSession(): Promise<{ userId: string }> {
+export async function requireSession(signInPath = SIGN_IN_PATH): Promise<{ userId: string }> {
   const session = await getSession()
-  if (session.status === 'signed-out') redirect(SIGN_IN_PATH)
+  if (session.status === 'signed-out') redirect(signInPath)
   if (session.status === 'forbidden') redirect(UNAUTHORIZED_PATH)
   return { userId: session.userId }
 }

@@ -5,6 +5,7 @@ import type { Metadata, Viewport } from 'next'
 import { IBM_Plex_Sans_Thai, Poppins } from 'next/font/google'
 import type React from 'react'
 
+import { PageAccent } from '@/components/shell/app-mark'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -53,7 +54,8 @@ export const viewport: Viewport = {
   ],
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { accentHue } = await getSystemBranding()
   return (
     <ClerkProvider {...getClerkProviderProps()} appearance={{ theme: shadcn }}>
       <html
@@ -62,6 +64,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         className={cn(poppins.variable, thai.variable, GeistMono.variable)}
       >
         <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
+          {/* First in the body: after globals.css, before the shell's own, which has the app's hue. */}
+          <PageAccent hue={accentHue} />
           <ThemeProvider
             attribute="class"
             defaultTheme="system"

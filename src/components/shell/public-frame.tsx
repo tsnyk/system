@@ -9,7 +9,7 @@ import { SystemBackdrop } from './backdrop'
 /**
  * Frame of the pages outside the shell (public page, sign-in, legal pages): the system's motif
  * behind everything, one floating glass header pill, and a quiet footer with the legal links.
- * They use the system's own accent (285).
+ * They use the system's own accent, set on /-/customization.
  */
 
 /** The system motif, very faint, fixed behind the page and drifting. Decorative only. */

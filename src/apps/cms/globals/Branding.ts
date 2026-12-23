@@ -8,7 +8,7 @@ export const BRANDING_DEFAULTS = {
   tagline: 'Content studio',
 } as const
 
-/** Admin UI branding: the sidebar lockup (icon, name, tagline) and the favicon. */
+/** Admin UI branding: name (also shown in the sidebar), tagline, icon and favicon. */
 export const Branding: GlobalConfig = {
   slug: 'branding',
   label: 'Branding',
@@ -30,7 +30,7 @@ export const Branding: GlobalConfig = {
       name: 'icon',
       type: 'upload',
       relationTo: 'media',
-      admin: { description: 'Shown in the sidebar. Leave empty for the default mark.' },
+      admin: { description: 'Icon of the CMS. Leave empty for the default mark.' },
     },
     {
       name: 'favicon',

@@ -34,6 +34,19 @@ groups the books of a series. The library can be searched, sorted and filtered b
 - An ISBN can be in the library once. `/-/books/check` tells whether a scanned or typed one already is; it
   asks only our own database.
 
+## Bookcheck
+
+`/bookcheck` answers one question in a book shop: is this book already in the library? It is a full page
+without the dashboard around it. Open it on the phone and add it to the home screen to install it as a
+web app of its own; it has its own sign-in page, `/bookcheck/sign-in`.
+
+- Scan the barcode or type the ISBN; the answer comes by itself. Words and Enter list the matching
+  books in the library (the first 10).
+- It asks only our own database and needs a connection. If the server cannot be reached, the typed
+  number stays and can be tried again.
+- "Open book" and "Add book" lead to the dashboard and open outside the web app.
+- The check is the same as on `/-/books/check` (`use-isbn-check.ts`).
+
 ## AI tags
 
 `/-/books/ai` lets Gemini choose tags (Yuri/GL, Romance, Isekai, …) for the books. It runs after a book

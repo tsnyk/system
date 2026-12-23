@@ -16,6 +16,7 @@ import {
   bookCreateSchema,
   bookIdSchema,
   bookPatchSchema,
+  bookListSchema,
   termNameSchema,
   termKindSchema,
 } from './schema'
@@ -25,14 +26,17 @@ import { validateIsbn } from './isbn'
 import type { Book, Term, TermKind } from './types'
 
 export type BookActionResult<T> =
-  { ok: true; data: T } | { ok: false; error: string; existing?: { id: number; title: string } }
+  | { ok: true; data: T }
+  | { ok: false; error: string; signedOut?: true; existing?: { id: number; title: string } }
 
 async function bookAction<T>(
   run: () => Promise<T | null>,
   gone = 'This book no longer exists.',
 ): Promise<BookActionResult<T>> {
   const session = await getSession()
-  if (session.status !== 'ok') return { ok: false, error: 'Your session has ended. Sign in again.' }
+  if (session.status !== 'ok') {
+    return { ok: false, error: 'Your session has ended. Sign in again.', signedOut: true }
+  }
   try {
     const data = await run()
     if (data === null) return { ok: false, error: gone }
@@ -79,9 +83,19 @@ export async function deleteBookAction(id: number): Promise<BookActionResult<tru
   return bookAction(async () => (await booksRepo.delete(bookIdSchema.parse(id))) || null)
 }
 
+export type BookBrief = Pick<Book, 'id' | 'title' | 'series' | 'volumeNumber' | 'coverImageUrl'>
+
+const brief = ({ id, title, series, volumeNumber, coverImageUrl }: Book): BookBrief => ({
+  id,
+  title,
+  series,
+  volumeNumber,
+  coverImageUrl,
+})
+
 export interface IsbnCheckResult {
   isbn13: string
-  book: Pick<Book, 'id' | 'title' | 'series' | 'volumeNumber' | 'coverImageUrl'> | null
+  book: BookBrief | null
 }
 
 /** Whether the book is in the library. Contacts no other website. */
@@ -91,10 +105,26 @@ export async function checkIsbnAction(isbn: string): Promise<BookActionResult<Is
     if (!isbn13) return null
     const found = await booksRepo.findByIsbn(isbn13)
     const book = found && (await booksRepo.get(found.id))
-    if (!book) return { isbn13, book: null }
-    const { id, title, series, volumeNumber, coverImageUrl } = book
-    return { isbn13, book: { id, title, series, volumeNumber, coverImageUrl } }
+    return { isbn13, book: book && brief(book) }
   }, 'This is not a valid ISBN.')
+}
+
+export interface LibraryMatches {
+  books: BookBrief[]
+  /** all matches, of which `books` are the first */
+  total: number
+}
+
+/** Books in the library that match these words. Contacts no other website. */
+export async function searchLibraryAction(
+  words: string,
+): Promise<BookActionResult<LibraryMatches>> {
+  return bookAction(async () => {
+    const { q } = bookListSchema.pick({ q: true }).parse({ q: words })
+    if (!q) return { books: [], total: 0 }
+    const { books, total } = await booksRepo.list({ q, sort: 'title', limit: 10 })
+    return { books: books.map(brief), total }
+  })
 }
 
 async function cleanupPlan(): Promise<Cleanup[]> {

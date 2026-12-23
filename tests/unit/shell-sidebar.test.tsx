@@ -3,6 +3,8 @@ import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { APPS } from '@/apps/registry'
+import { SYSTEM_ACCENT_HUE } from '@/components/shell/app-mark'
 import { ShellSidebar } from '@/components/shell/shell-sidebar'
 import { SidebarProvider } from '@/components/ui/sidebar'
 
@@ -32,7 +34,7 @@ afterEach(cleanup)
 
 const sidebar = () => (
   <SidebarProvider>
-    <ShellSidebar brands={{ cms: { name: 'My site', tagline: '', icon: null } }} />
+    <ShellSidebar brands={{ cms: { name: 'My site' } }} />
   </SidebarProvider>
 )
 const at = (pathname: string) => {
@@ -62,8 +64,27 @@ describe('sidebar', () => {
     expect(link('Categories')).toBeTruthy()
     rerender(at('/-/cms/posts'))
     expect(link('Posts')).toBeTruthy()
-    expect(link('My site')).toBeTruthy()
+    expect(link('System · My site')).toBeTruthy()
     expect(link('Library')).toBeNull()
+  })
+
+  it('keeps the system header in an app, with the app and its colour below the name', () => {
+    const { rerender } = render(at('/-'))
+    const main = link('System')!
+    expect(main.getAttribute('href')).toBe('/-')
+    expect(main.textContent).toBe('System')
+    const icon = main.firstElementChild!.outerHTML
+
+    rerender(at('/-/books'))
+    const header = link('System · Books')!
+    expect(header.getAttribute('href')).toBe('/-/books')
+    expect(header.textContent).toBe('SystemBooks')
+    // Same icon, in the system's accent and not the app's.
+    expect(header.firstElementChild!.outerHTML).toBe(icon)
+    expect(icon).toContain(`--accent-hue: ${SYSTEM_ACCENT_HUE}`)
+    const dot = header.querySelector<HTMLElement>('[aria-hidden][data-accent]')!
+    const books = APPS.find((app) => app.slug === 'books')!
+    expect(dot.style.getPropertyValue('--accent-hue')).toBe(String(books.accentHue))
   })
 
   it('goes back to the main menu without leaving the page, and into the app again', async () => {

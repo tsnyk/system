@@ -3,7 +3,7 @@
 import { useClerk, useUser } from '@clerk/nextjs'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState } from 'react'
 
 import { APPS, type SystemApp } from '@/apps/registry'
 import { useAccountDialog } from '@/components/account-dialog'
@@ -49,7 +49,7 @@ import { appPath, DASHBOARD_PATH } from '@/lib/paths'
 import { cn } from '@/lib/utils'
 import { LEGAL_PAGES } from '@/legal/pages'
 
-import { AppMark } from './app-mark'
+import { accentScope, SYSTEM_ACCENT_HUE } from './app-mark'
 import { findApp, hrefFrom, isActive, SYSTEM_PAGES } from './nav'
 
 /** Rows tint on hover; the current page's row is accent-tinted (see SidebarMenuButton). */
@@ -140,11 +140,9 @@ const ABOUT = [
   ...LEGAL_PAGES.map((page) => ({ ...page, icon: LEGAL_ICONS[page.href] })),
 ]
 
-/** Replaces an app's name and icon at the top of its menu. */
+/** Replaces an app's name at the top of its menu. */
 export interface AppBrand {
   name: string
-  tagline: string
-  icon: ReactNode
 }
 
 /**
@@ -154,7 +152,7 @@ export interface AppBrand {
  */
 export function ShellSidebar({
   brands,
-  system = { name: SYSTEM_NAME, iconUrl: null },
+  system = { name: SYSTEM_NAME, iconUrl: null, accentHue: SYSTEM_ACCENT_HUE },
 }: {
   brands: Partial<Record<string, AppBrand>>
   system?: SystemLook
@@ -190,6 +188,7 @@ export function ShellSidebar({
       >
         {app ? (
           <AppMenu
+            system={system}
             app={app}
             brand={brands[app.slug]}
             pathname={pathname}
@@ -218,31 +217,44 @@ export function ShellSidebar({
   )
 }
 
+/** The system's icon and name, the same in every menu. An app's menu adds the app below the name. */
 function MenuHeader({
+  system,
+  app,
   href,
-  icon,
-  name,
-  tagline,
   onNavigate,
 }: {
+  system: SystemLook
+  app?: { name: string; accentHue: number }
   href: string
-  icon: ReactNode
-  name: string
-  tagline?: string
   onNavigate: () => void
 }) {
+  const label = app ? `${system.name} · ${app.name}` : system.name
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
         size="lg"
-        render={<Link href={href} onClick={onNavigate} />}
-        tooltip={name}
+        render={<Link href={href} onClick={onNavigate} aria-label={label} />}
+        tooltip={label}
         className={ROW}
       >
-        {icon}
-        <span className="grid flex-1 text-left text-sm leading-tight">
-          <span className="truncate font-semibold">{name}</span>
-          {tagline && <span className="truncate text-xs text-muted-foreground">{tagline}</span>}
+        {/* An open app gives the whole page its hue; the system's icon keeps its own. */}
+        <span {...accentScope(system.accentHue)} className="flex shrink-0">
+          <SystemIcon src={system.iconUrl} />
+        </span>
+        {/* Gone when collapsed, or its gap would push the icon off centre. */}
+        <span className="grid min-w-0 flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
+          <span className="truncate font-semibold">{system.name}</span>
+          {app && (
+            <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+              <span
+                {...accentScope(app.accentHue)}
+                aria-hidden
+                className="size-2 shrink-0 rounded-full bg-primary"
+              />
+              <span className="truncate">{app.name}</span>
+            </span>
+          )}
         </span>
       </SidebarMenuButton>
     </SidebarMenuItem>
@@ -266,12 +278,7 @@ function MainMenu({
     <>
       <SidebarHeader>
         <SidebarMenu>
-          <MenuHeader
-            href={DASHBOARD_PATH}
-            icon={<SystemIcon src={system.iconUrl} />}
-            name={system.name}
-            onNavigate={onNavigate}
-          />
+          <MenuHeader system={system} href={DASHBOARD_PATH} onNavigate={onNavigate} />
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
@@ -358,12 +365,14 @@ const CREATE_BUTTON =
   'rounded-full bg-primary px-4 font-medium text-primary-foreground hover:bg-[color-mix(in_oklch,var(--primary),var(--foreground)_10%)] hover:text-primary-foreground active:bg-primary active:text-primary-foreground data-popup-open:bg-primary data-popup-open:text-primary-foreground group-data-[collapsible=icon]:rounded-full'
 
 function AppMenu({
+  system,
   app,
   brand,
   pathname,
   onBack,
   onNavigate,
 }: {
+  system: SystemLook
   app: SystemApp
   brand: AppBrand | undefined
   pathname: string
@@ -384,10 +393,9 @@ function AppMenu({
             </SidebarMenuButton>
           </SidebarMenuItem>
           <MenuHeader
+            system={system}
+            app={{ name: brand?.name ?? app.name, accentHue: app.accentHue }}
             href={appPath(app.slug)}
-            icon={brand?.icon ?? <AppMark app={app} tone="solid" size="sm" />}
-            name={brand?.name ?? app.name}
-            tagline={brand?.tagline}
             onNavigate={onNavigate}
           />
         </SidebarMenu>

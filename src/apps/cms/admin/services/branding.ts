@@ -16,7 +16,7 @@ export interface BrandingData {
 export const DEFAULT_BRANDING: BrandingData = { ...BRANDING_DEFAULTS, icon: null, favicon: null }
 
 /**
- * Branding for rendering (sidebar, sign-in screens, favicon). Read with access
+ * Branding for rendering (sidebar name, page titles, favicon). Read with access
  * overridden: it is display-only data, and the sign-in pages need it before anyone
  * is authenticated. Falls back to the defaults if the table is not there yet.
  */

@@ -20,6 +20,11 @@ const MIGRATIONS: string[] = [
   );
   INSERT INTO system.branding DEFAULT VALUES;
   `,
+  `
+  -- OKLCH hue of the system's accent. NULL: the built-in one.
+  ALTER TABLE system.branding ADD COLUMN accent_hue smallint
+    CHECK (accent_hue BETWEEN 0 AND 359);
+  `,
 ]
 const LOCK_ID = 7_266_003
 

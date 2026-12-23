@@ -2,7 +2,6 @@ import { cookies } from 'next/headers'
 import type React from 'react'
 
 import { getBranding } from '@/apps/cms/admin/services/branding'
-import { BrandIcon } from '@/apps/cms/components/brand-icon'
 import { requireSession } from '@/auth/session'
 import { AccountDialogProvider } from '@/components/account-dialog'
 import { ShellBackdrop } from '@/components/shell/backdrop'
@@ -33,16 +32,10 @@ export default async function ShellLayout({ children }: { children: React.ReactN
     <AccountDialogProvider>
       <SidebarProvider defaultOpen={sidebarOpen}>
         <ShellSidebar
-          system={{ name: system.name, iconUrl: system.iconUrl }}
-          brands={{
-            cms: {
-              name: branding.name,
-              tagline: branding.tagline,
-              icon: <BrandIcon src={branding.icon?.thumbnailUrl ?? branding.icon?.url ?? null} />,
-            },
-          }}
+          system={{ name: system.name, iconUrl: system.iconUrl, accentHue: system.accentHue }}
+          brands={{ cms: { name: branding.name } }}
         />
-        <ShellBackdrop />
+        <ShellBackdrop systemHue={system.accentHue} />
         {/* Clear of the home indicator, and of the notch in landscape: from md the sidebar is on
             the left and keeps that side clear itself. */}
         <SidebarInset className="min-w-0 bg-transparent pr-(--safe-right) pb-(--safe-bottom) max-md:pl-(--safe-left)">

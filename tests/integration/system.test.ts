@@ -40,6 +40,7 @@ describe('customization', () => {
       hasName: false,
       iconUrl: null,
       faviconUrl: null,
+      accentHue: 285,
     })
     expect((await get('icon')).status).toBe(404)
   })
@@ -64,8 +65,21 @@ describe('customization', () => {
     expect(await getSystemBranding()).toMatchObject({ name: 'System', iconUrl: null })
   })
 
+  it('stores a colour, leaves it alone when absent, and goes back to the default', async () => {
+    expect(await save({ name: '', accentHue: '0' })).toEqual({ ok: true })
+    expect((await getSystemBranding()).accentHue).toBe(0)
+    await save({ name: '' })
+    expect((await getSystemBranding()).accentHue).toBe(0)
+    expect(await save({ name: '', accentHue: '360' })).toMatchObject({ ok: false })
+    expect((await getSystemBranding()).accentHue).toBe(0)
+    await save({ name: '', accentHue: 'default' })
+    expect((await getSystemBranding()).accentHue).toBe(285)
+  })
+
   it('refuses bad files, long names, unknown images and signed-out visitors', async () => {
-    expect(await save({ name: 'x', icon: new File(['nope'], 'a.png') })).toMatchObject({ ok: false })
+    expect(await save({ name: 'x', icon: new File(['nope'], 'a.png') })).toMatchObject({
+      ok: false,
+    })
     expect(await save({ name: 'x'.repeat(41) })).toMatchObject({ ok: false })
     expect((await get('__proto__')).status).toBe(404)
     session.status = 'signed-out'

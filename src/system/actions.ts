@@ -6,7 +6,7 @@ import { getSession } from '@/auth/session'
 
 import { saveSystemBranding } from './branding'
 import { IconError, MAX_ICON_BYTES, processIcon } from './icon-image'
-import { MAX_NAME_LENGTH } from './limits'
+import { MAX_ACCENT_HUE, MAX_NAME_LENGTH, parseAccentHue } from './limits'
 
 export type SaveResult = { ok: true } | { ok: false; error: string }
 
@@ -24,7 +24,10 @@ async function image(form: FormData, field: string, size: number) {
   return processIcon(Buffer.from(await value.arrayBuffer()), size)
 }
 
-/** Fields: name, and icon and favicon as a file or the word "default". */
+/**
+ * Fields: name, icon and favicon as a file or the word "default", and accentHue as a whole number
+ * (0-359) or the word "default".
+ */
 export async function saveBrandingAction(form: FormData): Promise<SaveResult> {
   const session = await getSession()
   if (session.status !== 'ok') return { ok: false, error: 'Your session has ended. Sign in again.' }
@@ -35,11 +38,15 @@ export async function saveBrandingAction(form: FormData): Promise<SaveResult> {
     if (name.length > MAX_NAME_LENGTH || name.includes('\0')) {
       return { ok: false, error: `The name can have at most ${MAX_NAME_LENGTH} characters.` }
     }
+    const accentHue = parseAccentHue(form.get('accentHue'))
+    if (accentHue === false) {
+      return { ok: false, error: `The colour must be a whole number from 0 to ${MAX_ACCENT_HUE}.` }
+    }
     const [icon, favicon] = await Promise.all([
       image(form, 'icon', ICON_SIZE),
       image(form, 'favicon', FAVICON_SIZE),
     ])
-    await saveSystemBranding({ name: name || null, icon, favicon })
+    await saveSystemBranding({ name: name || null, icon, favicon, accent_hue: accentHue })
     revalidatePath('/', 'layout')
     return { ok: true }
   } catch (error) {

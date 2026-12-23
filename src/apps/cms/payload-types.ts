@@ -1020,7 +1020,7 @@ export interface Branding {
   name: string;
   tagline?: string | null;
   /**
-   * Shown in the sidebar. Leave empty for the default mark.
+   * Icon of the CMS. Leave empty for the default mark.
    */
   icon?: (number | null) | Media;
   /**

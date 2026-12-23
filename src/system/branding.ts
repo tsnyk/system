@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto'
 
+import { SYSTEM_ACCENT_HUE } from '@/components/shell/app-mark'
 import { SYSTEM_NAME } from '@/components/system-brand'
 
 import { getSystemPool } from './db'
 
-/** Server only. Name, app icon and favicon of the system, set on /-/customization. */
+/** Server only. Name, app icon, favicon and colour of the system, set on /-/customization. */
 export interface SystemBranding {
   name: string
   /** false: the built-in name is used */
@@ -12,6 +13,8 @@ export interface SystemBranding {
   /** URLs that change with the image, or null for the built-in ones */
   iconUrl: string | null
   faviconUrl: string | null
+  /** OKLCH hue of the accent of the dashboard, the system's pages and the public pages */
+  accentHue: number
 }
 
 export const BRANDING_IMAGES = ['icon', 'favicon'] as const
@@ -21,7 +24,10 @@ interface Stored {
   name: string | null
   icon: Buffer | null
   favicon: Buffer | null
+  accent_hue: number | null
 }
+
+const BUILT_IN: Stored = { name: null, icon: null, favicon: null, accent_hue: null }
 
 /** Every page shows the name, so it is kept in memory. One process serves the whole system. */
 const globalStore = globalThis as typeof globalThis & { __systemBranding?: Stored }
@@ -29,8 +35,10 @@ const globalStore = globalThis as typeof globalThis & { __systemBranding?: Store
 async function load(): Promise<Stored> {
   if (!globalStore.__systemBranding) {
     const pool = await getSystemPool()
-    const { rows } = await pool.query<Stored>('SELECT name, icon, favicon FROM system.branding')
-    globalStore.__systemBranding = rows[0] ?? { name: null, icon: null, favicon: null }
+    const { rows } = await pool.query<Stored>(
+      'SELECT name, icon, favicon, accent_hue FROM system.branding',
+    )
+    globalStore.__systemBranding = rows[0] ?? BUILT_IN
   }
   return globalStore.__systemBranding
 }
@@ -44,7 +52,7 @@ export async function getSystemBranding(): Promise<SystemBranding> {
     console.error(
       JSON.stringify({ level: 'error', msg: 'system_branding_failed', err: String(error) }),
     )
-    return { name: null, icon: null, favicon: null }
+    return BUILT_IN
   })
   return {
     name: stored.name ?? SYSTEM_NAME,
@@ -52,6 +60,7 @@ export async function getSystemBranding(): Promise<SystemBranding> {
     iconUrl: urlOf('icon', stored.icon),
     // An own icon without an own favicon is used for both.
     faviconUrl: urlOf('favicon', stored.favicon) ?? urlOf('icon', stored.icon),
+    accentHue: stored.accent_hue ?? SYSTEM_ACCENT_HUE,
   }
 }
 
@@ -61,7 +70,9 @@ export async function getBrandingImage(image: BrandingImage): Promise<Buffer | n
 
 /** `undefined` keeps what is stored, `null` goes back to the built-in one. */
 export async function saveSystemBranding(change: Partial<Stored>): Promise<void> {
-  const fields = (['name', 'icon', 'favicon'] as const).filter((key) => change[key] !== undefined)
+  const fields = (['name', 'icon', 'favicon', 'accent_hue'] as const).filter(
+    (key) => change[key] !== undefined,
+  )
   if (fields.length === 0) return
   const pool = await getSystemPool()
   await pool.query(
