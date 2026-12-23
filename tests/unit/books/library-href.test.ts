@@ -4,7 +4,7 @@ import { libraryHref } from '@/apps/books/library-href'
 
 it('leaves out empty and default values', () => {
   expect(libraryHref({})).toBe('/-/books')
-  expect(libraryHref({ q: '', category: undefined, sort: 'recent', page: 1 })).toBe('/-/books')
+  expect(libraryHref({ q: '', category: undefined, sort: 'title', page: 1 })).toBe('/-/books')
 })
 
 it('writes every filter, safely encoded', () => {
@@ -17,7 +17,7 @@ it('writes every filter, safely encoded', () => {
       author: 'O?',
       publisher: 'P#',
       language: 'th',
-      sort: 'title',
+      sort: 'recent',
       page: 3,
     }),
     'https://system.test',
@@ -31,12 +31,12 @@ it('writes every filter, safely encoded', () => {
     author: 'O?',
     publisher: 'P#',
     language: 'th',
-    sort: 'title',
+    sort: 'recent',
     page: '3',
   })
 })
 
 it('writes down any order chosen within a series', () => {
-  expect(libraryHref({ series: 'X', sort: 'recent' })).toBe('/-/books?series=X&sort=recent')
+  expect(libraryHref({ series: 'X', sort: 'title' })).toBe('/-/books?series=X&sort=title')
   expect(libraryHref({ series: 'X' })).toBe('/-/books?series=X')
 })

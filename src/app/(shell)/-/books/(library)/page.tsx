@@ -23,7 +23,8 @@ export default async function LibraryPage({ searchParams }: Props) {
   // A hand-edited, invalid URL falls back to the plain library.
   const parsed = bookListSchema.safeParse({ ...params, limit: undefined })
   const { page, limit, ...query } = parsed.data ?? bookListSchema.parse({})
-  if (query.series && !params.sort) query.sort = 'series'
+  // The API's default is "recent"; the page starts by title, and a series by volume.
+  if (!parsed.success || !params.sort) query.sort = query.series ? 'series' : 'title'
   const [list, { languages, ...facets }] = await Promise.all([
     booksRepo.list({ ...query, page, limit }),
     booksRepo.facets(),

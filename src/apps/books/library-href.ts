@@ -12,7 +12,7 @@ export function libraryHref(query: Partial<LibraryQuery>): string {
     if (value) params.set(key, value)
   }
   // Within a series the default order is by volume, so any order chosen there is written down.
-  if (query.sort && (query.sort !== 'recent' || query.series)) params.set('sort', query.sort)
+  if (query.sort && (query.sort !== 'title' || query.series)) params.set('sort', query.sort)
   if (query.page && query.page > 1) params.set('page', String(query.page))
   return params.size ? `/-/books?${params}` : '/-/books'
 }

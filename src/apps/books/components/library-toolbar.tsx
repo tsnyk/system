@@ -6,8 +6,8 @@ import { libraryHref, type LibraryQuery } from '../library-href'
 import type { BookFacets, BookSort } from '../types'
 
 const SORTS: { value: BookSort; label: string }[] = [
-  { value: 'recent', label: 'Recently added' },
   { value: 'title', label: 'Title' },
+  { value: 'recent', label: 'Recently added' },
   { value: 'series', label: 'Series and volume' },
 ]
 
@@ -27,7 +27,7 @@ export function LibraryToolbar({
       // A series is read by volume. Any other order stays when the series filter goes.
       withChange={(change) => {
         if (change.series) return { ...change, sort: 'series' }
-        if ('series' in change && query.sort === 'series') return { ...change, sort: 'recent' }
+        if ('series' in change && query.sort === 'series') return { ...change, sort: 'title' }
         return change
       }}
       filters={[
