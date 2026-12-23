@@ -25,6 +25,11 @@ const MIGRATIONS: string[] = [
   ALTER TABLE system.branding ADD COLUMN accent_hue smallint
     CHECK (accent_hue BETWEEN 0 AND 359);
   `,
+  `
+  -- The exact accent colour. It wins over accent_hue, which only older choices still use.
+  ALTER TABLE system.branding ADD COLUMN accent_color text
+    CHECK (accent_color ~ '^#[0-9a-f]{6}$');
+  `,
 ]
 const LOCK_ID = 7_266_003
 

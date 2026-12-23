@@ -17,7 +17,7 @@ import { getSystemBranding } from '@/system/branding'
  *
  * Desktop: a floating glass sidebar inset 12px from the edges and one floating glass header pill;
  * the page itself is centred up to 1280px (PageContainer). Phones: the sidebar is a sheet.
- * ShellBackdrop sets the open app's accent hue and draws its motif behind everything.
+ * ShellBackdrop sets the open app's accent and draws its motif behind everything.
  */
 export default async function ShellLayout({ children }: { children: React.ReactNode }) {
   await requireSession()
@@ -32,10 +32,10 @@ export default async function ShellLayout({ children }: { children: React.ReactN
     <AccountDialogProvider>
       <SidebarProvider defaultOpen={sidebarOpen}>
         <ShellSidebar
-          system={{ name: system.name, iconUrl: system.iconUrl, accentHue: system.accentHue }}
+          system={{ name: system.name, iconUrl: system.iconUrl, accent: system.accent }}
           brands={{ cms: { name: branding.name } }}
         />
-        <ShellBackdrop systemHue={system.accentHue} />
+        <ShellBackdrop systemAccent={system.accent} />
         {/* Clear of the home indicator, and of the notch in landscape: from md the sidebar is on
             the left and keeps that side clear itself. */}
         <SidebarInset className="min-w-0 bg-transparent pr-(--safe-right) pb-(--safe-bottom) max-md:pl-(--safe-left)">

@@ -86,9 +86,9 @@ helpers/            One helper container per app, and the one that reads the mac
   Build pages from `@/components/shell/page` (PageHeader, Filters, CardGrid, DetailLayout, FormLayout,
   empty/error/loading states).
 - Each app sets `accentHue` (OKLCH hue) in the registry and keeps an original background motif and
-  logo in `src/apps/<slug>/motif.tsx`. `data-accent` with an inline `--accent-hue` re-tints a subtree
-  (`accentScope()` in `@/components/shell/app-mark`). The dashboard, system pages
-  and public pages use the colour set on `/-/customization`, 285 (violet) by default.
+  logo in `src/apps/<slug>/motif.tsx`. `accentScope()` in `@/components/shell/app-mark` re-tints
+  a subtree. The dashboard, system pages and public pages use the colour set on `/-/customization`
+  (any hex, `src/system/accent.ts` keeps it readable in both modes), a violet by default.
 - Corners: `rounded-sm` badge 6px, `rounded-lg` input/tabs 10px, `rounded-xl` menu 14px,
   `rounded-2xl` card 18px, `rounded-3xl` sidebar/sheet/dialog 24px, `rounded-full` buttons, header,
   search. Type: `type-title`, `type-section`, `type-card-title`, `type-body`, `type-caption`.

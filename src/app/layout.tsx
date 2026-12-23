@@ -55,7 +55,7 @@ export const viewport: Viewport = {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { accentHue } = await getSystemBranding()
+  const { accent } = await getSystemBranding()
   return (
     <ClerkProvider {...getClerkProviderProps()} appearance={{ theme: shadcn }}>
       <html
@@ -64,8 +64,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         className={cn(poppins.variable, thai.variable, GeistMono.variable)}
       >
         <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
-          {/* First in the body: after globals.css, before the shell's own, which has the app's hue. */}
-          <PageAccent hue={accentHue} />
+          {/* First in the body: after globals.css, before the shell's own, which has the app's accent. */}
+          <PageAccent accent={accent} />
           <ThemeProvider
             attribute="class"
             defaultTheme="system"

@@ -4,7 +4,7 @@ import sharp from 'sharp'
 
 import { GET } from '@/app/branding/[image]/route'
 import { saveBrandingAction } from '@/system/actions'
-import { getSystemBranding } from '@/system/branding'
+import { getSystemBranding, saveSystemBranding } from '@/system/branding'
 import { closeSystemPool, getSystemPool } from '@/system/db'
 
 const session = vi.hoisted(() => ({ status: 'ok' }))
@@ -40,7 +40,7 @@ describe('customization', () => {
       hasName: false,
       iconUrl: null,
       faviconUrl: null,
-      accentHue: 285,
+      accent: { hue: 285, hex: null },
     })
     expect((await get('icon')).status).toBe(404)
   })
@@ -66,14 +66,36 @@ describe('customization', () => {
   })
 
   it('stores a colour, leaves it alone when absent, and goes back to the default', async () => {
-    expect(await save({ name: '', accentHue: '0' })).toEqual({ ok: true })
-    expect((await getSystemBranding()).accentHue).toBe(0)
+    const accent = async () => (await getSystemBranding()).accent
+    expect(await save({ name: '', accentColour: '#3B82F6' })).toEqual({ ok: true })
+    const blue = await accent()
+    expect(blue).toEqual({ hue: 260, hex: '#3b82f6' })
     await save({ name: '' })
-    expect((await getSystemBranding()).accentHue).toBe(0)
-    expect(await save({ name: '', accentHue: '360' })).toMatchObject({ ok: false })
-    expect((await getSystemBranding()).accentHue).toBe(0)
-    await save({ name: '', accentHue: 'default' })
-    expect((await getSystemBranding()).accentHue).toBe(285)
+    expect(await accent()).toEqual(blue)
+    for (const wrong of ['', 'red', '1234', '#12345', '#000}body{', new File(['#000000'], 'a')]) {
+      expect(await save({ name: '', accentColour: wrong })).toMatchObject({
+        ok: false,
+        error: expect.stringContaining('hex code'),
+      })
+    }
+    expect(await accent()).toEqual(blue)
+    await save({ name: '', accentColour: 'default' })
+    expect(await accent()).toEqual({ hue: 285, hex: null })
+  })
+
+  it('keeps a hue saved before there was a free choice, until a colour is chosen', async () => {
+    await saveSystemBranding({ accent_hue: 150 })
+    expect((await getSystemBranding()).accent).toEqual({ hue: 150, hex: null })
+    await save({ name: '' })
+    expect((await getSystemBranding()).accent.hue).toBe(150)
+    await save({ name: '', accentColour: '#808080' })
+    expect((await getSystemBranding()).accent.hex).toBe('#808080')
+    await save({ name: '', accentColour: 'default' }) // clears both
+    expect((await getSystemBranding()).accent).toEqual({ hue: 285, hex: null })
+  })
+
+  it('refuses anything but #rrggbb in the database', async () => {
+    await expect(saveSystemBranding({ accent_color: '#FFF' })).rejects.toThrow('check constraint')
   })
 
   it('refuses bad files, long names, unknown images and signed-out visitors', async () => {

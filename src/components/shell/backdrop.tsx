@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, type ComponentType } from 'react'
 
 import { APPS } from '@/apps/registry'
 import { cn } from '@/lib/utils'
+import type { Accent } from '@/system/accent'
 
 import { PageAccent } from './app-mark'
 import { findApp } from './nav'
@@ -21,7 +22,7 @@ const DRIFT_CLASS = 'animate-motif-drift'
 
 /**
  * The page behind the shell. It follows the page you are on:
- * - sets `--accent-hue` on <html> to the open app's `accentHue` (`systemHue` on the dashboard and
+ * - sets the accent of <html> to the open app's `accentHue` (`systemAccent` on the dashboard and
  *   system pages), so the whole theme, menus and dialogs included, takes the app's accent. A <style>
  *   element rather than an effect, so the first paint already has the right colour.
  * - draws the app's `motif` (or the system's) very faintly, fixed behind the content and
@@ -31,12 +32,12 @@ const DRIFT_CLASS = 'animate-motif-drift'
  *   spring, and a click sends a ring out from where it landed.
  * The page's glows come from `body::before` in globals.css. Reduced motion stops all of it.
  */
-export function ShellBackdrop({ systemHue }: { systemHue: number }) {
+export function ShellBackdrop({ systemAccent }: { systemAccent: Accent }) {
   const app = findApp(APPS, usePathname())
   const Motif = app ? app.motif : SystemMotif
   return (
     <>
-      <PageAccent hue={app?.accentHue ?? systemHue} />
+      <PageAccent accent={app?.accentHue ?? systemAccent} />
       {Motif && <AnimatedMotif key={app?.slug ?? 'system'} Motif={Motif} />}
     </>
   )

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import type React from 'react'
 
 import { APPS } from '@/apps/registry'
+import { PageAccent } from '@/components/shell/app-mark'
 import { BOOKCHECK_PATH } from '@/lib/paths'
 
 const BOOKS_HUE = APPS.find((app) => app.slug === 'books')?.accentHue ?? 75
@@ -27,8 +28,8 @@ export default function BookcheckLayout({ children }: { children: React.ReactNod
   return (
     <>
       {/* On :root, so that menus and dialogs (portals) get it too. Doubled to beat the system's own
-          hue from the root layout, whatever the order of the two. */}
-      <style>{`:root:root{--accent-hue:${Number(BOOKS_HUE)}}`}</style>
+          colour from the root layout, whatever the order of the two. */}
+      <PageAccent accent={BOOKS_HUE} selector=":root:root" />
       {children}
     </>
   )

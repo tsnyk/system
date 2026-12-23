@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto'
 
-import { SYSTEM_ACCENT_HUE } from '@/components/shell/app-mark'
 import { SYSTEM_NAME } from '@/components/system-brand'
 
+import { accentFromHex, DEFAULT_ACCENT, type Accent } from './accent'
 import { getSystemPool } from './db'
 
 /** Server only. Name, app icon, favicon and colour of the system, set on /-/customization. */
@@ -13,8 +13,8 @@ export interface SystemBranding {
   /** URLs that change with the image, or null for the built-in ones */
   iconUrl: string | null
   faviconUrl: string | null
-  /** OKLCH hue of the accent of the dashboard, the system's pages and the public pages */
-  accentHue: number
+  /** Colour of the dashboard, the system's pages and the public pages */
+  accent: Accent
 }
 
 export const BRANDING_IMAGES = ['icon', 'favicon'] as const
@@ -24,10 +24,18 @@ interface Stored {
   name: string | null
   icon: Buffer | null
   favicon: Buffer | null
+  /** Chosen before there was a free choice of colour; `accent_color` wins */
   accent_hue: number | null
+  accent_color: string | null
 }
 
-const BUILT_IN: Stored = { name: null, icon: null, favicon: null, accent_hue: null }
+const BUILT_IN: Stored = {
+  name: null,
+  icon: null,
+  favicon: null,
+  accent_hue: null,
+  accent_color: null,
+}
 
 /** Every page shows the name, so it is kept in memory. One process serves the whole system. */
 const globalStore = globalThis as typeof globalThis & { __systemBranding?: Stored }
@@ -36,7 +44,7 @@ async function load(): Promise<Stored> {
   if (!globalStore.__systemBranding) {
     const pool = await getSystemPool()
     const { rows } = await pool.query<Stored>(
-      'SELECT name, icon, favicon, accent_hue FROM system.branding',
+      'SELECT name, icon, favicon, accent_hue, accent_color FROM system.branding',
     )
     globalStore.__systemBranding = rows[0] ?? BUILT_IN
   }
@@ -60,7 +68,9 @@ export async function getSystemBranding(): Promise<SystemBranding> {
     iconUrl: urlOf('icon', stored.icon),
     // An own icon without an own favicon is used for both.
     faviconUrl: urlOf('favicon', stored.favicon) ?? urlOf('icon', stored.icon),
-    accentHue: stored.accent_hue ?? SYSTEM_ACCENT_HUE,
+    accent: stored.accent_color
+      ? accentFromHex(stored.accent_color)
+      : { hue: stored.accent_hue ?? DEFAULT_ACCENT.hue, hex: null },
   }
 }
 
@@ -70,7 +80,7 @@ export async function getBrandingImage(image: BrandingImage): Promise<Buffer | n
 
 /** `undefined` keeps what is stored, `null` goes back to the built-in one. */
 export async function saveSystemBranding(change: Partial<Stored>): Promise<void> {
-  const fields = (['name', 'icon', 'favicon', 'accent_hue'] as const).filter(
+  const fields = (['name', 'icon', 'favicon', 'accent_hue', 'accent_color'] as const).filter(
     (key) => change[key] !== undefined,
   )
   if (fields.length === 0) return

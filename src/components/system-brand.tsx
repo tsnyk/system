@@ -1,5 +1,6 @@
 import { SystemLogo } from '@/components/shell/system-motif'
 import { cn } from '@/lib/utils'
+import type { Accent } from '@/system/accent'
 
 /** Used until another name is set on /-/customization. */
 export const SYSTEM_NAME = 'System'
@@ -7,8 +8,8 @@ export const SYSTEM_NAME = 'System'
 export interface SystemLook {
   name: string
   iconUrl: string | null
-  /** OKLCH hue of the system's own accent, chosen on /-/customization */
-  accentHue: number
+  /** The system's own colour, chosen on /-/customization */
+  accent: Accent
 }
 
 export function SystemIcon({ src, className }: { src?: string | null; className?: string }) {

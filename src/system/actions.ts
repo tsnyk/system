@@ -4,9 +4,10 @@ import { revalidatePath } from 'next/cache'
 
 import { getSession } from '@/auth/session'
 
+import { parseHex } from './accent'
 import { saveSystemBranding } from './branding'
 import { IconError, MAX_ICON_BYTES, processIcon } from './icon-image'
-import { MAX_ACCENT_HUE, MAX_NAME_LENGTH, parseAccentHue } from './limits'
+import { MAX_NAME_LENGTH } from './limits'
 
 export type SaveResult = { ok: true } | { ok: false; error: string }
 
@@ -24,9 +25,17 @@ async function image(form: FormData, field: string, size: number) {
   return processIcon(Buffer.from(await value.arrayBuffer()), size)
 }
 
+/** A colour, `null` for "use the default", `undefined` when absent, `false` when invalid. */
+function accentColour(form: FormData): string | null | undefined | false {
+  const value = form.get('accentColour')
+  if (value === null) return undefined
+  if (value === 'default') return null
+  return (typeof value === 'string' && parseHex(value)) || false
+}
+
 /**
- * Fields: name, icon and favicon as a file or the word "default", and accentHue as a whole number
- * (0-359) or the word "default".
+ * Fields: name, icon and favicon as a file or the word "default", and accentColour as
+ * `#rrggbb` or the word "default". An absent image or colour stays as it is.
  */
 export async function saveBrandingAction(form: FormData): Promise<SaveResult> {
   const session = await getSession()
@@ -38,15 +47,21 @@ export async function saveBrandingAction(form: FormData): Promise<SaveResult> {
     if (name.length > MAX_NAME_LENGTH || name.includes('\0')) {
       return { ok: false, error: `The name can have at most ${MAX_NAME_LENGTH} characters.` }
     }
-    const accentHue = parseAccentHue(form.get('accentHue'))
-    if (accentHue === false) {
-      return { ok: false, error: `The colour must be a whole number from 0 to ${MAX_ACCENT_HUE}.` }
+    const colour = accentColour(form)
+    if (colour === false) {
+      return { ok: false, error: 'The colour must be a hex code such as #7a5cff.' }
     }
     const [icon, favicon] = await Promise.all([
       image(form, 'icon', ICON_SIZE),
       image(form, 'favicon', FAVICON_SIZE),
     ])
-    await saveSystemBranding({ name: name || null, icon, favicon, accent_hue: accentHue })
+    await saveSystemBranding({
+      name: name || null,
+      icon,
+      favicon,
+      // Either way an older hue is replaced.
+      ...(colour !== undefined && { accent_color: colour, accent_hue: null }),
+    })
     revalidatePath('/', 'layout')
     return { ok: true }
   } catch (error) {

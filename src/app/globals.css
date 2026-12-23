@@ -36,6 +36,8 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  /* `text-primary` only: see THEME. */
+  --text-color-primary: var(--primary-text);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -80,9 +82,9 @@
  * -----
  * Near-neutral grays, faintly tinted by the accent, and one accent colour driven by
  * `--accent-hue` (an OKLCH hue, default 285 = violet). Changing the hue re-tints everything below:
- * the shell sets it per app (see `accentHue` in src/apps/registry.ts). Any element with the
- * attribute `data-accent` and an inline `--accent-hue` re-derives the tokens for its subtree, e.g.
- *   <div data-accent style={{ '--accent-hue': 75 } as React.CSSProperties}>…</div>
+ * the shell sets it per app (see `accentHue` in src/apps/registry.ts). `accentScope()` in
+ * src/components/shell/app-mark.tsx re-derives the tokens for the subtree of one element:
+ *   <div {...accentScope(75)}>…</div>
  *
  * The accent (`primary`, `ring`, `brand-soft`) is for selected or important things only: primary
  * buttons, the current page in the sidebar, checked controls, focus rings. Everything else is gray.
@@ -92,6 +94,13 @@
  *
  * Contrast (WCAG, ≥ 4.5:1 for text): foreground/muted-foreground pass on background, card, muted,
  * glass and glass-strong in both modes; primary-foreground passes on primary for every hue.
+ *
+ * The system can also have one exact colour, chosen on /-/customization. `accentVars()` in
+ * src/system/accent.ts then sets, next to the hue, `--accent-strength` (`--k`, scales all chroma: 0
+ * for a grey) and per mode the fill, the text on it, accent-coloured text and the fill's lightness
+ * (`--shift` moves the chart steps along with it). Unset, each token falls back to its value by hue.
+ * `bg-primary` is the chosen colour itself if it has 3:1 on the page. `text-primary` needs 4.5:1, so
+ * it has its own token, `--primary-text`. Use `text-primary`, not `var(--primary)`, for text.
  */
 :root {
   --accent-hue: 285;
@@ -99,88 +108,94 @@
 :root,
 [data-accent] {
   --h: var(--accent-hue);
-  --background: oklch(0.975 0.004 var(--h));
-  --foreground: oklch(0.2 0.012 var(--h));
-  --card: oklch(0.997 0.002 var(--h));
+  --k: var(--accent-strength, 1);
+  --shift: calc(var(--accent-light-l, 0.5) - 0.5);
+  --background: oklch(0.975 calc(0.004 * var(--k)) var(--h));
+  --foreground: oklch(0.2 calc(0.012 * var(--k)) var(--h));
+  --card: oklch(0.997 calc(0.002 * var(--k)) var(--h));
   --card-foreground: var(--foreground);
-  --popover: oklch(0.997 0.002 var(--h));
+  --popover: oklch(0.997 calc(0.002 * var(--k)) var(--h));
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.5 0.17 var(--h));
-  --primary-foreground: oklch(0.99 0.004 var(--h));
-  --secondary: oklch(0.945 0.006 var(--h));
-  --secondary-foreground: oklch(0.24 0.012 var(--h));
-  --muted: oklch(0.955 0.005 var(--h));
-  --muted-foreground: oklch(0.46 0.012 var(--h));
-  --accent: oklch(0.94 0.007 var(--h));
-  --accent-foreground: oklch(0.22 0.012 var(--h));
-  --brand-soft: oklch(0.94 0.04 var(--h));
-  --brand-soft-foreground: oklch(0.42 0.15 var(--h));
+  --primary: var(--accent-light, oklch(0.5 calc(0.17 * var(--k)) var(--h)));
+  --primary-text: var(--accent-light-text, var(--primary));
+  --primary-foreground: var(--accent-light-on, oklch(0.99 calc(0.004 * var(--k)) var(--h)));
+  --secondary: oklch(0.945 calc(0.006 * var(--k)) var(--h));
+  --secondary-foreground: oklch(0.24 calc(0.012 * var(--k)) var(--h));
+  --muted: oklch(0.955 calc(0.005 * var(--k)) var(--h));
+  --muted-foreground: oklch(0.46 calc(0.012 * var(--k)) var(--h));
+  --accent: oklch(0.94 calc(0.007 * var(--k)) var(--h));
+  --accent-foreground: oklch(0.22 calc(0.012 * var(--k)) var(--h));
+  --brand-soft: oklch(0.94 calc(0.04 * var(--k)) var(--h));
+  --brand-soft-foreground: oklch(0.42 calc(0.15 * var(--k)) var(--h));
   --destructive: oklch(0.55 0.22 27);
-  --border: oklch(0.905 0.006 var(--h));
-  --input: oklch(0.87 0.008 var(--h));
-  --ring: oklch(0.56 0.17 var(--h));
-  --chart-1: oklch(0.5 0.17 var(--h));
-  --chart-2: oklch(0.62 0.14 var(--h));
-  --chart-3: oklch(0.72 0.11 var(--h));
-  --chart-4: oklch(0.8 0.08 var(--h));
-  --chart-5: oklch(0.88 0.05 var(--h));
+  --border: oklch(0.905 calc(0.006 * var(--k)) var(--h));
+  --input: oklch(0.87 calc(0.008 * var(--k)) var(--h));
+  --ring: oklch(0.56 calc(0.17 * var(--k)) var(--h));
+  --chart-1: var(--primary);
+  --chart-2: oklch(calc(0.62 + 0.68 * var(--shift)) calc(0.14 * var(--k)) var(--h));
+  --chart-3: oklch(calc(0.72 + 0.42 * var(--shift)) calc(0.11 * var(--k)) var(--h));
+  --chart-4: oklch(calc(0.8 + 0.21 * var(--shift)) calc(0.08 * var(--k)) var(--h));
+  --chart-5: oklch(0.88 calc(0.05 * var(--k)) var(--h));
   --radius: 10px;
-  --sidebar: oklch(0.99 0.003 var(--h));
+  --sidebar: oklch(0.99 calc(0.003 * var(--k)) var(--h));
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: oklch(0.2 0.012 var(--h) / 6%);
+  --sidebar-accent: oklch(0.2 calc(0.012 * var(--k)) var(--h) / 6%);
   --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: oklch(0.9 0.006 var(--h));
+  --sidebar-border: oklch(0.9 calc(0.006 * var(--k)) var(--h));
   --sidebar-ring: var(--ring);
   --destructive-foreground: var(--color-red-800);
   --success: var(--color-emerald-500);
   --success-foreground: var(--color-emerald-900);
-  --info: oklch(0.3 0.012 var(--h));
-  --info-foreground: oklch(0.24 0.012 var(--h));
+  --info: oklch(0.3 calc(0.012 * var(--k)) var(--h));
+  --info-foreground: oklch(0.24 calc(0.012 * var(--k)) var(--h));
   --warning: var(--color-yellow-500);
   --warning-foreground: var(--color-yellow-900);
   --invert: var(--color-zinc-900);
   --invert-foreground: var(--color-zinc-50);
   /* Glass: fill colour (mixed with transparency by the glass utilities), border, shadow. */
-  --glass: oklch(0.995 0.003 var(--h));
+  --glass: oklch(0.995 calc(0.003 * var(--k)) var(--h));
   --glass-border: oklch(1 0 0 / 75%);
-  --glass-shadow: 0 10px 30px -14px oklch(0.25 0.03 var(--h) / 22%);
+  --glass-shadow: 0 10px 30px -14px oklch(0.25 calc(0.03 * var(--k)) var(--h) / 22%);
   /* The page's faint accent glows. */
-  --glow-1: oklch(0.78 0.13 var(--h) / 30%);
-  --glow-2: oklch(0.82 0.1 calc(var(--h) + 40) / 22%);
-  --glow-3: oklch(0.8 0.1 calc(var(--h) - 35) / 18%);
+  --glow-1: oklch(0.78 calc(0.13 * var(--k)) var(--h) / 30%);
+  --glow-2: oklch(0.82 calc(0.1 * var(--k)) calc(var(--h) + 40) / 22%);
+  --glow-3: oklch(0.8 calc(0.1 * var(--k)) calc(var(--h) - 35) / 18%);
 }
 
 .dark,
 .dark [data-accent] {
   --h: var(--accent-hue);
-  --background: oklch(0.16 0.006 var(--h));
-  --foreground: oklch(0.965 0.004 var(--h));
-  --card: oklch(0.205 0.008 var(--h));
+  --k: var(--accent-strength, 1);
+  --shift: calc(var(--accent-dark-l, 0.76) - 0.76);
+  --background: oklch(0.16 calc(0.006 * var(--k)) var(--h));
+  --foreground: oklch(0.965 calc(0.004 * var(--k)) var(--h));
+  --card: oklch(0.205 calc(0.008 * var(--k)) var(--h));
   --card-foreground: var(--foreground);
-  --popover: oklch(0.215 0.008 var(--h));
+  --popover: oklch(0.215 calc(0.008 * var(--k)) var(--h));
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.76 0.13 var(--h));
-  --primary-foreground: oklch(0.18 0.03 var(--h));
-  --secondary: oklch(0.26 0.008 var(--h));
+  --primary: var(--accent-dark, oklch(0.76 calc(0.13 * var(--k)) var(--h)));
+  --primary-text: var(--accent-dark-text, var(--primary));
+  --primary-foreground: var(--accent-dark-on, oklch(0.18 calc(0.03 * var(--k)) var(--h)));
+  --secondary: oklch(0.26 calc(0.008 * var(--k)) var(--h));
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.25 0.007 var(--h));
-  --muted-foreground: oklch(0.74 0.01 var(--h));
-  --accent: oklch(0.27 0.009 var(--h));
+  --muted: oklch(0.25 calc(0.007 * var(--k)) var(--h));
+  --muted-foreground: oklch(0.74 calc(0.01 * var(--k)) var(--h));
+  --accent: oklch(0.27 calc(0.009 * var(--k)) var(--h));
   --accent-foreground: var(--foreground);
-  --brand-soft: oklch(0.3 0.06 var(--h));
-  --brand-soft-foreground: oklch(0.87 0.08 var(--h));
+  --brand-soft: oklch(0.3 calc(0.06 * var(--k)) var(--h));
+  --brand-soft-foreground: oklch(0.87 calc(0.08 * var(--k)) var(--h));
   --destructive: oklch(0.7 0.19 22);
   --border: oklch(1 0 0 / 9%);
   --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.72 0.13 var(--h));
-  --chart-1: oklch(0.76 0.13 var(--h));
-  --chart-2: oklch(0.66 0.12 var(--h));
-  --chart-3: oklch(0.56 0.1 var(--h));
-  --chart-4: oklch(0.46 0.08 var(--h));
-  --chart-5: oklch(0.38 0.06 var(--h));
-  --sidebar: oklch(0.2 0.008 var(--h));
+  --ring: oklch(0.72 calc(0.13 * var(--k)) var(--h));
+  --chart-1: var(--primary);
+  --chart-2: oklch(calc(0.66 + 0.74 * var(--shift)) calc(0.12 * var(--k)) var(--h));
+  --chart-3: oklch(calc(0.56 + 0.47 * var(--shift)) calc(0.1 * var(--k)) var(--h));
+  --chart-4: oklch(calc(0.46 + 0.21 * var(--shift)) calc(0.08 * var(--k)) var(--h));
+  --chart-5: oklch(0.38 calc(0.06 * var(--k)) var(--h));
+  --sidebar: oklch(0.2 calc(0.008 * var(--k)) var(--h));
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
@@ -191,18 +206,18 @@
   --destructive-foreground: var(--color-red-400);
   --success: var(--color-emerald-500);
   --success-foreground: var(--color-emerald-400);
-  --info: oklch(0.87 0.006 var(--h));
-  --info-foreground: oklch(0.92 0.006 var(--h));
+  --info: oklch(0.87 calc(0.006 * var(--k)) var(--h));
+  --info-foreground: oklch(0.92 calc(0.006 * var(--k)) var(--h));
   --warning: var(--color-yellow-500);
   --warning-foreground: var(--color-yellow-400);
   --invert: var(--color-zinc-700);
   --invert-foreground: var(--color-zinc-50);
-  --glass: oklch(0.215 0.008 var(--h));
+  --glass: oklch(0.215 calc(0.008 * var(--k)) var(--h));
   --glass-border: oklch(1 0 0 / 10%);
   --glass-shadow: 0 12px 32px -14px oklch(0 0 0 / 55%);
-  --glow-1: oklch(0.48 0.14 var(--h) / 26%);
-  --glow-2: oklch(0.45 0.12 calc(var(--h) + 40) / 22%);
-  --glow-3: oklch(0.45 0.1 calc(var(--h) - 35) / 18%);
+  --glow-1: oklch(0.48 calc(0.14 * var(--k)) var(--h) / 26%);
+  --glow-2: oklch(0.45 calc(0.12 * var(--k)) calc(var(--h) + 40) / 22%);
+  --glow-3: oklch(0.45 calc(0.1 * var(--k)) calc(var(--h) - 35) / 18%);
 }
 
 /*

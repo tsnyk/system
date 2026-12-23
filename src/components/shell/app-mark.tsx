@@ -2,29 +2,36 @@ import type React from 'react'
 
 import type { SystemApp } from '@/apps/registry'
 import { cn } from '@/lib/utils'
-
-/** The built-in hue of the system's own pages (violet), until another is set on /-/customization. */
-export const SYSTEM_ACCENT_HUE = 285
+import { accentVars, type Accent } from '@/system/accent'
 
 /**
  * Props that give an element (and everything inside it) another accent: every accent token
- * (`primary`, `ring`, `brand-soft` …) is re-derived from `hue` for that subtree.
+ * (`primary`, `ring`, `brand-soft` …) is re-derived for that subtree, in light and dark mode. A number
+ * is a hue (apps); the system's own accent can also be an exact colour.
  *   <li {...accentScope(app.accentHue)}>…</li>
  */
-export function accentScope(hue: number): {
+export function accentScope(accent: number | Accent): {
   'data-accent': ''
   style: React.CSSProperties
 } {
-  return { 'data-accent': '', style: { '--accent-hue': hue } as React.CSSProperties }
+  return { 'data-accent': '', style: accentVars(accent) as React.CSSProperties }
 }
 
 /**
  * Sets the accent of the whole page. A <style> in the HTML, so the first paint has the right
- * colour, and not an inline style on <html>: a later one (the open app's) can then replace it.
+ * colour, and not an inline style on <html>: a later one (the open app's) can then replace it. It
+ * replaces all of it, because accentVars() always has the full set.
+ * `selector` `:root:root` wins over the others whatever the order.
  */
-export function PageAccent({ hue }: { hue: number }) {
-  // Number() because this ends up in CSS: nothing but a number may get through.
-  return <style>{`:root{--accent-hue:${Number(hue)}}`}</style>
+export function PageAccent({
+  accent,
+  selector = ':root',
+}: {
+  accent: number | Accent
+  selector?: ':root' | ':root:root'
+}) {
+  const vars = Object.entries(accentVars(accent)).map(([name, value]) => `${name}:${value}`)
+  return <style>{`${selector}{${vars.join(';')}}`}</style>
 }
 
 /**

@@ -48,8 +48,9 @@ import {
 import { appPath, DASHBOARD_PATH } from '@/lib/paths'
 import { cn } from '@/lib/utils'
 import { LEGAL_PAGES } from '@/legal/pages'
+import { DEFAULT_ACCENT } from '@/system/accent'
 
-import { accentScope, SYSTEM_ACCENT_HUE } from './app-mark'
+import { accentScope } from './app-mark'
 import { findApp, hrefFrom, isActive, SYSTEM_PAGES } from './nav'
 
 /** Rows tint on hover; the current page's row is accent-tinted (see SidebarMenuButton). */
@@ -153,7 +154,7 @@ export interface AppBrand {
  */
 export function ShellSidebar({
   brands,
-  system = { name: SYSTEM_NAME, iconUrl: null, accentHue: SYSTEM_ACCENT_HUE },
+  system = { name: SYSTEM_NAME, iconUrl: null, accent: DEFAULT_ACCENT },
 }: {
   brands: Partial<Record<string, AppBrand>>
   system?: SystemLook
@@ -239,8 +240,8 @@ function MenuHeader({
         tooltip={label}
         className={ROW}
       >
-        {/* An open app gives the whole page its hue; the system's icon keeps its own. */}
-        <span {...accentScope(system.accentHue)} className="flex shrink-0">
+        {/* An open app gives the whole page its hue; the system's icon keeps its own colour. */}
+        <span {...accentScope(system.accent)} className="flex shrink-0">
           <SystemIcon src={system.iconUrl} />
         </span>
         {/* Gone when collapsed, or its gap would push the icon off centre. */}

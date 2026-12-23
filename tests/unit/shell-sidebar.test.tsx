@@ -4,9 +4,9 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { APPS } from '@/apps/registry'
-import { SYSTEM_ACCENT_HUE } from '@/components/shell/app-mark'
 import { ShellSidebar } from '@/components/shell/shell-sidebar'
 import { SidebarProvider } from '@/components/ui/sidebar'
+import { DEFAULT_ACCENT } from '@/system/accent'
 
 vi.setConfig({ testTimeout: 30_000 })
 
@@ -81,7 +81,7 @@ describe('sidebar', () => {
     expect(header.textContent).toBe('SystemBooks')
     // Same icon, in the system's accent and not the app's.
     expect(header.firstElementChild!.outerHTML).toBe(icon)
-    expect(icon).toContain(`--accent-hue: ${SYSTEM_ACCENT_HUE}`)
+    expect(icon).toContain(`--accent-hue: ${DEFAULT_ACCENT.hue}`)
     const dot = header.querySelector<HTMLElement>('[aria-hidden][data-accent]')!
     const books = APPS.find((app) => app.slug === 'books')!
     expect(dot.style.getPropertyValue('--accent-hue')).toBe(String(books.accentHue))
