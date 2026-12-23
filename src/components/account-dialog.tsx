@@ -37,19 +37,29 @@ export function AccountDialogProvider({ children }: { children: ReactNode }) {
       >
         <DialogContent
           overlayClassName="bg-black/30 supports-backdrop-filter:backdrop-blur-md"
-          className="w-auto overflow-hidden p-0 sm:max-w-fit"
+          className="w-220 overflow-hidden p-0 max-sm:p-0 sm:max-w-[calc(100%-2rem-var(--safe-left)-var(--safe-right))]"
         >
           <DialogTitle className="sr-only">Account</DialogTitle>
           <DialogDescription className="sr-only">
             Your profile, sign-in methods and connected accounts.
           </DialogDescription>
-          <div className="max-h-[85dvh] overflow-y-auto overscroll-contain">
+          {/* Clerk sizes its card for the whole screen; here it fills the popup and scrolls inside. */}
+          <div className="min-w-0">
             <UserProfile
               routing="hash"
               appearance={{
                 elements: {
-                  rootBox: 'w-full',
-                  cardBox: 'shadow-none rounded-none border-0',
+                  // Styles, not classes: Clerk's own sizes win over classes.
+                  rootBox: { width: '100%' },
+                  cardBox: {
+                    width: '100%',
+                    maxWidth: 'none',
+                    height: 'min(44rem, 85dvh - var(--safe-top) - var(--safe-bottom))',
+                    border: 0,
+                    borderRadius: 0,
+                    boxShadow: 'none',
+                  },
+                  pageScrollBox: { overscrollBehavior: 'contain' },
                 },
               }}
             />
