@@ -52,6 +52,9 @@ import type { GridAsset } from './photo-grid'
 type Details = { asset: Asset; albums: Album[] }
 type Loaded = { id: string; details: Details | null; error: string | null }
 
+/** Arrow keys mean something else there: text, seeking, the question before deleting. */
+const KEYS_OF_THEIR_OWN = 'input, textarea, video, [role=alertdialog]'
+
 /** A photo or video on a dark full screen, with the ones next to it a key press away. */
 export function Viewer({
   mode,
@@ -78,15 +81,16 @@ export function Viewer({
     if (!item) return
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return
-      if ((event.target as HTMLElement | null)?.closest('input, textarea, video')) return
+      if ((event.target as HTMLElement | null)?.closest(KEYS_OF_THEIR_OWN)) return
       if (event.key === 'ArrowLeft') go(prev)
       else if (event.key === 'ArrowRight') go(next)
       else if (event.key === 'i') setShowInfo((value) => !value)
       else return
       event.preventDefault()
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    // Capturing: the dialog keeps arrow keys to itself, so they never bubble up to the window.
+    window.addEventListener('keydown', onKey, { capture: true })
+    return () => window.removeEventListener('keydown', onKey, { capture: true })
   }, [item, prev, next, go])
 
   return (
