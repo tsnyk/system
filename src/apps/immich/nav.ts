@@ -10,6 +10,7 @@ import {
   MapPinIcon,
   SearchIcon,
   Settings2Icon,
+  Share2Icon,
   Trash2Icon,
   UserIcon,
   UsersIcon,
@@ -29,6 +30,7 @@ export const IMMICH_NAV: AppNav = {
         { title: 'People', href: '/-/immich/people', icon: UsersIcon },
         { title: 'Map', href: '/-/immich/map', icon: MapPinIcon },
         { title: 'Memories', href: '/-/immich/memories', icon: CalendarIcon },
+        { title: 'Sharing', href: '/-/immich/sharing', icon: Share2Icon },
       ],
     },
     {
