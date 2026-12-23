@@ -5,6 +5,7 @@ import { z } from 'zod'
 
 import { getSession } from '@/auth/session'
 
+import { saveDiskText, saveStoredText } from './edit'
 import { checkName, normalizePath, PathError } from './paths'
 import { deletePath, filesRepo } from './service'
 import { FilesError, type FileNode } from './types'
@@ -107,4 +108,26 @@ export async function deleteAction(
 /** Every folder, for the "Move to" picker. */
 export async function listFoldersAction(): Promise<FilesActionResult<string[]>> {
   return filesAction(() => filesRepo.folders(), { revalidate: false })
+}
+
+const editSchema = z.object({
+  path: text,
+  content: z.string(),
+  version: z.string().max(200),
+})
+
+/** Saves the editor of a stored file. Returns its new version. */
+export async function saveStoredTextAction(input: unknown) {
+  return filesAction(async () => {
+    const { path, content, version } = editSchema.parse(input)
+    return saveStoredText(normalizePath(path), content, version)
+  })
+}
+
+/** Saves the editor of a file of this computer. Returns its new version. */
+export async function saveDiskTextAction(input: unknown) {
+  return filesAction(async () => {
+    const { path, content, version } = editSchema.parse(input)
+    return saveDiskText(path, content, version)
+  })
 }

@@ -97,6 +97,8 @@ const envSchema = z
     // Explorer: more names it never shows or opens (comma separated, `*` and `?` allowed), on top
     // of the built-in list of secrets (DISK_DENY in src/apps/files/disk.ts).
     EXPLORER_DENY: optionalText,
+    // Explorer: never change files of this computer, even where the system could write.
+    EXPLORER_READ_ONLY: flagFromEnv(false),
 
     // Infrastructure: the helper that reads this machine's state
     INFRASTRUCTURE_HELPER_URL: z.preprocess(

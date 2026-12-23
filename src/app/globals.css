@@ -394,11 +394,23 @@
   backdrop-filter: blur(18px) saturate(1.5);
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
 }
+/*
+ * The sidebar: clearly see-through, with a stronger blur and a little more saturation, so the
+ * page (and its drifting motif) shows behind it while its text stays readable.
+ */
+@utility glass-sidebar {
+  background-color: color-mix(in oklch, var(--glass) 60%, transparent) !important;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(24px) saturate(1.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+}
 /* Browsers without backdrop-filter get an opaque fill, so text keeps its contrast. */
 @supports not (backdrop-filter: blur(1px)) {
   .glass,
-  .glass-strong {
-    background-color: var(--glass);
+  .glass-strong,
+  .glass-sidebar {
+    background-color: var(--glass) !important;
   }
 }
 

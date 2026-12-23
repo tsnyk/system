@@ -2,7 +2,9 @@ import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 
 import { DiskBreadcrumbs, DiskIcon } from '@/apps/files/components/disk-list'
+import { TextEditor } from '@/apps/files/components/text-editor'
 import { diskRootLabel, statDisk } from '@/apps/files/disk'
+import { diskVersion, diskWritable } from '@/apps/files/edit'
 import { previewKind, TEXT_PREVIEW_BYTES } from '@/apps/files/mime'
 import { diskBrowseHref, diskRawHref, parentPath, pathCrumbs, PathError } from '@/apps/files/paths'
 import { readTextStartAt } from '@/apps/files/storage'
@@ -45,13 +47,14 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   return { title: path.split('/').filter(Boolean).at(-1) ?? 'File' }
 }
 
-/** A file of this machine: preview and details, read only. */
+/** A file of this machine: preview and details; text files can be edited where the system may write. */
 export default async function DiskFilePage({ searchParams }: Props) {
   await requireSession()
   const entry = await load(one((await searchParams).path))
   const folder = parentPath(entry.path)
   const mime = entry.mime ?? 'application/octet-stream'
   const kind = previewKind(entry.name, mime)
+  const writable = await diskWritable(entry.absolute)
 
   return (
     <PageContainer>
@@ -62,7 +65,9 @@ export default async function DiskFilePage({ searchParams }: Props) {
         <DiskBreadcrumbs root={diskRootLabel()} path={folder} hidden={entry.hidden} linkLast />
         <PageHeader
           title={<span className="break-all">{entry.name}</span>}
-          description={`${formatBytes(entry.size ?? 0)} · ${mime} · read only`}
+          description={[formatBytes(entry.size ?? 0), mime, !writable && 'read only']
+            .filter(Boolean)
+            .join(' · ')}
           actions={
             <Button nativeButton={false} render={<a href={diskRawHref(entry.path, true)} />}>
               <DownloadIcon /> Download
@@ -138,6 +143,17 @@ async function Preview({ entry, kind }: { entry: Entry; kind: ReturnType<typeof 
       entry.absolute,
       TEXT_PREVIEW_BYTES,
     ).catch(() => ({ text: '', truncated: false, binary: true }))
+    if (!binary && !truncated) {
+      return (
+        <TextEditor
+          source="disk"
+          path={entry.path}
+          initial={text}
+          version={diskVersion(entry.modifiedAt)}
+          editable={await diskWritable(entry.absolute)}
+        />
+      )
+    }
     if (!binary) {
       return (
         <div className={frame}>

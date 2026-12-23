@@ -22,7 +22,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   return { title: path.split('/').filter(Boolean).at(-1) ?? 'This computer' }
 }
 
-/** A folder of this machine, read only. */
+/** A folder of this machine. */
 export default async function DiskPage({ searchParams }: Props) {
   await requireSession()
   const params = await searchParams
@@ -65,7 +65,7 @@ export default async function DiskPage({ searchParams }: Props) {
   const description = list.truncated
     ? `Showing the first ${list.entries.length.toLocaleString('en')} entries.`
     : parts.length > 0
-      ? `${parts.join(', ')} · read only`
+      ? parts.join(', ')
       : 'Nothing in this folder.'
 
   return (

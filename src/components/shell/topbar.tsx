@@ -38,6 +38,13 @@ import { breadcrumbsFor, findApp, SYSTEM_PAGES } from './nav'
 /** Crumbs are keyed by address, so only the ones that are new fade in. */
 const CRUMB_IN = 'animate-page'
 
+/** Phones show the last two crumbs (where you are, and one step up), tablets the last three. */
+function crumbHidden(index: number, count: number): string | false {
+  if (index < count - 3) return 'max-lg:hidden'
+  if (index < count - 2) return 'max-sm:hidden'
+  return false
+}
+
 function CommandMenu({
   open,
   onOpenChange,
@@ -139,8 +146,20 @@ export function Topbar() {
         <BreadcrumbList className="flex-nowrap">
           {crumbs.map((crumb, index) => (
             <Fragment key={crumb.href}>
-              {index > 0 && <BreadcrumbSeparator className={cn('shrink-0', CRUMB_IN)} />}
-              <BreadcrumbItem className={cn('min-w-0', CRUMB_IN)}>
+              {index > 0 && (
+                <BreadcrumbSeparator
+                  className={cn('shrink-0', CRUMB_IN, crumbHidden(index - 1, crumbs.length))}
+                />
+              )}
+              <BreadcrumbItem
+                className={cn(
+                  'min-w-0',
+                  // The page you are on keeps most of the room.
+                  index === crumbs.length - 1 && 'max-w-[65%] shrink-0',
+                  CRUMB_IN,
+                  crumbHidden(index, crumbs.length),
+                )}
+              >
                 {index === crumbs.length - 1 ? (
                   <BreadcrumbPage className="truncate">{crumb.label}</BreadcrumbPage>
                 ) : (

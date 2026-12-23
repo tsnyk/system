@@ -122,12 +122,12 @@ curl -H "Authorization: Bearer $KEY" -o photos.zip "$BASE/zip/Photos"           
 
 The app is called **Explorer** in the sidebar. A dropdown at the top of a folder switches between
 **Stored files** (everything above) and **This computer**: one folder of this machine, browsed
-**read only** at `/-/files/disk` (view, preview and download; nothing can be changed there).
+at `/-/files/disk`: view, preview, download, and edit text files.
 
 - The folder is `EXPLORER_ROOT`, or else the home folder of the user the system runs as. If that user
   is root and `EXPLORER_ROOT` is not set, browsing is off.
 - In Docker, Compose mounts `EXPLORER_HOST_DIR` (default: `$HOME` of the user running
-  `docker compose`) read only at `/explorer` and sets `EXPLORER_ROOT=/explorer`.
+  `docker compose`) at `/explorer` and sets `EXPLORER_ROOT=/explorer`.
 - Every address is resolved with its links and must stay inside that folder: `..` is refused, and a
   link that points outside is not listed and cannot be opened.
 - Hidden files (names starting with a dot) are shown only with the "Hidden files" switch.
@@ -143,3 +143,15 @@ The app is called **Explorer** in the sidebar. A dropdown at the top of a folder
   refused too. `EXPLORER_DENY` adds names (comma separated, `*` and `?` allowed, `a/b` for a folder
   inside another), e.g. `EXPLORER_DENY=*.sqlite,.config/rclone`.
 - Only the signed-in session can browse it; the API key gives no access to this computer.
+
+## Editing text files
+
+Text files whose whole text the preview shows (up to 256 KB, no NUL bytes) have an **Edit** button
+on their page, for stored files and for files of this computer alike. Tab indents, Ctrl/⌘+S saves,
+and leaving with unsaved changes asks first.
+
+- Every save names the version it was edited from (a stored file's SHA-256, a file's time of last
+  change on this computer) and is refused if the file changed in the meantime.
+- Files of this computer are written in place, so they keep their owner, permissions and links. Only
+  files the system may write get the button. `EXPLORER_READ_ONLY=true` turns editing off there; the
+  deny list (secrets) applies as always.

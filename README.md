@@ -45,7 +45,7 @@ src/
 │   ├── items/      Merch collection: photos, own database schema, UI, API
 │   ├── finance/    Bank statements and what books and items cost, own database schema, UI, API
 │   ├── infrastructure/  Live state of the machine, read through its helper
-│   ├── files/      Explorer: stored files (bytes on disk, tree in its own schema, API) and a read-only view of this computer's home folder
+│   ├── files/      Explorer: stored files (bytes on disk, tree in its own schema, API) and this computer's home folder, with an editor for text files
 │   ├── devices/    Computers, phones and other devices, self-reporting by key, own database schema, UI, API
 │   └── immich/     UI for the Immich photo server on this machine; no tables of its own
 ├── auth/           Clerk allowlist and session guard, shared

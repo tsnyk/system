@@ -5,6 +5,7 @@ import { notFound, redirect } from 'next/navigation'
 import { FolderBreadcrumbs } from '@/apps/files/components/folder-browser'
 import { NodeButtons } from '@/apps/files/components/node-actions'
 import { NodeIcon } from '@/apps/files/components/node-visual'
+import { TextEditor } from '@/apps/files/components/text-editor'
 import { previewKind, TEXT_PREVIEW_BYTES } from '@/apps/files/mime'
 import {
   apiPath,
@@ -190,6 +191,17 @@ async function Preview({ file, kind }: { file: StoredFile; kind: ReturnType<type
   }
   if (kind === 'text') {
     const { text, truncated, binary } = await readTextStart(file.blob, TEXT_PREVIEW_BYTES)
+    if (!binary && !truncated) {
+      return (
+        <TextEditor
+          source="stored"
+          path={file.path}
+          initial={text}
+          version={file.sha256}
+          editable
+        />
+      )
+    }
     if (!binary) {
       return (
         <div className={frame}>

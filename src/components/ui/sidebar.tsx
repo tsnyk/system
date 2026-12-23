@@ -187,7 +187,7 @@ function Sidebar({
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
-          className="w-(--sidebar-width) max-w-[calc(100%-1.5rem)] gap-0 overflow-hidden p-0 text-sidebar-foreground [&>button]:hidden"
+          className="glass-sidebar w-(--sidebar-width) max-w-[calc(100%-1.5rem)] gap-0 overflow-hidden p-0 text-sidebar-foreground [&>button]:hidden"
           style={
             {
               "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
@@ -242,7 +242,7 @@ function Sidebar({
         <div
           data-sidebar="sidebar"
           data-slot="sidebar-inner"
-          className="flex size-full flex-col bg-sidebar group-data-[variant=floating]:glass-strong group-data-[variant=floating]:overflow-hidden group-data-[variant=floating]:rounded-3xl"
+          className="flex size-full flex-col bg-sidebar group-data-[variant=floating]:glass-sidebar group-data-[variant=floating]:overflow-hidden group-data-[variant=floating]:rounded-3xl"
         >
           {children}
         </div>
