@@ -18,6 +18,7 @@ import {
   Trash2Icon,
   UserIcon,
   UsersIcon,
+  WrenchIcon,
 } from '@/components/icons'
 import type { AppNav } from '@/components/shell/nav'
 
@@ -45,6 +46,7 @@ export const IMMICH_NAV: AppNav = {
         { title: 'Folders', href: '/-/immich/folders', icon: FolderIcon },
         { title: 'Archive', href: '/-/immich/archive', icon: ArchiveIcon },
         { title: 'Trash', href: '/-/immich/trash', icon: Trash2Icon },
+        { title: 'Utilities', href: '/-/immich/utilities', icon: WrenchIcon },
       ],
     },
     {
