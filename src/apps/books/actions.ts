@@ -11,6 +11,7 @@ import { booksAiRepo, tagNewBook } from './ai/tagger'
 import { planCleanup, type Cleanup } from './cleanup'
 import { DuplicateIsbnError } from './db/books'
 import { DuplicateTermError } from './db/terms'
+import { DuplicateWishError } from './db/wishlist'
 import { jsonLogger } from './log'
 import {
   bookCreateSchema,
@@ -19,11 +20,13 @@ import {
   bookListSchema,
   termNameSchema,
   termKindSchema,
+  wishCreateSchema,
+  wishPatchSchema,
 } from './schema'
-import { booksRepo, termsRepo } from './service'
+import { booksRepo, termsRepo, wishlistRepo } from './service'
 import { FIELD_LABEL } from './form'
 import { validateIsbn } from './isbn'
-import type { Book, Term, TermKind } from './types'
+import type { Book, BookWish, Term, TermKind } from './types'
 
 export type BookActionResult<T> =
   | { ok: true; data: T }
@@ -45,7 +48,9 @@ async function bookAction<T>(
     if (error instanceof DuplicateIsbnError) {
       return { ok: false, error: error.message, existing: error.existing }
     }
-    if (error instanceof DuplicateTermError) return { ok: false, error: error.message }
+    if (error instanceof DuplicateTermError || error instanceof DuplicateWishError) {
+      return { ok: false, error: error.message }
+    }
     if (error instanceof ZodError) {
       const [issue] = error.issues
       const field = FIELD_LABEL[String(issue.path[0])]
@@ -56,13 +61,24 @@ async function bookAction<T>(
   }
 }
 
+/** The library and both wishlists that show books. */
+function revalidateWishes() {
+  revalidatePath('/-/books', 'layout')
+  revalidatePath('/-/wishlist')
+}
+
 // Arguments come from the browser, so they are validated here whatever their declared type.
 
-export async function createBookAction(input: unknown): Promise<BookActionResult<{ id: number }>> {
+/** `wishId`: the wish that this book fulfils; it leaves the wishlist. */
+export async function createBookAction(
+  input: unknown,
+  wishId?: number,
+): Promise<BookActionResult<{ id: number }>> {
   return bookAction(async () => {
-    const { id } = await booksRepo.create(bookCreateSchema.parse(input))
+    const wish = bookIdSchema.optional().parse(wishId)
+    const { id } = await booksRepo.create(bookCreateSchema.parse(input), wish)
     after(() => tagNewBook(id))
-    revalidatePath('/-/books', 'layout')
+    revalidateWishes()
     return { id }
   })
 }
@@ -73,7 +89,7 @@ export async function updateBookAction(
 ): Promise<BookActionResult<{ id: number }>> {
   return bookAction(async () => {
     const book = await booksRepo.update(bookIdSchema.parse(id), bookPatchSchema.parse(patch))
-    revalidatePath('/-/books', 'layout')
+    revalidateWishes()
     return book && { id: book.id }
   })
 }
@@ -81,6 +97,31 @@ export async function updateBookAction(
 /** The caller leaves the book's page and refreshes; revalidating here would first flash its 404. */
 export async function deleteBookAction(id: number): Promise<BookActionResult<true>> {
   return bookAction(async () => (await booksRepo.delete(bookIdSchema.parse(id))) || null)
+}
+
+const WISH_GONE = 'This book is no longer on your wishlist.'
+
+/** Adds a book to the wishlist, or changes the one with this id. */
+export async function saveBookWishAction(
+  id: number | null,
+  input: unknown,
+): Promise<BookActionResult<BookWish>> {
+  return bookAction(async () => {
+    const wish =
+      id === null
+        ? await wishlistRepo.create(wishCreateSchema.parse(input))
+        : await wishlistRepo.update(bookIdSchema.parse(id), wishPatchSchema.parse(input))
+    revalidateWishes()
+    return wish
+  }, WISH_GONE)
+}
+
+export async function deleteBookWishAction(id: number): Promise<BookActionResult<true>> {
+  return bookAction(async () => {
+    const deleted = await wishlistRepo.delete(bookIdSchema.parse(id))
+    revalidateWishes()
+    return deleted || null
+  }, WISH_GONE)
 }
 
 export type BookBrief = Pick<Book, 'id' | 'title' | 'series' | 'volumeNumber' | 'coverImageUrl'>
@@ -95,17 +136,23 @@ const brief = ({ id, title, series, volumeNumber, coverImageUrl }: Book): BookBr
 
 export interface IsbnCheckResult {
   isbn13: string
-  book: BookBrief | null
+  book: Book | null
+  /** set if the book is on the wishlist */
+  wish: BookWish | null
 }
 
-/** Whether the book is in the library. Contacts no other website. */
+/**
+ * Whether the book is in the library or on the wishlist, and all that is stored about it. This part
+ * contacts no other website, so it is quick; Bookcheck looks up the rest afterwards.
+ */
 export async function checkIsbnAction(isbn: string): Promise<BookActionResult<IsbnCheckResult>> {
   return bookAction(async () => {
     const isbn13 = validateIsbn(String(isbn)).isbn13
     if (!isbn13) return null
     const found = await booksRepo.findByIsbn(isbn13)
     const book = found && (await booksRepo.get(found.id))
-    return { isbn13, book: book && brief(book) }
+    if (book) return { isbn13, book, wish: null }
+    return { isbn13, book: null, wish: await wishlistRepo.findByIsbn(isbn13) }
   }, 'This is not a valid ISBN.')
 }
 

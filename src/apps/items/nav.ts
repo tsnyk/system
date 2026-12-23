@@ -1,4 +1,4 @@
-import { GaugeIcon, PackageIcon, PackagePlusIcon } from '@/components/icons'
+import { GaugeIcon, HeartIcon, PackageIcon, PackagePlusIcon } from '@/components/icons'
 import type { AppNav } from '@/components/shell/nav'
 
 export const ITEMS_NAV: AppNav = {
@@ -8,6 +8,7 @@ export const ITEMS_NAV: AppNav = {
       label: 'Collection',
       items: [
         { title: 'All items', href: '/-/items', icon: PackageIcon, exact: true },
+        { title: 'Wishlist', href: '/-/items/wishlist', icon: HeartIcon },
         { title: 'Overview', href: '/-/items/overview', icon: GaugeIcon },
       ],
     },

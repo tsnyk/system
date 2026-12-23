@@ -128,6 +128,28 @@ export class ItemsRepo {
     return { items: rows.map(fromRow), total, page: current, limit, totalPages }
   }
 
+  /** Every item on the wishlist, newest first. */
+  async wishlist(): Promise<Item[]> {
+    const pool = await this.getPool()
+    const { rows } = await pool.query<ItemRow>(
+      `SELECT ${SELECT} FROM items.items WHERE status = 'wishlist' ORDER BY ${ORDER_BY.recent}`,
+    )
+    return rows.map(fromRow)
+  }
+
+  /** Turns a wish into an owned item, or returns null when it is not on the wishlist any more. */
+  async got(id: number, day: string): Promise<Item | null> {
+    const pool = await this.getPool()
+    // One statement, so that a second click cannot change an item that is owned already.
+    const { rowCount } = await pool.query(
+      `UPDATE items.items SET status = 'owned', purchased_on = coalesce(purchased_on, $2),
+         updated_at = now()
+       WHERE id = $1 AND status = 'wishlist'`,
+      [id, day],
+    )
+    return rowCount ? selectItem(pool, id) : null
+  }
+
   /** What was paid for each item that was bought; without a purchase date, the day it was added counts. */
   async purchases(): Promise<{ purchases: ItemPurchase[]; withoutPrice: number }> {
     const pool = await this.getPool()

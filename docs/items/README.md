@@ -23,6 +23,16 @@ in the details, or enter them by hand. API: [API.md](API.md).
   phones write the location into it. The original is not kept.
 - Photos are private: they open only for a signed-in user or with an API key.
 
+## Wishlist
+
+`/-/items/wishlist` lists the items with the status "Wishlist", which are also on the page for everything
+you want, `/-/wishlist`. A wish is an ordinary item: it is in the item list and the API too.
+
+- Adding one takes a short form. "Get details" reads the pasted link of an animate Bangkok or
+  animate.shop product and leaves what was typed as it is.
+- "Got it", in the list and on the item's page, makes it "Owned" with today as the purchase date, unless
+  it has one. From then on it counts in "Spent" and Finance.
+
 ## Code
 
 ```
@@ -33,7 +43,8 @@ src/apps/items/
 ├── lookup/       Finding products by barcode: sources, order, limits, filling in the form
 ├── components/   UI
 ├── schema.ts     Input validation, shared by UI and API
-└── actions.ts    Create, update, delete (Clerk session)
+├── wishlist.ts   The wishes, in the shape shared with Books (src/wishlist)
+└── actions.ts    Create, update, delete, got it (Clerk session)
 ```
 
 The pages use `/-/items/images` (upload), `/-/items/images/<file>`, `/-/items/lookup` and

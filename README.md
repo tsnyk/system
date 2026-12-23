@@ -11,6 +11,7 @@ Private dashboard for all my apps: one Next.js project, one Clerk sign-in, one A
 | `/bookcheck` | Bookcheck: is a book already in the library? A full page that installs as its own web app | Clerk session + allowlist |
 | `/bookcheck/sign-in`, `/bookcheck/manifest.webmanifest`, `/bookcheck/icons/*` | Its sign-in page, manifest and icons (`public/bookcheck/icons/`) | Public |
 | `/sign-in`, `/unauthorized` | Auth pages | Public |
+| `/-/wishlist` | Everything you want but do not have yet: books (`books.wishlist`) and items with the status “wishlist” (`src/wishlist/`) | Clerk session + allowlist |
 | `/-/customization` | Name, app icon, favicon and accent colour of the system (`src/system/`) | Clerk session + allowlist |
 | `/-/api` | The API's addresses and keys | Clerk session + allowlist |
 | `/terms`, `/privacy-policies`, `/credits` | About the system (`src/legal/`) | Public |

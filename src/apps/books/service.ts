@@ -4,6 +4,7 @@ import { BooksRepo } from './db/books'
 import { PgCacheStore } from './db/cache'
 import { getBooksPool } from './db/pool'
 import { TermsRepo } from './db/terms'
+import { WishlistRepo } from './db/wishlist'
 import { DiscoveryService } from './discovery/service'
 import { jsonLogger } from './log'
 import { buildRegistry, NON_INTEGRABLE } from './providers/registry'
@@ -11,6 +12,7 @@ import type { ProviderInfo } from './types'
 
 export const booksRepo = new BooksRepo(getBooksPool)
 export const termsRepo = new TermsRepo(getBooksPool)
+export const wishlistRepo = new WishlistRepo(getBooksPool)
 
 const globalStore = globalThis as typeof globalThis & { __booksDiscovery?: DiscoveryService }
 

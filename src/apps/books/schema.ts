@@ -128,6 +128,39 @@ export const bookPatchSchema = z
   .refine((patch) => Object.keys(patch).length > 0, 'Nothing to change')
   .transform(resolveIsbn)
 
+const wishFields = {
+  title: fields.title,
+  isbn13: fields.isbn13.transform((value, ctx) => {
+    if (!value) return value
+    const { isbn13, validationMessage } = validateIsbn(value)
+    if (isbn13) return isbn13
+    ctx.addIssue({ code: 'custom', message: validationMessage })
+    return z.NEVER
+  }),
+  authors: fields.authors,
+  series: fields.series,
+  volumeNumber: fields.volumeNumber,
+  publisher: fields.publisher,
+  coverImageUrl: fields.coverImageUrl,
+  price: fields.price,
+  currency: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z]{3}$/, 'Use a three-letter code like THB')
+    .toUpperCase()
+    .nullish(),
+  url: optionalText(2048).refine(
+    (url) => !url || validateExternalUrl(url, null).ok,
+    'Enter a full web address, starting with https://',
+  ),
+  notes: optionalText(20_000),
+}
+export const wishCreateSchema = z.strictObject(wishFields)
+export const wishPatchSchema = z
+  .strictObject(wishFields)
+  .partial()
+  .refine((patch) => Object.keys(patch).length > 0, 'Nothing to change')
+
 export const bookIdSchema = z.coerce.number().int().min(1).max(2_147_483_647)
 
 /** `?category=` (a form's "any") means no filter. */

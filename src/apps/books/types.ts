@@ -284,3 +284,29 @@ export interface Term {
   /** books using it */
   count: number
 }
+
+/** A book on the wishlist: not in the library yet. Only the title is required. */
+export interface BookWish {
+  id: number
+  title: string
+  isbn13: string | null
+  authors: string[]
+  series: string | null
+  volumeNumber: string | null
+  publisher: string | null
+  coverImageUrl: string | null
+  /** as a decimal string, so no cents are lost */
+  price: string | null
+  /** ISO 4217, "THB" by default */
+  currency: string
+  /** where to buy it */
+  url: string | null
+  notes: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+/** `null` clears a field; authors and currency then go back to none and "THB". */
+export type BookWishInput = Pick<BookWish, 'title'> & {
+  [K in Exclude<keyof BookWish, 'id' | 'title' | 'createdAt' | 'updatedAt'>]?: BookWish[K] | null
+}

@@ -96,6 +96,25 @@ const MIGRATIONS: string[] = [
     ADD COLUMN price numeric(12, 2) CHECK (price >= 0),
     ADD COLUMN purchased_on date;
   `,
+  `
+  -- Books the user wants. Apart from the library, so that nothing there counts them as owned.
+  CREATE TABLE books.wishlist (
+    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    isbn13 text CONSTRAINT wishlist_isbn13_unique UNIQUE,
+    title text NOT NULL CHECK (btrim(title) <> ''),
+    series text,
+    volume_number text,
+    authors text[] NOT NULL DEFAULT '{}',
+    publisher text,
+    cover_image_url text,
+    price numeric(12, 2) CHECK (price >= 0),
+    currency text NOT NULL DEFAULT 'THB',
+    url text,
+    notes text,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+  );
+  `,
 ]
 
 const LOCK_ID = 7_266_001

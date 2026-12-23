@@ -7,18 +7,22 @@ import { getSession } from '@/auth/session'
 
 import { ImageError } from './db/images'
 import { FIELD_LABEL } from './form'
-import { itemCreateSchema, itemIdSchema, itemPatchSchema } from './schema'
+import { daySchema, itemCreateSchema, itemIdSchema, itemPatchSchema } from './schema'
 import { itemsRepo } from './service'
 import type { Item } from './types'
 
 export type ItemActionResult<T> = { ok: true; data: T } | { ok: false; error: string }
 
-async function itemAction<T>(run: () => Promise<T | null>): Promise<ItemActionResult<T>> {
+/** `gone`: the error when `run` finds nothing. */
+async function itemAction<T>(
+  run: () => Promise<T | null>,
+  gone = 'This item no longer exists.',
+): Promise<ItemActionResult<T>> {
   const session = await getSession()
   if (session.status !== 'ok') return { ok: false, error: 'Your session has ended. Sign in again.' }
   try {
     const data = await run()
-    if (data === null) return { ok: false, error: 'This item no longer exists.' }
+    if (data === null) return { ok: false, error: gone }
     return { ok: true, data }
   } catch (error) {
     if (error instanceof ImageError) return { ok: false, error: error.message }
@@ -32,12 +36,17 @@ async function itemAction<T>(run: () => Promise<T | null>): Promise<ItemActionRe
   }
 }
 
+function revalidateItems() {
+  revalidatePath('/-/items', 'layout')
+  revalidatePath('/-/wishlist')
+}
+
 // Arguments come from the browser, so they are validated here whatever their declared type.
 
 export async function createItemAction(input: unknown): Promise<ItemActionResult<Item>> {
   return itemAction(async () => {
     const item = await itemsRepo.create(itemCreateSchema.parse(input))
-    revalidatePath('/-/items', 'layout')
+    revalidateItems()
     return item
   })
 }
@@ -48,9 +57,18 @@ export async function updateItemAction(
 ): Promise<ItemActionResult<Item>> {
   return itemAction(async () => {
     const item = await itemsRepo.update(itemIdSchema.parse(id), itemPatchSchema.parse(patch))
-    revalidatePath('/-/items', 'layout')
+    revalidateItems()
     return item
   })
+}
+
+/** A wish that was bought. `today` is the person's own day, which the server cannot know. */
+export async function gotItemAction(id: number, today: string): Promise<ItemActionResult<Item>> {
+  return itemAction(async () => {
+    const item = await itemsRepo.got(itemIdSchema.parse(id), daySchema.parse(today))
+    revalidateItems()
+    return item
+  }, 'This item is not on your wishlist any more.')
 }
 
 /** The caller leaves the item's page and refreshes; revalidating here would first flash its 404. */

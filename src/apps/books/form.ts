@@ -10,6 +10,7 @@ import type {
   BookInput,
   Candidate,
   MatchType,
+  MetadataSearchResponse,
   NormalizedRecord,
 } from './types'
 
@@ -64,6 +65,10 @@ export const FIELD_LABEL: Record<string, string> = {
   isbn: 'ISBN',
   category: 'Category',
   tags: 'Tags',
+  // of a wish
+  currency: 'Currency',
+  url: 'Link',
+  notes: 'Notes',
   ...Object.fromEntries(FIELDS.map((field) => [field.key, field.label])),
 }
 
@@ -99,7 +104,7 @@ function toText(value: unknown): string {
 }
 export const isExact = (type: MatchType) => type === 'exact_isbn' || type === 'isbn_equivalent'
 
-const splitList = (value: string) =>
+export const splitList = (value: string) =>
   value
     .split(';')
     .map((item) => item.trim())
@@ -203,6 +208,19 @@ export function offerFromAggregated(
     }
   }
   return withLanguage(offer)
+}
+
+/** The best result that is certainly this book, or null: approximate ones are for the user to pick. */
+export function bestOffer({
+  candidates,
+  aggregated,
+  normalizedIsbn,
+}: MetadataSearchResponse): MetadataOffer | null {
+  const exact = candidates.filter((candidate) => isExact(candidate.matchType))
+  if (exact.length === 0) return null
+  return aggregated && aggregated.sourceProviders.length > 1
+    ? offerFromAggregated(aggregated, exact, normalizedIsbn)
+    : offerFromCandidate(exact[0], normalizedIsbn)
 }
 
 /** For a book that is added to a series: its name there wins over the sources' spelling. */

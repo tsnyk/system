@@ -1,5 +1,5 @@
 import type { SystemApp } from '@/apps/registry'
-import { KeyRoundIcon, PaletteIcon, type IconType } from '@/components/icons'
+import { HeartIcon, KeyRoundIcon, PaletteIcon, PlusIcon, type IconType } from '@/components/icons'
 import { appPath, DASHBOARD_PATH } from '@/lib/paths'
 
 export interface NavItem {
@@ -43,8 +43,14 @@ export function findApp(apps: SystemApp[], pathname: string): SystemApp | undefi
 
 /** Pages of the system itself, next to the dashboard. */
 export const SYSTEM_PAGES: NavItem[] = [
+  { title: 'Wishlist', href: `${DASHBOARD_PATH}/wishlist`, icon: HeartIcon },
   { title: 'API', href: `${DASHBOARD_PATH}/api`, icon: KeyRoundIcon },
   { title: 'Customization', href: `${DASHBOARD_PATH}/customization`, icon: PaletteIcon },
+]
+
+/** Shortcuts in "Jump to" that belong to no single app. */
+export const SYSTEM_ACTIONS: NavItem[] = [
+  { title: 'Add to wishlist', href: `${DASHBOARD_PATH}/wishlist?add`, icon: PlusIcon },
 ]
 
 /** A single item's address segment: a number, or a UUID such as Immich's albums and people. */

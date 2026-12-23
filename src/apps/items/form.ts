@@ -112,6 +112,13 @@ function parsePrice(text: string): string | null {
   return /^\d{1,10}(\.\d{1,2})?$/.test(plain) ? plain : null
 }
 
+/** "shop.com/x" → "https://shop.com/x"; null if it is empty or not a web address. */
+export function webAddress(text: string): string | null {
+  const address = text.trim()
+  if (!address) return null
+  return httpUrl(/^[a-z][a-z\d+.-]*:/i.test(address) ? address : `https://${address}`)
+}
+
 export type BuildResult =
   { ok: true; input: ItemInput } | { ok: false; field: FieldKey; error: string }
 
@@ -131,9 +138,8 @@ export function buildItemInput(form: ItemForm): BuildResult {
       error: 'The quantity must be a whole number, 1 or more.',
     }
   }
-  const address = form.storeUrl.trim()
-  const storeUrl = httpUrl(/^[a-z][a-z\d+.-]*:/i.test(address) ? address : `https://${address}`)
-  if (address && !storeUrl) {
+  const storeUrl = webAddress(form.storeUrl)
+  if (form.storeUrl.trim() && !storeUrl) {
     return { ok: false, field: 'storeUrl', error: 'The product page must be a web address.' }
   }
 
@@ -152,7 +158,7 @@ export function buildItemInput(form: ItemForm): BuildResult {
       price,
       currency: form.currency,
       quantity,
-      storeUrl: address ? storeUrl : null,
+      storeUrl,
       characters: list(form.characters),
       tags: list(form.tags),
     },

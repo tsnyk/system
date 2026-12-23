@@ -8,6 +8,7 @@ import { PgCacheStore } from '@/apps/books/db/cache'
 import { migrateBooks } from '@/apps/books/db/migrations'
 import { closeBooksPool, getBooksPool } from '@/apps/books/db/pool'
 import { DuplicateTermError, TermsRepo } from '@/apps/books/db/terms'
+import { DuplicateWishError, WishlistRepo } from '@/apps/books/db/wishlist'
 import { describeProviders } from '@/apps/books/service'
 import { resetEnvCache } from '@/lib/env'
 
@@ -22,6 +23,7 @@ let seed: MockProvider
 let api: ReturnType<typeof createBooksApi>
 const repo = new BooksRepo(getBooksPool)
 const terms = new TermsRepo(getBooksPool)
+const wishes = new WishlistRepo(getBooksPool)
 
 beforeAll(async () => {
   process.env.SYSTEM_API_WRITE_KEYS = WRITE
@@ -35,7 +37,8 @@ afterAll(closeBooksPool)
 
 beforeEach(async () => {
   await pool.query(
-    'TRUNCATE books.books, books.cache, books.categories, books.tags, books.ai_settings CASCADE',
+    `TRUNCATE books.books, books.cache, books.categories, books.tags, books.ai_settings,
+       books.wishlist CASCADE`,
   )
   seed = new MockProvider('seed', 'th', [
     rec('seed', { isbn13: TH, title: 'การ์ตูน One Piece เล่ม 100' }),
@@ -129,6 +132,86 @@ it('keeps what was paid, for Finance', async () => {
   expect(await repo.fillPrice(other.id, '99')).toBe(true)
   expect(await repo.fillPrice(other.id, '1')).toBe(false)
   expect((await repo.purchases()).withoutPrice).toBe(0)
+})
+
+describe('wishlist', () => {
+  const OTHER = '9786161843441'
+
+  it('round-trips every field, newest first', async () => {
+    const input = {
+      title: 'Blue Period',
+      isbn13: TH,
+      authors: ['Yamaguchi, Tsubasa'],
+      series: 'Blue Period',
+      volumeNumber: '3',
+      publisher: 'P',
+      coverImageUrl: 'https://example.com/a.jpg',
+      price: '250',
+      currency: 'JPY',
+      url: 'https://example.com/book',
+      notes: 'N',
+    }
+    const wish = await wishes.create(input)
+    expect(wish).toMatchObject({ ...input, price: '250.00', createdAt: expect.any(String) })
+    const plain = await wishes.create({ title: 'B' })
+    expect(plain).toMatchObject({ isbn13: null, authors: [], price: null, currency: 'THB' })
+    expect((await wishes.list()).map(({ id }) => id)).toEqual([plain.id, wish.id])
+
+    const changed = await wishes.update(wish.id, { series: null, currency: null, authors: null })
+    expect(changed).toMatchObject({
+      title: 'Blue Period',
+      series: null,
+      currency: 'THB',
+      authors: [],
+    })
+    expect(await wishes.findByIsbn(TH)).toEqual(changed)
+    expect(await wishes.delete(wish.id)).toBe(true)
+    expect(await wishes.delete(wish.id)).toBe(false)
+    expect(await wishes.get(wish.id)).toBeNull()
+    expect(await wishes.update(wish.id, { title: 'X' })).toBeNull()
+  })
+
+  it('refuses an ISBN that is in the library or already on the list', async () => {
+    const book = await repo.create({ title: 'Mine', isbn13: TH })
+    await expect(wishes.create({ title: 'X', isbn13: TH })).rejects.toMatchObject({
+      name: 'DuplicateIsbnError',
+      existing: { id: book.id, title: 'Mine' },
+    })
+    await wishes.create({ title: 'Wanted', isbn13: OTHER })
+    await expect(wishes.create({ title: 'X', isbn13: OTHER })).rejects.toThrow(
+      '“Wanted” with this ISBN is already on your wishlist.',
+    )
+    const { id } = await wishes.create({ title: 'Y' })
+    await expect(wishes.update(id, { isbn13: OTHER })).rejects.toThrow(DuplicateWishError)
+  })
+
+  it('loses a wish when the book is added, also through the API', async () => {
+    const kept = await wishes.create({ title: 'Kept' })
+    await wishes.create({ title: 'A', isbn13: TH })
+    await wishes.create({ title: 'B', isbn13: OTHER })
+    const noIsbn = await wishes.create({ title: 'C' })
+
+    await repo.create({ title: 'A', isbn13: TH })
+    expect((await wishes.list()).map(({ title }) => title)).toEqual(['C', 'B', 'Kept'])
+    expect((await call('POST', 'books', { body: { title: 'B', isbn13: OTHER } })).status).toBe(201)
+    await repo.create({ title: 'C' }, noIsbn.id)
+    expect((await wishes.list()).map(({ id }) => id)).toEqual([kept.id])
+
+    // The ISBN of a book in the library is filled in later.
+    await wishes.create({ title: 'D', isbn13: '9780306406157' })
+    const { id } = await repo.create({ title: 'D' })
+    await repo.update(id, { isbn13: '9780306406157' })
+    expect((await wishes.list()).map((wish) => wish.id)).toEqual([kept.id])
+  })
+
+  it('keeps the wish when the book could not be added', async () => {
+    await repo.create({ title: 'Mine', isbn13: TH })
+    const wish = await wishes.create({ title: 'C' })
+    await expect(repo.create({ title: 'C', isbn13: TH }, wish.id)).rejects.toThrow(
+      DuplicateIsbnError,
+    )
+    expect(await wishes.get(wish.id)).not.toBeNull()
+  })
 })
 
 it('finds the books to clean up', async () => {

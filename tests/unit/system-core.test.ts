@@ -70,6 +70,7 @@ describe('sidebar navigation', () => {
   it('builds breadcrumbs from the menus', () => {
     expect(crumbs('/-')).toEqual(['Dashboard'])
     expect(crumbs('/-/api')).toEqual(['Dashboard', 'API'])
+    expect(crumbs('/-/wishlist')).toEqual(['Dashboard', 'Wishlist'])
     expect(crumbs('/-/cms/posts/12')).toEqual(['CMS', 'Posts', 'Edit'])
     expect(crumbs('/-/finance/import')).toEqual(['Finance', 'Import statement'])
     expect(crumbs('/-/books/series')).toEqual(['Books', 'Series'])

@@ -1,7 +1,12 @@
 import Link from 'next/link'
+import { Suspense } from 'react'
 
+import { listBookWishes } from '@/apps/books/wishlist'
+import { listItemWishes } from '@/apps/items/wishlist'
 import { APPS } from '@/apps/registry'
 import { requireSession } from '@/auth/session'
+import { HeartIcon } from '@/components/icons'
+import { Badge } from '@/components/reui/badge'
 import { accentScope, AppMark } from '@/components/shell/app-mark'
 import { CardGrid, PageContainer, PageHeader } from '@/components/shell/page'
 import { appPath } from '@/lib/paths'
@@ -14,13 +19,37 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { WISHLIST_PATH } from '@/wishlist/query'
+
+/** How many wishes there are. Left out when a store cannot be read: half a count would be wrong. */
+async function WishCount() {
+  const count = await Promise.all([listBookWishes(), listItemWishes()]).then(
+    ([books, items]) => books.length + items.length,
+    () => 0,
+  )
+  return count > 0 ? <Badge size="sm">{count}</Badge> : null
+}
 
 export default async function DashboardPage() {
   await requireSession()
 
   return (
     <PageContainer>
-      <PageHeader title="Apps" />
+      <PageHeader
+        title="Apps"
+        actions={
+          <Button
+            variant="outline"
+            nativeButton={false}
+            render={<Link href={WISHLIST_PATH} />}
+          >
+            <HeartIcon /> Wishlist
+            <Suspense>
+              <WishCount />
+            </Suspense>
+          </Button>
+        }
+      />
       <CardGrid list>
         {APPS.map((app) => (
           // Each card wears its own app's accent.

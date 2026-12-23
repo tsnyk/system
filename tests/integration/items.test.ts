@@ -7,13 +7,20 @@ import { Pool } from 'pg'
 import sharp from 'sharp'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { createItemAction, deleteItemAction, updateItemAction } from '@/apps/items/actions'
+import {
+  createItemAction,
+  deleteItemAction,
+  gotItemAction,
+  updateItemAction,
+} from '@/apps/items/actions'
 import { LookupStore } from '@/apps/items/db/lookup'
 import { migrateItems } from '@/apps/items/db/migrations'
 import { closeItemsPool, getItemsPool } from '@/apps/items/db/pool'
 import { ImageError, openImage, saveImage, sweepImages } from '@/apps/items/images'
+import { listItemPurchases } from '@/apps/items/purchases'
 import { itemsRepo as repo } from '@/apps/items/service'
 import type { ItemQuery } from '@/apps/items/types'
+import { listItemWishes } from '@/apps/items/wishlist'
 import { resetEnvCache } from '@/lib/env'
 
 const clerk = vi.hoisted(() => ({ userId: null as string | null }))
@@ -237,6 +244,79 @@ describe('actions', () => {
     })
     expect(await deleteItemAction(id)).toEqual({ ok: true, data: true })
     expect(await deleteItemAction(id)).toEqual({ ok: false, error: 'This item no longer exists.' })
+  })
+})
+
+describe('wishlist', () => {
+  it('lists every wish, newest first', async () => {
+    await pool.query(
+      `INSERT INTO items.items (name, status) SELECT 'W' || n, 'wishlist' FROM generate_series(1, 205) n`,
+    )
+    await repo.create({ name: 'Mine' })
+    const file = await upload()
+    const item = await repo.create({
+      name: 'Badge',
+      category: 'badge',
+      series: 'Haikyu',
+      status: 'wishlist',
+      quantity: 3,
+      price: '0.10',
+      storeUrl: 'https://shop.example/x',
+      images: [file],
+    })
+    await repo.create({ name: 'Yen', status: 'wishlist', price: '500', currency: 'JPY' })
+    const wishes = await listItemWishes()
+    expect(wishes).toHaveLength(207)
+    expect(wishes.map(({ title }) => title)).not.toContain('Mine')
+    expect(wishes[1]).toEqual({
+      kind: 'item',
+      item,
+      id: item.id,
+      title: 'Badge',
+      detail: 'Badge · Haikyu',
+      price: '0.10',
+      currency: 'THB',
+      quantity: 3,
+      url: 'https://shop.example/x',
+      imageUrl: `/-/items/images/${file}`,
+      notes: null,
+      createdAt: item.createdAt,
+    })
+    expect(wishes.at(-1)?.title).toBe('W1')
+  })
+
+  it('counts a wish as bought only once you got it', async () => {
+    const { id } = await repo.create({ name: 'A', status: 'wishlist', quantity: 2, price: '99' })
+    const dated = await repo.create({ name: 'B', status: 'wishlist', purchasedOn: '2026-01-02' })
+    expect((await repo.stats()).spent).toEqual([])
+    expect(await listItemPurchases()).toEqual({ purchases: [], withoutPrice: 0 })
+
+    expect((await gotItemAction(id, '2026-12-23')).ok).toBe(false) // signed out
+    clerk.userId = 'user_allowed01'
+    for (const day of ['', 'today', '2026-02-30'])
+      expect((await gotItemAction(id, day)).ok).toBe(false)
+    expect((await gotItemAction(0, '2026-12-23')).ok).toBe(false)
+    expect((await repo.get(id))?.status).toBe('wishlist')
+
+    expect(await gotItemAction(id, '2026-12-23')).toMatchObject({
+      ok: true,
+      data: { status: 'owned', purchasedOn: '2026-12-23' },
+    })
+    expect(await gotItemAction(dated.id, '2026-12-23')).toMatchObject({
+      ok: true,
+      data: { purchasedOn: '2026-01-02' },
+    })
+    for (const gone of [id, 999_999])
+      expect(await gotItemAction(gone, '2026-12-24')).toEqual({
+        ok: false,
+        error: 'This item is not on your wishlist any more.',
+      })
+    expect((await repo.get(id))?.purchasedOn).toBe('2026-12-23')
+    expect(await listItemWishes()).toEqual([])
+    expect((await repo.stats()).spent).toEqual([{ currency: 'THB', amount: '198.00' }])
+    expect((await listItemPurchases()).purchases).toMatchObject([
+      { kind: 'item', refId: id, amount: '198.00', boughtOn: '2026-12-23' },
+    ])
   })
 })
 

@@ -45,11 +45,20 @@ export function useIsbnCheck() {
     setProblem(failure(answer))
   }
 
+  /** Asks again about the number on the screen, whose answer stays until the new one is there. */
+  const refresh = async () => {
+    const isbn13 = latest.current
+    if (!isbn13) return
+    const answer = await checkIsbnAction(isbn13).catch(() => null)
+    if (answer?.ok && latest.current === isbn13) setResult(answer.data)
+  }
+
   return {
     text,
     result,
     problem,
     busy,
+    refresh,
     change: (value: string) => void check(value, false),
     /** Enter: explains a wrong number, and checks one that was not checked yet. */
     submit: () => {

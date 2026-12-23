@@ -20,11 +20,12 @@ const textList = z
   .max(50, 'Use at most 50 values')
   .nullish()
   .transform((items) => (items === null ? [] : items && [...new Set(items.filter(Boolean))]))
+/** YYYY-MM-DD */
+export const daySchema = z.iso
+  .date()
+  .refine((date) => date >= '1900-01-01', 'Enter a date after 1900')
 const optionalDate = z
-  .union([
-    z.literal(''),
-    z.iso.date().refine((date) => date >= '1900-01-01', 'Enter a date after 1900'),
-  ])
+  .union([z.literal(''), daySchema])
   .nullish()
   .transform((date) => (date === '' ? null : date))
 

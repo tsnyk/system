@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { DeleteItemButton } from '@/apps/items/components/delete-item-button'
+import { GotItemButton } from '@/apps/items/components/got-item-button'
 import { PhotoGallery } from '@/apps/items/components/photo-gallery'
 import { getItemOr404 } from '@/apps/items/get-item'
 import { itemsHref } from '@/apps/items/items-href'
@@ -91,6 +92,7 @@ export default async function ItemPage({ params }: Props) {
           }
           actions={
             <>
+              {item.status === 'wishlist' && <GotItemButton id={item.id} />}
               <Button
                 variant="outline"
                 nativeButton={false}

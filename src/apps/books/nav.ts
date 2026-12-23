@@ -1,5 +1,6 @@
 import {
   BookPlusIcon,
+  HeartIcon,
   LayersIcon,
   LibraryIcon,
   ScanBarcodeIcon,
@@ -25,6 +26,7 @@ export const BOOKS_NAV: AppNav = {
       items: [
         { title: 'Library', href: '/-/books', icon: LibraryIcon, exact: true },
         { title: 'Series', href: '/-/books/series', icon: LayersIcon },
+        { title: 'Wishlist', href: '/-/books/wishlist', icon: HeartIcon },
         { title: 'Check a book', href: '/-/books/check', icon: ScanBarcodeIcon },
       ],
     },

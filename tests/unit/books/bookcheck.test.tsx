@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { checkIsbnAction, searchLibraryAction } from '@/apps/books/actions'
 import { Bookcheck } from '@/apps/books/components/bookcheck'
+import type { Book } from '@/apps/books/types'
 import { scanCamera } from '@/components/scanner/scan'
 
 vi.setConfig({ testTimeout: 30_000 })
@@ -25,7 +26,7 @@ beforeEach(() => {
     .mockReset()
     .mockImplementation(async (isbn13) => ({
       ok: true,
-      data: { isbn13, book: isbn13 === OWNED ? book : null },
+      data: { isbn13, book: isbn13 === OWNED ? (book as Book) : null, wish: null },
     }))
   vi.mocked(searchLibraryAction)
     .mockReset()

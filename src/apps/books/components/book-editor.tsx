@@ -52,7 +52,8 @@ import {
   type FormState,
   type MetadataOffer,
 } from '../form'
-import type { Book, ProviderInfo } from '../types'
+import type { Book, BookWish, ProviderInfo } from '../types'
+import { bookFormFromWish } from '../wish-form'
 
 import { BookCover } from './book-cover'
 import { BookLookup } from './book-lookup'
@@ -77,6 +78,7 @@ export function BookEditor({
   book,
   series = '',
   isbn: givenIsbn = '',
+  wish,
   providers,
   options,
 }: {
@@ -85,12 +87,17 @@ export function BookEditor({
   series?: string
   /** the number a new book starts with */
   isbn?: string
+  /** the wish a new book fulfils: fills in the form, and leaves the wishlist once it is saved */
+  wish?: BookWish
   providers: ProviderInfo[]
   options: BookOptions
 }) {
   const router = useRouter()
-  const [isbn, setIsbn] = useState(book?.isbn13 ?? givenIsbn)
-  const [form, setForm] = useState<FormState>(() => (book ? formFromBook(book) : newForm(series)))
+  const [isbn, setIsbn] = useState(book?.isbn13 ?? wish?.isbn13 ?? givenIsbn)
+  const [form, setForm] = useState<FormState>(() => {
+    if (book) return formFromBook(book)
+    return wish ? bookFormFromWish(wish) : newForm(series)
+  })
   /** counts the books added with "Add again": each starts with a fresh lookup */
   const [round, setRound] = useState(0)
   const [offer, setOffer] = useState<MetadataOffer | null>(null)
@@ -141,7 +148,7 @@ export function BookEditor({
     try {
       const result = book
         ? await updateBookAction(book.id, built.input)
-        : await createBookAction(built.input)
+        : await createBookAction(built.input, round === 0 ? wish?.id : undefined)
       if (result.ok && again) {
         toast.success(`“${built.input.title}” added.`)
         setIsbn('')
@@ -223,6 +230,8 @@ export function BookEditor({
     )
   }
   const [titleField, ...otherFields] = MAIN_FIELDS
+  let cancelHref = wish ? '/-/books/wishlist' : '/-/books'
+  if (book) cancelHref = `/-/books/${book.id}`
 
   return (
     <div className={formLayoutClassName}>
@@ -303,11 +312,7 @@ export function BookEditor({
                 )}
               </p>
             )}
-            <Button
-              variant="ghost"
-              nativeButton={false}
-              render={<Link href={book ? `/-/books/${book.id}` : '/-/books'} />}
-            >
+            <Button variant="ghost" nativeButton={false} render={<Link href={cancelHref} />}>
               Cancel
             </Button>
             {!book && (

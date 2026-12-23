@@ -21,13 +21,6 @@ import { Button } from '@/components/ui/button'
 import { FormActions, FormSection } from '@/components/shell/page'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 
@@ -56,6 +49,7 @@ import { useShopPhoto } from '../lookup/choices'
 import { applyOffer, conflicts, fieldText, offerFrom, type Offer } from '../lookup/offer'
 import type { LookupProduct } from '../lookup/types'
 
+import { ChoiceInput } from './choice-input'
 import { ItemLookup } from './item-lookup'
 import { PhotoField } from './photo-field'
 import { ListInput, SuggestInput } from '@/components/suggest-input'
@@ -473,40 +467,5 @@ export function ItemEditor({ item, facets }: { item?: Item; facets: ItemFacets }
         </AlertDialogContent>
       </AlertDialog>
     </div>
-  )
-}
-
-function ChoiceInput({
-  id,
-  choices,
-  value,
-  onChange,
-  placeholder,
-}: {
-  id: string
-  choices: Choice[]
-  value: string
-  onChange: (value: string) => void
-  placeholder?: string
-}) {
-  // Without a choice of its own, '' means that nothing is chosen yet.
-  const known = choices.some((choice) => choice.value === value)
-  return (
-    <Select
-      items={choices}
-      value={known ? value : null}
-      onValueChange={(next) => next !== null && onChange(next)}
-    >
-      <SelectTrigger id={id} className="w-full">
-        <SelectValue placeholder={placeholder} />
-      </SelectTrigger>
-      <SelectContent>
-        {choices.map((choice) => (
-          <SelectItem key={choice.value} value={choice.value}>
-            {choice.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
   )
 }

@@ -48,6 +48,8 @@ describe('sidebar', () => {
   it('shows the main menu on the dashboard', () => {
     render(at('/-'))
     expect(link('Dashboard')).toBeTruthy()
+    expect(link('Dashboard')!.closest('ul')!.textContent).toBe('DashboardWishlistAPICustomization')
+    expect(link('Wishlist')!.getAttribute('href')).toBe('/-/wishlist')
     expect(link('CMS')).toBeTruthy()
     expect(link('Books')).toBeTruthy()
     expect(back()).toBeNull()

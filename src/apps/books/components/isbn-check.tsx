@@ -3,22 +3,24 @@
 import Link from 'next/link'
 import { useRef } from 'react'
 
-import { CircleCheckIcon, CircleOffIcon, ScanBarcodeIcon } from '@/components/icons'
+import { CircleCheckIcon, CircleOffIcon, HeartIcon, ScanBarcodeIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
 import { Spinner } from '@/components/ui/spinner'
+import { formatMoney } from '@/lib/format'
 
-import type { IsbnCheckResult } from '../actions'
+import type { BookBrief, IsbnCheckResult } from '../actions'
 import { useIsbnCheck } from '../use-isbn-check'
 import { volumeLabel } from '../volumes'
 import { BookCover } from './book-cover'
 import { ScanDialog } from './scan-dialog'
+import { WishIsbnButton } from './wish-isbn-button'
 
-/** Tells whether a book is in the library. Asks only our own database, so it starts by itself. */
+/** Tells whether a book is in the library or on the wishlist. Asks only our own database, so it starts by itself. */
 export function IsbnCheck() {
-  const { text, result, problem, busy, change, submit } = useIsbnCheck()
+  const { text, result, problem, busy, change, submit, refresh } = useIsbnCheck()
   const input = useRef<HTMLInputElement>(null)
 
   return (
@@ -58,12 +60,22 @@ export function IsbnCheck() {
           </Field>
         </CardContent>
       </Card>
-      <div role="status">{result && <Result key={result.isbn13} {...result} />}</div>
+      <div role="status">
+        {result && <Result key={result.isbn13} {...result} onChange={() => void refresh()} />}
+      </div>
     </div>
   )
 }
 
-function Result({ isbn13, book }: IsbnCheckResult) {
+function Result({
+  isbn13,
+  book,
+  wish,
+  onChange,
+}: IsbnCheckResult & {
+  /** the wishlist has changed */
+  onChange: () => void
+}) {
   return (
     <Card className="animate-pop">
       <CardContent className="grid gap-4">
@@ -84,27 +96,62 @@ function Result({ isbn13, book }: IsbnCheckResult) {
             href={`/-/books/${book.id}`}
             className="-m-2 flex gap-4 rounded-xl p-2 transition-colors duration-150 outline-none hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            <BookCover src={book.coverImageUrl} className="w-20 shrink-0" />
-            <span className="grid min-w-0 content-start gap-1 text-sm">
-              <span className="font-medium wrap-anywhere">{book.title}</span>
-              {book.series && (
-                <span className="wrap-anywhere text-muted-foreground">
-                  {book.series}
-                  {book.volumeNumber && ` · ${volumeLabel(book.volumeNumber)}`}
-                </span>
-              )}
-              <span className="font-mono text-xs text-muted-foreground">{isbn13}</span>
-            </span>
+            <Brief book={book} isbn13={isbn13} />
           </Link>
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="font-mono text-sm text-muted-foreground">{isbn13}</span>
-            <Button nativeButton={false} render={<Link href={`/-/books/new?isbn=${isbn13}`} />}>
-              Add book
-            </Button>
-          </div>
+          <>
+            {wish && (
+              <div className="grid gap-3">
+                <p className="flex items-center gap-2 text-sm font-medium">
+                  <HeartIcon className="size-4 shrink-0 text-primary" /> On your wishlist
+                  {wish.price && (
+                    <span className="ml-auto font-normal text-muted-foreground tabular-nums">
+                      {formatMoney(wish.price, wish.currency)}
+                    </span>
+                  )}
+                </p>
+                <div className="flex gap-4">
+                  <Brief book={wish} isbn13={isbn13} />
+                </div>
+              </div>
+            )}
+            <div className="flex flex-wrap items-center justify-end gap-3">
+              {!wish && (
+                <>
+                  <span className="mr-auto font-mono text-sm text-muted-foreground">{isbn13}</span>
+                  <WishIsbnButton isbn={isbn13} onAdded={onChange} />
+                </>
+              )}
+              <Button
+                nativeButton={false}
+                render={
+                  <Link href={`/-/books/new?${wish ? `wish=${wish.id}` : `isbn=${isbn13}`}`} />
+                }
+              >
+                Add book
+              </Button>
+            </div>
+          </>
         )}
       </CardContent>
     </Card>
+  )
+}
+
+function Brief({ book, isbn13 }: { book: BookBrief; isbn13: string }) {
+  return (
+    <>
+      <BookCover src={book.coverImageUrl} className="w-20 shrink-0" />
+      <span className="grid min-w-0 content-start gap-1 text-sm">
+        <span className="font-medium wrap-anywhere">{book.title}</span>
+        {book.series && (
+          <span className="wrap-anywhere text-muted-foreground">
+            {book.series}
+            {book.volumeNumber && ` · ${volumeLabel(book.volumeNumber)}`}
+          </span>
+        )}
+        <span className="font-mono text-xs text-muted-foreground">{isbn13}</span>
+      </span>
+    </>
   )
 }

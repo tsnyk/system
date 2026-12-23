@@ -34,6 +34,19 @@ groups the books of a series. The library can be searched, sorted and filtered b
 - An ISBN can be in the library once. `/-/books/check` tells whether a scanned or typed one already is; it
   asks only our own database.
 
+## Wishlist
+
+`/-/books/wishlist` lists the books you want; `/-/wishlist` shows them together with the items. Only the
+title is required. "Look up" in the form asks the same sources as Add book, and only when pressed.
+
+- Wishes have a table of their own, `books.wishlist`. They are not in the library, its counts, Finance or
+  the API.
+- "Got it" opens Add book, filled in from the wish (`/-/books/new?wish=<id>`). Link and notes are not
+  taken over, nor is a price that is not in THB.
+- A wish leaves the list once a book with its ISBN is in the library, however it got there. Without an
+  ISBN it leaves when the book is added through "Got it".
+- An ISBN can be on the wishlist once, and not while the book is in the library.
+
 ## Bookcheck
 
 `/bookcheck` answers one question in a book shop: is this book already in the library? It is a full page
@@ -70,6 +83,8 @@ src/apps/books/
 ├── components/   UI
 ├── isbn-scan.ts  What the camera accepts; the scanner itself is in src/components/scanner
 ├── form.ts       Editor state: applying results, building the saved book
+├── wish-form.ts  The same for a wish
+├── wishlist.ts   The wishes, in the shape the wishlist pages show
 ├── schema.ts     Input validation, shared by UI and API
 └── actions.ts    Create, update, delete (Clerk session)
 ```

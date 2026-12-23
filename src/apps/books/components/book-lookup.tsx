@@ -14,7 +14,13 @@ import { Spinner } from '@/components/ui/spinner'
 import { Switch } from '@/components/ui/switch'
 
 import { setAutoUse, useAutoUse } from '../auto-use'
-import { isExact, offerFromAggregated, offerFromCandidate, type MetadataOffer } from '../form'
+import {
+  bestOffer,
+  isExact,
+  offerFromAggregated,
+  offerFromCandidate,
+  type MetadataOffer,
+} from '../form'
 import { validateIsbn } from '../isbn'
 import { statusText } from '../labels'
 import { isbnLanguage, languageName } from '../language'
@@ -32,19 +38,13 @@ import { CandidateResult, CombinedResult } from './candidate-list'
 import { ScanDialog } from './scan-dialog'
 import { SourceStatus } from './source-status'
 
-type IsbnLookup = { result: MetadataSearchResponse; existing: { id: number; title: string } | null }
+export type IsbnLookup = {
+  result: MetadataSearchResponse
+  existing: { id: number; title: string } | null
+}
 
 /** `show`: bring the filled in form into view. */
 type Apply = (offer: MetadataOffer, options?: { show?: boolean }) => void
-
-/** The best result that is certainly this book, or null: approximate ones are for the user to pick. */
-function bestOffer({ candidates, aggregated, normalizedIsbn }: MetadataSearchResponse) {
-  const exact = candidates.filter((candidate) => isExact(candidate.matchType))
-  if (exact.length === 0) return null
-  return aggregated && aggregated.sourceProviders.length > 1
-    ? offerFromAggregated(aggregated, exact, normalizedIsbn)
-    : offerFromCandidate(exact[0], normalizedIsbn)
-}
 
 const LANGUAGE_NOTE: Record<string, string> = { th: 'Thai or Thai translation' }
 

@@ -175,14 +175,18 @@ export class BooksRepo {
     return rows[0] ?? null
   }
 
-  /** Throws DuplicateIsbnError. Category and tags that do not exist yet are created. */
-  async create(input: BookInput): Promise<Book> {
+  /**
+   * Throws DuplicateIsbnError. Category and tags that do not exist yet are created. The wish with
+   * the same ISBN, and the one with `wishId`, came true and leave the wishlist.
+   */
+  async create(input: BookInput, wishId?: number): Promise<Book> {
     const book = await this.write(input, async (client, { columns, values }) => {
       const { rows } = await client.query<{ id: number }>(
         `INSERT INTO books.books (${columns.join(', ')})
          VALUES (${columns.map((_, i) => `$${i + 1}`).join(', ')}) RETURNING id`,
         values,
       )
+      if (wishId) await client.query('DELETE FROM books.wishlist WHERE id = $1', [wishId])
       return rows[0].id
     })
     return book!
@@ -353,6 +357,9 @@ export class BooksRepo {
         const id = await save(client, row)
         if (id === null) return null
         if (tagIds) await setTags(client, id, tagIds)
+        if (input.isbn13) {
+          await client.query('DELETE FROM books.wishlist WHERE isbn13 = $1', [input.isbn13])
+        }
         return selectBook(client, id)
       })
     } catch (error) {

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { checkIsbnAction } from '@/apps/books/actions'
 import { IsbnCheck } from '@/apps/books/components/isbn-check'
+import type { Book, BookWish } from '@/apps/books/types'
 import { scanCamera } from '@/components/scanner/scan'
 
 vi.setConfig({ testTimeout: 30_000 })
@@ -16,14 +17,14 @@ vi.mock('@/components/scanner/scan', async (original) => ({
 
 const OWNED = '9786165756693'
 const OTHER = '9786161843441'
-const book = { id: 3, title: 'Mine', series: 'S', volumeNumber: '2', coverImageUrl: null }
+const book = { id: 3, title: 'Mine', series: 'S', volumeNumber: '2', coverImageUrl: null } as Book
 
 beforeEach(() => {
   vi.mocked(checkIsbnAction)
     .mockReset()
     .mockImplementation(async (isbn13) => ({
       ok: true,
-      data: { isbn13, book: isbn13 === OWNED ? book : null },
+      data: { isbn13, book: isbn13 === OWNED ? book : null, wish: null },
     }))
 })
 afterEach(cleanup)
@@ -57,4 +58,22 @@ it('explains a wrong number without asking', async () => {
   await userEvent.setup().keyboard('9786165756694{Enter}')
   expect(screen.getByText(/check digit is wrong/)).toBeTruthy()
   expect(checkIsbnAction).not.toHaveBeenCalled()
+})
+
+it('offers the wishlist, and says when the book is on it', async () => {
+  render(<IsbnCheck />)
+  const user = userEvent.setup()
+  await user.keyboard(`${OTHER}{Enter}`)
+  expect(await screen.findByRole('button', { name: 'Add to wishlist' })).toBeTruthy()
+
+  const wish = { id: 9, title: 'Wanted', price: null, currency: 'THB' } as BookWish
+  vi.mocked(checkIsbnAction).mockResolvedValue({
+    ok: true,
+    data: { isbn13: '9780306406157', book: null, wish },
+  })
+  await user.keyboard('9780306406157{Enter}')
+  expect(await screen.findByText('On your wishlist')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Add to wishlist' })).toBeNull()
+  const add = screen.getByText('Add book').closest('a')
+  expect(add?.getAttribute('href')).toBe('/-/books/new?wish=9')
 })
