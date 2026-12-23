@@ -380,19 +380,22 @@
  *   glass-strong   the same with an ~82% fill, for glass that holds a lot of text (sidebar, sheets)
  * Pair with a rounded-* class; they set no radius.
  */
+/*
+ * Only the standard `backdrop-filter`: the build adds the prefix where it is needed. Written by
+ * hand after it, the prefixed line made the optimizer drop the standard one, and with it all blur
+ * in Chrome and Firefox.
+ */
 @utility glass {
   background-color: color-mix(in oklch, var(--glass) 66%, transparent);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
   backdrop-filter: blur(18px) saturate(1.5);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
 }
 @utility glass-strong {
   background-color: color-mix(in oklch, var(--glass) 82%, transparent);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
   backdrop-filter: blur(18px) saturate(1.5);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
 }
 /*
  * The sidebar: clearly see-through, with a stronger blur and a little more saturation, so the
@@ -403,7 +406,6 @@
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
   backdrop-filter: blur(24px) saturate(1.8);
-  -webkit-backdrop-filter: blur(24px) saturate(1.8);
 }
 /* Browsers without backdrop-filter get an opaque fill, so text keeps its contrast. */
 @supports not (backdrop-filter: blur(1px)) {
