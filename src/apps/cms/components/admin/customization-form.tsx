@@ -126,14 +126,14 @@ export function CustomizationForm({ initial }: { initial: BrandingData }) {
         <CardHeader>
           <CardTitle>Name and icon</CardTitle>
           <CardDescription>
-            The sidebar shows only the name, below the name of the system.
+            Shown at the top of the CMS dashboard. The sidebar shows only the name.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
           {/* Live preview */}
-          <div className="flex items-center gap-2 rounded-xl bg-sidebar p-3 ring-1 ring-foreground/10">
+          <div className="flex items-center gap-3 rounded-xl bg-sidebar p-3 ring-1 ring-foreground/10">
             <span key={icon?.id ?? 'default'} className="flex shrink-0 animate-pop">
-              <BrandIcon src={icon?.thumbnailUrl ?? icon?.url} />
+              <BrandIcon src={icon?.thumbnailUrl ?? icon?.url} className="size-10" />
             </span>
             <span className="grid min-w-0 flex-1 text-left text-sm leading-tight">
               <motion.span layout className="truncate font-semibold">

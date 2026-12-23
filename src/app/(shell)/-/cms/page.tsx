@@ -13,8 +13,10 @@ import {
 import Link from 'next/link'
 
 import { requireAdminPage } from '@/apps/cms/admin/context'
+import { getBranding } from '@/apps/cms/admin/services/branding'
 import { getDashboardData } from '@/apps/cms/admin/services/dashboard'
 import { CardGrid, DetailLayout, EmptyState, PageContainer, PageHeader } from '@/components/shell/page'
+import { CmsBrand } from '@/apps/cms/components/cms-brand'
 import { StatusBadge } from '@/apps/cms/components/admin/status-badge'
 import { Badge } from '@/components/reui/badge'
 import { Button } from '@/components/ui/button'
@@ -23,7 +25,7 @@ import { LocalTime } from '@/components/local-time'
 
 export default async function DashboardPage() {
   const ctx = await requireAdminPage()
-  const data = await getDashboardData(ctx)
+  const [data, branding] = await Promise.all([getDashboardData(ctx), getBranding()])
   const firstName = (ctx.user.name || '').split(/\s+/)[0]
 
   const stats = [
@@ -41,6 +43,11 @@ export default async function DashboardPage() {
 
   return (
     <PageContainer>
+      <CmsBrand
+        name={branding.name}
+        tagline={branding.tagline}
+        iconUrl={branding.icon?.thumbnailUrl ?? branding.icon?.url}
+      />
       <PageHeader
         title={firstName ? `Welcome back, ${firstName}` : 'Welcome back'}
         actions={

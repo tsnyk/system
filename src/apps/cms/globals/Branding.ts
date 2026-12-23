@@ -8,7 +8,7 @@ export const BRANDING_DEFAULTS = {
   tagline: 'Content studio',
 } as const
 
-/** Admin UI branding: name (also shown in the sidebar), tagline, icon and favicon. */
+/** Name (also in the sidebar), tagline and icon on the CMS dashboard, and the favicon. */
 export const Branding: GlobalConfig = {
   slug: 'branding',
   label: 'Branding',
