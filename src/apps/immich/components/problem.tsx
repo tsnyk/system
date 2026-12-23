@@ -46,7 +46,7 @@ export function ImmichProblem({ error, retryHref }: { error: ImmichError; retryH
   )
 }
 
-const code = 'rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground'
+const code = 'rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs break-all text-foreground'
 
 /** Shown on every Immich page until IMMICH_API_KEY is set. */
 export function ImmichSetup() {

@@ -220,6 +220,8 @@ export interface FinanceOverview {
   purchases: { books: Money; items: Money }
   /** spending of the month that is not in THB */
   otherCurrencies: { currency: string; amount: Money }[]
+  /** income, spending and net of everything ever recorded (THB), and since when */
+  allTime: { income: Money; spending: Money; net: Money; since: string | null }
 }
 
 export type FinanceResult<T> = { ok: true; data: T } | { ok: false; error: string }

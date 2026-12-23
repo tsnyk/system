@@ -11,9 +11,9 @@ import { findApp } from './nav'
 import { SystemMotif } from './system-motif'
 
 /** How fast the motif drifts towards the top left, in px per second. */
-const DRIFT_SPEED = 18
+const DRIFT_SPEED = 30
 /** Radius of the highlight that follows the pointer. */
-const SPOT_RADIUS = 240
+const SPOT_RADIUS = 280
 /** How long a click's ripple runs, and how far it travels. */
 const RIPPLE_MS = 900
 const RIPPLE_REACH = 520
@@ -172,8 +172,8 @@ function AnimatedMotif({ Motif }: { Motif: ComponentType<{ className?: string }>
       {/* The motif everywhere, faded out towards the middle, where the content is. */}
       <div
         className={cn(
-          'absolute inset-0 overflow-hidden opacity-[0.07] dark:opacity-[0.09]',
-          '[mask-image:radial-gradient(ellipse_at_center,transparent_15%,black_75%)]',
+          'absolute inset-0 overflow-hidden opacity-[0.12] dark:opacity-[0.14]',
+          '[mask-image:radial-gradient(ellipse_at_center,rgb(0_0_0/0.35)_10%,black_70%)]',
         )}
       >
         {layer}
@@ -181,7 +181,7 @@ function AnimatedMotif({ Motif }: { Motif: ComponentType<{ className?: string }>
       {/* The same motif, brighter, only where the pointer is (mask set by the effect). */}
       <div
         ref={spotRef}
-        className="absolute inset-0 overflow-hidden opacity-[0.22] dark:opacity-[0.28]"
+        className="absolute inset-0 overflow-hidden opacity-[0.45] dark:opacity-[0.5]"
         style={{ maskImage: 'linear-gradient(transparent, transparent)' }}
       >
         {layer}

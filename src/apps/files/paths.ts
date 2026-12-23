@@ -6,6 +6,8 @@
  * (`BLOB_NAME`), so no user-supplied name or path is ever joined onto a directory.
  */
 
+import type { Crumb } from '@/components/shell/crumbs'
+
 export const MAX_NAME_BYTES = 255
 export const MAX_DEPTH = 32
 export const MAX_PATH_LENGTH = 4096
@@ -143,4 +145,27 @@ export const diskViewHref = (path: string) => `${DISK_PATH}/view?${new URLSearch
 
 export function diskRawHref(path: string, download = false): string {
   return `${DISK_PATH}/raw?${new URLSearchParams({ path, ...(download ? { download: '1' } : {}) })}`
+}
+
+/**
+ * Header breadcrumbs below "Files" (or "Home folder" for this computer): one per folder down to
+ * `path`, each opening that folder, then the file itself when `file` is set.
+ */
+export function pathCrumbs(
+  path: string,
+  { disk = false, file = false, hidden = false } = {},
+): Crumb[] {
+  const names = path.split('/').filter(Boolean)
+  return names.map((label, i) => {
+    const at = names.slice(0, i + 1).join('/')
+    const last = file && i === names.length - 1
+    const href = disk
+      ? last
+        ? diskViewHref(at)
+        : diskBrowseHref(at, { hidden })
+      : last
+        ? viewHref(at)
+        : browseHref(at)
+    return { label, href }
+  })
 }

@@ -4,12 +4,13 @@ import { notFound, redirect } from 'next/navigation'
 import { DiskBreadcrumbs, DiskIcon } from '@/apps/files/components/disk-list'
 import { diskRootLabel, statDisk } from '@/apps/files/disk'
 import { previewKind, TEXT_PREVIEW_BYTES } from '@/apps/files/mime'
-import { diskBrowseHref, diskRawHref, parentPath, PathError } from '@/apps/files/paths'
+import { diskBrowseHref, diskRawHref, parentPath, pathCrumbs, PathError } from '@/apps/files/paths'
 import { readTextStartAt } from '@/apps/files/storage'
 import { FilesError } from '@/apps/files/types'
 import { requireSession } from '@/auth/session'
 import { DownloadIcon } from '@/components/icons'
 import { LocalTime } from '@/components/local-time'
+import { CrumbTrail } from '@/components/shell/crumbs'
 import {
   DetailLayout,
   EmptyState,
@@ -54,6 +55,9 @@ export default async function DiskFilePage({ searchParams }: Props) {
 
   return (
     <PageContainer>
+      <CrumbTrail
+        crumbs={pathCrumbs(entry.path, { disk: true, file: true, hidden: entry.hidden })}
+      />
       <div className="grid gap-2">
         <DiskBreadcrumbs root={diskRootLabel()} path={folder} hidden={entry.hidden} linkLast />
         <PageHeader

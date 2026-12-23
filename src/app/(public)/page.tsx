@@ -16,7 +16,7 @@ export default async function PublicPage() {
     <>
       <ul
         aria-label="In numbers"
-        className="mx-auto grid w-full max-w-[1280px] grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 px-4 py-6 sm:gap-4 md:px-6"
+        className="mx-auto grid w-full max-w-[1280px] grid-cols-2 gap-4 px-4 py-6 sm:grid-cols-3 md:px-6 lg:grid-cols-5"
       >
         {counts.map(({ label, value, icon: Icon }) => (
           <li key={label} className="animate-item">

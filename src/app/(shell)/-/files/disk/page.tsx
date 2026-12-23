@@ -5,10 +5,11 @@ import { DiskBreadcrumbs, DiskEntries, HiddenToggle } from '@/apps/files/compone
 import { LayoutToggle } from '@/apps/files/components/folder-browser'
 import { SourceSwitch } from '@/apps/files/components/source-switch'
 import { diskRoot, diskRootLabel, listDisk, statDisk } from '@/apps/files/disk'
-import { diskViewHref, PathError } from '@/apps/files/paths'
+import { diskViewHref, pathCrumbs, PathError } from '@/apps/files/paths'
 import { FilesError } from '@/apps/files/types'
 import { requireSession } from '@/auth/session'
 import { FolderIcon, MonitorIcon } from '@/components/icons'
+import { CrumbTrail } from '@/components/shell/crumbs'
 import { EmptyState, PageContainer, PageHeader } from '@/components/shell/page'
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
@@ -69,6 +70,7 @@ export default async function DiskPage({ searchParams }: Props) {
 
   return (
     <PageContainer>
+      <CrumbTrail crumbs={pathCrumbs(entry.path, { disk: true, hidden })} />
       <div className="grid gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-3">
           {switcher}

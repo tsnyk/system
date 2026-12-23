@@ -4,10 +4,11 @@ import { notFound, redirect } from 'next/navigation'
 import { FolderBreadcrumbs, FolderBrowser } from '@/apps/files/components/folder-browser'
 import { SourceSwitch } from '@/apps/files/components/source-switch'
 import { diskRoot } from '@/apps/files/disk'
-import { normalizePath, PathError, viewHref } from '@/apps/files/paths'
+import { normalizePath, pathCrumbs, PathError, viewHref } from '@/apps/files/paths'
 import { filesRepo } from '@/apps/files/service'
 import { maxFileBytes } from '@/apps/files/storage'
 import { requireSession } from '@/auth/session'
+import { CrumbTrail } from '@/components/shell/crumbs'
 import { PageContainer } from '@/components/shell/page'
 import { formatBytes } from '@/lib/format'
 
@@ -57,6 +58,7 @@ export default async function FilesPage({ searchParams }: Props) {
 
   return (
     <PageContainer>
+      <CrumbTrail crumbs={pathCrumbs(path)} />
       <FolderBrowser
         path={path}
         title={node?.name ?? 'All files'}

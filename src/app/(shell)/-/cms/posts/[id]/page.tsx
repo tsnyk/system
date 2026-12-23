@@ -8,6 +8,7 @@ import { listPostTranslations } from '@/apps/cms/admin/services/ai/translations'
 import { getDocumentForEdit } from '@/apps/cms/admin/services/documents'
 import { listOptions } from '@/apps/cms/admin/services/taxonomies'
 import { DocumentForm } from '@/apps/cms/components/admin/document-editor/document-form'
+import { CrumbLabel } from '@/components/shell/crumbs'
 
 export const metadata: Metadata = { title: 'Edit post' }
 
@@ -25,8 +26,13 @@ export default async function EditPostPage({ params }: { params: Promise<{ id: s
   ])
   if (!doc) notFound()
   return (
-    <DocumentForm collection="posts" doc={doc} authors={authors} categories={categories} tags={tags}
-      translations={{ items: translations, locales: ai.locales, sourceLocale: ai.sourceLocale }}
-    />
+    <>
+      {doc.values.title.trim() && (
+        <CrumbLabel href={`/-/cms/posts/${doc.id}`} label={doc.values.title.trim()} />
+      )}
+      <DocumentForm collection="posts" doc={doc} authors={authors} categories={categories} tags={tags}
+        translations={{ items: translations, locales: ai.locales, sourceLocale: ai.sourceLocale }}
+      />
+    </>
   )
 }

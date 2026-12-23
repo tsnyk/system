@@ -94,6 +94,9 @@ const envSchema = z
     // Explorer: the folder of this machine that can be browsed (read only). Empty: the home
     // folder of the user the system runs as, unless that is root.
     EXPLORER_ROOT: optionalText,
+    // Explorer: more names it never shows or opens (comma separated, `*` and `?` allowed), on top
+    // of the built-in list of secrets (DISK_DENY in src/apps/files/disk.ts).
+    EXPLORER_DENY: optionalText,
 
     // Infrastructure: the helper that reads this machine's state
     INFRASTRUCTURE_HELPER_URL: z.preprocess(

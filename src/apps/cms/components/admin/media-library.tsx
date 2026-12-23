@@ -312,13 +312,14 @@ export function MediaLibrary({
               dragging && 'border-primary bg-brand-soft',
             )}
           >
-            <motion.div
-              className="flex size-10 items-center justify-center rounded-full bg-muted"
-              animate={dragging ? { y: -4, scale: 1.1 } : { y: 0, scale: 1 }}
-              transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+            <div
+              className={cn(
+                'flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors duration-150',
+                dragging && 'bg-primary/10 text-primary',
+              )}
             >
-              <ImageUpIcon className="size-5 text-muted-foreground" />
-            </motion.div>
+              <ImageUpIcon className="size-5" />
+            </div>
             <p className="font-medium">Drop images here or click to browse</p>
             <p className="text-xs text-muted-foreground">
               JPEG, PNG, WebP, AVIF or GIF, up to {maxUploadMb} MB each
@@ -519,7 +520,7 @@ export function MediaLibrary({
                 </button>
                 <div
                   className={cn(
-                    'glass absolute top-2 left-2 flex rounded-lg p-1.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100',
+                    'glass absolute top-2 left-2 flex rounded-full p-1.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100',
                     (isSelected || selected.size > 0) && 'opacity-100',
                   )}
                 >

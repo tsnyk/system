@@ -10,6 +10,7 @@ import { personFaceSrc } from '@/apps/immich/href'
 import { getPerson, getPersonStatistics } from '@/apps/immich/service'
 import { requireSession } from '@/auth/session'
 import { CalendarIcon, EyeOffIcon, ImagesIcon } from '@/components/icons'
+import { CrumbLabel } from '@/components/shell/crumbs'
 
 type Props = { params: Promise<{ id: string }> }
 
@@ -27,6 +28,7 @@ export default async function ImmichPersonPage({ params }: Props) {
   if (!result.ok) {
     return (
       <ImmichPage title="Person">
+        <CrumbLabel href={`/-/immich/people/${id}`} label="Person" />
         <ImmichProblem error={result.error} retryHref={`/-/immich/people/${id}`} />
       </ImmichPage>
     )
@@ -50,6 +52,7 @@ export default async function ImmichPersonPage({ params }: Props) {
       }
       description="Every photo and video this person is in."
     >
+      <CrumbLabel href={`/-/immich/people/${id}`} label={person.name?.trim() || 'Person'} />
       <Facts
         items={[
           {

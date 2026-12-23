@@ -131,4 +131,15 @@ The app is called **Explorer** in the sidebar. A dropdown at the top of a folder
 - Every address is resolved with its links and must stay inside that folder: `..` is refused, and a
   link that points outside is not listed and cannot be opened.
 - Hidden files (names starting with a dot) are shown only with the "Hidden files" switch.
+- Secrets are never listed, opened or downloaded (404), not even with hidden files on. A path is
+  refused when any part of it, or of where its links lead, matches `DISK_DENY` in
+  `src/apps/files/disk.ts` (case ignored): `.ssh`, `.gnupg`, `.password-store`, `.aws`, `.azure`,
+  `.kube`, `.docker`, `.netrc`, `.pgpass`, `.git-credentials`, `.npmrc`, `.pypirc`, `.vault-token`,
+  `.config/gh`, `.local/share/keyrings`, browser profiles (`.mozilla`, `.config/google-chrome`,
+  `.config/chromium`), shell and tool histories, `.env` and `.env.*` (but `.env.example`,
+  `.env.sample` and `.env.template` are shown), `*.pem`, `*.key`, `id_rsa*`, `id_ed25519*`,
+  `id_ecdsa*`, `*.p12`, `*.pfx`, `*.kdbx`, `credentials.json`, `secrets.json|yaml|yml`,
+  `.htpasswd` and this system's `config.env`. Postgres data folders (holding `PG_VERSION`) are
+  refused too. `EXPLORER_DENY` adds names (comma separated, `*` and `?` allowed, `a/b` for a folder
+  inside another), e.g. `EXPLORER_DENY=*.sqlite,.config/rclone`.
 - Only the signed-in session can browse it; the API key gives no access to this computer.

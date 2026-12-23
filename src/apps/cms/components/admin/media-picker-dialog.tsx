@@ -317,11 +317,11 @@ function UploadForm({ onUploaded }: { onUploaded: (media: MediaSummary) => void 
           <>
             <div
               className={cn(
-                'flex size-10 items-center justify-center rounded-full bg-muted transition-transform duration-200',
-                dragging && '-translate-y-1 scale-110',
+                'flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors duration-150',
+                dragging && 'bg-primary/10 text-primary',
               )}
             >
-              <ImageUpIcon className="size-5 text-muted-foreground" />
+              <ImageUpIcon className="size-5" />
             </div>
             <p className="font-medium">Drop an image here or click to browse</p>
             <p className="text-xs text-muted-foreground">JPEG, PNG, WebP, AVIF or GIF</p>

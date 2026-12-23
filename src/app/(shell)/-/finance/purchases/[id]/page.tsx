@@ -15,6 +15,7 @@ import {
   listTransactions,
 } from '@/apps/finance/service'
 import { requireSession } from '@/auth/session'
+import { CrumbLabel } from '@/components/shell/crumbs'
 import { DetailLayout, EmptyState, PageContainer, PageHeader } from '@/components/shell/page'
 
 export const metadata: Metadata = { title: 'Payment' }
@@ -40,6 +41,7 @@ export default async function PaymentPage({ params, searchParams }: Props) {
 
   return (
     <PageContainer>
+      <CrumbLabel href={`/-/finance/purchases/${purchase.id}`} label={purchase.title} />
       <PageHeader title="Payment" />
       <DetailLayout
         asideFirst

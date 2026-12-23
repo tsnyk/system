@@ -6,10 +6,11 @@ import { itemsHref, photoSrc } from '@/apps/items/items-href'
 import { CATEGORY_LABEL, STATUS } from '@/apps/items/labels'
 import { itemListSchema } from '@/apps/items/schema'
 import { itemsRepo } from '@/apps/items/service'
-import type { Item } from '@/apps/items/types'
+import type { Item, ItemQuery } from '@/apps/items/types'
 import { requireSession } from '@/auth/session'
 import { ChevronLeftIcon, ChevronRightIcon, PackageIcon, PackagePlusIcon } from '@/components/icons'
 import { Badge } from '@/components/reui/badge'
+import { CrumbTrail, type Crumb } from '@/components/shell/crumbs'
 import { CardGrid, EmptyState, PageContainer, PageHeader } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
 
@@ -49,6 +50,7 @@ export default async function ItemsPage({ searchParams }: Props) {
 
   return (
     <PageContainer>
+      <CrumbTrail crumbs={filterCrumbs(query)} />
       <PageHeader
         title="Items"
         description={query.q ? `${count} matching “${query.q}”` : count}
@@ -177,4 +179,16 @@ function PageLink({
       {children}
     </Button>
   )
+}
+
+/** The list narrowed to one category, series or store reads as a page below Items: Items › Figures. */
+function filterCrumbs(query: Pick<ItemQuery, 'category' | 'series' | 'store'>): Crumb[] {
+  if (query.category) {
+    return [
+      { label: CATEGORY_LABEL[query.category], href: itemsHref({ category: query.category }) },
+    ]
+  }
+  if (query.series) return [{ label: query.series, href: itemsHref({ series: query.series }) }]
+  if (query.store) return [{ label: query.store, href: itemsHref({ store: query.store }) }]
+  return []
 }

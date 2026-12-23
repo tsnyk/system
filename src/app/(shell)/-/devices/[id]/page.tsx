@@ -10,6 +10,7 @@ import { formatDay, formatMoney, KIND, makeAndModel, osLabel, STATUS } from '@/a
 import { ArrowLeftIcon, PencilIcon } from '@/components/icons'
 import { LocalTime } from '@/components/local-time'
 import { Badge } from '@/components/reui/badge'
+import { CrumbLabel } from '@/components/shell/crumbs'
 import { DetailLayout, FactList, PageContainer, PageHeader } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -103,6 +104,7 @@ export default async function DevicePage({ params }: Props) {
 
   return (
     <PageContainer>
+      <CrumbLabel href={`/-/devices/${device.id}`} label={device.name} />
       <Button
         variant="ghost"
         size="sm"

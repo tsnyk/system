@@ -16,6 +16,7 @@ import {
 import { ArrowLeftIcon, ArrowUpRightIcon, PencilIcon } from '@/components/icons'
 import { LocalTime } from '@/components/local-time'
 import { Badge } from '@/components/reui/badge'
+import { CrumbLabel } from '@/components/shell/crumbs'
 import { DetailLayout, FactList, PageContainer, PageHeader } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
 
@@ -68,6 +69,7 @@ export default async function ItemPage({ params }: Props) {
 
   return (
     <PageContainer>
+      <CrumbLabel href={`/-/items/${item.id}`} label={item.name} />
       <Button
         variant="ghost"
         size="sm"

@@ -521,6 +521,8 @@ describe('overview', () => {
         { currency: 'JPY', amount: '900.00' },
         { currency: 'USD', amount: '9.99' },
       ],
+      // Every month together: October's and December's food too.
+      allTime: { income: '1000.30', spending: '312.20', net: '688.10', since: '2026-10-31' },
     })
     expect(overview.months).toHaveLength(12)
     expect(overview.months.find(({ month }) => month === '2026-11')).toEqual({

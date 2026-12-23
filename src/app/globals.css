@@ -258,6 +258,38 @@
   --animate-motif-drift: motif-drift 60s linear infinite;
   --animate-glow-drift: glow-drift 28s ease-in-out infinite alternate;
   --animate-header-in: header-in 500ms var(--ease-out-soft) backwards;
+  /* Switching pages within an app, switching apps, and the sidebar changing menus. */
+  --animate-page-in: page-in 360ms var(--ease-out-soft) backwards;
+  --animate-app-in: app-in 520ms var(--ease-out-soft) backwards;
+  --animate-panel-forward: panel-forward 300ms var(--ease-out-soft) backwards;
+  --animate-panel-back: panel-back 300ms var(--ease-out-soft) backwards;
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+      filter: blur(4px);
+    }
+  }
+  @keyframes app-in {
+    from {
+      opacity: 0;
+      transform: translateY(20px) scale(0.985);
+      filter: blur(8px);
+    }
+  }
+  @keyframes panel-forward {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+  @keyframes panel-back {
+    from {
+      opacity: 0;
+      transform: translateX(-24px);
+    }
+  }
 
   /* The motif moves up and to the left by one pattern tile, then starts over where it began. */
   @keyframes motif-drift {

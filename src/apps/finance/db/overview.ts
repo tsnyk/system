@@ -32,7 +32,7 @@ export async function getOverview(month?: Month): Promise<FinanceOverview> {
   const selected = month ?? current
   const first = `${selected}-01`
 
-  const [accounts, balance, months, totals, byCategory, purchases, otherCurrencies] =
+  const [accounts, balance, months, totals, byCategory, purchases, otherCurrencies, allTime] =
     await Promise.all([
       listAccounts(),
       pool.query<{ balance: string | null }>(
@@ -88,6 +88,14 @@ export async function getOverview(month?: Month): Promise<FinanceOverview> {
          GROUP BY currency HAVING sum(amount) <> 0 ORDER BY currency`,
         [first],
       ),
+      pool.query<FinanceOverview['allTime']>(
+        `WITH ${ENTRIES}
+         SELECT coalesce(sum(amount) FILTER (WHERE kind = 'income'), 0.00) AS income,
+           coalesce(-sum(amount) FILTER (WHERE kind = 'expense'), 0.00) AS spending,
+           coalesce(sum(amount) FILTER (WHERE kind <> 'transfer'), 0.00) AS net,
+           to_char(min(day), 'YYYY-MM-DD') AS since
+         FROM entries WHERE currency = 'THB'`,
+      ),
     ])
 
   return {
@@ -99,5 +107,6 @@ export async function getOverview(month?: Month): Promise<FinanceOverview> {
     byCategory: byCategory.rows,
     purchases: purchases.rows[0],
     otherCurrencies: otherCurrencies.rows,
+    allTime: allTime.rows[0],
   }
 }

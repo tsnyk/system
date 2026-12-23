@@ -47,6 +47,9 @@ export const SYSTEM_PAGES: NavItem[] = [
   { title: 'Customization', href: `${DASHBOARD_PATH}/customization`, icon: PaletteIcon },
 ]
 
+/** A single item's address segment: a number, or a UUID such as Immich's albums and people. */
+const ITEM_ID = /^(\d+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i
+
 /** Breadcrumbs from the URL: /-/cms/posts/12 → CMS › Posts › Edit. */
 export function breadcrumbsFor(
   app: SystemApp | undefined,
@@ -70,7 +73,7 @@ export function breadcrumbsFor(
       { new: 'New', edit: 'Edit' }[segments[i]] ??
       app.nav.create?.find((item) => item.href === href)?.title ??
       (app.nav.headerAction?.href === href ? app.nav.headerAction.title : null) ??
-      (/^\d+$/.test(segments[i]) ? (app.nav.itemLabel ?? 'Edit') : null)
+      (ITEM_ID.test(segments[i]) ? (app.nav.itemLabel ?? 'Edit') : null)
     if (label) crumbs.push({ label, href })
   }
   return crumbs

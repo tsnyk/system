@@ -11,6 +11,7 @@ import {
   browseHref,
   normalizePath,
   parentPath,
+  pathCrumbs,
   PathError,
   rawHref,
 } from '@/apps/files/paths'
@@ -21,6 +22,7 @@ import { requireSession } from '@/auth/session'
 import { CopyButton } from '@/components/copy-button'
 import { DownloadIcon } from '@/components/icons'
 import { LocalTime } from '@/components/local-time'
+import { CrumbTrail } from '@/components/shell/crumbs'
 import {
   DetailLayout,
   EmptyState,
@@ -73,6 +75,7 @@ export default async function FilePage({ searchParams }: Props) {
 
   return (
     <PageContainer>
+      <CrumbTrail crumbs={pathCrumbs(file.path, { file: true })} />
       <div className="grid gap-2">
         <FolderBreadcrumbs path={folder} linkLast />
         <PageHeader

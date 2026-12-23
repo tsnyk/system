@@ -182,7 +182,11 @@ export function ShellSidebar({
         key={slug ?? 'main'}
         ref={panel}
         tabIndex={-1}
-        className="flex min-h-0 flex-1 animate-page flex-col outline-none"
+        // Into an app's menu slides in from the right, back to all apps from the left.
+        className={cn(
+          'flex min-h-0 flex-1 flex-col outline-none',
+          slug ? 'animate-panel-forward' : 'animate-panel-back',
+        )}
       >
         {app ? (
           <AppMenu

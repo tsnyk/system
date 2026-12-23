@@ -74,7 +74,8 @@ export default async function FinanceOverviewPage({ searchParams }: Props) {
     )
   }
 
-  const { income, spending, net, balance, accounts, months, purchases, otherCurrencies } = overview
+  const { income, spending, net, balance, accounts, months, purchases, otherCurrencies, allTime } =
+    overview
   const next = addMonths(month, 1)
   const categories = overview.byCategory
   const most = Math.max(1, ...categories.map(({ amount }) => toSatang(amount)))
@@ -119,6 +120,34 @@ export default async function FinanceOverviewPage({ searchParams }: Props) {
         </Stat>
         <Stat label="Total balance">{balance === null ? 'Not known' : formatMoney(balance)}</Stat>
       </dl>
+
+      <section aria-labelledby="all-time" className="grid gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 id="all-time" className="type-section">
+            All time
+          </h2>
+          {allTime.since && (
+            <p className="type-caption text-muted-foreground">Since {formatDay(allTime.since)}</p>
+          )}
+        </div>
+        <dl className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+          <Stat label="Total income" href={transactionsHref({ direction: 'in' })}>
+            {formatMoney(allTime.income)}
+          </Stat>
+          <Stat label="Total spending" href={transactionsHref({ direction: 'out' })}>
+            {formatMoney(allTime.spending)}
+          </Stat>
+          <Stat
+            label="Total net"
+            className={cn(
+              'max-lg:col-span-2',
+              toSatang(allTime.net) > 0 && 'text-success-foreground dark:text-success',
+            )}
+          >
+            {formatMoney(allTime.net, 'THB', { signed: true })}
+          </Stat>
+        </dl>
+      </section>
 
       <div className="grid items-start gap-4 *:animate-item lg:grid-cols-2">
         <Card className="lg:col-span-2">

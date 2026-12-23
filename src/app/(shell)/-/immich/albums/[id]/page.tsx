@@ -9,6 +9,7 @@ import { dateRange, formatCount } from '@/apps/immich/format'
 import { getAlbum } from '@/apps/immich/service'
 import { requireSession } from '@/auth/session'
 import { CalendarIcon, ImagesIcon, UsersIcon } from '@/components/icons'
+import { CrumbLabel } from '@/components/shell/crumbs'
 
 type Props = { params: Promise<{ id: string }> }
 
@@ -26,6 +27,7 @@ export default async function ImmichAlbumPage({ params }: Props) {
   if (!result.ok) {
     return (
       <ImmichPage title="Album">
+        <CrumbLabel href={`/-/immich/albums/${id}`} label="Album" />
         <ImmichProblem error={result.error} retryHref={`/-/immich/albums/${id}`} />
       </ImmichPage>
     )
@@ -35,6 +37,7 @@ export default async function ImmichAlbumPage({ params }: Props) {
   const people = album.albumUsers.map(({ user }) => user.name?.trim() || user.email)
   return (
     <ImmichPage wide title={album.albumName} description={album.description?.trim() || undefined}>
+      <CrumbLabel href={`/-/immich/albums/${id}`} label={album.albumName.trim() || 'Album'} />
       <Facts
         items={[
           { icon: ImagesIcon, label: 'Items', value: formatCount(album.assetCount, 'item') },
