@@ -128,6 +128,14 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+it('is headed by the name and icon of the system', () => {
+  const { container } = render(
+    <Bookcheck system={{ name: 'Hoshi', iconUrl: '/branding/icon?v=1' }} />,
+  )
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Hoshi • Bookcheck')
+  expect(container.querySelector('header img')?.getAttribute('src')).toBe('/branding/icon?v=1')
+})
+
 it('shows a book that is there, then checks the next one', async () => {
   render(<Bookcheck />)
   const user = userEvent.setup()

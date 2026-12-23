@@ -69,8 +69,8 @@ const evaluate = (sum: string) =>
     0,
   )
 
-const styleOf = (accent: number | Accent, selector?: ':root:root') =>
-  declarations(renderToStaticMarkup(<PageAccent accent={accent} selector={selector} />))
+const styleOf = (accent: number | Accent) =>
+  declarations(renderToStaticMarkup(<PageAccent accent={accent} />))
 const scopeOf = (accent: number | Accent): Vars =>
   Object.fromEntries(Object.entries(accentScope(accent).style).map(([k, v]) => [k, String(v)]))
 
@@ -205,11 +205,5 @@ describe('PageAccent', () => {
         /^<style>:root\{[\w#:;.-]*\}<\/style>$/,
       )
     }
-  })
-
-  it('can win over the page whatever the order (Bookcheck)', () => {
-    const html = renderToStaticMarkup(<PageAccent accent={75} selector=":root:root" />)
-    expect(html).toContain('<style>:root:root{--accent-hue:75;')
-    expect(html).toContain('--accent-light:initial')
   })
 })

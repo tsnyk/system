@@ -1,9 +1,11 @@
 import { SignIn } from '@clerk/nextjs'
 import type { Metadata } from 'next'
-import Image from 'next/image'
 
+import { BookcheckTitle } from '@/apps/books/components/bookcheck-title'
+import { SystemIcon } from '@/components/system-brand'
 import { BOOKCHECK_PATH, BOOKCHECK_SIGN_IN_PATH } from '@/lib/paths'
 import { cn } from '@/lib/utils'
+import { getSystemBranding } from '@/system/branding'
 
 export const metadata: Metadata = { title: 'Sign in' }
 
@@ -11,7 +13,8 @@ export const metadata: Metadata = { title: 'Sign in' }
  * Bookcheck's own sign-in, the same as the system's in (auth). An app on an iPhone's home screen
  * does not share Safari's cookies, so people sign in there once more, without leaving its scope.
  */
-export default function BookcheckSignInPage() {
+export default async function BookcheckSignInPage() {
+  const { name, iconUrl } = await getSystemBranding()
   return (
     <main
       className={cn(
@@ -20,9 +23,9 @@ export default function BookcheckSignInPage() {
         'pb-[calc(var(--safe-bottom)+1.5rem)] pl-[calc(var(--safe-left)+1rem)]',
       )}
     >
-      <div className="flex animate-page flex-col items-center gap-3">
-        <Image src={`${BOOKCHECK_PATH}/icons/icon.svg`} alt="" width={72} height={72} unoptimized priority />
-        <h1 className="text-2xl font-semibold tracking-tight">Bookcheck</h1>
+      <div className="flex max-w-full animate-page flex-col items-center gap-3">
+        <SystemIcon src={iconUrl} className="size-18 rounded-3xl" />
+        <BookcheckTitle name={name} className="max-w-full text-2xl font-semibold tracking-tight" />
       </div>
       <SignIn
         routing="path"

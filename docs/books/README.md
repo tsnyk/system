@@ -52,7 +52,8 @@ title is required. "Look up" in the form asks the same sources as Add book, and 
 
 `/bookcheck` answers one question in a book shop: is this book already in the library? It is a full page
 without the dashboard around it. Open it on the phone and add it to the home screen to install it as a
-web app of its own; it has its own sign-in page, `/bookcheck/sign-in`.
+web app of its own; it has its own sign-in page, `/bookcheck/sign-in`. Name, icon, colour and background follow
+`/-/customization`; on a home screen it keeps its own icon and name.
 
 - Scan the barcode or type the ISBN; the answer comes by itself. Words and Enter list the matching
   books in the library (the first 10).

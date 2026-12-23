@@ -12,6 +12,7 @@ import {
   SearchIcon,
 } from '@/components/icons'
 import { CustomBackground } from '@/components/shell/custom-background'
+import { SYSTEM_NAME, SystemIcon, type SystemLook } from '@/components/system-brand'
 import { Button } from '@/components/ui/button'
 import { FieldError } from '@/components/ui/field'
 import {
@@ -33,11 +34,12 @@ import {
 } from '../actions'
 import { googleQuery } from '../google-query'
 import { stripIsbnFormatting } from '../isbn'
-import { BooksLogo, BooksMotif } from '../motif'
+import { BooksMotif } from '../motif'
 import { useBookInfo } from '../use-book-info'
 import { failure, useIsbnCheck, type CheckProblem } from '../use-isbn-check'
 import { volumeLabel } from '../volumes'
 import { BookCover } from './book-cover'
+import { BookcheckTitle } from './bookcheck-title'
 import { BookDetails } from './book-details'
 import { ScanDialog } from './scan-dialog'
 import { WishIsbnButton } from './wish-isbn-button'
@@ -51,7 +53,13 @@ const onTouchScreen = () => window.matchMedia('(pointer: coarse)').matches
 const outside = { target: '_blank', rel: 'noopener' }
 
 /** The whole Bookcheck web app: the answer in the middle, the controls within reach of a thumb. */
-export function Bookcheck({ background = null }: { background?: SystemBackground | null }) {
+export function Bookcheck({
+  system = { name: SYSTEM_NAME, iconUrl: null },
+  background = null,
+}: {
+  system?: Omit<SystemLook, 'accent'>
+  background?: SystemBackground | null
+}) {
   const isbn = useIsbnCheck()
   const [matches, setMatches] = useState<LibraryMatches | null>(null)
   const [searching, setSearching] = useState(false)
@@ -111,8 +119,8 @@ export function Bookcheck({ background = null }: { background?: SystemBackground
 
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6">
         <header className="flex items-center gap-2.5">
-          <BooksLogo className="size-6 text-primary" />
-          <h1 className="type-card-title">Bookcheck</h1>
+          <SystemIcon src={system.iconUrl} />
+          <BookcheckTitle name={system.name} className="type-card-title" />
         </header>
 
         {/* The answer about a number starts at the top: it stays put while its details come in. */}

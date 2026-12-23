@@ -21,17 +21,10 @@ export function accentScope(accent: number | Accent): {
  * Sets the accent of the whole page. A <style> in the HTML, so the first paint has the right
  * colour, and not an inline style on <html>: a later one (the open app's) can then replace it. It
  * replaces all of it, because accentVars() always has the full set.
- * `selector` `:root:root` wins over the others whatever the order.
  */
-export function PageAccent({
-  accent,
-  selector = ':root',
-}: {
-  accent: number | Accent
-  selector?: ':root' | ':root:root'
-}) {
+export function PageAccent({ accent }: { accent: number | Accent }) {
   const vars = Object.entries(accentVars(accent)).map(([name, value]) => `${name}:${value}`)
-  return <style>{`${selector}{${vars.join(';')}}`}</style>
+  return <style>{`:root{${vars.join(';')}}`}</style>
 }
 
 /**
