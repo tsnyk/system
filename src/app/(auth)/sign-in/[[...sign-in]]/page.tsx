@@ -20,8 +20,9 @@ export default function SignInPage() {
       withSignUp={false}
       appearance={{
         elements: {
-          rootBox: 'w-full max-w-sm',
-          cardBox: 'w-full rounded-3xl! shadow-xl! ring-1 ring-foreground/8',
+          // Important: Clerk's own widths win otherwise, and the card sticks out on phones.
+          rootBox: 'w-full! max-w-sm!',
+          cardBox: 'w-full! max-w-none! rounded-3xl! shadow-xl! ring-1 ring-foreground/8',
         },
       }}
     />
