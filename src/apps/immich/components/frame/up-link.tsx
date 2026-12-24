@@ -20,7 +20,7 @@ export function UpLink() {
   return (
     <Button
       variant="ghost"
-      className="mt-2 -mb-2 ml-1 self-start text-muted-foreground md:ml-2"
+      className="mt-2 -mb-2 self-start px-2 text-muted-foreground md:ml-1"
       nativeButton={false}
       render={<Link href={parent.href} />}
     >
