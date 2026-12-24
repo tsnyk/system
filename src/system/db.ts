@@ -44,6 +44,27 @@ const MIGRATIONS: string[] = [
     ADD CHECK ((background_image IS NULL) = (background_small IS NULL)),
     ADD CHECK (background_video IS NULL OR background_image IS NOT NULL);
   `,
+  `
+  -- Every background that was saved once, to use it again, with the look it had last.
+  CREATE TABLE system.backgrounds (
+    image text PRIMARY KEY CHECK (image ~ '^[0-9a-f-]{36}[.]webp$'),
+    small text NOT NULL CHECK (small ~ '^[0-9a-f-]{36}[.]webp$'),
+    video text CHECK (video ~ '^[0-9a-f-]{36}[.](mp4|webm)$'),
+    dim smallint NOT NULL CHECK (dim BETWEEN 0 AND 95),
+    blur smallint NOT NULL CHECK (blur BETWEEN 0 AND 40),
+    x smallint NOT NULL CHECK (x BETWEEN 0 AND 100),
+    y smallint NOT NULL CHECK (y BETWEEN 0 AND 100),
+    added_at timestamptz NOT NULL DEFAULT now()
+  );
+  INSERT INTO system.backgrounds (image, small, video, dim, blur, x, y)
+    SELECT background_image, background_small, background_video,
+      background_dim, background_blur, background_x, background_y
+    FROM system.branding WHERE background_image IS NOT NULL;
+  -- What phones show: NULL is the same as computers, {"background": null} the built-in one, and
+  -- otherwise {"background": {image, small, video, dim, blur, x, y}}.
+  ALTER TABLE system.branding ADD COLUMN background_phone jsonb
+    CHECK (background_phone ? 'background');
+  `,
 ]
 const LOCK_ID = 7_266_003
 

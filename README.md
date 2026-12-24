@@ -12,7 +12,7 @@ Private dashboard for all my apps: one Next.js project, one Clerk sign-in, one A
 | `/bookcheck/sign-in`, `/bookcheck/manifest.webmanifest`, `/bookcheck/icons/*` | Its sign-in page, manifest and icons (`public/bookcheck/icons/`) | Public |
 | `/sign-in`, `/unauthorized` | Auth pages | Public |
 | `/-/wishlist` | Everything you want but do not have yet: books (`books.wishlist`) and items with the status “wishlist” (`src/wishlist/`) | Clerk session + allowlist |
-| `/-/customization` | Name, app icon, favicon, accent colour and own background (image or video) of the system (`src/system/`) | Clerk session + allowlist |
+| `/-/customization` | Name, app icon, favicon, accent colour and own backgrounds (image or video, another one for phones if wanted) of the system (`src/system/`) | Clerk session + allowlist |
 | `/-/api` | The API's addresses and keys | Clerk session + allowlist |
 | `/terms`, `/privacy-policies`, `/credits` | About the system (`src/legal/`) | Public |
 | `/api/health` | Health probe | Public |

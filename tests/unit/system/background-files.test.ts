@@ -12,6 +12,7 @@ import {
   detectVideoType,
   storeBackgroundImage,
   storeBackgroundVideo,
+  removeBackgroundFiles,
   sweepBackgrounds,
 } from '@/system/background-files'
 
@@ -122,17 +123,21 @@ describe('the folder', () => {
     await chmod(env.BACKGROUND_DIR, 0o700)
   })
 
-  it('loses replaced files at once and unsaved ones after a day, but nothing else', async () => {
+  it('loses unsaved files after a day and deleted ones at once, but nothing else', async () => {
     const name = (n: number, type = 'webp') => `0b0f1c2e-1111-4222-8333-44445555666${n}.${type}`
     const all = [name(0), name(1), name(2, 'mp4'), name(3), name(4), name(5, 'tmp'), 'notes.txt']
     for (const file of all) await writeFile(path.join(env.BACKGROUND_DIR, file), 'x')
     const old = new Date(Date.now() - 25 * 60 * 60_000)
     for (const file of [name(0), name(4), name(5, 'tmp'), 'notes.txt'])
       await utimes(path.join(env.BACKGROUND_DIR, file), old, old)
-    await sweepBackgrounds(
+    await sweepBackgrounds([
       { image: name(0), small: name(1), video: null },
-      { image: name(0), small: name(1), video: name(2, 'mp4') },
+      { image: name(8), small: name(9), video: null },
+    ])
+    expect((await files()).sort()).toEqual(
+      [name(0), name(1), name(2, 'mp4'), name(3), 'notes.txt'].sort(),
     )
+    await removeBackgroundFiles({ image: name(7), small: name(7), video: name(2, 'mp4') })
     expect((await files()).sort()).toEqual([name(0), name(1), name(3), 'notes.txt'].sort())
   })
 })

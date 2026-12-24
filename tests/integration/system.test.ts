@@ -5,9 +5,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import sharp from 'sharp'
 
 import { GET } from '@/app/branding/[image]/route'
-import { saveBackgroundAction, saveBrandingAction } from '@/system/actions'
+import { deleteBackgroundAction, saveBackgroundAction, saveBrandingAction } from '@/system/actions'
 import { storeBackgroundImage, storeBackgroundVideo } from '@/system/background-files'
-import { getSystemBackground, getSystemBranding, saveSystemBranding } from '@/system/branding'
+import { getBackgroundLibrary } from '@/system/background-library'
+import { getSystemBackgrounds, getSystemBranding, saveSystemBranding } from '@/system/branding'
 import { closeSystemPool, getSystemPool } from '@/system/db'
 
 const session = vi.hoisted(() => ({ status: 'ok' }))
@@ -127,52 +128,106 @@ describe('background', () => {
       })(),
     )
 
-  it('starts with the built-in one', async () => {
-    expect(await getSystemBackground()).toBeNull()
+  const set = (background: unknown, device = 'computer') =>
+    saveBackgroundAction({ device, background })
+  const namesOf = (...all: { image: string; small: string; video: string | null }[]) =>
+    all.flatMap(({ image, small, video }) => [image, small, ...(video ? [video] : [])]).sort()
+  type Saved = Awaited<ReturnType<typeof getBackgroundLibrary>>[number]
+  let first: Saved
+  let second: Saved
+
+  it('starts with the built-in one, on phones too', async () => {
+    expect(await getSystemBackgrounds()).toEqual({ computer: null, phone: 'same' })
+    expect(await getBackgroundLibrary()).toEqual([])
   })
 
-  it('saves files and options, and removes the files they replace', async () => {
-    const first = { ...(await uploadImage('red')), video: null, ...options }
-    expect(await saveBackgroundAction(first)).toEqual({ ok: true })
-    expect(await getSystemBackground()).toEqual(first)
+  it('saves files and options, and keeps what was there before for later', async () => {
+    first = { ...(await uploadImage('red')), video: null, ...options }
+    expect(await set(first)).toEqual({ ok: true })
+    expect(await getSystemBackgrounds()).toEqual({ computer: first, phone: 'same' })
 
-    // Only the options: the files stay.
-    expect(await saveBackgroundAction({ ...first, blur: 0 })).toEqual({ ok: true })
-    expect(await files()).toEqual([first.image, first.small].sort())
+    // Only the options.
+    first = { ...first, blur: 0 }
+    expect(await set(first)).toEqual({ ok: true })
+    expect(await files()).toEqual(namesOf(first))
 
-    const second = { ...(await uploadImage('blue')), video: await uploadVideo(), ...options }
-    expect(await saveBackgroundAction(second)).toEqual({ ok: true })
-    expect(await getSystemBackground()).toEqual(second)
-    expect(await files()).toEqual([second.image, second.small, second.video].sort())
+    second = { ...(await uploadImage('blue')), video: await uploadVideo(), ...options }
+    expect(await set(second)).toEqual({ ok: true })
+    expect((await getSystemBackgrounds()).computer).toEqual(second)
+    expect(await files()).toEqual(namesOf(first, second))
+    // Newest first, each with the look it had last.
+    expect(await getBackgroundLibrary()).toEqual([second, first])
     // The rest of the branding is untouched.
     await save({ name: 'Home' })
-    expect(await getSystemBackground()).toEqual(second)
+    expect((await getSystemBackgrounds()).computer).toEqual(second)
+  })
+
+  it('gives phones their own one, the built-in one, or the same as computers', async () => {
+    expect(await set(first, 'phone')).toEqual({ ok: true })
+    expect(await getSystemBackgrounds()).toEqual({ computer: second, phone: first })
+    expect(await set(null, 'phone')).toEqual({ ok: true })
+    expect(await getSystemBackgrounds()).toEqual({ computer: second, phone: null })
+    expect(await set('same', 'phone')).toEqual({ ok: true })
+    expect(await getSystemBackgrounds()).toEqual({ computer: second, phone: 'same' })
+    expect(await getBackgroundLibrary()).toHaveLength(2)
   })
 
   it('refuses files that are not there, wrong values and signed-out visitors', async () => {
-    const before = (await getSystemBackground())!
+    const before = await getSystemBackgrounds()
     const missing = '0b0f1c2e-1111-4222-8333-444455556666.webp'
     for (const wrong of [
-      { ...before, image: missing },
-      { ...before, image: '../../etc/passwd' },
-      { ...before, video: before.image },
-      { ...before, dim: 96 },
-      { ...before, x: -1 },
-      { ...before, blur: '1' },
+      { ...second, image: missing },
+      { ...second, image: '../../etc/passwd' },
+      { ...second, video: second.image },
+      { ...second, dim: 96 },
+      { ...second, x: -1 },
+      { ...second, blur: '1' },
       'x',
+      'same',
     ]) {
-      expect(await saveBackgroundAction(wrong)).toMatchObject({ ok: false })
+      expect(await set(wrong)).toMatchObject({ ok: false })
     }
+    expect(await set(null, 'watch')).toMatchObject({ ok: false })
     session.status = 'signed-out'
-    expect(await saveBackgroundAction(null)).toMatchObject({ ok: false })
+    expect(await set(null)).toMatchObject({ ok: false })
+    expect(await deleteBackgroundAction(first.image)).toMatchObject({ ok: false })
     session.status = 'ok'
-    expect(await getSystemBackground()).toEqual(before)
-    expect(await files()).toHaveLength(3)
+    expect(await getSystemBackgrounds()).toEqual(before)
+    expect(await files()).toEqual(namesOf(first, second))
   })
 
-  it('goes back to the built-in one and leaves no file', async () => {
-    expect(await saveBackgroundAction(null)).toEqual({ ok: true })
-    expect(await getSystemBackground()).toBeNull()
+  it('deletes one with its files, but never one that a device shows', async () => {
+    await set(first, 'phone')
+    for (const used of [first, second]) {
+      expect(await deleteBackgroundAction(used.image)).toMatchObject({ ok: false })
+    }
+    expect(await deleteBackgroundAction('../../etc/passwd')).toMatchObject({ ok: false })
+    expect(await files()).toEqual(namesOf(first, second))
+
+    await set('same', 'phone')
+    expect(await deleteBackgroundAction(first.image)).toEqual({ ok: true })
+    expect(await deleteBackgroundAction(first.image)).toEqual({ ok: true }) // already gone
+    expect(await getBackgroundLibrary()).toEqual([second])
+    expect(await files()).toEqual(namesOf(second))
+  })
+
+  it('takes over the background from before there was a library', async () => {
+    const pool = await getSystemPool()
+    await pool.query(`
+      DROP TABLE system.backgrounds;
+      ALTER TABLE system.branding DROP COLUMN background_phone;
+      DELETE FROM system.schema_migrations WHERE version = 5;
+    `)
+    await closeSystemPool()
+    expect(await getBackgroundLibrary()).toEqual([second])
+    expect(await getSystemBackgrounds()).toEqual({ computer: second, phone: 'same' })
+  })
+
+  it('goes back to the built-in one, and keeps the files until they are deleted', async () => {
+    expect(await set(null)).toEqual({ ok: true })
+    expect(await getSystemBackgrounds()).toEqual({ computer: null, phone: 'same' })
+    expect(await files()).toEqual(namesOf(second))
+    expect(await deleteBackgroundAction(second.image)).toEqual({ ok: true })
     expect(await files()).toEqual([])
   })
 })

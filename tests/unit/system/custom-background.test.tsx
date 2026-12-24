@@ -1,11 +1,16 @@
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ShellBackdrop } from '@/components/shell/backdrop'
 import { DEFAULT_ACCENT } from '@/system/accent'
-import { BACKGROUND_DEFAULTS, type SystemBackground } from '@/system/background'
+import {
+  BACKGROUND_DEFAULTS,
+  PHONE_MEDIA,
+  type SystemBackground,
+  type SystemBackgrounds,
+} from '@/system/background'
 
 const path = vi.hoisted(() => ({ current: '/-' }))
 vi.mock('next/navigation', () => ({ usePathname: () => path.current }))
@@ -16,15 +21,16 @@ vi.mock('@/apps/registry', () => ({
   ],
 }))
 
-const media = { reduce: false, listeners: new Set<() => void>() }
+const media = { reduce: false, phone: false, listeners: new Set<() => void>() }
 let play: ReturnType<typeof vi.spyOn>
 let pause: ReturnType<typeof vi.spyOn>
 beforeEach(() => {
   media.reduce = false
+  media.phone = false
   path.current = '/-'
   window.matchMedia = ((query: string) => ({
     get matches() {
-      return query.includes('reduced-motion') && media.reduce
+      return query === PHONE_MEDIA ? media.phone : query.includes('reduced-motion') && media.reduce
     },
     addEventListener: (_: string, listener: () => void) => media.listeners.add(listener),
     removeEventListener: (_: string, listener: () => void) => media.listeners.delete(listener),
@@ -47,9 +53,10 @@ const image: SystemBackground = {
   x: 20,
 }
 const video = { ...image, video: 'film.mp4' }
-const backdrop = (background: SystemBackground | null) => (
-  <ShellBackdrop systemAccent={DEFAULT_ACCENT} background={background} />
-)
+const backdrop = (
+  computer: SystemBackground | null,
+  phone: SystemBackgrounds['phone'] = 'same',
+) => <ShellBackdrop systemAccent={DEFAULT_ACCENT} backgrounds={{ computer, phone }} />
 const own = () => document.querySelector('[data-custom-background]')
 const film = () => document.querySelector('video')
 const motif = () => document.querySelector('svg')
@@ -70,7 +77,7 @@ it('shows an image in place of the motif and the glows, dimmed and blurred', () 
   expect(document.querySelector('img')!.style.objectPosition).toBe('20% 50%')
   expect(document.querySelector<HTMLElement>('[data-dim]')!.style.opacity).toBe('0.7')
   expect(document.querySelector('img')!.closest('div')!.style.filter).toBe('blur(8px)')
-  expect(document.body.innerHTML).toContain('body::before{display:none}')
+  expect(document.body.innerHTML).toContain('body::before,[data-drawn-background]{display:none}')
   expect(film()).toBeNull()
 })
 
@@ -135,4 +142,67 @@ it('shows only the picture with reduced motion or a data saver', () => {
   expect(film()).toBeNull()
   delete (navigator as { connection?: unknown }).connection
   expect(screen.queryByRole('img')).toBeNull() // decorative
+})
+
+describe('another background on phones', () => {
+  const portrait: SystemBackground = {
+    ...BACKGROUND_DEFAULTS,
+    image: 'tall.webp',
+    small: 'tall-small.webp',
+    video: 'tall.mp4',
+    dim: 40,
+    blur: 6,
+  }
+  const sources = (html: string) =>
+    [...html.matchAll(/<source media="([^"]+)" srcSet="([^"]+)"/gi)].map(([, query, src]) => [
+      query,
+      src.slice(src.lastIndexOf('/') + 1),
+    ])
+  const css = (html: string) => {
+    const [, computer, phone] = html.split('@media ')
+    return { computer, phone }
+  }
+
+  it('has both in the HTML and lets media queries choose, before any script', () => {
+    const html = renderToString(backdrop(image, portrait))
+    expect(sources(html)).toEqual([
+      [PHONE_MEDIA, 'tall-small.webp'],
+      ['(max-width: 767px)', 'small.webp'],
+    ])
+    expect(css(html).computer).toContain(`not (${PHONE_MEDIA})`)
+    expect(css(html).computer).toContain('--bg-position:20% 50%;--bg-dim:0.7')
+    expect(css(html).phone).toContain('--bg-filter:blur(6px)')
+    expect(css(html).phone).toContain('--bg-dim:0.4')
+    expect(html).not.toContain('<video')
+    expect(html).not.toContain('data-motif')
+  })
+
+  it('plays only the video of this device, also after it changes', () => {
+    render(backdrop(video, portrait))
+    expect(film()!.getAttribute('src')).toContain('film.mp4')
+    act(() => {
+      media.phone = true
+      media.listeners.forEach((listener) => listener())
+    })
+    expect(film()!.getAttribute('src')).toContain('tall.mp4')
+  })
+
+  it.each([
+    ['phones', image, null],
+    ['computers', null, portrait],
+  ])(
+    'keeps the drawn background on %s, without loading the other picture',
+    (who, computer, phone) => {
+      const html = renderToString(backdrop(computer, phone))
+      const { [who === 'phones' ? 'phone' : 'computer']: rules } = css(html)
+      expect(rules).toContain('[data-custom-background]{display:none}')
+      expect(rules).not.toContain('body::before')
+      if (who === 'phones') expect(sources(html)[0][1]).toMatch(/^gif;base64/)
+      else expect(html).toMatch(/<img src="data:image/)
+      media.phone = who === 'phones'
+      render(backdrop(computer, phone))
+      expect(document.querySelector('[data-drawn-background]')).not.toBeNull()
+      expect(film()).toBeNull()
+    },
+  )
 })

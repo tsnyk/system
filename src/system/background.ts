@@ -21,6 +21,23 @@ export interface BackgroundFiles {
 
 export type SystemBackground = BackgroundFiles & BackgroundOptions
 
+/** Tablets count as computers. */
+export type BackgroundDevice = 'computer' | 'phone'
+
+/** What each device shows. Null: the built-in background. */
+export interface SystemBackgrounds {
+  computer: SystemBackground | null
+  phone: SystemBackground | null | 'same'
+}
+
+export const NO_BACKGROUNDS: SystemBackgrounds = { computer: null, phone: 'same' }
+
+export const backgroundFor = (backgrounds: SystemBackgrounds, device: BackgroundDevice) =>
+  device === 'phone' && backgrounds.phone !== 'same' ? backgrounds.phone : backgrounds.computer
+
+/** A phone, upright or on its side. A narrow window on a computer is not one. */
+export const PHONE_MEDIA = '(pointer: coarse) and ((max-width: 767px) or (max-height: 500px))'
+
 /**
  * With 70 percent, all text on the page keeps a contrast of 4.5:1 even on a black picture in light mode or a
  * white one in dark mode (see `backdropText`).

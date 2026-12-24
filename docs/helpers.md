@@ -69,12 +69,13 @@ docker compose run --rm -T books-helper export > books.csv
 | Devices: `export` | Devices as CSV (without photos) |
 
 A backup holds only that app: its database tables, and its files (CMS uploads, item photos, stored
-files, the system's own background). It is written to
+files, the system's own backgrounds). It is written to
 `data/<app>/backups/<UTC time>/` with checksums. `BACKUP_EVERY_HOURS` (24, `0` = off) and
 `BACKUP_KEEP_DAYS` (14, `0` = forever) control the schedule; the newest backup is never removed.
 
-A background video is in every daily backup of `system-helper`: 50 MB with the default 14 days needs
-about 700 MB. A lower `BACKUP_KEEP_DAYS` or a smaller video helps.
+Every background under "Your backgrounds" on `/-/customization` is in every daily backup of
+`system-helper`, also those not in use: a video of 50 MB with the default 14 days needs about 700 MB.
+Deleting videos you no longer use, or a lower `BACKUP_KEEP_DAYS`, helps.
 
 Copy the backups to another machine too: here they are on the same disk as the data.
 

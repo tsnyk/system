@@ -5,9 +5,10 @@ import { SYSTEM_NAME } from '@/components/system-brand'
 import { accentFromHex, DEFAULT_ACCENT, type Accent } from './accent'
 import {
   BACKGROUND_DEFAULTS,
+  type BackgroundDevice,
   type BackgroundFiles,
-  type BackgroundOptions,
   type SystemBackground,
+  type SystemBackgrounds,
 } from './background'
 import { getSystemPool } from './db'
 
@@ -42,6 +43,8 @@ interface Stored {
   background_blur: number
   background_x: number
   background_y: number
+  /** Null: phones show the same as computers */
+  background_phone: { background: SystemBackground | null } | null
 }
 
 const BUILT_IN: Stored = {
@@ -57,6 +60,7 @@ const BUILT_IN: Stored = {
   background_blur: BACKGROUND_DEFAULTS.blur,
   background_x: BACKGROUND_DEFAULTS.x,
   background_y: BACKGROUND_DEFAULTS.y,
+  background_phone: null,
 }
 
 const COLUMNS = Object.keys(BUILT_IN) as (keyof Stored)[]
@@ -102,21 +106,22 @@ export async function getBrandingImage(image: BrandingImage): Promise<Buffer | n
 }
 
 /**
- * The own background, or null for the built-in one. Only for pages behind the session: the public
- * ones must not even know its address. Never fails.
+ * The own backgrounds. Only for pages behind the session: the public ones must not even know their
+ * address. Never fails.
  */
-export async function getSystemBackground(): Promise<SystemBackground | null> {
+export async function getSystemBackgrounds(): Promise<SystemBackgrounds> {
   const stored = await load().catch(() => BUILT_IN)
   const files = filesOf(stored)
-  return (
-    files && {
+  return {
+    computer: files && {
       ...files,
       dim: stored.background_dim,
       blur: stored.background_blur,
       x: stored.background_x,
       y: stored.background_y,
-    }
-  )
+    },
+    phone: stored.background_phone ? stored.background_phone.background : 'same',
+  }
 }
 
 const filesOf = (stored: Stored): BackgroundFiles | null =>
@@ -128,10 +133,16 @@ const filesOf = (stored: Stored): BackgroundFiles | null =>
       }
     : null
 
-/** Null: back to the built-in background, options included. */
+/** Null: the built-in background, options included. "same" is only for phones. */
 export async function saveSystemBackground(
-  background: (BackgroundFiles & BackgroundOptions) | null,
+  device: BackgroundDevice,
+  background: SystemBackground | null | 'same',
 ): Promise<void> {
+  if (device === 'phone') {
+    await saveSystemBranding({ background_phone: background === 'same' ? null : { background } })
+    return
+  }
+  if (background === 'same') throw new Error('Only phones can follow another device')
   const options = background ?? BACKGROUND_DEFAULTS
   await saveSystemBranding({
     background_image: background?.image ?? null,

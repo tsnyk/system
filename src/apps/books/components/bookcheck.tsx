@@ -24,7 +24,7 @@ import {
 import { Spinner } from '@/components/ui/spinner'
 import { BOOKCHECK_SIGN_IN_PATH } from '@/lib/paths'
 import { cn } from '@/lib/utils'
-import type { SystemBackground } from '@/system/background'
+import { NO_BACKGROUNDS, type SystemBackgrounds } from '@/system/background'
 
 import {
   searchLibraryAction,
@@ -55,10 +55,10 @@ const outside = { target: '_blank', rel: 'noopener' }
 /** The whole Bookcheck web app: the answer in the middle, the controls within reach of a thumb. */
 export function Bookcheck({
   system = { name: SYSTEM_NAME, iconUrl: null },
-  background = null,
+  backgrounds = NO_BACKGROUNDS,
 }: {
   system?: Omit<SystemLook, 'accent'>
-  background?: SystemBackground | null
+  backgrounds?: SystemBackgrounds
 }) {
   const isbn = useIsbnCheck()
   const [matches, setMatches] = useState<LibraryMatches | null>(null)
@@ -106,7 +106,7 @@ export function Bookcheck({
   return (
     <div className="relative isolate flex min-h-dvh flex-col pt-[calc(var(--safe-top)+1rem)] pr-[calc(var(--safe-right)+1rem)] pb-[calc(var(--safe-bottom)+1rem)] pl-[calc(var(--safe-left)+1rem)]">
       <CustomBackground
-        background={background}
+        backgrounds={backgrounds}
         fallback={
           <div
             aria-hidden

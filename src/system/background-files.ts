@@ -16,7 +16,7 @@ import {
   type BackgroundFiles,
 } from './background'
 
-/** Server only. The files of the own background, in BACKGROUND_DIR. */
+/** Server only. The files of the own backgrounds, in BACKGROUND_DIR. */
 
 /** The message is meant for the user. */
 export class BackgroundError extends Error {
@@ -221,26 +221,25 @@ export function readBackground(
   return Readable.toWeb(createReadStream(filePath(file), range ?? {})) as ReadableStream
 }
 
+/** Deletes the files of one background. */
+export async function removeBackgroundFiles(files: BackgroundFiles): Promise<void> {
+  for (const file of [files.image, files.small, files.video]) {
+    if (file) await rm(filePath(file), { force: true })
+  }
+}
+
 /**
- * Deletes what `replaced` names right away, and uploads that were never saved after a day. Files in
- * `used` and files with other names are never touched. Never fails.
+ * Deletes uploads that were never saved, after a day. Files in `keep` and files with other names
+ * are never touched. Never fails.
  */
-export async function sweepBackgrounds(
-  used: BackgroundFiles | null,
-  replaced: BackgroundFiles | null = null,
-): Promise<void> {
-  const namesOf = (files: BackgroundFiles | null) =>
-    new Set(files ? [files.image, files.small, files.video] : [])
-  const keep = namesOf(used)
-  const old = namesOf(replaced)
+export async function sweepBackgrounds(keep: BackgroundFiles[]): Promise<void> {
+  const names = new Set(keep.flatMap((files) => [files.image, files.small, files.video]))
   try {
     for (const name of await readdir(folder())) {
-      if (keep.has(name)) continue
+      if (names.has(name)) continue
       if (!BACKGROUND_FILE.test(name) && !/^[0-9a-f-]{36}\.tmp$/.test(name)) continue
       const file = path.join(folder(), name)
-      if (old.has(name) || Date.now() - (await stat(file)).mtimeMs > UNUSED_MS) {
-        await rm(file, { force: true })
-      }
+      if (Date.now() - (await stat(file)).mtimeMs > UNUSED_MS) await rm(file, { force: true })
     }
   } catch (error) {
     console.error(

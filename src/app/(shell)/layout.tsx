@@ -9,7 +9,7 @@ import { ShellSidebar } from '@/components/shell/shell-sidebar'
 import { Topbar } from '@/components/shell/topbar'
 import { MotionPreferences } from '@/components/motion-preferences'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
-import { getSystemBackground, getSystemBranding } from '@/system/branding'
+import { getSystemBackgrounds, getSystemBranding } from '@/system/branding'
 
 /**
  * Sidebar and top bar around the dashboard and every app. It stays mounted while moving between
@@ -21,10 +21,10 @@ import { getSystemBackground, getSystemBranding } from '@/system/branding'
  */
 export default async function ShellLayout({ children }: { children: React.ReactNode }) {
   await requireSession()
-  const [branding, system, background, cookieStore] = await Promise.all([
+  const [branding, system, backgrounds, cookieStore] = await Promise.all([
     getBranding(),
     getSystemBranding(),
-    getSystemBackground(),
+    getSystemBackgrounds(),
     cookies(),
   ])
   const sidebarOpen = cookieStore.get('sidebar_state')?.value !== 'false'
@@ -36,7 +36,7 @@ export default async function ShellLayout({ children }: { children: React.ReactN
           system={{ name: system.name, iconUrl: system.iconUrl, accent: system.accent }}
           brands={{ cms: { name: branding.name } }}
         />
-        <ShellBackdrop systemAccent={system.accent} background={background} />
+        <ShellBackdrop systemAccent={system.accent} backgrounds={backgrounds} />
         {/* Clear of the home indicator, and of the notch in landscape: from md the sidebar is on
             the left and keeps that side clear itself. */}
         <SidebarInset className="min-w-0 bg-transparent pr-(--safe-right) pb-(--safe-bottom) max-md:pl-(--safe-left)">

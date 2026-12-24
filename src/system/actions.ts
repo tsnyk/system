@@ -8,7 +8,8 @@ import { getSession } from '@/auth/session'
 import { parseHex } from './accent'
 import { BACKGROUND_FILE, MAX_BLUR, MAX_DIM } from './background'
 import { statBackground, sweepBackgrounds } from './background-files'
-import { getSystemBackground, saveSystemBackground, saveSystemBranding } from './branding'
+import { deleteBackground, getBackgroundLibrary, rememberBackground } from './background-library'
+import { saveSystemBackground, saveSystemBranding } from './branding'
 import { IconError, MAX_ICON_BYTES, processIcon } from './icon-image'
 import { MAX_NAME_LENGTH } from './limits'
 
@@ -69,52 +70,76 @@ export async function saveBrandingAction(form: FormData): Promise<SaveResult> {
     return { ok: true }
   } catch (error) {
     if (error instanceof IconError) return { ok: false, error: error.message }
-    console.error(
-      JSON.stringify({ level: 'error', msg: 'save_branding_failed', err: String(error) }),
-    )
-    return { ok: false, error: 'Something went wrong. Please try again.' }
+    return failed('save_branding_failed', error)
   }
 }
 
 const percent = z.number().int().min(0).max(100)
 const file = z.string().regex(BACKGROUND_FILE)
-const backgroundSchema = z
-  .object({
-    image: file.endsWith('.webp'),
-    small: file.endsWith('.webp'),
-    video: file.refine((name) => !name.endsWith('.webp')).nullable(),
-    dim: percent.max(MAX_DIM),
-    blur: percent.max(MAX_BLUR),
-    x: percent,
-    y: percent,
-  })
-  .nullable()
+const pictureFile = file.endsWith('.webp')
+const backgroundSchema = z.object({
+  image: pictureFile,
+  small: pictureFile,
+  video: file.refine((name) => !name.endsWith('.webp')).nullable(),
+  dim: percent.max(MAX_DIM),
+  blur: percent.max(MAX_BLUR),
+  x: percent,
+  y: percent,
+})
+const saveBackgroundSchema = z.discriminatedUnion('device', [
+  z.object({ device: z.literal('computer'), background: backgroundSchema.nullable() }),
+  z.object({
+    device: z.literal('phone'),
+    background: z.union([backgroundSchema, z.literal('same')]).nullable(),
+  }),
+])
 
-/** Saves the background with files that were uploaded before; null goes back to the built-in one. */
+/**
+ * Saves what one kind of device shows, with files that were uploaded before: { device, background }.
+ * Null goes back to the built-in background, "same" lets phones show what computers do.
+ */
 export async function saveBackgroundAction(input: unknown): Promise<SaveResult> {
   const session = await getSession()
   if (session.status !== 'ok') return { ok: false, error: 'Your session has ended. Sign in again.' }
-  const parsed = backgroundSchema.safeParse(input)
+  const parsed = saveBackgroundSchema.safeParse(input)
   if (!parsed.success) return { ok: false, error: 'These settings are not valid.' }
-  const background = parsed.data
+  const { device, background } = parsed.data
   try {
-    if (background) {
-      const names = [background.image, background.small, background.video]
-      for (const name of names) {
+    if (background && background !== 'same') {
+      for (const name of [background.image, background.small, background.video]) {
         if (name && !(await statBackground(name))) {
           return { ok: false, error: 'The file is no longer there. Choose it again.' }
         }
       }
+      await rememberBackground(background)
     }
-    const before = await getSystemBackground()
-    await saveSystemBackground(background)
-    await sweepBackgrounds(background, before)
+    await saveSystemBackground(device, background)
+    await sweepBackgrounds(await getBackgroundLibrary())
     revalidatePath('/', 'layout')
     return { ok: true }
   } catch (error) {
-    console.error(
-      JSON.stringify({ level: 'error', msg: 'save_background_failed', err: String(error) }),
-    )
-    return { ok: false, error: 'Something went wrong. Please try again.' }
+    return failed('save_background_failed', error)
   }
+}
+
+/** Deletes a background that no device shows, by the name of its picture. */
+export async function deleteBackgroundAction(input: unknown): Promise<SaveResult> {
+  const session = await getSession()
+  if (session.status !== 'ok') return { ok: false, error: 'Your session has ended. Sign in again.' }
+  const image = pictureFile.safeParse(input)
+  if (!image.success) return { ok: false, error: 'This background is not valid.' }
+  try {
+    if (!(await deleteBackground(image.data))) {
+      return { ok: false, error: 'This background is in use.' }
+    }
+    revalidatePath('/-/customization')
+    return { ok: true }
+  } catch (error) {
+    return failed('delete_background_failed', error)
+  }
+}
+
+function failed(msg: string, error: unknown): SaveResult {
+  console.error(JSON.stringify({ level: 'error', msg, err: String(error) }))
+  return { ok: false, error: 'Something went wrong. Please try again.' }
 }

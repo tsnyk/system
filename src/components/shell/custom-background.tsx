@@ -12,9 +12,12 @@ import {
 import { cn } from '@/lib/utils'
 import {
   backdropText,
+  backgroundFor,
   backgroundSrc,
+  PHONE_MEDIA,
   type BackgroundOptions,
   type SystemBackground,
+  type SystemBackgrounds,
 } from '@/system/background'
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
@@ -35,60 +38,140 @@ function useMayPlay() {
   )
 }
 
+/** Whether this is a phone. False on the server and in the first render, where only CSS knows. */
+function useIsPhone() {
+  return useSyncExternalStore(
+    (changed) => {
+      const query = window.matchMedia(PHONE_MEDIA)
+      query.addEventListener('change', changed)
+      return () => query.removeEventListener('change', changed)
+    },
+    () => window.matchMedia(PHONE_MEDIA).matches,
+    () => false,
+  )
+}
+
+/** Stands in on a device without a picture of its own, so that it does not load the other one's. */
+const EMPTY = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='
+
 /**
  * The background chosen on /-/customization, fixed behind the page in place of its motif and glows
  * (`fallback`). Those come back if the picture cannot be loaded. It sits in the layout, so a video goes on
  * undisturbed while pages change.
+ *
+ * The server does not know what device asks. So the HTML has what both show, and media queries
+ * decide: the first paint is right, and only the picture of this device is loaded.
  */
 export function CustomBackground({
-  background,
+  backgrounds,
   fallback,
 }: {
-  background: SystemBackground | null
+  backgrounds: SystemBackgrounds
   fallback: ReactNode
 }) {
   const [broken, setBroken] = useState<string | null>(null)
-  if (!background || broken === background.image) return fallback
-  const text = backdropText(background.dim)
+  const isPhone = useIsPhone()
+  const { computer } = backgrounds
+  const phone = backgroundFor(backgrounds, 'phone')
+  const current = isPhone ? phone : computer
+  if ((!computer && !phone) || (current && broken === current.image)) return fallback
+  const same = backgrounds.phone === 'same'
   return (
     <>
-      {/* In the HTML, so that the first paint has it. Captions and descriptions stand directly on
-          the picture; doubled selectors win over the theme in globals.css whatever the order. */}
+      {/* In the HTML, so that the first paint has it. */}
       <style>
-        {`body::before{display:none}` +
-          `:root:root,:root [data-accent]{--muted-foreground:oklch(${text.light} calc(0.012*var(--k)) var(--h))}` +
-          `:root.dark,:root.dark [data-accent]{--muted-foreground:oklch(${text.dark} calc(0.01*var(--k)) var(--h))}`}
+        {same
+          ? pageCss(computer)
+          : `@media not (${PHONE_MEDIA}){${pageCss(computer)}}@media ${PHONE_MEDIA}{${pageCss(phone)}}`}
       </style>
+      {(!computer || !phone) && <div data-drawn-background="">{fallback}</div>}
       <div
         aria-hidden="true"
         data-custom-background=""
         className="pointer-events-none fixed inset-0 -z-1 overflow-hidden bg-background"
       >
         <BackgroundLayers
-          key={background.image}
-          image={backgroundSrc(background.image)}
-          small={backgroundSrc(background.small)}
-          video={background.video && backgroundSrc(background.video)}
-          options={background}
-          onBroken={() => setBroken(background.image)}
+          key={`${computer?.image} ${phone?.image}`}
+          image={computer ? backgroundSrc(computer.image) : EMPTY}
+          small={computer ? backgroundSrc(computer.small) : undefined}
+          phone={same ? undefined : phone ? backgroundSrc(phone.small) : EMPTY}
+          video={current?.video ? backgroundSrc(current.video) : null}
+          look={same && computer ? lookOf(computer) : LOOK_FROM_CSS}
+          onBroken={() => current && setBroken(current.image)}
         />
       </div>
     </>
   )
 }
 
+/**
+ * What a background changes on the page around it. Captions and descriptions stand directly on the
+ * picture; doubled selectors win over the theme in globals.css whatever the order.
+ */
+function pageCss(background: SystemBackground | null): string {
+  if (!background) return '[data-custom-background]{display:none}'
+  const text = backdropText(background.dim)
+  const look = lookOf(background)
+  return (
+    `body::before,[data-drawn-background]{display:none}` +
+    `:root:root,:root [data-accent]{--muted-foreground:oklch(${text.light} calc(0.012*var(--k)) var(--h))}` +
+    `:root.dark,:root.dark [data-accent]{--muted-foreground:oklch(${text.dark} calc(0.01*var(--k)) var(--h))}` +
+    `[data-custom-background]{--bg-inset:${look.inset};--bg-filter:${look.filter};` +
+    `--bg-position:${look.objectPosition};--bg-dim:${look.dim}}`
+  )
+}
+
+interface Look {
+  inset: string
+  filter: string
+  objectPosition: string
+  dim: number | string
+}
+
+const lookOf = ({ dim, blur, x, y }: BackgroundOptions): Look => ({
+  // Beyond the edges, where a blur would otherwise let the page shine through.
+  inset: `${-2 * blur}px`,
+  filter: blur > 0 ? `blur(${blur}px)` : 'none',
+  objectPosition: `${x}% ${y}%`,
+  dim: dim / 100,
+})
+
+/** When devices differ, `pageCss` has the look of each. */
+const LOOK_FROM_CSS: Look = {
+  inset: 'var(--bg-inset)',
+  filter: 'var(--bg-filter)',
+  objectPosition: 'var(--bg-position)',
+  dim: 'var(--bg-dim)',
+}
+
+/** One background with fixed options, for the preview. Fills its positioned parent. */
+export function BackgroundPreview({
+  options,
+  ...files
+}: {
+  image: string
+  video: string | null
+  options: BackgroundOptions
+}) {
+  return <BackgroundLayers {...files} look={lookOf(options)} />
+}
+
 /** Picture, video on top of it once it plays, and the dim layer. Fills its positioned parent. */
-export function BackgroundLayers({
+function BackgroundLayers({
   image,
   small,
+  phone,
   video,
-  options,
+  look,
   onBroken,
 }: {
   image: string
+  /** The same picture for small windows */
   small?: string
+  /** Another picture for phones */
+  phone?: string
   video: string | null
-  options: BackgroundOptions
+  look: Look
   onBroken?: () => void
 }) {
   const mayPlay = useMayPlay()
@@ -103,18 +186,12 @@ export function BackgroundLayers({
   }, [])
 
   const cover = 'absolute inset-0 size-full object-cover'
-  const objectPosition = `${options.x}% ${options.y}%`
+  const { inset, filter, objectPosition, dim } = look
   return (
     <>
-      <div
-        className="absolute"
-        // Beyond the edges, where a blur would otherwise let the page shine through.
-        style={{
-          inset: -2 * options.blur,
-          filter: options.blur > 0 ? `blur(${options.blur}px)` : undefined,
-        }}
-      >
+      <div className="absolute" style={{ inset, filter }}>
         <picture>
+          {phone && <source media={PHONE_MEDIA} srcSet={phone} />}
           {small && <source media="(max-width: 767px)" srcSet={small} />}
           <img
             ref={picture}
@@ -131,11 +208,7 @@ export function BackgroundLayers({
           <BackgroundVideo key={video} src={video} className={cover} position={objectPosition} />
         )}
       </div>
-      <div
-        data-dim=""
-        className="absolute inset-0 bg-background"
-        style={{ opacity: options.dim / 100 }}
-      />
+      <div data-dim="" className="absolute inset-0 bg-background" style={{ opacity: dim }} />
     </>
   )
 }
