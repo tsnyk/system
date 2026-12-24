@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { AccountManager } from '@/apps/finance/components/account-manager'
 import { listAccounts } from '@/apps/finance/service'
 import { requireSession } from '@/auth/session'
-import { PageContainer } from '@/components/page-header'
+import { PageContainer } from '@/components/shell/page'
 
 export const metadata: Metadata = { title: 'Accounts' }
 

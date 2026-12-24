@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { CategoryManager } from '@/apps/finance/components/category-manager'
 import { listCategories } from '@/apps/finance/service'
 import { requireSession } from '@/auth/session'
-import { PageContainer } from '@/components/page-header'
+import { PageContainer } from '@/components/shell/page'
 
 export const metadata: Metadata = { title: 'Categories' }
 
