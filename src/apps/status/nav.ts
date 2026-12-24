@@ -1,9 +1,4 @@
-import {
-  AlertTriangleIcon,
-  CalendarClockIcon,
-  PlusIcon,
-  RadioTowerIcon,
-} from '@/components/icons'
+import { AlertTriangleIcon, CalendarClockIcon, PlusIcon, RadioTowerIcon } from '@/components/icons'
 import type { AppNav } from '@/components/shell/nav'
 
 export const STATUS_NAV: AppNav = {
