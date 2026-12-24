@@ -3,7 +3,31 @@
  * which adds the API key on the server.
  */
 
+import { IMMICH_FULL_PATH } from '@/lib/paths'
+
+/**
+ * The files and data are only here. The pages are also at /immich, without the dashboard around
+ * them. Code writes every address below this one; the <Link> and `useImmichRouter` of
+ * components/link.tsx move it into the tree the visitor is in.
+ */
 export const IMMICH_PATH = '/-/immich'
+
+const isBelow = (address: string, path: string) =>
+  address.startsWith(path) && ['', '/', '?', '#'].includes(address.charAt(path.length))
+
+/** Whether this address is one of the full page rather than of the dashboard. */
+export const isFullPage = (pathname: string) => isBelow(pathname, IMMICH_FULL_PATH)
+
+/** A page's address in the tree of `pathname`: /-/immich/albums is /immich/albums for someone there. */
+export function hrefFor(pathname: string, href: string): string {
+  if (!isFullPage(pathname) || !isBelow(href, IMMICH_PATH)) return href
+  if (/^\/(media|data)\//.test(href.slice(IMMICH_PATH.length))) return href
+  return IMMICH_FULL_PATH + href.slice(IMMICH_PATH.length)
+}
+
+/** The same page's address in the dashboard, which is the one the code knows. */
+export const dashboardPath = (pathname: string) =>
+  isFullPage(pathname) ? IMMICH_PATH + pathname.slice(IMMICH_FULL_PATH.length) : pathname
 
 export type ThumbnailSize = 'thumbnail' | 'preview' | 'fullsize'
 
