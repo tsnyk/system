@@ -30,7 +30,7 @@ export function createStatementUpload(parse: typeof parseStatement) {
     try {
       const session = await getSession()
       if (session.status === 'signed-out') {
-        return fail(401, 'Your session has ended. Sign in again.')
+        return fail(401, 'Your session has ended. Sign in again.', 'session')
       }
       if (session.status !== 'ok') return fail(403, 'You may not use this system.')
 
