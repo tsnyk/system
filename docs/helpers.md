@@ -32,6 +32,9 @@ data/
 ├── devices/
 │   ├── config.env        optional: settings of Devices
 │   └── backups/          devices and their photos (stored in the database)
+├── status/
+│   ├── config.env        optional: settings of Status
+│   └── backups/          monitors, their history, incidents and maintenance
 └── system/
     └── backups/          name and icons of the system
 ```
@@ -67,6 +70,7 @@ docker compose run --rm -T books-helper export > books.csv
 | Items: `export` | Collection as CSV |
 | Finance: `export` | Transactions as CSV |
 | Devices: `export` | Devices as CSV (without photos) |
+| Status: `export` | Monitors as CSV (without secrets) |
 
 The Wishlist has no helper: its wishes are stored by Books and Items, and are in their backups. Neither
 has Immich, which keeps its own data.
@@ -79,6 +83,9 @@ files, the system's own backgrounds). It is written to
 Every background under "Your backgrounds" on `/-/customization` is in every daily backup of
 `system-helper`, also those not in use: a video of 50 MB with the default 14 days needs about 700 MB.
 Deleting videos you no longer use, or a lower `BACKUP_KEEP_DAYS`, helps.
+
+The passwords in a backup of Status are encrypted with `PAYLOAD_SECRET`. If you restore it with another
+one, enter them again. The addresses of push monitors keep working, but can no longer be shown.
 
 Copy the backups to another machine too: here they are on the same disk as the data.
 
