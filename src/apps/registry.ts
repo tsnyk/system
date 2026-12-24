@@ -193,7 +193,8 @@ export const APPS: SystemApp[] = [
     slug: 'status',
     name: 'Status',
     category: 'System & Data',
-    description: 'Watches your websites, servers, containers and games, and tells visitors how they are.',
+    description:
+      'Watches your websites, servers, containers and games, and tells visitors how they are.',
     icon: RadioTowerIcon,
     links: [
       { title: 'Add monitor', href: '/-/status/new' },
