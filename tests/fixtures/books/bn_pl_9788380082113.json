@@ -1,0 +1,285 @@
+{
+ "nextPage": "https://data.bn.org.pl/api/networks/bibs.json?isbnIssn=9788380082113&limit=2&sinceId=90003503",
+ "bibs": [
+  {
+   "id": 20105296,
+   "marc": {
+    "fields": [
+     {
+      "001": "b0000020105296"
+     },
+     {
+      "008": "161129s2016    pl a         |000 f pol c"
+     },
+     {
+      "020": {
+       "ind1": " ",
+       "ind2": " ",
+       "subfields": [
+        {
+         "a": "9788380082113"
+        },
+        {
+         "q": "oprawa broszurowa"
+        },
+        {
+         "c": "zł 35"
+        }
+       ]
+      }
+     },
+     {
+      "020": {
+       "ind1": " ",
+       "ind2": " ",
+       "subfields": [
+        {
+         "a": "9788380082120"
+        },
+        {
+         "q": "oprawa twarda"
+        }
+       ]
+      }
+     },
+     {
+      "041": {
+       "ind1": "1",
+       "ind2": " ",
+       "subfields": [
+        {
+         "a": "pol"
+        },
+        {
+         "h": "eng"
+        }
+       ]
+      }
+     },
+     {
+      "100": {
+       "ind1": "1",
+       "ind2": " ",
+       "subfields": [
+        {
+         "a": "Rowling, J. K."
+        },
+        {
+         "d": "(1965- )"
+        },
+        {
+         "e": "Autor"
+        }
+       ]
+      }
+     },
+     {
+      "240": {
+       "ind1": "1",
+       "ind2": "0",
+       "subfields": [
+        {
+         "a": "Harry Potter and the philosopher's stone"
+        },
+        {
+         "l": "(pol.)"
+        }
+       ]
+      }
+     },
+     {
+      "245": {
+       "ind1": "1",
+       "ind2": "0",
+       "subfields": [
+        {
+         "a": "Harry Potter i kamień filozoficzny /"
+        },
+        {
+         "c": "J. K. Rowling ; tłumaczył Andrzej Polkowski."
+        }
+       ]
+      }
+     },
+     {
+      "246": {
+       "ind1": "1",
+       "ind2": " ",
+       "subfields": [
+        {
+         "i": "Tytuł oryginału:"
+        },
+        {
+         "a": "Harry Potter and the Philosopher's Stone,"
+        },
+        {
+         "f": "1997"
+        }
+       ]
+      }
+     },
+     {
+      "250": {
+       "ind1": " ",
+       "ind2": " ",
+       "subfields": [
+        {
+         "a": "Wydanie poprawione i przejrzane przez Autorkę i Tłumacza."
+        }
+       ]
+      }
+     },
+     {
+      "260": {
+       "ind1": " ",
+       "ind2": " ",
+       "subfields": [
+        {
+         "a": "Poznań :"
+        },
+        {
+         "b": "Media Rodzina,"
+        },
+        {
+         "c": "copyright 2016."
+        }
+       ]
+      }
+     },
+     {
+      "300": {
+       "ind1": " ",
+       "ind2": " ",
+       "subfields": [
+        {
+         "a": "323, [1] strona :"
+        },
+        {
+         "b": "mapa ;"
+        },
+        {
+         "c": "21 cm."
+        }
+       ]
+      }
+     },
+     {
+      "650": {
+       "ind1": " ",
+       "ind2": "7",
+       "subfields": [
+        {
+         "a": "Czarownice i czarownicy"
+        },
+        {
+         "2": "DBN"
+        }
+       ]
+      }
+     },
+     {
+      "650": {
+       "ind1": " ",
+       "ind2": "7",
+       "subfields": [
+        {
+         "a": "Przedmioty magiczne"
+        },
+        {
+         "2": "DBN"
+        }
+       ]
+      }
+     },
+     {
+      "650": {
+       "ind1": " ",
+       "ind2": "7",
+       "subfields": [
+        {
+         "a": "Szkoły magii"
+        },
+        {
+         "2": "DBN"
+        }
+       ]
+      }
+     },
+     {
+      "650": {
+       "ind1": " ",
+       "ind2": "7",
+       "subfields": [
+        {
+         "a": "Walka dobra ze złem"
+        },
+        {
+         "2": "DBN"
+        }
+       ]
+      }
+     },
+     {
+      "650": {
+       "ind1": " ",
+       "ind2": "7",
+       "subfields": [
+        {
+         "a": "Sieroty"
+        },
+        {
+         "2": "DBN"
+        }
+       ]
+      }
+     },
+     {
+      "655": {
+       "ind1": " ",
+       "ind2": "7",
+       "subfields": [
+        {
+         "a": "Powieść"
+        },
+        {
+         "2": "DBN"
+        }
+       ]
+      }
+     },
+     {
+      "655": {
+       "ind1": " ",
+       "ind2": "7",
+       "subfields": [
+        {
+         "a": "Fantastyka"
+        },
+        {
+         "2": "DBN"
+        }
+       ]
+      }
+     },
+     {
+      "700": {
+       "ind1": "1",
+       "ind2": " ",
+       "subfields": [
+        {
+         "a": "Polkowski, Andrzej"
+        },
+        {
+         "d": "(1939-2019)"
+        },
+        {
+         "e": "Tłumaczenie"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
