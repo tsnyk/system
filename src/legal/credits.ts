@@ -64,6 +64,7 @@ export const CREDITS: { title: string; items: Credit[] }[] = [
     items: [
       { name: 'SE-ED', url: 'https://www.se-ed.com', use: 'Book details' },
       { name: 'Naiin (นายอินทร์)', url: 'https://www.naiin.com', use: 'Book details' },
+      { name: 'Phoenix Next', url: 'https://www.phoenixnext.com', use: 'Book details' },
       { name: 'Open Library', url: 'https://openlibrary.org', use: 'Book details' },
       { name: 'Google Books', url: 'https://books.google.com', use: 'Book details' },
       { name: 'Crossref', url: 'https://www.crossref.org', use: 'Scholarly book details' },
