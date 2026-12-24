@@ -31,7 +31,7 @@ async function post<T>(url: string, body: object, signal: AbortSignal): Promise<
 /**
  * A lookup that contacts other websites, so it only ever starts when `search` is called from a
  * click or a camera scan: never from an effect, while typing, or on Enter. The one exception is
- * Bookcheck (`use-book-info.ts`), which looks up every complete ISBN. Repeated calls while one is
+ * Bookcheck (`use-book-info.ts` of Books), which looks up every complete ISBN. Repeated calls while one is
  * running are ignored, unless `replace` aborts that one. Leaving the page aborts it too.
  */
 export function useLookup<A extends object, T>(url: string) {
