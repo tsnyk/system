@@ -18,8 +18,8 @@ import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { cn } from '@/lib/utils'
 
-import { deleteBackgroundAction } from './actions'
-import { backgroundSrc, type SystemBackground } from './background'
+import { deleteBackgroundAction } from '../actions'
+import { backgroundSrc, type SystemBackground } from '../background'
 
 /** The backgrounds that were uploaded before, to use one again or to delete it. */
 export function BackgroundLibrary({

@@ -23,7 +23,7 @@ import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 
-import { saveBackgroundAction } from './actions'
+import { saveBackgroundAction } from '../actions'
 import {
   BACKGROUND_DEFAULTS,
   backgroundSrc,
@@ -37,7 +37,7 @@ import {
   type BackgroundOptions,
   type SystemBackground,
   type SystemBackgrounds,
-} from './background'
+} from '../background'
 import { BackgroundLibrary } from './background-library-list'
 import {
   PickError,
@@ -45,7 +45,7 @@ import {
   releaseBackground,
   sendBackground,
   type PickedBackground,
-} from './background-upload'
+} from '../background-upload'
 
 const ACCEPT =
   'image/jpeg,image/png,image/webp,image/avif,image/gif,video/mp4,video/webm,video/quicktime'

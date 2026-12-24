@@ -6,7 +6,7 @@ import { CopyButton } from '@/components/copy-button'
 import { DetailLayout, PageContainer, PageHeader } from '@/components/shell/page'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { getEnv } from '@/lib/env'
-import { ApiKeys } from '@/system/api-keys'
+import { ApiKeys } from '@/system/components/api-keys'
 import { listApiKeys } from '@/system/api-key-list'
 
 export const metadata: Metadata = { title: 'API' }

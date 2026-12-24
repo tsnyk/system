@@ -7,7 +7,7 @@ import {
   type SystemBackground,
   type SystemBackgrounds,
 } from '@/system/background'
-import { BackgroundForm } from '@/system/background-form'
+import { BackgroundForm } from '@/system/components/background-form'
 import { PickError, type PickedBackground } from '@/system/background-upload'
 
 const mocks = vi.hoisted(() => ({

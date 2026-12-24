@@ -9,8 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Spinner } from '@/components/ui/spinner'
 import type { ApiKeyScope } from '@/lib/api/keys'
 
-import { revealApiKeyAction } from './api-key-actions'
-import type { ApiKeyGroup } from './api-key-list'
+import { revealApiKeyAction } from '../api-key-actions'
+import type { ApiKeyGroup } from '../api-key-list'
 
 export function ApiKeys({ groups }: { groups: ApiKeyGroup[] }) {
   return (

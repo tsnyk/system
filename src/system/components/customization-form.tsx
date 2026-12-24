@@ -14,10 +14,10 @@ import { Field, FieldDescription, FieldLabel, FieldLegend, FieldSet } from '@/co
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 
-import { accentColours, accentFromHex, accentToHex, DEFAULT_ACCENT } from './accent'
-import { saveBrandingAction } from './actions'
-import type { SystemBranding } from './branding'
-import { MAX_NAME_LENGTH } from './limits'
+import { accentColours, accentFromHex, accentToHex, DEFAULT_ACCENT } from '../accent'
+import { saveBrandingAction } from '../actions'
+import type { SystemBranding } from '../branding'
+import { MAX_NAME_LENGTH } from '../limits'
 
 /** What the user picked: a new file, the built-in image, or nothing yet. */
 type Pick = { file: File; url: string } | 'default' | null

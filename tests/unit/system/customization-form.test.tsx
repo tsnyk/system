@@ -9,7 +9,7 @@ import {
   DEFAULT_ACCENT,
   type Accent,
 } from '@/system/accent'
-import { CustomizationForm } from '@/system/customization-form'
+import { CustomizationForm } from '@/system/components/customization-form'
 
 const save = vi.hoisted(() => vi.fn(async (_form: FormData) => ({ ok: true })))
 vi.mock('@/system/actions', () => ({ saveBrandingAction: save }))

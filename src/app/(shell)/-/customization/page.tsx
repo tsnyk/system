@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 
 import { requireSession } from '@/auth/session'
 import { FormLayout, PageContainer, PageHeader } from '@/components/shell/page'
-import { BackgroundForm } from '@/system/background-form'
+import { BackgroundForm } from '@/system/components/background-form'
 import { backgroundFolderProblem } from '@/system/background-files'
 import { getUsableBackgrounds } from '@/system/background-library'
 import { getSystemBackgrounds, getSystemBranding } from '@/system/branding'
-import { CustomizationForm } from '@/system/customization-form'
+import { CustomizationForm } from '@/system/components/customization-form'
 
 export const metadata: Metadata = { title: 'Customization' }
 
