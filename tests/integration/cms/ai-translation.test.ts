@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { translatePost } from '@/apps/cms/admin/services/ai/translate'
 import { createContentApi } from '@/apps/cms/content-api/router'
 
-import { bootPayload, create, lexical } from '../helpers/payload'
+import { bootPayload, create, lexical } from '../../helpers/payload'
 
 const READ_KEY = 'read-secret-current-0123456789abcdefghijklmn'
 let payload: Payload

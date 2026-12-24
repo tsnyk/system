@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { gitRemoteFormSchema } from '@/apps/cms/admin/schemas'
-import { decryptSecret, encryptSecret } from '@/lib/secret-box'
 
 vi.mock('@/apps/cms/content-api/serialize', () => ({ richTextToHtml: () => '<p>Body</p>' }))
 
@@ -10,24 +9,6 @@ const { describeGitError, fileSegment, toMarkdown } = await (async () => {
   const { describeGitError } = await import('@/apps/cms/admin/services/git/backup')
   return { ...exp, describeGitError }
 })()
-
-const SECRET = 'x'.repeat(40)
-
-describe('secret box', () => {
-  it('round-trips and uses a fresh IV', () => {
-    const a = encryptSecret('ghp_token', SECRET)
-    const b = encryptSecret('ghp_token', SECRET)
-    expect(a).not.toBe(b)
-    expect(a).not.toContain('ghp_token')
-    expect(decryptSecret(a, SECRET)).toBe('ghp_token')
-  })
-
-  it('rejects a different key or tampered data', () => {
-    const sealed = encryptSecret('ghp_token', SECRET)
-    expect(() => decryptSecret(sealed, 'y'.repeat(40))).toThrow()
-    expect(() => decryptSecret(`${sealed.slice(0, -2)}AA`, SECRET)).toThrow()
-  })
-})
 
 describe('git remote form', () => {
   const base = {

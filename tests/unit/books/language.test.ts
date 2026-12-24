@@ -4,7 +4,7 @@ import { identifyEdition } from '@/apps/books/discovery/stages'
 import { isbn13CheckDigit } from '@/apps/books/isbn'
 import { editionLanguage, isbnLanguage } from '@/apps/books/language'
 
-import { rec } from './helpers'
+import { rec } from '../../helpers/books'
 
 const isbn = (prefix: string) => {
   const core = prefix.padEnd(12, '1')

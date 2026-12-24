@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { authenticateApiKey, extractBearerToken, matchesAnySecret } from '@/lib/api/keys'
+import {
+  authenticateApiKey,
+  authenticateSystemRequest,
+  extractBearerToken,
+  matchesAnySecret,
+} from '@/lib/api/keys'
 
 const READ = ['read-secret-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'read-secret-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb']
 const PREVIEW = ['preview-secret-cccccccccccccccccccccccccccccc']
@@ -59,5 +64,23 @@ describe('authenticateApiKey', () => {
     expect(authenticateApiKey(null, secrets)).toBeNull()
     expect(authenticateApiKey('Bearer wrong-secret', secrets)).toBeNull()
     expect(authenticateApiKey(READ[0], secrets)).toBeNull() // missing scheme
+  })
+})
+
+describe('central API key', () => {
+  const request = (authorization?: string) =>
+    new Request('https://system.test/-/any-app/api/items', {
+      headers: authorization ? { authorization } : {},
+    })
+
+  it('accepts the configured key for any app', () => {
+    expect(
+      authenticateSystemRequest(request('Bearer unit-read-secret-0123456789abcdef0123456789')),
+    ).toBe('read')
+  })
+
+  it('rejects missing and wrong keys', () => {
+    expect(authenticateSystemRequest(request())).toBeNull()
+    expect(authenticateSystemRequest(request('Bearer nope'))).toBeNull()
   })
 })

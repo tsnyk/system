@@ -3,7 +3,7 @@ import { normalizeCrossref, CrossrefProvider } from '@/apps/books/providers/cros
 import { normalizeGoogle } from '@/apps/books/providers/googlebooks'
 import { OpenLibraryProvider, normalizeOpenLibrary } from '@/apps/books/providers/openlibrary'
 import { normalizeSeed, parseProductPage, SeedProvider } from '@/apps/books/providers/seed'
-import { fixture, mockFetch } from './helpers'
+import { fixture, mockFetch } from '../../helpers/books'
 
 const ctx = (f: ReturnType<typeof mockFetch>) => ({ fetch: f.fetch, timeoutMs: 1000 })
 

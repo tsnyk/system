@@ -36,6 +36,18 @@ Addresses without `/-`, such as `/cms/…`, `/books/…` and `/public`, are the 
 The CMS also mounts Payload's REST API at `/-/cms/api/<collection>`. It requires the Clerk
 session, except image files (`/-/cms/api/media/file/*`), which are public so websites can embed them.
 
+## Docs
+
+| | |
+| --- | --- |
+| [Development](docs/development.md) | Local setup, commands, tests, GitHub Actions, stack |
+| [UI](docs/ui.md) | Components, icons, look |
+| [Configuration](docs/configuration.md) | Settings and keys |
+| [Sign-in with Clerk](docs/clerk.md) | Setting up Clerk, allowing a user |
+| [Deployment](docs/deployment.md) | Server setup, updates, rollback, troubleshooting |
+| [Helpers and the data folder](docs/helpers.md) | Where data is stored, backups, restore |
+| APIs | [CMS](docs/cms/API.md), [Books](docs/books/API.md), [Items](docs/items/API.md), [Finance](docs/finance/API.md); the other apps describe theirs in their own page |
+
 ## Layout
 
 ```
@@ -79,25 +91,8 @@ helpers/            One helper container per app with data, and the one that rea
 
 ## UI
 
-- Components: shadcn/ui (`pnpm exec shadcn add <name>`).
-- Icons: [Keyline](https://keylineicons.com) by default, [Coolicons](https://coolicons.cool) for
-  what it lacks: `pnpm exec shadcn add @keyline/<name>` or `@coolicons/<name>`, then export it from
-  `src/components/icons/index.ts`. The shadcn CLI writes new components with `lucide-react` imports;
-  change those to `@/components/icons`.
-- Look: a frosted-glass frame (header, search, sidebar, sheets, floating buttons: `glass`,
-  `glass-strong`) over a softly glowing page, with solid content (cards, tables, forms, dialogs, menus).
-  Build pages from `@/components/shell/page` (PageHeader, Filters, CardGrid, DetailLayout, FormLayout,
-  empty/error/loading states).
-- Each app sets `accentHue` (OKLCH hue) in the registry and keeps an original background motif and
-  logo in `src/apps/<slug>/motif.tsx`. `accentScope()` in `@/components/shell/app-mark` re-tints
-  a subtree. The dashboard, system pages and public pages use the colour set on `/-/customization`
-  (any hex, `src/system/accent.ts` keeps it readable in both modes), a violet by default.
-  A chosen colour also replaces the `accentHue` of every app.
-- Corners: `rounded-sm` badge 6px, `rounded-lg` input/tabs 10px, `rounded-xl` menu 14px,
-  `rounded-2xl` card 18px, `rounded-3xl` sidebar/sheet/dialog 24px, `rounded-full` buttons, header,
-  search. Type: `type-title`, `type-section`, `type-card-title`, `type-body`, `type-caption`.
-- Fonts: Poppins (Google Fonts) for text, Geist Mono (Vercel) for code. Poppins has no Thai letters,
-  so Thai text uses IBM Plex Sans Thai.
+shadcn/ui components, Keyline icons and a frosted-glass frame. Build pages from
+`@/components/shell/page`. Icons, colours, corners and fonts: [docs/ui.md](docs/ui.md).
 
 ## Development
 
@@ -111,7 +106,8 @@ pnpm dev
 ```
 
 Checks: `pnpm typecheck`, `pnpm lint`, `pnpm test:unit`, and `pnpm test:int` (needs
-`TEST_DATABASE_URL` pointing at a **disposable** database: it is wiped).
+`TEST_DATABASE_URL` pointing at a **disposable** database: it is wiped). A database for development, all
+commands, the tests and the workflow: [docs/development.md](docs/development.md).
 
 ## Running it
 
@@ -123,6 +119,9 @@ cp .env.example .env && chmod 600 .env    # fill in
 docker compose up -d
 ```
 
+Step by step, with Caddy, Cloudflare Tunnel, updates and troubleshooting:
+[docs/deployment.md](docs/deployment.md).
+
 Data, optional per-app settings and backups go to `./data` and `./data/<app>`, next to
 `compose.yaml`: see [docs/helpers.md](docs/helpers.md). Files keeps the stored files in
 `data/files/storage`.
@@ -133,17 +132,3 @@ keys) with the permissions listed in [docs/immich](docs/immich/README.md).
 
 The Infrastructure app gets its data from `infrastructure-helper`, a container with far-reaching
 access to the machine. [What it may read, and how to leave it out](docs/infrastructure/README.md).
-
-## Moving the live CMS here
-
-The database schema is unchanged, so the existing data can be used as is.
-
-1. Back up the old deployment with its `backup.sh`, copy the backup folder into
-   `data/cms/backups/`, and [restore it](docs/helpers.md#restore) here.
-2. Keep the same `PAYLOAD_SECRET`: stored Git and AI credentials are encrypted with it.
-3. `CMS_API_SECRETS` is now `SYSTEM_API_KEYS`, and `CMS_API_PREVIEW_SECRETS` is now
-   `SYSTEM_API_PREVIEW_KEYS`. Reusing the old values keeps current consumers working.
-4. Allow the new domain in Clerk and set `PUBLIC_SERVER_URL` to it.
-5. Move consumers from `/api/v1` to `/-/cms/api/v1`. Old `/api/v1`, `/api/media/file` and `/admin`
-   paths redirect (`next.config.ts`) if the old domain also points here. Clients drop the
-   `Authorization` header when a redirect changes domain, so redirect within one domain only.

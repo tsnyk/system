@@ -6,7 +6,7 @@ import { NaiinProvider, normalizeNaiin } from '@/apps/books/providers/naiin'
 import { SeedProvider } from '@/apps/books/providers/seed'
 import type { MetadataProvider } from '@/apps/books/providers/types'
 
-import { fixture, makeService, MockProvider, rec } from './helpers'
+import { fixture, makeService, MockProvider, rec } from '../../helpers/books'
 
 const ISBN = '9786166342086'
 const OTHER = '9786165756693'

@@ -9,7 +9,7 @@ import { applyGuesses, applyOffer, bestOffer, emptyForm } from '@/apps/books/for
 import { cleanTitle } from '@/apps/books/title'
 import type { NormalizedRecord, ProviderId } from '@/apps/books/types'
 
-import { FakeClock, makeService, MemoryStore, MockProvider, rec } from './helpers'
+import { FakeClock, makeService, MemoryStore, MockProvider, rec } from '../../helpers/books'
 
 // Nothing here may reach the CMS or Gemini.
 vi.mock('@/apps/cms/admin/context', () => ({ getPayloadClient: vi.fn() }))

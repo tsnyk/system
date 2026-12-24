@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 
 import { createContentApi, type ContentApiConfig } from '@/apps/cms/content-api/router'
 
-import { bootPayload, create, lexical, pngFile } from '../helpers/payload'
+import { bootPayload, create, lexical, pngFile } from '../../helpers/payload'
 
 const READ_KEY = 'read-secret-current-0123456789abcdefghijklmn'
 const OLD_READ_KEY = 'read-secret-previous-0123456789abcdefghijkl'

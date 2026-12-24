@@ -42,9 +42,9 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 
 ### Rotating a key (zero downtime)
 
-1. Generate a new key and **append** it: `SYSTEM_API_KEYS=<old>,<new>`; restart the CMS (`docker compose up -d`).
+1. Generate a new key and **append** it: `SYSTEM_API_KEYS=<old>,<new>`; `docker compose up -d app`.
 2. Deploy your website with the new key.
-3. Remove the old key: `SYSTEM_API_KEYS=<new>`; restart the CMS.
+3. Remove the old key: `SYSTEM_API_KEYS=<new>`; `docker compose up -d app`.
 
 ---
 
@@ -145,6 +145,7 @@ Published posts, newest first.
 | `featured` | `true`/`false` | | |
 | `fields` | comma list | summary | See [field selection](#field-selection) |
 | `format` | `json`, `html`, `both` | `json` | Body format when `content`/`contentHtml` is selected |
+| `locale` | | | Language of the text, see [Translations](README.md#translations-ai) |
 
 List items include summary fields by default (no body). Add `fields=...,content` to include it.
 
@@ -160,6 +161,7 @@ A single published post with body content.
 | --- | --- |
 | `fields` | Field selection |
 | `format` | `json` (Lexical JSON in `content`), `html` (rendered HTML in `contentHtml`), `both` |
+| `locale` | Language of the text, see [Translations](README.md#translations-ai) |
 | `preview` | `true` to fetch the latest draft. Requires a **preview key**; response is uncached |
 
 ### `GET /pages`
@@ -300,32 +302,32 @@ export CMS=https://system.example.com
 export KEY=...   # SYSTEM_API_KEYS value
 
 # Latest 10 posts
-curl -s -H "Authorization: Bearer $KEY" "$CMS/cms/api/v1/posts" | jq
+curl -s -H "Authorization: Bearer $KEY" "$CMS/-/cms/api/v1/posts" | jq
 
 # Page 2, 5 per page, oldest first
-curl -s -H "Authorization: Bearer $KEY" "$CMS/cms/api/v1/posts?page=2&limit=5&sort=publishedAt"
+curl -s -H "Authorization: Bearer $KEY" "$CMS/-/cms/api/v1/posts?page=2&limit=5&sort=publishedAt"
 
 # Search + filter
-curl -s -H "Authorization: Bearer $KEY" "$CMS/cms/api/v1/posts?q=docker&category=technology&tag=homelab"
+curl -s -H "Authorization: Bearer $KEY" "$CMS/-/cms/api/v1/posts?q=docker&category=technology&tag=homelab"
 
 # Titles and slugs only (e.g. for a sitemap)
-curl -s -H "Authorization: Bearer $KEY" "$CMS/cms/api/v1/posts?limit=100&fields=title,updatedAt"
+curl -s -H "Authorization: Bearer $KEY" "$CMS/-/cms/api/v1/posts?limit=100&fields=title,updatedAt"
 
 # One post with rendered HTML
-curl -s -H "Authorization: Bearer $KEY" "$CMS/cms/api/v1/posts/hello-world?format=html"
+curl -s -H "Authorization: Bearer $KEY" "$CMS/-/cms/api/v1/posts/hello-world?format=html"
 
 # Draft preview (preview key)
-curl -s -H "Authorization: Bearer $PREVIEW_KEY" "$CMS/cms/api/v1/posts/my-draft?preview=true"
+curl -s -H "Authorization: Bearer $PREVIEW_KEY" "$CMS/-/cms/api/v1/posts/my-draft?preview=true"
 
 # Conditional request
-ETAG=$(curl -sI -H "Authorization: Bearer $KEY" "$CMS/cms/api/v1/posts" | awk -F': ' 'tolower($1)=="etag"{print $2}' | tr -d '\r')
-curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $KEY" -H "If-None-Match: $ETAG" "$CMS/cms/api/v1/posts"   # 304
+ETAG=$(curl -sI -H "Authorization: Bearer $KEY" "$CMS/-/cms/api/v1/posts" | awk -F': ' 'tolower($1)=="etag"{print $2}' | tr -d '\r')
+curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $KEY" -H "If-None-Match: $ETAG" "$CMS/-/cms/api/v1/posts"   # 304
 
 # Pages, categories, tags, media
-curl -s -H "Authorization: Bearer $KEY" "$CMS/cms/api/v1/pages/about"
-curl -s -H "Authorization: Bearer $KEY" "$CMS/cms/api/v1/categories"
-curl -s -H "Authorization: Bearer $KEY" "$CMS/cms/api/v1/tags/typescript"
-curl -s -H "Authorization: Bearer $KEY" "$CMS/cms/api/v1/media/7"
+curl -s -H "Authorization: Bearer $KEY" "$CMS/-/cms/api/v1/pages/about"
+curl -s -H "Authorization: Bearer $KEY" "$CMS/-/cms/api/v1/categories"
+curl -s -H "Authorization: Bearer $KEY" "$CMS/-/cms/api/v1/tags/typescript"
+curl -s -H "Authorization: Bearer $KEY" "$CMS/-/cms/api/v1/media/7"
 ```
 
 ### TypeScript client sketch (server-side only)

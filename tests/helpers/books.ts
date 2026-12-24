@@ -17,7 +17,7 @@ import type { NormalizedRecord, ProviderId } from '@/apps/books/types'
 
 /** Trimmed, real responses recorded from the providers. */
 export const fixture = (name: string) =>
-  readFile(path.join(import.meta.dirname, '../../fixtures/books', name), 'utf8')
+  readFile(path.join(import.meta.dirname, '../fixtures/books', name), 'utf8')
 
 /** Deterministic clock: sleep() advances time instantly. */
 export class FakeClock implements Clock {

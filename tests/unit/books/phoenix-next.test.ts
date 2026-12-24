@@ -6,7 +6,7 @@ import {
   PhoenixNextProvider,
 } from '@/apps/books/providers/phoenix-next'
 
-import { fixture, mockFetch } from './helpers'
+import { fixture, mockFetch } from '../../helpers/books'
 
 const ISBN = '9786166247879'
 const SITE = 'https://www.phoenixnext.com'

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { ProviderError } from '@/apps/books/providers/fetcher'
 import { identifyEdition } from '@/apps/books/discovery/stages'
 import { InvalidIsbnError } from '@/apps/books/discovery/service'
-import { makeService, MockProvider, rec } from './helpers'
+import { makeService, MockProvider, rec } from '../../helpers/books'
 
 const TH = '9786165756693' // SE-ED: การ์ตูน One Piece เล่ม 100 (Siam Inter Comics)
 const TH_REPRINT = '9786166257564' // SE-ED: another printing listed for One Piece เล่ม 100
