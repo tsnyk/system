@@ -1,6 +1,6 @@
 import type { Item } from '@/apps/items/types'
 import type { BookWish } from '@/apps/books/types'
-import type { Wish } from '@/wishlist/types'
+import type { Wish } from '@/apps/wishlist/types'
 
 type Common = Partial<Omit<Wish, 'kind' | 'book' | 'item'>> & { id: number; title: string }
 

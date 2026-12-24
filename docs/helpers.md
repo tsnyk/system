@@ -47,7 +47,7 @@ Values Compose reads itself work only in `.env`: `POSTGRES_*`, `SYSTEM_VERSION`,
 
 ## Helpers
 
-Each app with data has a helper container, built from `helpers/` as its own image
+Each app with data of its own has a helper container, built from `helpers/` as its own image
 (`ghcr.io/tsnyk/system-<app>-helper`, same tags as the app image). It prepares the app's data
 folder, backs up the app every day, and runs commands:
 
@@ -67,6 +67,9 @@ docker compose run --rm -T books-helper export > books.csv
 | Items: `export` | Collection as CSV |
 | Finance: `export` | Transactions as CSV |
 | Devices: `export` | Devices as CSV (without photos) |
+
+The Wishlist has no helper: its wishes are stored by Books and Items, and are in their backups. Neither
+has Immich, which keeps its own data.
 
 A backup holds only that app: its database tables, and its files (CMS uploads, item photos, stored
 files, the system's own backgrounds). It is written to

@@ -20,6 +20,9 @@ Base path: `/-/items/api/v1`. Send the central key: `Authorization: Bearer <key>
 Prices are strings (`"350.00"`), dates are `YYYY-MM-DD`. Fields and types: `Item` and `ItemInput` in
 `src/apps/items/types.ts`.
 
+Items with the status `wishlist` are listed here too. The [API of the wishlist](../wishlist/README.md#api)
+has them together with the wished books, and can mark one as bought.
+
 ## Photos
 
 Upload each photo first, then name the files in `images` of the item, cover first. `images` replaces

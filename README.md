@@ -11,7 +11,6 @@ Private dashboard for all my apps: one Next.js project, one Clerk sign-in, one A
 | `/bookcheck` | Bookcheck: is a book already in the library? A full page that installs as its own web app | Clerk session + allowlist |
 | `/bookcheck/sign-in`, `/bookcheck/manifest.webmanifest`, `/bookcheck/icons/*` | Its sign-in page, manifest and icons (`public/bookcheck/icons/`) | Public |
 | `/sign-in`, `/unauthorized` | Auth pages | Public |
-| `/-/wishlist` | Everything you want but do not have yet: books (`books.wishlist`) and items with the status “wishlist” (`src/wishlist/`) | Clerk session + allowlist |
 | `/-/customization` | Name, app icon, favicon, accent colour and own backgrounds (image or video, another one for phones if wanted) of the system (`src/system/`) | Clerk session + allowlist |
 | `/-/api` | The API's addresses and keys | Clerk session + allowlist |
 | `/terms`, `/privacy-policies`, `/credits` | About the system (`src/legal/`) | Public |
@@ -27,6 +26,7 @@ Addresses without `/-`, such as `/cms/…`, `/books/…` and `/public`, are the 
 | CMS | `/-/cms` | `/-/cms/api/v1` | [docs/cms](docs/cms/README.md) |
 | Books | `/-/books` | `/-/books/api/v1` | [docs/books](docs/books/README.md) |
 | Items | `/-/items` | `/-/items/api/v1` | [docs/items](docs/items/README.md) |
+| Wishlist | `/-/wishlist` | `/-/wishlist/api/v1` | [docs/wishlist](docs/wishlist/README.md) |
 | Finance | `/-/finance` | `/-/finance/api/v1` | [docs/finance](docs/finance/README.md) |
 | Infrastructure | `/-/infrastructure` | `/-/infrastructure/api/v1` | [docs/infrastructure](docs/infrastructure/README.md) |
 | Explorer (Files) | `/-/files` | `/-/files/api/v1` | [docs/files](docs/files/README.md) |
@@ -46,6 +46,7 @@ src/
 │   ├── cms/        Everything only the CMS uses (Payload config, migrations, UI, API)
 │   ├── books/      Book library: metadata lookup, own database schema, UI, API
 │   ├── items/      Merch collection: photos, own database schema, UI, API
+│   ├── wishlist/   Wanted books and items in one list, UI, API; stored by Books and Items
 │   ├── finance/    Bank statements and what books and items cost, own database schema, UI, API
 │   ├── infrastructure/  Live state of the machine, read through its helper
 │   ├── files/      Explorer: stored files (bytes on disk, tree in its own schema, API) and this computer's home folder, with an editor for text files
@@ -59,7 +60,7 @@ src/
 ├── lib/api/        Central API keys, rate limiter, JSON responses, shared
 ├── lib/env.ts      Environment validation
 └── proxy.ts        Pages are private by default
-helpers/            One helper container per app, and the one that reads the machine
+helpers/            One helper container per app with data, and the one that reads the machine
 ```
 
 ## Adding an app

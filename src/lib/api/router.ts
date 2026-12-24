@@ -129,11 +129,17 @@ export async function readBytes(request: Request, maxBytes: number): Promise<Buf
   }
 }
 
-/** The JSON body, checked against `schema`. */
-export async function readBody<T>(request: Request, schema: ZodType<T>): Promise<T> {
+/** The JSON body, checked against `schema`. `empty` is what no body at all means, if it may be left out. */
+export async function readBody<T>(
+  request: Request,
+  schema: ZodType<T>,
+  empty?: unknown,
+): Promise<T> {
   let body: unknown
   try {
-    body = JSON.parse(new TextDecoder().decode(await readBytes(request, MAX_JSON_BYTES)))
+    const bytes = await readBytes(request, MAX_JSON_BYTES)
+    const missing = bytes.length === 0 && empty !== undefined
+    body = missing ? empty : JSON.parse(new TextDecoder().decode(bytes))
   } catch (error) {
     if (error instanceof ApiError) throw error
     throw new ApiError(400, 'BAD_REQUEST', 'The request body must be JSON')

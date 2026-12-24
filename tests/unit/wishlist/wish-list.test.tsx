@@ -6,8 +6,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { deleteBookWishAction } from '@/apps/books/actions'
 import { deleteItemAction, gotItemAction } from '@/apps/items/actions'
-import { WishList } from '@/wishlist/components/wish-list'
-import type { Wish } from '@/wishlist/types'
+import { WishList } from '@/apps/wishlist/components/wish-list'
+import type { Wish } from '@/apps/wishlist/types'
 
 import { bookWish, itemWish } from './wishes'
 

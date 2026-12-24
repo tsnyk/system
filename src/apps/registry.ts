@@ -16,9 +16,12 @@ import { InfrastructureLogo, InfrastructureMotif } from '@/apps/infrastructure/m
 import { INFRASTRUCTURE_NAV } from '@/apps/infrastructure/nav'
 import { ItemsLogo, ItemsMotif } from '@/apps/items/motif'
 import { ITEMS_NAV } from '@/apps/items/nav'
+import { WishlistLogo, WishlistMotif } from '@/apps/wishlist/motif'
+import { WISHLIST_NAV } from '@/apps/wishlist/nav'
 import {
   DevicesIcon,
   FolderIcon,
+  HeartIcon,
   ImagesIcon,
   LibraryIcon,
   NewspaperIcon,
@@ -100,6 +103,18 @@ export const APPS: SystemApp[] = [
     motif: ItemsMotif,
     logo: ItemsLogo,
     api: '/-/items/api/v1',
+  },
+  {
+    slug: 'wishlist',
+    name: 'Wishlist',
+    description: 'Everything you want but do not have yet: books and items.',
+    icon: HeartIcon,
+    links: [{ title: 'Add to wishlist', href: '/-/wishlist?add' }],
+    nav: WISHLIST_NAV,
+    accentHue: 120,
+    motif: WishlistMotif,
+    logo: WishlistLogo,
+    api: '/-/wishlist/api/v1',
   },
   {
     slug: 'finance',

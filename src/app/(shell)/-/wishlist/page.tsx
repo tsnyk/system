@@ -1,19 +1,16 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { listBookWishes } from '@/apps/books/wishlist'
 import { listItemWishes } from '@/apps/items/wishlist'
+import { AddWishFromLink } from '@/apps/wishlist/components/add-wish-button'
+import { RetryButton } from '@/apps/wishlist/components/retry-button'
+import { WishList } from '@/apps/wishlist/components/wish-list'
+import { WishlistToolbar } from '@/apps/wishlist/components/wishlist-toolbar'
+import { describeWishes, parseWishQuery, selectWishes, wishlistHref } from '@/apps/wishlist/query'
+import { WISH_KINDS } from '@/apps/wishlist/types'
 import { requireSession } from '@/auth/session'
 import { EmptyState, ErrorState, PageContainer, PageHeader } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
-import { AddWishButton, AddWishFromLink } from '@/wishlist/components/add-wish-button'
-import { RetryButton } from '@/wishlist/components/retry-button'
-import { WishList } from '@/wishlist/components/wish-list'
-import { WishlistToolbar } from '@/wishlist/components/wishlist-toolbar'
-import { describeWishes, parseWishQuery, selectWishes, wishlistHref } from '@/wishlist/query'
-import { WISH_KINDS } from '@/wishlist/types'
-
-export const metadata: Metadata = { title: 'Wishlist' }
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
@@ -59,7 +56,7 @@ export default async function WishlistPage({ searchParams }: Props) {
       <PageHeader
         title="Wishlist"
         description={wishes.length > 0 ? describeWishes(shown, query.q) : undefined}
-        actions={<AddWishButton kinds={WISH_KINDS} />}
+        actions={<AddWishFromLink kinds={WISH_KINDS} />}
       />
       {missing.length > 0 && (
         <div
@@ -93,7 +90,6 @@ export default async function WishlistPage({ searchParams }: Props) {
           ) : undefined
         }
       />
-      <AddWishFromLink kinds={WISH_KINDS} />
     </PageContainer>
   )
 }

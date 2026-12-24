@@ -1,4 +1,4 @@
-import type { Wish } from '@/wishlist/types'
+import type { Wish } from '@/apps/wishlist/types'
 
 import { wishlistRepo } from './service'
 import type { BookWish } from './types'

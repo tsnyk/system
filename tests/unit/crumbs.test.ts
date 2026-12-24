@@ -18,6 +18,10 @@ describe('breadcrumb overrides', () => {
     ).toEqual(['Books', 'Dune', 'Edit'])
   })
 
+  it('starts with the name of the Wishlist on its page', () => {
+    expect(crumbs('/-/wishlist')).toEqual([{ label: 'Wishlist', href: '/-/wishlist' }])
+  })
+
   it('adds a trail after the URL crumbs, without repeating one', () => {
     const trail = [
       { label: 'Tags', href: '/-/books/tags' },

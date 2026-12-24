@@ -48,11 +48,19 @@ describe('sidebar', () => {
   it('shows the main menu on the dashboard', () => {
     render(at('/-'))
     expect(link('Dashboard')).toBeTruthy()
-    expect(link('Dashboard')!.closest('ul')!.textContent).toBe('DashboardWishlistAPICustomization')
+    expect(link('Dashboard')!.closest('ul')!.textContent).toBe('DashboardAPICustomization')
     expect(link('Wishlist')!.getAttribute('href')).toBe('/-/wishlist')
     expect(link('CMS')).toBeTruthy()
     expect(link('Books')).toBeTruthy()
     expect(back()).toBeNull()
+  })
+
+  it('opens the menu of the Wishlist', async () => {
+    const user = userEvent.setup()
+    render(at('/-'))
+    await user.click(link('Wishlist')!)
+    expect(link('System · Wishlist')).toBeTruthy()
+    expect(link('Add to wishlist')!.getAttribute('href')).toBe('/-/wishlist?add')
   })
 
   it('switches to the menu of the app that is opened, and to another app', async () => {

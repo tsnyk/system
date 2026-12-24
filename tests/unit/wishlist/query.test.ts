@@ -4,9 +4,10 @@ import {
   describeWishes,
   parseWishQuery,
   selectWishes,
+  sumWishes,
   wishlistHref,
   wishTotals,
-} from '@/wishlist/query'
+} from '@/apps/wishlist/query'
 
 import { bookWish, itemWish } from './wishes'
 
@@ -83,8 +84,19 @@ describe('what is shown', () => {
 it('adds up price × quantity per currency', () => {
   const plain = (text: string) => text.replace(/ /g, ' ')
   expect(wishTotals(WISHES).map(plain)).toEqual(['¥3,000', 'THB 1,300.30'])
-  expect(plain(describeWishes(WISHES))).toBe(
-    '4 wishes · ¥3,000 + THB 1,300.30 · 1 without a price',
-  )
+  expect(plain(describeWishes(WISHES))).toBe('4 wishes · ¥3,000 + THB 1,300.30 · 1 without a price')
   expect(describeWishes([WISHES[1]], 'nine')).toBe('1 wish matching “nine”')
+})
+
+it('adds up without rounding errors, and without wishes that have no price', () => {
+  const wish = (price: string | null, quantity: number, currency = 'THB') =>
+    itemWish({ id: 1, title: 'A', price, quantity, currency })
+  expect(sumWishes([])).toEqual([])
+  expect(sumWishes([wish(null, 5)])).toEqual([])
+  expect(
+    sumWishes([wish('0.10', 1), wish('0.20', 1), wish('1.15', 3), wish('0.00', 2, 'EUR')]),
+  ).toEqual([
+    { currency: 'EUR', amount: '0.00' },
+    { currency: 'THB', amount: '3.75' },
+  ])
 })

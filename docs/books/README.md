@@ -36,12 +36,12 @@ groups the books of a series. The library can be searched, sorted and filtered b
 
 ## Wishlist
 
-`/-/books/wishlist` lists the books you want; `/-/wishlist` shows them together with the items. Only the
-title is required. "Look up" in the form asks the same sources as Add book, and only when pressed
-([Bookcheck](#bookcheck) opens the form with its answer).
+`/-/books/wishlist` lists the books you want; the app [Wishlist](../wishlist/README.md) shows them together
+with the items. Only the title is required. "Look up" in the form asks the same sources as Add book, and
+only when pressed ([Bookcheck](#bookcheck) opens the form with its answer).
 
 - Wishes have a table of their own, `books.wishlist`. They are not in the library, its counts, Finance or
-  the API.
+  the API of Books; they have an [API of their own](../wishlist/README.md#api).
 - "Got it" opens Add book, filled in from the wish (`/-/books/new?wish=<id>`). Link and notes are not
   taken over, nor is a price that is not in THB.
 - A wish leaves the list once a book with its ISBN is in the library, however it got there. Without an
@@ -117,7 +117,7 @@ src/apps/books/
 ├── clean-lookup.ts  Applies it, and the AI, to a finished lookup
 ├── form.ts       Editor state: applying results, building the saved book
 ├── wish-form.ts  The same for a wish
-├── wishlist.ts   The wishes, in the shape the wishlist pages show
+├── wishlist.ts   The wishes, in the shape shared with Items (src/apps/wishlist)
 ├── schema.ts     Input validation, shared by UI and API
 └── actions.ts    Create, update, delete (Clerk session)
 ```

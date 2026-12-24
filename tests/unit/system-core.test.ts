@@ -52,7 +52,9 @@ describe('central API key', () => {
 
 it('registry links and APIs stay under their app path', () => {
   for (const app of APPS) {
-    for (const link of app.links) expect(link.href.startsWith(`/-/${app.slug}/`)).toBe(true)
+    // A shortcut may open something on the app's first page: /-/wishlist?add.
+    for (const link of app.links)
+      expect(isActive(link.href.split('?')[0], { href: `/-/${app.slug}` })).toBe(true)
     if (app.api) expect(app.api.startsWith(`/-/${app.slug}/api`)).toBe(true)
   }
 })
@@ -70,7 +72,7 @@ describe('sidebar navigation', () => {
   it('builds breadcrumbs from the menus', () => {
     expect(crumbs('/-')).toEqual(['Dashboard'])
     expect(crumbs('/-/api')).toEqual(['Dashboard', 'API'])
-    expect(crumbs('/-/wishlist')).toEqual(['Dashboard', 'Wishlist'])
+    expect(crumbs('/-/wishlist')).toEqual(['Wishlist'])
     expect(crumbs('/-/cms/posts/12')).toEqual(['CMS', 'Posts', 'Edit'])
     expect(crumbs('/-/finance/import')).toEqual(['Finance', 'Import statement'])
     expect(crumbs('/-/books/series')).toEqual(['Books', 'Series'])
@@ -85,10 +87,7 @@ describe('sidebar navigation', () => {
         ...app.nav.groups.flatMap((group) => group.items),
       ]
       for (const item of items)
-        expect(
-          isActive(item.href.split('?')[0], { href: `/-/${app.slug}` }) ||
-            item.href.startsWith(`/-/${app.slug}/`),
-        ).toBe(true)
+        expect(isActive(item.href.split('?')[0], { href: `/-/${app.slug}` })).toBe(true)
     }
   })
 })

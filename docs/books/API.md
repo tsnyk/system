@@ -50,4 +50,7 @@ Answers are `{ "success": true, "data": … }` (lists add `pagination`) or
 curl -H "Authorization: Bearer $KEY" "https://system.example.com/-/books/api/v1/books?q=one+piece&sort=series"
 ```
 
+Books you want but do not have yet are not in this API but in the one of the
+[wishlist](../wishlist/README.md#api).
+
 Fields and types: `Book`, `SeriesGroup`, `BookFacets` and `Term` in `src/apps/books/types.ts`.

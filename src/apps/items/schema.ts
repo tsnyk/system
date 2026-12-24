@@ -81,6 +81,12 @@ export const itemPatchSchema = z
   .partial()
   .refine((patch) => Object.values(patch).some((value) => value !== undefined), 'Nothing to change')
 
+/** An item on the wishlist: its status is what puts it there, so it is not up to the caller. */
+export const itemWishCreateSchema = itemCreateSchema.omit({ status: true })
+export const itemWishPatchSchema = itemWishCreateSchema
+  .partial()
+  .refine((patch) => Object.values(patch).some((value) => value !== undefined), 'Nothing to change')
+
 export const itemIdSchema = z.coerce.number().int().min(1).max(2_147_483_647)
 
 /** "?status=" in an address means no filter. */

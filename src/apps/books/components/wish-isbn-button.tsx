@@ -4,7 +4,7 @@ import { useState, type ComponentProps } from 'react'
 
 import { HeartIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
-import { WishDialog } from '@/wishlist/components/wish-dialog'
+import { WishDialog } from '@/apps/wishlist/components/wish-dialog'
 
 import { BookWishForm } from './book-wish-form'
 

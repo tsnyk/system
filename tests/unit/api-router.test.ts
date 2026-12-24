@@ -138,4 +138,14 @@ describe('reading bodies', () => {
     const request = new Request('https://system.test/', { method: 'POST', body: 'x'.repeat(100) })
     expect(await readBytes(request, 100)).toHaveLength(100)
   })
+  it('may be left out only where that has a meaning', async () => {
+    const read = (body: string | undefined, empty?: unknown) =>
+      readBody(new Request('https://system.test/', { method: 'POST', body }), z.any(), empty)
+    for (const body of [undefined, '']) {
+      expect(await read(body, {})).toEqual({})
+      await expect(read(body)).rejects.toMatchObject({ status: 400 })
+    }
+    expect(await read('{"a":1}', {})).toEqual({ a: 1 })
+    await expect(read('{', {})).rejects.toMatchObject({ status: 400 })
+  })
 })

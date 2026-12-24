@@ -33,7 +33,7 @@ import { SidebarTrigger } from '@/components/ui/sidebar'
 import { DASHBOARD_PATH } from '@/lib/paths'
 import { cn } from '@/lib/utils'
 
-import { breadcrumbsFor, findApp, SYSTEM_ACTIONS, SYSTEM_PAGES } from './nav'
+import { breadcrumbsFor, findApp, SYSTEM_PAGES } from './nav'
 
 /** Crumbs are keyed by address, so only the ones that are new fade in. */
 const CRUMB_IN = 'animate-page'
@@ -77,7 +77,7 @@ function CommandMenu({
               <LayoutDashboardIcon />
               Dashboard
             </CommandItem>
-            {[...SYSTEM_PAGES, ...SYSTEM_ACTIONS].map((page) => (
+            {SYSTEM_PAGES.map((page) => (
               <CommandItem key={page.href} value={page.title} onSelect={() => go(page.href)}>
                 <page.icon />
                 {page.title}

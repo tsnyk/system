@@ -4,8 +4,8 @@ import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { AddWishButton, AddWishFromLink } from '@/wishlist/components/add-wish-button'
-import { WISH_KINDS } from '@/wishlist/types'
+import { AddWishButton, AddWishFromLink } from '@/apps/wishlist/components/add-wish-button'
+import { WISH_KINDS } from '@/apps/wishlist/types'
 
 // Simulated typing is slow on a busy machine.
 vi.setConfig({ testTimeout: 60_000 })
@@ -72,4 +72,12 @@ it('opens from a link, and takes "add" out of the address on closing', async () 
   await screen.findByRole('dialog')
   await userEvent.setup().click(screen.getByRole('button', { name: 'Close' }))
   expect(window.location.pathname + window.location.search).toBe('/-/wishlist?kind=item')
+})
+
+it('keeps a single dialog when the link is followed while it is open', async () => {
+  const { rerender } = render(<AddWishFromLink kinds={WISH_KINDS} />)
+  await open()
+  location.search = '?add='
+  rerender(<AddWishFromLink kinds={WISH_KINDS} />)
+  expect(screen.getAllByRole('dialog')).toHaveLength(1)
 })

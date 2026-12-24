@@ -4,7 +4,7 @@ import { WISH_KINDS, type Wish, type WishKind } from './types'
 
 export const WISHLIST_PATH = '/-/wishlist'
 
-const WISH_SORTS = ['recent', 'name', 'price'] as const
+export const WISH_SORTS = ['recent', 'name', 'price'] as const
 type WishSort = (typeof WISH_SORTS)[number]
 
 export interface WishQuery {
@@ -15,9 +15,7 @@ export interface WishQuery {
 }
 
 /** From the page's URL. What is not valid there counts as not set. */
-export function parseWishQuery(
-  params: Record<string, string | string[] | undefined>,
-): WishQuery {
+export function parseWishQuery(params: Record<string, string | string[] | undefined>): WishQuery {
   const text = (key: string) => {
     const value = params[key]
     return (Array.isArray(value) ? value[0] : value) ?? ''
@@ -50,7 +48,11 @@ function searchText(wish: Wish): string {
           ...wish.item.characters,
           ...wish.item.tags,
         ]
-  return [wish.title, wish.detail, wish.notes, ...more].filter(Boolean).join('\n').toLowerCase()
+  return [wish.title, wish.detail, wish.notes, ...more]
+    .filter(Boolean)
+    .join('\n')
+    .normalize('NFC')
+    .toLowerCase()
 }
 
 const { compare } = new Intl.Collator('en', { numeric: true, sensitivity: 'base' })
@@ -66,9 +68,7 @@ const COMPARE: Record<WishSort, (a: Wish, b: Wish) => number> = {
     if (a.price === null || b.price === null) {
       return Number(a.price === null) - Number(b.price === null) || byNewest(a, b)
     }
-    return (
-      compare(a.currency, b.currency) || Number(b.price) - Number(a.price) || byNewest(a, b)
-    )
+    return compare(a.currency, b.currency) || Number(b.price) - Number(a.price) || byNewest(a, b)
   },
 }
 
@@ -77,7 +77,7 @@ export function selectWishes(
   wishes: Wish[],
   { q, kind, sort }: WishQuery,
 ): { shown: Wish[]; counts: Record<WishKind, number> } {
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean)
+  const words = q.normalize('NFC').toLowerCase().split(/\s+/).filter(Boolean)
   const found = wishes.filter((wish) => {
     const text = searchText(wish)
     return words.every((word) => text.includes(word))
@@ -89,8 +89,8 @@ export function selectWishes(
   }
 }
 
-/** Price × quantity per currency, e.g. ["THB 1,250.00", "¥3,000"]. */
-export function wishTotals(wishes: Wish[]): string[] {
+/** Price × quantity per currency, as decimal strings. Wishes without a price are not in it. */
+export function sumWishes(wishes: Wish[]): { currency: string; amount: string }[] {
   const totals = new Map<string, number>()
   for (const { price, currency, quantity } of wishes) {
     if (price === null) continue
@@ -100,8 +100,12 @@ export function wishTotals(wishes: Wish[]): string[] {
   }
   return [...totals]
     .sort(([a], [b]) => compare(a, b))
-    .map(([currency, amount]) => formatMoney((amount / 100).toFixed(2), currency))
+    .map(([currency, amount]) => ({ currency, amount: (amount / 100).toFixed(2) }))
 }
+
+/** The same to read, e.g. ["THB 1,250.00", "¥3,000"]. */
+export const wishTotals = (wishes: Wish[]): string[] =>
+  sumWishes(wishes).map(({ currency, amount }) => formatMoney(amount, currency))
 
 /** "5 wishes · THB 1,250.00 · 2 without a price" */
 export function describeWishes(wishes: Wish[], q = ''): string {

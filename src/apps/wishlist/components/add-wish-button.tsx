@@ -23,34 +23,48 @@ interface Props {
 /** Opens the dialog to add a wish. With several `kinds` it first asks which one. */
 export function AddWishButton(props: Props) {
   const [open, setOpen] = useState(false)
-  return (
-    <>
-      <Button onClick={() => setOpen(true)}>
-        <PlusIcon /> Add to wishlist
-      </Button>
-      <AddWishDialog {...props} open={open} onOpenChange={setOpen} />
-    </>
-  )
+  return <ButtonWithDialog {...props} open={open} onOpenChange={setOpen} />
 }
 
-/** The same dialog, opened by `?add` in the URL: "Add to wishlist" in "Jump to" leads there. */
+/**
+ * The same button for /-/wishlist, where `?add` in the address opens the dialog too: "Add to
+ * wishlist" in the sidebar and in "Jump to" leads there. One dialog for both, so that "Jump to" never
+ * puts a second one over an open one.
+ */
 export function AddWishFromLink(props: Props) {
-  const open = useSearchParams().has('add')
+  const linked = useSearchParams().has('add')
+  const [pressed, setPressed] = useState(false)
   const close = () => {
+    setPressed(false)
+    if (!linked) return
     const url = new URL(window.location.href)
     url.searchParams.delete('add')
     // Only the address changes: the page itself does not use `add`.
     window.history.replaceState(null, '', url.pathname + url.search)
   }
-  return <AddWishDialog {...props} open={open} onOpenChange={(next) => !next && close()} />
+  return (
+    <ButtonWithDialog
+      {...props}
+      open={pressed || linked}
+      onOpenChange={(open) => (open ? setPressed(true) : close())}
+    />
+  )
 }
 
-function AddWishDialog({
-  kinds,
-  isbn,
-  open,
-  onOpenChange,
-}: Props & { open: boolean; onOpenChange: (open: boolean) => void }) {
+type DialogProps = Props & { open: boolean; onOpenChange: (open: boolean) => void }
+
+function ButtonWithDialog(props: DialogProps) {
+  return (
+    <>
+      <Button onClick={() => props.onOpenChange(true)}>
+        <PlusIcon /> Add to wishlist
+      </Button>
+      <AddWishDialog {...props} />
+    </>
+  )
+}
+
+function AddWishDialog({ kinds, isbn, open, onOpenChange }: DialogProps) {
   const router = useRouter()
   const [kind, setKind] = useState<WishKind>(kinds[0])
 

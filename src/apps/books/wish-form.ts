@@ -8,7 +8,7 @@ import {
   type MetadataOffer,
 } from './form'
 import { validateIsbn } from './isbn'
-import type { BookWish, BookWishInput } from './types'
+import type { BookInput, BookWish, BookWishInput } from './types'
 
 /** The currency of the library, and of what the sources tell. */
 export const BOOK_CURRENCY = 'THB'
@@ -63,6 +63,13 @@ export function bookFormFromWish(wish: BookWish): FormState {
   const form = formFromWish(wish)
   if (wish.currency === BOOK_CURRENCY) return form
   return { ...form, values: { ...form.values, price: '' } }
+}
+
+/** The same without a form, for the API. */
+export function bookFromWish(wish: BookWish): BookInput {
+  const { title, isbn13, authors, series, volumeNumber, publisher, coverImageUrl } = wish
+  const price = wish.currency === BOOK_CURRENCY ? wish.price : null
+  return { title, isbn13, authors, series, volumeNumber, publisher, coverImageUrl, price }
 }
 
 /** Fills in what is still empty; what the user typed stays. */

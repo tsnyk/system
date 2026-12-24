@@ -181,15 +181,21 @@ export class BooksRepo {
    */
   async create(input: BookInput, wishId?: number): Promise<Book> {
     const book = await this.write(input, async (client, { columns, values }) => {
-      const { rows } = await client.query<{ id: number }>(
-        `INSERT INTO books.books (${columns.join(', ')})
-         VALUES (${columns.map((_, i) => `$${i + 1}`).join(', ')}) RETURNING id`,
-        values,
-      )
+      const id = await insertBook(client, columns, values)
       if (wishId) await client.query('DELETE FROM books.wishlist WHERE id = $1', [wishId])
-      return rows[0].id
+      return id
     })
     return book!
+  }
+
+  /** Like `create`, but adds nothing and returns null when the wish is not there any more. */
+  async createFromWish(input: BookInput, wishId: number): Promise<Book | null> {
+    return this.write(input, async (client, { columns, values }) => {
+      // First, so that a second request at the same time waits here and then finds no wish.
+      const wish = await client.query('DELETE FROM books.wishlist WHERE id = $1', [wishId])
+      if (!wish.rowCount) return null
+      return insertBook(client, columns, values)
+    })
   }
 
   /** `undefined` leaves a field alone, `null` clears it. Otherwise like `create`. */
@@ -395,6 +401,15 @@ export class BooksRepo {
 async function selectBook(db: Pool | PoolClient, id: number): Promise<Book | null> {
   const { rows } = await db.query<BookRow>(`SELECT ${SELECT} FROM books.books WHERE id = $1`, [id])
   return rows[0] ? fromRow(rows[0]) : null
+}
+
+async function insertBook(client: PoolClient, columns: string[], values: unknown[]) {
+  const { rows } = await client.query<{ id: number }>(
+    `INSERT INTO books.books (${columns.join(', ')})
+     VALUES (${columns.map((_, i) => `$${i + 1}`).join(', ')}) RETURNING id`,
+    values,
+  )
+  return rows[0].id
 }
 
 async function setTags(client: PoolClient, bookId: number, tagIds: number[]) {

@@ -25,8 +25,9 @@ in the details, or enter them by hand. API: [API.md](API.md).
 
 ## Wishlist
 
-`/-/items/wishlist` lists the items with the status "Wishlist", which are also on the page for everything
-you want, `/-/wishlist`. A wish is an ordinary item: it is in the item list and the API too.
+`/-/items/wishlist` lists the items with the status "Wishlist", which are also in the app for
+everything you want, [Wishlist](../wishlist/README.md). A wish is an ordinary item: it is in the item list
+and the API too, and in the [API of the wishlist](../wishlist/README.md#api).
 
 - Adding one takes a short form. "Get details" reads the pasted link of an animate Bangkok or
   animate.shop product and leaves what was typed as it is.
@@ -43,7 +44,7 @@ src/apps/items/
 ├── lookup/       Finding products by barcode: sources, order, limits, filling in the form
 ├── components/   UI
 ├── schema.ts     Input validation, shared by UI and API
-├── wishlist.ts   The wishes, in the shape shared with Books (src/wishlist)
+├── wishlist.ts   The wishes, in the shape shared with Books (src/apps/wishlist)
 └── actions.ts    Create, update, delete, got it (Clerk session)
 ```
 

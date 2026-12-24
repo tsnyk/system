@@ -184,8 +184,8 @@ export class ItemsRepo {
     })
   }
 
-  /** Throws ImageError when an image cannot be used. */
-  async update(id: number, patch: Partial<ItemInput>): Promise<Item | null> {
+  /** `status`: only while it still has this one. Throws ImageError when an image cannot be used. */
+  async update(id: number, patch: Partial<ItemInput>, status?: ItemStatus): Promise<Item | null> {
     const { columns, values } = toColumns(patch)
     const assignments = [
       ...columns.map((column, i) => `${column} = $${i + 1}`),
@@ -193,8 +193,9 @@ export class ItemsRepo {
     ]
     const item = await this.transaction(async (client) => {
       const { rowCount } = await client.query(
-        `UPDATE items.items SET ${assignments.join(', ')} WHERE id = $${values.length + 1}`,
-        [...values, id],
+        `UPDATE items.items SET ${assignments.join(', ')}
+         WHERE id = $${values.length + 1} AND status = coalesce($${values.length + 2}, status)`,
+        [...values, id, status ?? null],
       )
       if (!rowCount) return null
       if (patch.images) await setItemImages(client, id, patch.images)
@@ -204,12 +205,14 @@ export class ItemsRepo {
     return item
   }
 
-  async delete(id: number): Promise<boolean> {
+  /** `status`: only while it still has this one. */
+  async delete(id: number, status?: ItemStatus): Promise<boolean> {
     const deleted = await this.transaction(async (client) => {
       // Locked first, so no image can be added to it meanwhile.
-      const { rowCount } = await client.query('SELECT FROM items.items WHERE id = $1 FOR UPDATE', [
-        id,
-      ])
+      const { rowCount } = await client.query(
+        `SELECT FROM items.items WHERE id = $1 AND status = coalesce($2, status) FOR UPDATE`,
+        [id, status ?? null],
+      )
       if (!rowCount) return false
       await setItemImages(client, id, [])
       await client.query('DELETE FROM items.items WHERE id = $1', [id])
