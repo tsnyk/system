@@ -1,6 +1,7 @@
 import type { PoolClient } from 'pg'
 
 import { rowKeys } from '../imports/dedupe'
+import type { ImportDone } from '../imports/request'
 import { FinanceError } from '../errors'
 import type {
   AccountInput,
@@ -24,22 +25,45 @@ export async function listImports(): Promise<ImportSummary[]> {
   return rows.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() }))
 }
 
-/** Saves nothing. */
-export async function previewImport(statement: ParsedStatement): Promise<ImportPreview> {
+/** Saves nothing. Without `account` it is about the one the statement probably belongs to. */
+export async function previewImport(
+  statement: ParsedStatement,
+  fileHash: string,
+  account?: number,
+): Promise<ImportPreview> {
   const pool = await getFinancePool()
-  const { rows } = await pool.query<{ id: number }>(
-    `SELECT id FROM finance.accounts WHERE bank = $1 AND last4 = $2 AND currency = $3
-     ORDER BY id LIMIT 1`,
-    [statement.bank, statement.accountLast4, statement.currency],
+  const accounts = await pool.query<{ id: number }>(
+    account === undefined
+      ? `SELECT id FROM finance.accounts WHERE bank = $1 AND last4 = $2 AND currency = $3
+         ORDER BY id LIMIT 1`
+      : 'SELECT id FROM finance.accounts WHERE id = $1',
+    account === undefined
+      ? [statement.bank, statement.accountLast4, statement.currency]
+      : [account],
   )
-  const accountId = rows[0]?.id ?? null
-  if (accountId === null) return { statement, accountId, duplicates: 0, importedBefore: null }
+  const accountId = accounts.rows[0]?.id ?? null
+  if (account !== undefined && accountId === null) {
+    throw new FinanceError('This account no longer exists.')
+  }
+
   const saved = await pool.query<{ duplicates: number }>(
     `SELECT count(*)::int AS duplicates FROM finance.transactions
      WHERE account_id = $1 AND dedupe_key = ANY($2::text[])`,
     [accountId, rowKeys(statement.rows)],
   )
-  return { statement, accountId, duplicates: saved.rows[0].duplicates, importedBefore: null }
+  const before = await pool.query<{ importId: number; accountName: string; createdAt: Date }>(
+    `SELECT i.id AS "importId", a.name AS "accountName", i.created_at AS "createdAt"
+     FROM finance.imports i JOIN finance.accounts a ON a.id = i.account_id
+     WHERE i.file_hash = $1 ORDER BY i.id DESC LIMIT 1`,
+    [fileHash],
+  )
+  const [earlier] = before.rows
+  return {
+    statement,
+    accountId,
+    duplicates: saved.rows[0].duplicates,
+    importedBefore: earlier ? { ...earlier, createdAt: earlier.createdAt.toISOString() } : null,
+  }
 }
 
 /** Banks put the account number in file names; only its last four digits may be kept. */
@@ -57,12 +81,13 @@ export async function saveImport(
   target: ImportTarget,
   fileName: string,
   statement: ParsedStatement,
-): Promise<{ importId: number; added: number; skipped: number }> {
+  fileHash: string,
+): Promise<ImportDone> {
   const { rows, currency } = statement
   if (rows.length === 0) throw new FinanceError('No transactions were found in this file.')
 
   return inTransaction(async (client) => {
-    const accountId = await lockAccount(client, target)
+    const accountId = await lockAccount(client, target, statement)
     const account = await client.query<{ currency: string }>(
       `UPDATE finance.accounts SET last4 = CASE WHEN bank = $2 THEN coalesce(last4, $3) ELSE last4 END
        WHERE id = $1 RETURNING currency`,
@@ -76,9 +101,15 @@ export async function saveImport(
 
     const days = rows.map((row) => row.date).sort()
     const created = await client.query<{ id: number }>(
-      `INSERT INTO finance.imports (account_id, file_name, from_date, to_date)
-       VALUES ($1, $2, $3, $4) RETURNING id`,
-      [accountId, safeFileName(fileName), statement.from ?? days[0], statement.to ?? days.at(-1)],
+      `INSERT INTO finance.imports (account_id, file_name, from_date, to_date, file_hash)
+       VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+      [
+        accountId,
+        safeFileName(fileName),
+        statement.from ?? days[0],
+        statement.to ?? days.at(-1),
+        fileHash,
+      ],
     )
     const importId = created.rows[0].id
 
@@ -115,8 +146,14 @@ export async function saveImport(
       [accountId, importId, currency, JSON.stringify(values)],
     )
     const added = inserted.rowCount ?? 0
+    const skipped = rows.length - added
+    if (added === 0) {
+      // Nothing to undo later, so it does not belong in the list of imports.
+      await client.query('DELETE FROM finance.imports WHERE id = $1', [importId])
+      return { importId: null, accountId, added, skipped }
+    }
     await client.query('UPDATE finance.imports SET added = $2 WHERE id = $1', [importId, added])
-    return { importId, added, skipped: rows.length - added }
+    return { importId, accountId, added, skipped }
   })
 }
 
@@ -136,9 +173,15 @@ export async function deleteImport(id: number): Promise<boolean> {
 
 /**
  * Locks the account until the import is saved: a form sent twice then finds every row already
- * there. For the same reason a "new" account that exists by now is used instead of added again.
+ * there. For the same reason a "new" account that exists by now is used instead of added again:
+ * the one with the same digits, or with the same name when either has no digits (a CSV often does
+ * not state them, the PDF of the same account does).
  */
-async function lockAccount(client: PoolClient, target: ImportTarget): Promise<number> {
+async function lockAccount(
+  client: PoolClient,
+  target: ImportTarget,
+  statement: ParsedStatement,
+): Promise<number> {
   if ('accountId' in target) {
     const { rowCount } = await client.query(
       'SELECT FROM finance.accounts WHERE id = $1 FOR UPDATE',
@@ -148,13 +191,15 @@ async function lockAccount(client: PoolClient, target: ImportTarget): Promise<nu
     return target.accountId
   }
   const account: AccountInput = target.newAccount
+  // Saving adds the digits of the statement to an account without any, so look for those too.
+  const last4 = account.last4 ?? (account.bank === statement.bank ? statement.accountLast4 : null)
   await client.query("SELECT pg_advisory_xact_lock(hashtext('finance.accounts'))")
   const { rows } = await client.query<{ id: number }>(
     `SELECT id FROM finance.accounts
-     WHERE bank = $1 AND currency = $2 AND last4 IS NOT DISTINCT FROM $3
-       AND (last4 IS NOT NULL OR name = $4)
-     ORDER BY id LIMIT 1 FOR UPDATE`,
-    [account.bank, account.currency, account.last4, account.name],
+     WHERE bank = $1 AND currency = $2
+       AND (last4 = $3 OR (name = $4 AND (last4 IS NULL OR $3::text IS NULL)))
+     ORDER BY last4 IS NOT DISTINCT FROM $3 DESC, id LIMIT 1 FOR UPDATE`,
+    [account.bank, account.currency, last4, account.name],
   )
   return rows[0]?.id ?? insertAccount(client, account)
 }

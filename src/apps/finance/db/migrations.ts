@@ -131,6 +131,11 @@ const MIGRATIONS: string[] = [
   INSERT INTO finance.settings (purchase_category_id)
     SELECT id FROM finance.categories WHERE name = 'Books & hobby';
   `,
+  `
+  -- Keyed hash of the file, see imports/file-hash.ts. Null: imported before it was kept.
+  ALTER TABLE finance.imports ADD COLUMN file_hash text;
+  CREATE INDEX imports_file_hash_idx ON finance.imports (file_hash);
+  `,
 ]
 
 /** Differs from the locks of the other apps. */
