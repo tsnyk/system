@@ -9,8 +9,7 @@ export const PROVIDER_IDS = [
   'openbd',
   'ndl', // Japanese
   'kyobo', // Korean
-  'douban',
-  'eslite', // Chinese
+  'douban', // Chinese
   'dnb', // German
   'bnf', // French
   'sbn', // Italian
