@@ -13,6 +13,7 @@ Private dashboard for all my apps: one Next.js project, one Clerk sign-in, one A
 | `/immich/…` | Immich as a full page: the pages of `/-/immich` without the dashboard around them; installs as its own web app | Clerk session + allowlist |
 | `/immich/sign-in`, `/immich/manifest.webmanifest`, `/immich/icons/*` | Its sign-in page, manifest and icons (`public/immich/icons/`) | Public |
 | `/sign-in`, `/unauthorized` | Auth pages | Public |
+| `/status` | Status page: what works right now, with history, incidents and maintenance. Also at its own address with `STATUS_URL` ([docs/status](docs/status/README.md)) | Public |
 | `/-/customization` | Name, app icon, favicon, accent colour and own backgrounds (image or video, another one for phones if wanted) of the system (`src/system/`) | Clerk session + allowlist |
 | `/-/api` | The API's addresses and keys | Clerk session + allowlist |
 | `/terms`, `/privacy-policies`, `/credits` | About the system (`src/legal/`) | Public |
@@ -31,6 +32,7 @@ Addresses without `/-`, such as `/cms/…`, `/books/…` and `/public`, are the 
 | Wishlist | `/-/wishlist` | `/-/wishlist/api/v1` | [docs/wishlist](docs/wishlist/README.md) |
 | Finance | `/-/finance` | `/-/finance/api/v1` | [docs/finance](docs/finance/README.md) |
 | Infrastructure | `/-/infrastructure` | `/-/infrastructure/api/v1` | [docs/infrastructure](docs/infrastructure/README.md) |
+| Status | `/-/status` | `/-/status/api/v1` | [docs/status](docs/status/README.md) |
 | Explorer (Files) | `/-/files` | `/-/files/api/v1` | [docs/files](docs/files/README.md) |
 | Devices | `/-/devices` | `/-/devices/api/v1` | [docs/devices](docs/devices/README.md) |
 | Immich | `/-/immich`, and as a full page `/immich` | — (uses Immich's own API) | [docs/immich](docs/immich/README.md) |
@@ -63,6 +65,7 @@ src/
 │   ├── wishlist/   Wanted books and items in one list, UI, API; stored by Books and Items
 │   ├── finance/    Bank statements and what books and items cost, own database schema, UI, API
 │   ├── infrastructure/  Live state of the machine, read through its helper
+│   ├── status/     Uptime monitors, incidents and the public status page, own database schema, UI, API
 │   ├── files/      Explorer: stored files (bytes on disk, tree in its own schema, API) and this computer's home folder, with an editor for text files
 │   ├── devices/    Computers, phones and other devices, self-reporting by key, own database schema, UI, API
 │   └── immich/     UI for the Immich photo server on this machine; no tables of its own

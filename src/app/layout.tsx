@@ -3,6 +3,7 @@ import { shadcn } from '@clerk/ui/themes'
 import { GeistMono } from 'geist/font/mono'
 import type { Metadata, Viewport } from 'next'
 import { IBM_Plex_Sans_Thai, Poppins } from 'next/font/google'
+import { headers } from 'next/headers'
 import type React from 'react'
 
 import { PageAccent } from '@/components/shell/app-mark'
@@ -10,6 +11,7 @@ import { ThemeProvider } from '@/components/theme-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { getClerkProviderProps } from '@/auth/clerk'
+import { isStatusHost } from '@/lib/status-host'
 import { cn } from '@/lib/utils'
 import { getSystemBranding } from '@/system/branding'
 
@@ -56,32 +58,37 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { accent, accentChosen } = await getSystemBranding()
+  const page = (
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={cn(poppins.variable, thai.variable, GeistMono.variable)}
+    >
+      <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
+        {/* First in the body: after globals.css, before the shell's own, which has the app's accent. */}
+        <PageAccent accent={accent} forApps={accentChosen} />
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <TooltipProvider>{children}</TooltipProvider>
+          {/* At the top, below the floating header: at the bottom they cover the buttons of forms. */}
+          <Toaster
+            position="top-center"
+            offset={{ top: 'calc(var(--safe-top) + 80px)' }}
+            mobileOffset={{ top: 'calc(var(--safe-top) + 72px)' }}
+          />
+        </ThemeProvider>
+      </body>
+    </html>
+  )
+  // Clerk's keys work only on the main domain, and the status page needs no sign-in.
+  if (isStatusHost(await headers())) return page
   return (
     <ClerkProvider {...getClerkProviderProps()} appearance={{ theme: shadcn }}>
-      <html
-        lang="en"
-        suppressHydrationWarning
-        className={cn(poppins.variable, thai.variable, GeistMono.variable)}
-      >
-        <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
-          {/* First in the body: after globals.css, before the shell's own, which has the app's accent. */}
-          <PageAccent accent={accent} forApps={accentChosen} />
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-          >
-            <TooltipProvider>{children}</TooltipProvider>
-            {/* At the top, below the floating header: at the bottom they cover the buttons of forms. */}
-            <Toaster
-              position="top-center"
-              offset={{ top: 'calc(var(--safe-top) + 80px)' }}
-              mobileOffset={{ top: 'calc(var(--safe-top) + 72px)' }}
-            />
-          </ThemeProvider>
-        </body>
-      </html>
+      {page}
     </ClerkProvider>
   )
 }

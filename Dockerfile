@@ -48,6 +48,13 @@ ENV NODE_ENV=production \
 
 WORKDIR /app
 
+# For the ping monitors of the Status app. It works without any rights, because Docker lets every user
+# of a container open ICMP sockets. It must not have file capabilities (Debian 13 gives it none): with
+# all capabilities dropped, as in compose.yaml, such a program does not even start.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends iputils-ping \
+ && rm -rf /var/lib/apt/lists/*
+
 # Application files are owned by root and read-only for the runtime user. Only
 # the media, items, files and background directories and Next's cache directory are writable.
 RUN groupadd --system --gid 1001 app \

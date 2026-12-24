@@ -37,6 +37,15 @@ const envSchema = z
 
     // Core
     PUBLIC_SERVER_URL: z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, '')),
+    // Status: a second address, with a host name of its own, that shows only the public status page
+    STATUS_URL: z.preprocess(
+      (value) => value || undefined,
+      z
+        .url({ protocol: /^https?$/ })
+        .refine((url) => new URL(url).pathname === '/', 'STATUS_URL must not have a path')
+        .transform((url) => new URL(url).origin)
+        .optional(),
+    ),
     PAYLOAD_SECRET: z.string().min(32, 'PAYLOAD_SECRET must be at least 32 characters'),
     DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, 'DATABASE_URL must be a postgres:// URL'),
     DATABASE_POOL_MAX: intFromEnv(10, 1, 100),
@@ -124,6 +133,10 @@ const envSchema = z
     ),
     IMMICH_API_KEY: optionalText,
 
+    // Status: whether this process checks the monitors. Only in production unless set, so that a
+    // copy for development does not check everything a second time.
+    STATUS_SCHEDULER: z.preprocess((value) => value || undefined, z.stringbool().optional()),
+
     // Media
     MEDIA_DIR: z.string().default('media'),
     MEDIA_MAX_FILE_SIZE_MB: intFromEnv(10, 1, 100),
@@ -139,7 +152,21 @@ const envSchema = z
         message: 'At least one allowed Clerk user ID is required in production',
       })
     }
-    if (env.SYSTEM_API_WRITE_KEYS.some((key) => [...env.SYSTEM_API_KEYS, ...env.SYSTEM_API_PREVIEW_KEYS].includes(key))) {
+    if (
+      env.STATUS_URL &&
+      new URL(env.STATUS_URL).hostname === new URL(env.PUBLIC_SERVER_URL).hostname
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['STATUS_URL'],
+        message: 'STATUS_URL needs another host name than PUBLIC_SERVER_URL',
+      })
+    }
+    if (
+      env.SYSTEM_API_WRITE_KEYS.some((key) =>
+        [...env.SYSTEM_API_KEYS, ...env.SYSTEM_API_PREVIEW_KEYS].includes(key),
+      )
+    ) {
       ctx.addIssue({
         code: 'custom',
         path: ['SYSTEM_API_WRITE_KEYS'],

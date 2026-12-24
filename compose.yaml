@@ -80,6 +80,8 @@ services:
         required: false
       - path: ${SYSTEM_DATA_DIR:-./data}/devices/config.env
         required: false
+      - path: ${SYSTEM_DATA_DIR:-./data}/status/config.env
+        required: false
     environment:
       NODE_ENV: production
       MEDIA_DIR: /app/media
@@ -189,6 +191,13 @@ services:
     environment: *helper-environment
     volumes:
       - ${SYSTEM_DATA_DIR:-./data}/devices:/data
+
+  status-helper:
+    <<: *helper
+    image: ${SYSTEM_REGISTRY:-ghcr.io/tsnyk}/system-status-helper:${SYSTEM_VERSION:-latest}
+    environment: *helper-environment
+    volumes:
+      - ${SYSTEM_DATA_DIR:-./data}/status:/data
 
   # Settings of the system itself, such as its name, icons and background.
   system-helper:

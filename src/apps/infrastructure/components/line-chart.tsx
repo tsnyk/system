@@ -6,12 +6,28 @@ import { useMemo, useState } from 'react'
 import type { Point } from './chart-data'
 
 import { NOT_REPORTED } from '../format'
-import { HOUR_MS, nearestIndex, segments } from './chart-data'
+import { HOUR_MS, MAX_PAUSE, nearestIndex, segments } from './chart-data'
 
-const clock = (time: number) => format(time, 'HH:mm:ss')
+export interface ChartSpan {
+  ms: number
+  /** Without a value for longer than this, the line is interrupted. */
+  pause: number
+  name: string
+  /** Below the start and the middle of the chart. */
+  ticks: [start: string, middle: string]
+  /** date-fns pattern of a single moment */
+  clock: string
+}
+const LAST_HOUR: ChartSpan = {
+  ms: HOUR_MS,
+  pause: MAX_PAUSE,
+  name: 'last hour',
+  ticks: ['1 hour ago', '30 min'],
+  clock: 'HH:mm:ss',
+}
 
 /**
- * One measure over the last hour. Point at it, tap it, or focus it and use the arrow keys to read
+ * One measure over the last hour, or another span. Point at it, tap it, or focus it and use the arrow keys to read
  * single values. The chosen moment stays put while new data arrives, so nothing is announced again.
  */
 export function LineChart({
@@ -19,21 +35,27 @@ export function LineChart({
   points,
   max,
   format: write,
+  span = LAST_HOUR,
 }: {
   title: string
   points: Point[]
   /** Top of the axis; it always starts at 0. */
   max: number
   format: (value: number | null) => string
+  span?: ChartSpan
 }) {
+  const clock = (time: number) => format(time, span.clock)
   const [picked, setPicked] = useState<number | null>(null)
   const end = points.at(-1)?.time ?? 0
-  const start = end - HOUR_MS
+  const start = end - span.ms
 
   const { lines, areas } = useMemo(() => {
-    const x = (time: number) => (((time - start) / HOUR_MS) * 100).toFixed(2)
+    const x = (time: number) => (((time - start) / span.ms) * 100).toFixed(2)
     const y = (value: number) => (100 - Math.min(value / max, 1) * 100).toFixed(2)
-    const runs = segments(points.filter(({ time }) => time >= start))
+    const runs = segments(
+      points.filter(({ time }) => time >= start),
+      span.pause,
+    )
     const path = (run: (typeof runs)[number]) =>
       run.map(({ time, value }) => `${x(time)} ${y(value)}`).join('L')
     return {
@@ -41,7 +63,7 @@ export function LineChart({
       lines: runs.map((run) => `M${path(run)}h0`).join(''),
       areas: runs.map((run) => `M${x(run[0].time)} 100L${path(run)}V100Z`).join(''),
     }
-  }, [points, max, start])
+  }, [points, max, start, span])
 
   if (points.length === 0) {
     return (
@@ -57,12 +79,12 @@ export function LineChart({
   const latest = points[points.length - 1]
   const index = picked === null ? points.length - 1 : nearestIndex(points, picked)
   const point = points[index]
-  const left = Math.min(Math.max(((point.time - start) / HOUR_MS) * 100, 0), 100)
+  const left = Math.min(Math.max(((point.time - start) / span.ms) * 100, 0), 100)
 
   const pickAt = (event: React.PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect()
     if (box.width === 0) return
-    const time = start + ((event.clientX - box.left) / box.width) * HOUR_MS
+    const time = start + ((event.clientX - box.left) / box.width) * span.ms
     setPicked(points[nearestIndex(points, time)].time)
   }
   const onKeyDown = (event: React.KeyboardEvent) => {
@@ -97,7 +119,7 @@ export function LineChart({
         <div
           role="slider"
           tabIndex={0}
-          aria-label={`${title}, last hour. Use the arrow keys to read single values.`}
+          aria-label={`${title}, ${span.name}. Use the arrow keys to read single values.`}
           aria-valuemin={Math.round(points[0].time / 1000)}
           aria-valuemax={Math.round(end / 1000)}
           aria-valuenow={Math.round(point.time / 1000)}
@@ -169,8 +191,8 @@ export function LineChart({
           )}
         </div>
         <div aria-hidden className="col-start-2 flex justify-between pt-2">
-          <span>1 hour ago</span>
-          <span>30 min</span>
+          <span>{span.ticks[0]}</span>
+          <span>{span.ticks[1]}</span>
           <span>now</span>
         </div>
       </div>
