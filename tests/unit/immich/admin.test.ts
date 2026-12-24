@@ -11,7 +11,7 @@ import {
 import { getSettings, withValue } from '@/apps/immich/server/admin'
 import { changesSchema, SECRET_SET, SETTING_GROUPS } from '@/apps/immich/admin-settings'
 import { isBackupName } from '@/apps/immich/backup-name'
-import { changesOf } from '@/apps/immich/components/admin-settings-form'
+import { changesOf } from '@/apps/immich/components/admin/settings-form'
 import { mediaTarget } from '@/apps/immich/query'
 import { resetEnvCache } from '@/lib/env'
 

@@ -17,12 +17,12 @@ import {
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 
-import { resetSettingsAction, saveSettingsAction } from '../actions/admin'
-import { groupOf, type Setting, type SettingValue } from '../admin-settings'
-import { toLines } from './admin-libraries'
-import { Confirm } from './confirm'
-import { panelClass } from './panel'
-import { useAct } from './use-act'
+import { resetSettingsAction, saveSettingsAction } from '../../actions/admin'
+import { groupOf, type Setting, type SettingValue } from '../../admin-settings'
+import { toLines } from './libraries'
+import { Confirm } from '../confirm'
+import { panelClass } from '../panel'
+import { useAct } from '../use-act'
 
 type Values = Record<string, SettingValue>
 

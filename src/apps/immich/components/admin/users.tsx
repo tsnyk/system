@@ -22,12 +22,12 @@ import {
   deleteUserAction,
   restoreUserAction,
   updateUserAction,
-} from '../actions/admin'
-import type { AdminUser } from '../server/admin'
-import { formatBytes, formatCount } from '../format'
-import { Confirm } from './confirm'
-import { Rows, userName, UserRow } from './panel'
-import { useAct } from './use-act'
+} from '../../actions/admin'
+import type { AdminUser } from '../../server/admin'
+import { formatBytes, formatCount } from '../../format'
+import { Confirm } from '../confirm'
+import { Rows, userName, UserRow } from '../panel'
+import { useAct } from '../use-act'
 
 const GB = 1024 ** 3
 

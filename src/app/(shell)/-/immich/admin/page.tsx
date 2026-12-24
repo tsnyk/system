@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { getAbout, getVersionCheck, getVersionHistory } from '@/apps/immich/server/admin'
-import { AdminPage } from '@/apps/immich/components/admin-page'
+import { AdminPage } from '@/apps/immich/components/admin/page'
 import { Row, Rows } from '@/apps/immich/components/panel'
 import { ImmichProblem } from '@/apps/immich/components/problem'
 import { formatBytes, formatCount } from '@/apps/immich/format'

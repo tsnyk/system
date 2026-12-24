@@ -6,13 +6,13 @@ import { useState } from 'react'
 import { DatabaseIcon, DownloadIcon, Trash2Icon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 
-import { deleteBackupAction, runTaskAction } from '../actions/admin'
-import type { Backup } from '../server/admin'
-import { formatBytes } from '../format'
-import { IMMICH_PATH } from '../href'
-import { Confirm } from './confirm'
-import { Row, Rows } from './panel'
-import { useAct } from './use-act'
+import { deleteBackupAction, runTaskAction } from '../../actions/admin'
+import type { Backup } from '../../server/admin'
+import { formatBytes } from '../../format'
+import { IMMICH_PATH } from '../../href'
+import { Confirm } from '../confirm'
+import { Row, Rows } from '../panel'
+import { useAct } from '../use-act'
 
 /** A large database takes a while; Immich does not say when it is done. */
 const REFRESH_AFTER = [5_000, 20_000, 60_000]

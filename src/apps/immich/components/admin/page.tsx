@@ -3,11 +3,11 @@ import type React from 'react'
 import { ShieldAlertIcon } from '@/components/icons'
 import { EmptyState } from '@/components/shell/page'
 
-import { immichConfig } from '../client'
-import { IMMICH_PATH } from '../href'
-import { getUser } from '../server/cached'
-import { ImmichProblem } from './problem'
-import { TabFade } from './tab-content'
+import { immichConfig } from '../../client'
+import { IMMICH_PATH } from '../../href'
+import { getUser } from '../../server/cached'
+import { ImmichProblem } from '../problem'
+import { TabFade } from '../tab-content'
 
 /**
  * One tab of administration, below the title and the tabs of admin/layout.tsx: a line with what it

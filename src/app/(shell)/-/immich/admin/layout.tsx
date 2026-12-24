@@ -2,7 +2,7 @@ import { Suspense } from 'react'
 import type React from 'react'
 
 import { SETTING_GROUPS } from '@/apps/immich/admin-settings'
-import { AdminTabs } from '@/apps/immich/components/admin-tabs'
+import { AdminTabs } from '@/apps/immich/components/admin/tabs'
 import { ImmichPage } from '@/apps/immich/components/page'
 import { TabArea, TabLoading } from '@/apps/immich/components/tab-content'
 import { requireSession } from '@/auth/session'

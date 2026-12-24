@@ -21,7 +21,7 @@ import {
   enableWorkflowAction,
 } from '../actions/workflows'
 import type { FieldValue, TemplateField } from '../server/workflows'
-import { TextField } from './admin-users'
+import { TextField } from './admin/users'
 import { Confirm } from './confirm'
 import { Row } from './panel'
 import { useAct } from './use-act'

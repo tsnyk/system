@@ -4,8 +4,8 @@ import { useSelectedLayoutSegments } from 'next/navigation'
 
 import { CrumbTrail } from '@/components/shell/crumbs'
 
-import { IMMICH_PATH } from '../href'
-import { LinkTabs } from './link-tabs'
+import { IMMICH_PATH } from '../../href'
+import { LinkTabs } from '../link-tabs'
 
 const HREF = `${IMMICH_PATH}/admin`
 const TABS = [

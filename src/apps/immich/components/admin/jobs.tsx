@@ -14,14 +14,14 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Skeleton } from '@/components/ui/skeleton'
 
-import { queueAction, runTaskAction } from '../actions/admin'
-import type { Queue } from '../server/admin'
-import { dataUrl } from '../href'
-import { QUEUES } from '../queues'
-import { Confirm } from './confirm'
-import { Row, Rows } from './panel'
-import { useAct } from './use-act'
-import { useData } from './use-data'
+import { queueAction, runTaskAction } from '../../actions/admin'
+import type { Queue } from '../../server/admin'
+import { dataUrl } from '../../href'
+import { QUEUES } from '../../queues'
+import { Confirm } from '../confirm'
+import { Row, Rows } from '../panel'
+import { useAct } from '../use-act'
+import { useData } from '../use-data'
 
 const POLL_MS = 4000
 

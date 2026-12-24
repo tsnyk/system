@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
-import { AdminJobs } from '@/apps/immich/components/admin-jobs'
-import { AdminPage } from '@/apps/immich/components/admin-page'
+import { AdminJobs } from '@/apps/immich/components/admin/jobs'
+import { AdminPage } from '@/apps/immich/components/admin/page'
 import { requireSession } from '@/auth/session'
 
 export const metadata: Metadata = { title: 'Jobs of Immich' }

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { SETTING_GROUPS } from '@/apps/immich/admin-settings'
-import { AdminPage } from '@/apps/immich/components/admin-page'
+import { AdminPage } from '@/apps/immich/components/admin/page'
 import { Rows } from '@/apps/immich/components/panel'
 import { IMMICH_PATH } from '@/apps/immich/href'
 import { requireSession } from '@/auth/session'

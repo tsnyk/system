@@ -3,7 +3,7 @@ import { act, cleanup, render } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 
-import { AdminTabs } from '@/apps/immich/components/admin-tabs'
+import { AdminTabs } from '@/apps/immich/components/admin/tabs'
 import { TabContent } from '@/apps/immich/components/tab-content'
 import { APPS } from '@/apps/registry'
 import {
