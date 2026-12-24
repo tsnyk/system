@@ -5,5 +5,11 @@ export const DASHBOARD_PATH = '/-'
 export const BOOKCHECK_PATH = '/bookcheck'
 export const BOOKCHECK_SIGN_IN_PATH = `${BOOKCHECK_PATH}/sign-in`
 
+/** The public status page. On the host of STATUS_URL it is at `/`. */
+export const STATUS_PATH = '/status'
+/** Its data, for the page to refresh itself. */
+export const STATUS_DATA_PATH = `${STATUS_PATH}/data`
+export const STATUS_MANIFEST_PATH = `${STATUS_PATH}/manifest.webmanifest`
+
 /** An app's pages; its API is at `<this>/api`. */
 export const appPath = (slug: string) => `${DASHBOARD_PATH}/${slug}`
