@@ -19,7 +19,7 @@ Base path: `/-/books/api/v1`. Send the central key: `Authorization: Bearer <key>
 | GET | `/isbn/:isbn` | Validates and converts; contacts nobody |
 | GET | `/metadata/providers` | Sources and their availability |
 | POST | `/metadata/search` | `{ "isbn", "requestId", "options"?: { "providers", "includeInternational", "bypassNegativeCache" } }` |
-| POST | `/metadata/search-by-link` | `{ "url", "requestId", "isbn"? }`: a book's page on Naiin or SE-ED |
+| POST | `/metadata/search-by-link` | `{ "url", "requestId", "isbn"? }`: a book's page on SE-ED, Phoenix Next or Naiin |
 | POST | `/metadata/search-by-title` | `{ "title", "requestId", "author"?, "publisher"?, "volume"?, "isbn"?, "providers"? }` |
 
 Parameters of `GET /books`, all optional; a book must match all of them:
