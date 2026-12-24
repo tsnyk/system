@@ -1,15 +1,14 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 import { z } from 'zod'
 
 import { getSession } from '@/auth/session'
 
 import { isUuid, type ImmichResult } from '../client'
-import { IMMICH_PATH } from '../href'
 import * as service from '../server/service'
 import { parseView, VIEW_COOKIE } from '../view'
+import { refreshPages } from './guard'
 
 export type ImmichActionResult = { ok: true; count?: number } | { ok: false; error: string }
 
@@ -25,7 +24,7 @@ async function run(
   if (!request) return { ok: false, error: 'Nothing was chosen.' }
   const result = await request
   if (!result.ok) return { ok: false, error: result.error.message }
-  revalidatePath(IMMICH_PATH, 'layout')
+  refreshPages()
   return {
     ok: true,
     ...(result.data && 'count' in result.data ? { count: result.data.count } : {}),
@@ -90,12 +89,13 @@ export async function saveViewAction(view: unknown): Promise<ImmichActionResult>
   if (session.status !== 'ok') return { ok: false, error: 'Your session has ended. Sign in again.' }
   const parsed = parseView(typeof view === 'object' ? JSON.stringify(view) : undefined)
   ;(await cookies()).set(VIEW_COOKIE, JSON.stringify(parsed), {
-    path: IMMICH_PATH,
+    // For /-/immich and /immich. An older cookie for only the first gives way to this one.
+    path: '/',
     maxAge: 60 * 60 * 24 * 365,
     sameSite: 'lax',
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
   })
-  revalidatePath(IMMICH_PATH, 'layout')
+  refreshPages()
   return { ok: true }
 }
