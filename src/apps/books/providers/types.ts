@@ -37,6 +37,8 @@ export interface MetadataProvider {
   readonly allowHosts: readonly string[]
   /** asked only when the sources before it in its region found nothing */
   readonly fallback?: boolean
+  /** for sources of one language: ISBNs that start otherwise are not asked for */
+  readonly isbnPrefixes?: readonly string[]
   /** optional heuristic: return false to skip this ISBN (e.g. scholarly-only sources) */
   appliesTo?(isbn13: string): boolean
   searchByIsbn(isbn13: string, ctx: ProviderContext): Promise<NormalizedRecord[]>
