@@ -77,9 +77,10 @@ export default function PrivacyPage() {
                 <strong>Cloudflare</strong> carries the traffic between you and this server.
               </li>
               <li>
-                <strong>Bookshops and libraries</strong> (SE-ED, Naiin, Open Library, and if turned on
-                Google Books and Crossref) receive the ISBN, title or link you search for. The request
-                comes from this server.
+                <strong>Bookshops and libraries</strong> (SE-ED, Phoenix Next, Naiin, Open Library, for
+                books in other languages also a shop or library of that country, and if turned on
+                Google Books and Crossref; all are listed in the credits) receive the ISBN,
+                title or link you search for. The request comes from this server.
               </li>
               <li>
                 <strong>Shops for items</strong> (animate Bangkok, animate.shop and the barcode
