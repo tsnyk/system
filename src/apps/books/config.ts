@@ -26,6 +26,21 @@ export const DISCOVERY_CONFIG: DiscoveryConfig = {
   requestResultTtlSec: 600,
 }
 
+/** Sources for the ISBNs of one language, switched on and off together. */
+const LANGUAGE_SOURCES = [
+  'openbd',
+  'ndl',
+  'kyobo',
+  'douban',
+  'eslite',
+  'dnb',
+  'bnf',
+  'sbn',
+  'bn_pl',
+  'libris',
+  'porbase',
+] as const satisfies ProviderId[]
+
 export interface ProviderConfig {
   enabled: Partial<Record<ProviderId, boolean>>
   googleApiKey?: string
@@ -42,6 +57,9 @@ export function getProviderConfig(): ProviderConfig {
       open_library: env.BOOKS_OPEN_LIBRARY_ENABLED,
       google_books: Boolean(env.BOOKS_GOOGLE_API_KEY),
       crossref: env.BOOKS_CROSSREF_ENABLED,
+      ...Object.fromEntries(
+        LANGUAGE_SOURCES.map((id) => [id, env.BOOKS_LANGUAGE_SOURCES_ENABLED] as const),
+      ),
     },
     googleApiKey: env.BOOKS_GOOGLE_API_KEY,
     crossrefMailto: env.BOOKS_CROSSREF_MAILTO,
