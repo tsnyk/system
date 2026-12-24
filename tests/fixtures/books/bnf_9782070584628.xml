@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><srw:searchRetrieveResponse xmlns:srw="http://www.loc.gov/zing/srw/" xmlns="http://catalogue.bnf.fr/namespaces/InterXMarc" xmlns:ixm="http://catalogue.bnf.fr/namespaces/InterXMarc" xmlns:mn="http://catalogue.bnf.fr/namespaces/motsnotices" xmlns:sd="http://www.loc.gov/zing/srw/diagnostic/">
+<srw:version>1.2</srw:version>
+<srw:echoedSearchRetrieveRequest>
+<srw:version>1.2</srw:version>
+<srw:query>bib.isbn adj "9782070584628"</srw:query>
+</srw:echoedSearchRetrieveRequest>
+<srw:numberOfRecords>1</srw:numberOfRecords>
+<srw:records>
+<srw:record>
+<srw:recordSchema>dc</srw:recordSchema>
+<srw:recordPacking>xml</srw:recordPacking>
+<srw:recordData>
+<oai_dc:dc xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/ http://www.openarchives.org/OAI/2.0/oai_dc.xsd">   <dc:identifier>http://catalogue.bnf.fr/ark:/12148/cb45595763x</dc:identifier>   <dc:title>Harry Potter à l'école des sorciers / J. K. Rowling ; traduit de l'anglais par Jean-François Ménard</dc:title>   <dc:creator>Rowling, J. K. (1965-....). Auteur du texte</dc:creator>   <dc:contributor>Ménard, Jean-François (1948-.... ; romancier pour la jeunesse). Traducteur</dc:contributor>   <dc:publisher>Gallimard jeunesse (Paris)</dc:publisher>   <dc:date>2018</dc:date>   <dc:description>Collection : Folio junior ; 899</dc:description>   <dc:identifier>ISBN 9782070584628</dc:identifier>   <dc:description>Code à barres commercial : EAN 9782070584628</dc:description>   <dc:description>Code à barres commercial : EAN 9782075187541</dc:description>   <dc:format>1 vol. (311 p.) ; 18 cm</dc:format>   <dc:language>fre</dc:language>   <dc:type xml:lang="fre">texte imprimé</dc:type>   <dc:type xml:lang="eng">printed text</dc:type>   <dc:type xml:lang="eng">text</dc:type>   <dc:rights xml:lang="fre">Catalogue en ligne de la Bibliothèque nationale de France</dc:rights>   <dc:rights xml:lang="eng">French National Library online Catalog</dc:rights>
+</oai_dc:dc>      </srw:recordData>
+<srw:recordIdentifier>ark:/12148/cb45595763x</srw:recordIdentifier>
+<srw:recordPosition>1</srw:recordPosition>
+<srw:extraRecordData>
+<ixm:attr name="CreationDate">20181008</ixm:attr>
+<ixm:attr name="LastModificationDate">20241010</ixm:attr>
+<mn:score>4.489391</mn:score>
+</srw:extraRecordData>
+</srw:record>
+</srw:records>
+</srw:searchRetrieveResponse>
