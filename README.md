@@ -10,6 +10,8 @@ Private dashboard for all my apps: one Next.js project, one Clerk sign-in, one A
 | `/-/<app>/api/…` | An app's API | Central API key (`Authorization: Bearer …`) |
 | `/bookcheck` | Bookcheck: is a book already in the library? A full page that installs as its own web app | Clerk session + allowlist |
 | `/bookcheck/sign-in`, `/bookcheck/manifest.webmanifest`, `/bookcheck/icons/*` | Its sign-in page, manifest and icons (`public/bookcheck/icons/`) | Public |
+| `/immich/…` | Immich as a full page: the pages of `/-/immich` without the dashboard around them; installs as its own web app | Clerk session + allowlist |
+| `/immich/sign-in`, `/immich/manifest.webmanifest`, `/immich/icons/*` | Its sign-in page, manifest and icons (`public/immich/icons/`) | Public |
 | `/sign-in`, `/unauthorized` | Auth pages | Public |
 | `/-/customization` | Name, app icon, favicon, accent colour and own backgrounds (image or video, another one for phones if wanted) of the system (`src/system/`) | Clerk session + allowlist |
 | `/-/api` | The API's addresses and keys | Clerk session + allowlist |
@@ -31,7 +33,7 @@ Addresses without `/-`, such as `/cms/…`, `/books/…` and `/public`, are the 
 | Infrastructure | `/-/infrastructure` | `/-/infrastructure/api/v1` | [docs/infrastructure](docs/infrastructure/README.md) |
 | Explorer (Files) | `/-/files` | `/-/files/api/v1` | [docs/files](docs/files/README.md) |
 | Devices | `/-/devices` | `/-/devices/api/v1` | [docs/devices](docs/devices/README.md) |
-| Immich | `/-/immich` | — (uses Immich's own API) | [docs/immich](docs/immich/README.md) |
+| Immich | `/-/immich`, and as a full page `/immich` | — (uses Immich's own API) | [docs/immich](docs/immich/README.md) |
 
 The CMS also mounts Payload's REST API at `/-/cms/api/<collection>`. It requires the Clerk
 session, except image files (`/-/cms/api/media/file/*`), which are public so websites can embed them.
