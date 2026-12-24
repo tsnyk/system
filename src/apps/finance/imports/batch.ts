@@ -32,6 +32,11 @@ export interface StatementBatch {
   samePassword: boolean
   /** a file is being read or saved */
   busy: boolean
+  /**
+   * About the whole batch: files that were not added (chosen twice, too many, wrong type), or a
+   * session that ended. `at` differs each time, so that the same message is announced again.
+   */
+  notice: { at: number; message: string } | null
   add: (files: Iterable<File>) => void
   remove: (id: string) => void
   setSamePassword: (same: boolean) => void
