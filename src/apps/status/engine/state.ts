@@ -33,7 +33,7 @@ export function transition(
     changed: before.settled !== status,
   })
   if (outcome.status === 'maintenance') return settle('maintenance', 0)
-  if (outcome.status === 'pending') {
+  if (outcome.status !== undefined) {
     return { status: 'pending', settled: before.settled, failures: 0, changed: false }
   }
   if (outcome.result.ok !== inverted) return settle('up', 0)
