@@ -4,7 +4,6 @@ import { catalogueName, trailingVolume } from '@/apps/books/discovery/text'
 import { hasIsbnPrefix } from '@/apps/books/isbn'
 import { BnfProvider } from '@/apps/books/providers/bnf'
 import { DoubanProvider } from '@/apps/books/providers/douban'
-import { EsliteProvider } from '@/apps/books/providers/eslite'
 import { KyoboProvider } from '@/apps/books/providers/kyobo'
 import { MARC_LIBRARIES, MarcProvider } from '@/apps/books/providers/marc'
 import { japaneseVolume, NdlProvider } from '@/apps/books/providers/ndl'
@@ -78,19 +77,6 @@ const SOURCES: [MetadataProvider, string, object][] = [
       format: 'hardcover',
       pageCount: 360,
       price: '39.50 CNY',
-    },
-  ],
-  [
-    new EsliteProvider(),
-    'eslite_9786263219823.json',
-    {
-      title: '夫婦以上, 戀人未滿 2',
-      volumeNumber: '2',
-      authors: ['金丸祐基'],
-      translators: ['九流'],
-      illustrators: undefined,
-      publicationDate: '2022-11-17',
-      price: '140 TWD',
     },
   ],
   [
@@ -201,13 +187,6 @@ test('a record with another ISBN is not a match', async () => {
   }
 })
 
-test('eslite: the e-book has an ISBN of its own', async () => {
-  const { ctx } = answering(await fixture('eslite_9786263219823.json'))
-  expect(await new EsliteProvider().searchByIsbn('9786263520295', ctx)).toMatchObject([
-    { title: '夫婦以上，戀人未滿 (2)', format: 'ebook', price: '95 TWD' },
-  ])
-})
-
 test('National Diet Library: tries again while it is busy, then gives up', async () => {
   const isbn = '9784088725093'
   const busy = new Response('', { status: 429 })
@@ -233,9 +212,9 @@ describe('which sources are asked', () => {
     ['9788936434120', ['kyobo']],
     ['9791193790403', ['kyobo']],
     ['9787544253994', ['douban']],
-    ['9786263219823', ['eslite']],
     ['9789722325332', ['porbase']],
-    // English and Spanish have none of their own
+    // Taiwan, English and Spanish have none of their own
+    ['9786263219823', []],
     ['9780747532699', []],
     ['9788478884452', []],
   ])('%s: %j', (isbn, ids) => {
