@@ -15,7 +15,10 @@ import {
 import { breadcrumbsFor, findApp } from '@/components/shell/nav'
 
 const address = vi.hoisted(() => ({ segments: [] as string[] }))
-vi.mock('next/navigation', () => ({ useSelectedLayoutSegments: () => address.segments }))
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/-/immich/admin',
+  useSelectedLayoutSegments: () => address.segments,
+}))
 vi.mock('next/link', () => ({
   default: ({ children, ...props }: { children: ReactNode; href: string }) => (
     <a {...props}>{children}</a>
