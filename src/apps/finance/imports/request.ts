@@ -1,10 +1,14 @@
 import type { ImportPreview, ImportTarget } from '../types'
 
 export interface ImportDone {
-  importId: number
+  /** null: every row was saved already, so there is no import to undo */
+  importId: number | null
+  /** where the rows are; for a new account, the one that was created */
+  accountId: number
   added: number
   skipped: number
 }
+/** `code`: "password" when the file needs one or it was wrong, "session" when the user must sign in. */
 export type ImportAnswer<T> = { ok: true; data: T } | { ok: false; error: string; code?: string }
 
 /** Sends a statement; every problem comes back as a message that can be shown. */
@@ -25,7 +29,7 @@ async function send<T>(body: FormData, signal?: AbortSignal): Promise<ImportAnsw
     }
   }
   if (response.type === 'opaqueredirect')
-    return { ok: false, error: 'Your session has ended. Reload the page.' }
+    return { ok: false, error: 'Your session has ended. Reload the page.', code: 'session' }
   const answer = (await response.json().catch(() => null)) as ImportAnswer<T> | null
   if (answer) return answer
   return {
@@ -44,9 +48,17 @@ function form(file: File, password: string): FormData {
   return body
 }
 
-/** Reads a statement without saving anything. */
-export const previewStatement = (file: File, password: string, signal?: AbortSignal) =>
-  send<ImportPreview>(form(file, password), signal)
+/** Reads a statement without saving anything. With `accountId` it is compared with that account. */
+export function previewStatement(
+  file: File,
+  password: string,
+  signal?: AbortSignal,
+  accountId?: number,
+) {
+  const body = form(file, password)
+  if (accountId !== undefined) body.set('accountId', String(accountId))
+  return send<ImportPreview>(body, signal)
+}
 
 export function importStatement(
   file: File,
