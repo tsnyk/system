@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 
 import { matchPurchaseAction } from '../actions'
-import { attempt } from '../attempt'
+import { attempt } from './attempt'
 import { paymentHref } from '../href'
 import { toSatang } from '../format'
 import { accountChoices, monthChoices } from '../labels'

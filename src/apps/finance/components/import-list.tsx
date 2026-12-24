@@ -7,7 +7,7 @@ import { LocalTime } from '@/components/local-time'
 import { Button } from '@/components/ui/button'
 
 import { deleteImportAction } from '../actions'
-import { attempt } from '../attempt'
+import { attempt } from './attempt'
 import { formatPeriod, plural } from '../format'
 import type { ImportSummary } from '../types'
 

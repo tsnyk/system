@@ -9,7 +9,7 @@ import { CardGrid, EmptyState, PageHeader } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
 
 import { deleteAccountAction, saveAccountAction } from '../actions'
-import { attempt } from '../attempt'
+import { attempt } from './attempt'
 import { transactionsHref } from '../href'
 import { formatDay, plural } from '../format'
 import { bankLine } from '../labels'

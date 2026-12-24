@@ -26,7 +26,7 @@ import {
   removePurchaseAction,
   saveSettingsAction,
 } from '../actions'
-import { attempt } from '../attempt'
+import { attempt } from './attempt'
 import { paymentHref, sourceHref } from '../href'
 import { formatDay, plural } from '../format'
 import { PURCHASE_LABEL } from '../labels'

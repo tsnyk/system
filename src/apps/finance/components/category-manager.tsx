@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input'
 import { addToList, type ListValue } from '@/lib/list-value'
 
 import { deleteCategoryAction, saveCategoryAction } from '../actions'
-import { attempt } from '../attempt'
+import { attempt } from './attempt'
 import { transactionsHref } from '../href'
 import { plural } from '../format'
 import { KIND_CHOICES, KIND_LABEL } from '../labels'

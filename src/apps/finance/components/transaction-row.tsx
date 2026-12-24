@@ -11,7 +11,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 
 import { deleteTransactionAction, updateTransactionAction } from '../actions'
-import { attempt } from '../attempt'
+import { attempt } from './attempt'
 import { paymentHref } from '../href'
 import { formatDay, formatMoney } from '../format'
 import type { Transaction } from '../types'

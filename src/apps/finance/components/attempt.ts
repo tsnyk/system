@@ -1,4 +1,4 @@
-import type { FinanceResult } from './types'
+import type { FinanceResult } from '../types'
 
 /** The result of an action, also when the server cannot be reached. */
 export async function attempt<T>(action: Promise<FinanceResult<T>>): Promise<FinanceResult<T>> {

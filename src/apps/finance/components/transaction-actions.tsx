@@ -11,7 +11,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 
 import { addTransactionAction, applyKeywordsAction } from '../actions'
-import { attempt } from '../attempt'
+import { attempt } from './attempt'
 import { negate, parseAmount, plural } from '../format'
 import { accountChoices, currencyChoices } from '../labels'
 import type { Account, Day } from '../types'
