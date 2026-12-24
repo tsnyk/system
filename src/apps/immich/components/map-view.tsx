@@ -251,7 +251,9 @@ function MapCanvas({
         role="region"
         aria-label="Map of your photos"
         className={
-          (small ? 'h-[45dvh]' : 'h-[calc(100dvh-16rem)]') +
+          (small
+            ? 'h-[45dvh]'
+            : 'h-[calc(100dvh-11rem-var(--bar-top,5rem)-var(--bar-bottom,0rem))]') +
           ' min-h-80 overflow-hidden rounded-[18px] bg-muted ring-1 ring-foreground/8 [&_.maplibregl-ctrl-group_button]:size-10'
         }
       />
