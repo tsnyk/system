@@ -1,4 +1,4 @@
-import { mediaGet } from '@/apps/immich/routes'
+import { mediaGet } from '@/apps/immich/server/routes'
 
 export const runtime = 'nodejs'
 

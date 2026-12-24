@@ -1,5 +1,5 @@
-import { immich, type ImmichResult } from './client'
-import type { Asset, Tag } from './types'
+import { immich, type ImmichResult } from '../client'
+import type { Asset, Tag } from '../types'
 
 /** Server only. Tags, folders, duplicates, large files and notifications. */
 

@@ -12,7 +12,7 @@ import { dismissDuplicatesAction, resolveDuplicatesAction } from '../actions/lib
 import { stackAction } from '../actions/photos'
 import { formatBytes, formatCount, localDateTimeLabel } from '../format'
 import { thumbnailSrc } from '../href'
-import type { DuplicateGroup } from '../library'
+import type { DuplicateGroup } from '../server/library'
 import type { Asset } from '../types'
 import { Confirm } from './confirm'
 import { panelClass } from './panel'

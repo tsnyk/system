@@ -2,7 +2,7 @@
 
 import { z } from 'zod'
 
-import { createWorkflow, deleteWorkflow, enableWorkflow } from '../workflows'
+import { createWorkflow, deleteWorkflow, enableWorkflow } from '../server/workflows'
 import { guarded, uuid } from './guard'
 
 export async function createWorkflowAction(input: unknown) {

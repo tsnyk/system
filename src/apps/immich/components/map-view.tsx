@@ -23,7 +23,7 @@ import { Toggle } from '@/components/ui/toggle'
 
 import { formatCount } from '../format'
 import { dataUrl, thumbnailSrc } from '../href'
-import type { MapMarker } from '../map'
+import type { MapMarker } from '../server/map'
 import type { SearchPage } from '../types'
 import { assetToTile, type GridAsset } from './photo-grid'
 import { PhotoSet } from './photo-set'

@@ -4,7 +4,13 @@ import { immichConfig } from '@/apps/immich/client'
 import { ImmichPage } from '@/apps/immich/components/page'
 import { ImmichProblem } from '@/apps/immich/components/problem'
 import { formatBytes, formatCount } from '@/apps/immich/format'
-import { getAssetStats, getMe, getServerStats, getStorage, getVersion } from '@/apps/immich/service'
+import {
+  getAssetStats,
+  getMe,
+  getServerStats,
+  getStorage,
+  getVersion,
+} from '@/apps/immich/server/service'
 import { requireSession } from '@/auth/session'
 import { DetailLayout, FactList, PageSection } from '@/components/shell/page'
 import { Progress } from '@/components/ui/progress'

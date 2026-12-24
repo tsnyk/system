@@ -5,7 +5,7 @@ import { EmptyState } from '@/components/shell/page'
 
 import { immichConfig } from '../client'
 import { IMMICH_PATH } from '../href'
-import { getUser } from '../server'
+import { getUser } from '../server/cached'
 import { ImmichProblem } from './problem'
 import { TabFade } from './tab-content'
 

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { getBackups } from '@/apps/immich/admin'
+import { getBackups } from '@/apps/immich/server/admin'
 import { BackupList, MakeBackup } from '@/apps/immich/components/admin-backups'
 import { AdminPage } from '@/apps/immich/components/admin-page'
 import { ImmichProblem } from '@/apps/immich/components/problem'

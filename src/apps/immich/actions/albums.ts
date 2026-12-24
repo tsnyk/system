@@ -3,7 +3,7 @@
 import { z } from 'zod'
 
 import { immich, type ImmichResult } from '../client'
-import { getMe } from '../service'
+import { getMe } from '../server/service'
 import type { Activity, Album } from '../types'
 import { guarded, uuid, uuids } from './guard'
 

@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 
 import { formatCount } from '../format'
 import { thumbnailSrc } from '../href'
-import type { Memory } from '../memories'
+import type { Memory } from '../server/memories'
 import { MemoryStory, memoryTitle } from './memory-story'
 
 /** Memories as cards; a click plays them. `strip` puts them in one row that scrolls sideways. */

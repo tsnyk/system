@@ -10,11 +10,11 @@ import {
   isUuid,
   type ImmichError,
   type ImmichResult,
-} from './client'
-import { MAX_UPLOAD_BYTES } from './href'
+} from '../client'
+import { MAX_UPLOAD_BYTES } from '../href'
 import { getMarkers, markerQuery, photosById } from './map'
 import { getMemories } from './memories'
-import { mediaTarget, searchRequest, timelineQuery } from './query'
+import { mediaTarget, searchRequest, timelineQuery } from '../query'
 import { readData } from './reads'
 import { getAlbumsOf, getAsset } from './service'
 import {
@@ -26,7 +26,7 @@ import {
   startUpload,
   uploadState,
 } from './transfers'
-import type { SearchPage, TimeBucket, TimeBucketAssets, UploadResult } from './types'
+import type { SearchPage, TimeBucket, TimeBucketAssets, UploadResult } from '../types'
 
 /**
  * Handlers of our own /-/immich/media and /-/immich/data routes, for our pages only. They need the

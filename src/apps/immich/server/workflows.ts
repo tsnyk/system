@@ -1,4 +1,4 @@
-import { immich, immichError, type ImmichResult } from './client'
+import { immich, immichError, type ImmichResult } from '../client'
 
 /** Server only. Immich's own rules for new photos ("workflows"), made from the templates it comes with. */
 

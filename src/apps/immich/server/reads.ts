@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { immich, isUuid, type ImmichResult } from './client'
+import { immich, isUuid, type ImmichResult } from '../client'
 import { getMe } from './service'
 import { getServerConfig } from './shared-links'
 import type {
@@ -16,7 +16,7 @@ import type {
   ServerInfo,
   Stack,
   Tag,
-} from './types'
+} from '../types'
 
 /**
  * Server only. The small reads behind the dialogs and the viewer, at /-/immich/data/<what>/…:

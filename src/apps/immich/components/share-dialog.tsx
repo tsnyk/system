@@ -28,7 +28,7 @@ import { Switch } from '@/components/ui/switch'
 
 import { createLinkAction, updateLinkAction } from '../actions/shared-links'
 import { formatCount } from '../format'
-import type { SharedLinkView } from '../shared-links'
+import type { SharedLinkView } from '../server/shared-links'
 
 export type ShareTarget = { assetIds: string[] } | { albumId: string }
 

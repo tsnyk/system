@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { PARTS_FROM_BYTES, UPLOAD_PART_BYTES } from '@/apps/immich/href'
-import { headerText } from '@/apps/immich/transfers'
+import { headerText } from '@/apps/immich/server/transfers'
 import { isMedia } from '@/apps/immich/upload/files'
 import { UploadQueue, type Counts } from '@/apps/immich/upload/queue'
 import { sendFile } from '@/apps/immich/upload/send'

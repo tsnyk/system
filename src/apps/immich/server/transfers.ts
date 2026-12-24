@@ -9,9 +9,9 @@ import {
   immichError,
   isUuid,
   type ImmichResult,
-} from './client'
-import { UPLOAD_PART_BYTES } from './href'
-import type { UploadResult } from './types'
+} from '../client'
+import { UPLOAD_PART_BYTES } from '../href'
+import type { UploadResult } from '../types'
 
 /**
  * Server only. Files in several parts (Immich's resumable uploads), and downloads of many photos

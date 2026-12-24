@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
-import { immich, type ImmichResult } from './client'
-import type { Album, Asset } from './types'
+import { immich, type ImmichResult } from '../client'
+import type { Album, Asset } from '../types'
 
 /** Server only. Shared links: addresses that show photos to people without an account. */
 

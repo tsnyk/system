@@ -1,7 +1,7 @@
-import { immich, immichError, type ImmichResult } from './client'
-import { groupOf, SECRET_SET, type Setting, type SettingValue } from './admin-settings'
-import { isAdmin } from './server'
-import type { ImmichUser } from './types'
+import { immich, immichError, type ImmichResult } from '../client'
+import { groupOf, SECRET_SET, type Setting, type SettingValue } from '../admin-settings'
+import { isAdmin } from './cached'
+import type { ImmichUser } from '../types'
 
 /** Server only. Everything here needs an administrator's key; Immich checks that too. */
 

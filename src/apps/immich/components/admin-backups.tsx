@@ -7,7 +7,7 @@ import { DatabaseIcon, DownloadIcon, Trash2Icon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 
 import { deleteBackupAction, runTaskAction } from '../actions/admin'
-import type { Backup } from '../admin'
+import type { Backup } from '../server/admin'
 import { formatBytes } from '../format'
 import { IMMICH_PATH } from '../href'
 import { Confirm } from './confirm'

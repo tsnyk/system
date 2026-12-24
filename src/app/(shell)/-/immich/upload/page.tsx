@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { ImmichPage } from '@/apps/immich/components/page'
 import { ImmichProblem } from '@/apps/immich/components/problem'
 import { Uploader } from '@/apps/immich/components/uploader'
-import { getAlbum } from '@/apps/immich/service'
+import { getAlbum } from '@/apps/immich/server/service'
 import { requireSession } from '@/auth/session'
 
 export const metadata: Metadata = { title: 'Upload' }

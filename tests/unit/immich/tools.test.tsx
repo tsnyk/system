@@ -8,9 +8,9 @@ import { MemoryCards } from '@/apps/immich/components/memory-cards'
 import { memoryTitle } from '@/apps/immich/components/memory-story'
 import { localToday } from '@/apps/immich/components/memory-strip'
 import { fieldLabel } from '@/apps/immich/components/workflows'
-import { folderContent, type DuplicateGroup } from '@/apps/immich/library'
-import type { Memory } from '@/apps/immich/memories'
-import { filledIn, templateFields } from '@/apps/immich/workflows'
+import { folderContent, type DuplicateGroup } from '@/apps/immich/server/library'
+import type { Memory } from '@/apps/immich/server/memories'
+import { filledIn, templateFields } from '@/apps/immich/server/workflows'
 
 const actions = vi.hoisted(() => ({
   resolve: vi.fn(async () => ({ ok: true })),

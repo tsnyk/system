@@ -1,5 +1,5 @@
-import { immich } from './client'
-import type { ImmichUser } from './types'
+import { immich } from '../client'
+import type { ImmichUser } from '../types'
 
 /** Server only. Partners see each other's whole timeline (not the archive, trash or locked folder). */
 

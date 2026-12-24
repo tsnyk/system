@@ -16,7 +16,7 @@ import { Switch } from '@/components/ui/switch'
 
 import { addPartnerAction, removePartnerAction, showPartnerAction } from '../actions/partners'
 import { IMMICH_PATH } from '../href'
-import type { Partner } from '../partners'
+import type { Partner } from '../server/partners'
 import type { ImmichUser } from '../types'
 import { Confirm } from './confirm'
 import { Rows, UserRow, userName } from './panel'

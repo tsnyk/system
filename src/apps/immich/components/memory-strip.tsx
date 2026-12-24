@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react'
 
 import { dataUrl } from '../href'
-import type { Memory } from '../memories'
+import type { Memory } from '../server/memories'
 import { MemoryCards } from './memory-cards'
 import { useData } from './use-data'
 

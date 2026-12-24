@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { cache } from 'react'
 
-import { getAllUsers, getLibraries } from '@/apps/immich/admin'
+import { getAllUsers, getLibraries } from '@/apps/immich/server/admin'
 import { LibraryList, NewLibrary } from '@/apps/immich/components/admin-libraries'
 import { AdminPage } from '@/apps/immich/components/admin-page'
 import { userName } from '@/apps/immich/components/panel'

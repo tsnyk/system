@@ -1,13 +1,13 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
-import { getSettings } from '@/apps/immich/admin'
+import { getSettings } from '@/apps/immich/server/admin'
 import { groupOf, type SettingGroup } from '@/apps/immich/admin-settings'
 import { AdminPage } from '@/apps/immich/components/admin-page'
 import { AdminSettings } from '@/apps/immich/components/admin-settings-form'
 import { ImmichProblem } from '@/apps/immich/components/problem'
 import { IMMICH_PATH } from '@/apps/immich/href'
-import { getFeatures } from '@/apps/immich/server'
+import { getFeatures } from '@/apps/immich/server/cached'
 import { requireSession } from '@/auth/session'
 import { FormLayout, PageSection } from '@/components/shell/page'
 

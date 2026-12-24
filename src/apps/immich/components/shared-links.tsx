@@ -26,7 +26,7 @@ import {
 import { deleteLinkAction } from '../actions/shared-links'
 import { formatCount } from '../format'
 import { albumHref, thumbnailSrc } from '../href'
-import type { SharedLinkView } from '../shared-links'
+import type { SharedLinkView } from '../server/shared-links'
 import { Confirm } from './confirm'
 import { Row, Rows } from './panel'
 import { EditLinkDialog } from './share-dialog'

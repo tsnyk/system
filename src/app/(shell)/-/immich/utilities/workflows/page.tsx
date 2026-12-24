@@ -11,7 +11,7 @@ import {
   getWorkflows,
   templateFields,
   type Step,
-} from '@/apps/immich/workflows'
+} from '@/apps/immich/server/workflows'
 import { requireSession } from '@/auth/session'
 import { CrumbTrail } from '@/components/shell/crumbs'
 import { PageSection } from '@/components/shell/page'

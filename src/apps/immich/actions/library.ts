@@ -10,7 +10,7 @@ import {
   markNotifications,
   resolveDuplicates,
   updateTag,
-} from '../library'
+} from '../server/library'
 import { guarded, uuid, uuids } from './guard'
 
 const tagName = z

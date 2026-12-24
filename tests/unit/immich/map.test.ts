@@ -2,8 +2,8 @@ import { readFile } from 'node:fs/promises'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getMarkers, markerQuery, MAX_CHOSEN, photosById } from '@/apps/immich/map'
-import { getMemories } from '@/apps/immich/memories'
+import { getMarkers, markerQuery, MAX_CHOSEN, photosById } from '@/apps/immich/server/map'
+import { getMemories } from '@/apps/immich/server/memories'
 import { timelineQuery } from '@/apps/immich/query'
 import { resetEnvCache } from '@/lib/env'
 

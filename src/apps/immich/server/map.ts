@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
-import { immich, isUuid, type ImmichResult, type Query } from './client'
-import type { SearchPage } from './types'
+import { immich, isUuid, type ImmichResult, type Query } from '../client'
+import type { SearchPage } from '../types'
 
 /** Server only. Photos with a place, and what the map asks for. */
 

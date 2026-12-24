@@ -15,7 +15,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 
 import { queueAction, runTaskAction } from '../actions/admin'
-import type { Queue } from '../admin'
+import type { Queue } from '../server/admin'
 import { dataUrl } from '../href'
 import { QUEUES } from '../queues'
 import { Confirm } from './confirm'

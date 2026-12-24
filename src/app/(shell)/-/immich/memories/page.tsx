@@ -5,7 +5,7 @@ import { MemoryCards } from '@/apps/immich/components/memory-cards'
 import { ImmichPage } from '@/apps/immich/components/page'
 import { ImmichProblem } from '@/apps/immich/components/problem'
 import { IMMICH_PATH } from '@/apps/immich/href'
-import { getSavedMemories } from '@/apps/immich/memories'
+import { getSavedMemories } from '@/apps/immich/server/memories'
 import { requireSession } from '@/auth/session'
 import { PageSection } from '@/components/shell/page'
 

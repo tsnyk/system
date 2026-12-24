@@ -6,7 +6,7 @@ import { ImmichProblem } from '@/apps/immich/components/problem'
 import { TagActions } from '@/apps/immich/components/tag-actions'
 import { Timeline } from '@/apps/immich/components/timeline'
 import { IMMICH_PATH } from '@/apps/immich/href'
-import { getTags } from '@/apps/immich/library'
+import { getTags } from '@/apps/immich/server/library'
 import { requireSession } from '@/auth/session'
 import { CrumbLabel } from '@/components/shell/crumbs'
 

@@ -33,7 +33,7 @@ import {
 } from '../actions/memories'
 import { localDateTimeLabel, placeLabel } from '../format'
 import { IMMICH_PATH, thumbnailSrc, videoSrc } from '../href'
-import type { Memory } from '../memories'
+import type { Memory } from '../server/memories'
 import type { Asset } from '../types'
 import { Confirm } from './confirm'
 import { useAct } from './use-act'

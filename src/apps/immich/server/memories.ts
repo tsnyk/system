@@ -1,5 +1,5 @@
-import { immich, type ImmichResult } from './client'
-import type { Asset } from './types'
+import { immich, type ImmichResult } from '../client'
+import type { Asset } from '../types'
 
 /** Server only. Memories: photos of this day in earlier years, and birthdays, which Immich makes itself. */
 

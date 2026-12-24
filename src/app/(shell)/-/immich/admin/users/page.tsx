@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
 
-import { getAllUsers } from '@/apps/immich/admin'
+import { getAllUsers } from '@/apps/immich/server/admin'
 import { AdminPage } from '@/apps/immich/components/admin-page'
 import { NewUser, UserList } from '@/apps/immich/components/admin-users'
 import { ImmichProblem } from '@/apps/immich/components/problem'
 import { IMMICH_PATH } from '@/apps/immich/href'
-import { getUser } from '@/apps/immich/server'
-import { getServerConfig } from '@/apps/immich/shared-links'
+import { getUser } from '@/apps/immich/server/cached'
+import { getServerConfig } from '@/apps/immich/server/shared-links'
 import { requireSession } from '@/auth/session'
 
 export const metadata: Metadata = { title: 'Users of Immich' }

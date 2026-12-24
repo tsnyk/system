@@ -18,12 +18,12 @@ import {
   scanLibrary,
   TASKS,
   updateUser,
-} from '../admin'
+} from '../server/admin'
 import { changesSchema, type SettingValue } from '../admin-settings'
 import { isBackupName } from '../backup-name'
 import type { ImmichResult } from '../client'
 import { QUEUES } from '../queues'
-import { getMe } from '../service'
+import { getMe } from '../server/service'
 import { guarded, uuid, type Answer } from './guard'
 
 /** Like `guarded`, and only for an administrator of Immich. */

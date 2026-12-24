@@ -1,5 +1,5 @@
 import { dataUrl, PARTS_FROM_BYTES, UPLOAD_PART_BYTES, uploadUrl } from '../href'
-import type { UploadCheck } from '../transfers'
+import type { UploadCheck } from '../server/transfers'
 import type { UploadResult } from '../types'
 import { fileSha1 } from './sha1'
 

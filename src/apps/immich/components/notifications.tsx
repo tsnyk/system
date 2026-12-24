@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button'
 
 import { deleteNotificationsAction, markNotificationsAction } from '../actions/library'
 import { albumHref } from '../href'
-import type { Notification } from '../library'
+import type { Notification } from '../server/library'
 import { Row, Rows } from './panel'
 import { useAct } from './use-act'
 

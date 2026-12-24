@@ -1,6 +1,6 @@
 import { cache } from 'react'
 
-import { immich, immichError, isUuid, type ImmichResult } from './client'
+import { immich, immichError, isUuid, type ImmichResult } from '../client'
 import type {
   Album,
   ApiKey,
@@ -16,7 +16,7 @@ import type {
   ServerStats,
   ServerStorage,
   ServerVersion,
-} from './types'
+} from '../types'
 
 /** Server only. The Immich calls behind the pages. None of them throw. */
 

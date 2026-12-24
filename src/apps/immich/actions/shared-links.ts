@@ -6,7 +6,7 @@ import {
   deleteSharedLink,
   editLinkSchema,
   updateSharedLink,
-} from '../shared-links'
+} from '../server/shared-links'
 import { guarded, uuid } from './guard'
 
 export async function createLinkAction(input: unknown) {

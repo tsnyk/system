@@ -6,7 +6,7 @@ import { userName } from '@/apps/immich/components/panel'
 import { ImmichProblem } from '@/apps/immich/components/problem'
 import { Timeline } from '@/apps/immich/components/timeline'
 import { IMMICH_PATH } from '@/apps/immich/href'
-import { getPartners } from '@/apps/immich/partners'
+import { getPartners } from '@/apps/immich/server/partners'
 import { requireSession } from '@/auth/session'
 import { CrumbLabel } from '@/components/shell/crumbs'
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { dataUrl, downloadHref } from '../href'
-import type { DownloadPlan } from '../transfers'
+import type { DownloadPlan } from '../server/transfers'
 import { postJson } from './use-data'
 
 /** Downloads one file as it is, or many photos as one or more ZIP files. */

@@ -8,7 +8,7 @@ import {
   saveSettingsAction,
   updateUserAction,
 } from '@/apps/immich/actions/admin'
-import { getSettings, withValue } from '@/apps/immich/admin'
+import { getSettings, withValue } from '@/apps/immich/server/admin'
 import { changesSchema, SECRET_SET, SETTING_GROUPS } from '@/apps/immich/admin-settings'
 import { isBackupName } from '@/apps/immich/backup-name'
 import { changesOf } from '@/apps/immich/components/admin-settings-form'

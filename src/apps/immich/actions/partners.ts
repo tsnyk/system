@@ -2,7 +2,7 @@
 
 import { z } from 'zod'
 
-import { addPartner, removePartner, showPartner } from '../partners'
+import { addPartner, removePartner, showPartner } from '../server/partners'
 import { guarded, uuid } from './guard'
 
 export async function addPartnerAction(id: unknown) {

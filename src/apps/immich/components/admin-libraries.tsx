@@ -25,7 +25,7 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 
 import { deleteLibraryAction, saveLibraryAction, scanLibraryAction } from '../actions/admin'
-import type { Library } from '../admin'
+import type { Library } from '../server/admin'
 import { formatCount } from '../format'
 import { TextField } from './admin-users'
 import { Confirm } from './confirm'

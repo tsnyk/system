@@ -6,8 +6,14 @@ import { ProfileSection, UsageSection } from '@/apps/immich/components/account/p
 import { PasswordSection, SessionsSection } from '@/apps/immich/components/account/sign-in'
 import { ImmichPage } from '@/apps/immich/components/page'
 import { ImmichProblem } from '@/apps/immich/components/problem'
-import { serverInfo } from '@/apps/immich/reads'
-import { getApiKeys, getMe, getOwnApiKey, getPreferences, getSessions } from '@/apps/immich/service'
+import { serverInfo } from '@/apps/immich/server/reads'
+import {
+  getApiKeys,
+  getMe,
+  getOwnApiKey,
+  getPreferences,
+  getSessions,
+} from '@/apps/immich/server/service'
 import { requireSession } from '@/auth/session'
 import { FormLayout, PageSection } from '@/components/shell/page'
 

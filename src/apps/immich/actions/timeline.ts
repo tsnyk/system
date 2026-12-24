@@ -8,7 +8,7 @@ import { getSession } from '@/auth/session'
 
 import { isUuid, type ImmichResult } from '../client'
 import { IMMICH_PATH } from '../href'
-import * as service from '../service'
+import * as service from '../server/service'
 import { parseView, VIEW_COOKIE } from '../view'
 
 export type ImmichActionResult = { ok: true; count?: number } | { ok: false; error: string }

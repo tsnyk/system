@@ -2,7 +2,7 @@
 
 import { z } from 'zod'
 
-import { deleteMemory, removeFromMemory, updateMemory } from '../memories'
+import { deleteMemory, removeFromMemory, updateMemory } from '../server/memories'
 import { guarded, uuid, uuids } from './guard'
 
 export async function saveMemoryAction(id: unknown, isSaved: unknown) {
