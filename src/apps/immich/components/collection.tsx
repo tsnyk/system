@@ -1,6 +1,5 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { toast } from 'sonner'
 
@@ -52,6 +51,7 @@ import { Confirm } from './confirm'
 import { PersonDialog } from './dialogs/person-dialog'
 import { downloadPhotos } from './download'
 import { detailsChanged, reloadPhotos } from './events'
+import { useImmichRouter } from './link'
 import type { GridAsset, TileHandlers } from './timeline/photo-grid'
 import { useServer } from './use-data'
 import { Viewer } from './viewer/viewer'
@@ -451,7 +451,7 @@ function SelectionBar({
   const [dialog, setDialog] = useState<AssetDialog | null>(null)
   const [choosingPerson, setChoosingPerson] = useState(false)
   const server = useServer()
-  const router = useRouter()
+  const router = useImmichRouter()
   if (selected.size === 0) return null
 
   const ids = [...selected]
@@ -528,7 +528,7 @@ function SelectionBar({
       <div
         role="toolbar"
         aria-label="Selected photos"
-        className="glass fixed right-[calc(0.5rem+var(--safe-right))] bottom-[max(0.75rem,var(--safe-bottom))] left-[calc(0.5rem+var(--safe-left))] z-40 mx-auto flex max-w-fit animate-in items-center rounded-full p-1.5 fade-in-0 slide-in-from-bottom-4 duration-300 motion-reduce:animate-none sm:gap-1 sm:pl-2"
+        className="glass fixed right-[calc(0.5rem+var(--safe-right))] bottom-[calc(max(0.75rem,var(--safe-bottom))+var(--bar-bottom,0rem))] left-[calc(0.5rem+var(--safe-left))] z-40 mx-auto flex max-w-fit animate-in items-center rounded-full p-1.5 fade-in-0 slide-in-from-bottom-4 duration-300 motion-reduce:animate-none sm:gap-1 sm:pl-2"
       >
         <Button variant="ghost" size="icon" onClick={onClear} aria-label="Clear the selection">
           <XIcon />
