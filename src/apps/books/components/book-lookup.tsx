@@ -314,8 +314,8 @@ function LinkSearch({
             rel="noreferrer"
           >
             Find it on Naiin
-          </a>{' '}
-          or SE-ED, then paste the address of the book’s page here.
+          </a>
+          , SE-ED or Phoenix Next, then paste the address of the book’s page here.
         </FieldDescription>
         <div className="flex flex-col gap-2 sm:flex-row">
           <Input
