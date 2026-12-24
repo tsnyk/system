@@ -1,6 +1,6 @@
 import { fileResponse } from '@/apps/files/serve'
 import { getSession } from '@/auth/session'
-import { readBackground, statBackground } from '@/system/background-files'
+import { readBackground, statBackground } from '@/system/background/files'
 
 export const runtime = 'nodejs'
 

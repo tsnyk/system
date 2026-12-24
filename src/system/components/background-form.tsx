@@ -37,7 +37,7 @@ import {
   type BackgroundOptions,
   type SystemBackground,
   type SystemBackgrounds,
-} from '../background'
+} from '../background/settings'
 import { BackgroundLibrary } from './background-library-list'
 import {
   PickError,
@@ -45,7 +45,7 @@ import {
   releaseBackground,
   sendBackground,
   type PickedBackground,
-} from '../background-upload'
+} from '../background/upload'
 
 const ACCEPT =
   'image/jpeg,image/png,image/webp,image/avif,image/gif,video/mp4,video/webm,video/quicktime'

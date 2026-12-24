@@ -10,7 +10,7 @@ import {
   PHONE_MEDIA,
   type SystemBackground,
   type SystemBackgrounds,
-} from '@/system/background'
+} from '@/system/background/settings'
 
 const path = vi.hoisted(() => ({ current: '/-' }))
 vi.mock('next/navigation', () => ({ usePathname: () => path.current }))

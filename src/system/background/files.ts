@@ -14,7 +14,7 @@ import {
   MAX_BACKGROUND_IMAGE_MB,
   MAX_BACKGROUND_VIDEO_MB,
   type BackgroundFiles,
-} from './background'
+} from './settings'
 
 /** Server only. The files of the own backgrounds, in BACKGROUND_DIR. */
 

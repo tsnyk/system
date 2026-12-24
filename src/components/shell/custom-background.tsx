@@ -18,7 +18,7 @@ import {
   type BackgroundOptions,
   type SystemBackground,
   type SystemBackgrounds,
-} from '@/system/background'
+} from '@/system/background/settings'
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 

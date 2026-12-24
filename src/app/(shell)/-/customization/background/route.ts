@@ -6,7 +6,7 @@ import {
   BackgroundError,
   storeBackgroundImage,
   storeBackgroundVideo,
-} from '@/system/background-files'
+} from '@/system/background/files'
 
 export const runtime = 'nodejs'
 

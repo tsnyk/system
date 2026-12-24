@@ -6,9 +6,9 @@ import {
   BACKGROUND_DEFAULTS,
   type SystemBackground,
   type SystemBackgrounds,
-} from '@/system/background'
+} from '@/system/background/settings'
 import { BackgroundForm } from '@/system/components/background-form'
-import { PickError, type PickedBackground } from '@/system/background-upload'
+import { PickError, type PickedBackground } from '@/system/background/upload'
 
 const mocks = vi.hoisted(() => ({
   save: vi.fn(async (_input: unknown): Promise<{ ok: boolean; error?: string }> => ({ ok: true })),
@@ -22,8 +22,8 @@ vi.mock('@/system/actions', () => ({
   deleteBackgroundAction: mocks.remove,
 }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: mocks.refresh }) }))
-vi.mock('@/system/background-upload', async (original) => ({
-  ...(await original<typeof import('@/system/background-upload')>()),
+vi.mock('@/system/background/upload', async (original) => ({
+  ...(await original<typeof import('@/system/background/upload')>()),
   pickBackground: mocks.pick,
   sendBackground: mocks.send,
 }))

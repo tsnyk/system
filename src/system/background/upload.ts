@@ -3,7 +3,7 @@ import {
   MAX_BACKGROUND_IMAGE_MB,
   MAX_BACKGROUND_VIDEO_MB,
   type BackgroundFiles,
-} from './background'
+} from './settings'
 
 /** Browser side of choosing a background: what it is, a still picture of a video, and sending both. */
 

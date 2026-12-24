@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, type ComponentType } from 'react'
 import { APPS } from '@/apps/registry'
 import { cn } from '@/lib/utils'
 import type { Accent } from '@/system/accent'
-import type { SystemBackgrounds } from '@/system/background'
+import type { SystemBackgrounds } from '@/system/background/settings'
 
 import { PageAccent } from './app-mark'
 import { CustomBackground } from './custom-background'

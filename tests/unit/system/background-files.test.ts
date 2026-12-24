@@ -14,7 +14,7 @@ import {
   storeBackgroundVideo,
   removeBackgroundFiles,
   sweepBackgrounds,
-} from '@/system/background-files'
+} from '@/system/background/files'
 
 const env = vi.hoisted(() => ({ BACKGROUND_DIR: '', PUBLIC_SERVER_URL: 'https://system.test' }))
 vi.mock('@/lib/env', () => ({ getEnv: () => env }))

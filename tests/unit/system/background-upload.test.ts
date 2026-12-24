@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { expect, it } from 'vitest'
 
-import { pickBackground } from '@/system/background-upload'
+import { pickBackground } from '@/system/background/upload'
 
 const file = (name: string, type: string, mb: number) => {
   const picked = new File(['x'], name, { type })

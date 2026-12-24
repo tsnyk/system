@@ -6,8 +6,8 @@ import sharp from 'sharp'
 
 import { GET } from '@/app/branding/[image]/route'
 import { deleteBackgroundAction, saveBackgroundAction, saveBrandingAction } from '@/system/actions'
-import { storeBackgroundImage, storeBackgroundVideo } from '@/system/background-files'
-import { getBackgroundLibrary } from '@/system/background-library'
+import { storeBackgroundImage, storeBackgroundVideo } from '@/system/background/files'
+import { getBackgroundLibrary } from '@/system/background/library'
 import { getSystemBackgrounds, getSystemBranding, saveSystemBranding } from '@/system/branding'
 import { closeSystemPool, getSystemPool } from '@/system/db'
 

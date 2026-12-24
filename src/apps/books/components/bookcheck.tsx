@@ -24,7 +24,7 @@ import {
 import { Spinner } from '@/components/ui/spinner'
 import { BOOKCHECK_SIGN_IN_PATH } from '@/lib/paths'
 import { cn } from '@/lib/utils'
-import { NO_BACKGROUNDS, type SystemBackgrounds } from '@/system/background'
+import { NO_BACKGROUNDS, type SystemBackgrounds } from '@/system/background/settings'
 
 import {
   searchLibraryAction,

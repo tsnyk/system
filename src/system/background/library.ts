@@ -1,6 +1,6 @@
-import type { SystemBackground } from './background'
-import { removeBackgroundFiles, statBackground } from './background-files'
-import { getSystemPool } from './db'
+import type { SystemBackground } from './settings'
+import { removeBackgroundFiles, statBackground } from './files'
+import { getSystemPool } from '../db'
 
 /** Server only. Every background that was saved once, so it can be used again. */
 

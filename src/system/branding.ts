@@ -9,7 +9,7 @@ import {
   type BackgroundFiles,
   type SystemBackground,
   type SystemBackgrounds,
-} from './background'
+} from './background/settings'
 import { getSystemPool } from './db'
 
 /** Server only. Name, app icon, favicon and colour of the system, set on /-/customization. */
