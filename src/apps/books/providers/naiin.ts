@@ -16,6 +16,7 @@
 import type { NormalizedRecord } from '../types'
 import type { RateLimitPolicy } from '../config'
 import { parseJson, ProviderError, safeFetch, type HttpResponse } from './fetcher'
+import { decodeEntities } from './markup'
 import { hostAllowed, safeUrl } from '../url'
 import {
   cleanList,
@@ -49,21 +50,6 @@ interface NaiinLd {
   publisher?: { name?: string }
 }
 
-const NAMED: Record<string, string> = {
-  nbsp: ' ',
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-}
-function decodeEntities(value: string): string {
-  return value.replace(/&(?:#(\d{1,7})|#x([\da-f]{1,6})|([a-z]+));/gi, (all, dec, hex, name) => {
-    if (name) return NAMED[name.toLowerCase()] ?? all
-    const code = dec ? Number(dec) : parseInt(hex, 16)
-    return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : all
-  })
-}
 const decoded = (value: unknown) =>
   typeof value === 'string' ? cleanText(decodeEntities(value)) : undefined
 
