@@ -183,6 +183,5 @@ function logLine(level: 'info' | 'error', msg: string, error?: unknown) {
     msg,
     ...(error ? { err: String(error) } : {}),
   })
-  if (level === 'error') console.error(line)
-  else console.log(line)
+  process[level === 'error' ? 'stderr' : 'stdout'].write(`${line}\n`)
 }
