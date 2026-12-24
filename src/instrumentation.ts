@@ -28,7 +28,10 @@ export async function register() {
     return
   }
 
-  const [{ getPayload }, { default: config }] = await Promise.all([import('payload'), import('./apps/cms/payload.config')])
+  const [{ getPayload }, { default: config }] = await Promise.all([
+    import('payload'),
+    import('./apps/cms/payload.config'),
+  ])
   const payload = await getPayload({ config })
   payload.logger.info({ msg: 'Payload initialized; migrations applied' })
 
@@ -37,7 +40,13 @@ export async function register() {
   const { closeFinancePool, getFinancePool } = await import('./apps/finance/db/pool')
   const { closeStatusPool, getStatusPool } = await import('./apps/status/db/pool')
   const { closeSystemPool, getSystemPool } = await import('./system/db')
-  await Promise.all([getBooksPool(), getItemsPool(), getFinancePool(), getStatusPool(), getSystemPool()])
+  await Promise.all([
+    getBooksPool(),
+    getItemsPool(),
+    getFinancePool(),
+    getStatusPool(),
+    getSystemPool(),
+  ])
 
   const { scheduler } = await import('./apps/status/engine')
   if (getEnv().STATUS_SCHEDULER ?? true) scheduler.start()
