@@ -15,6 +15,7 @@ vi.mock('next/navigation', () => ({
     throw new Error('not found')
   },
   useRouter: () => ({}),
+  usePathname: () => '/-/immich/admin',
   useSelectedLayoutSegments: () => [],
 }))
 vi.mock('next/link', () => ({
