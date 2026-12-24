@@ -2,8 +2,8 @@
 
 import { useRef, useState } from 'react'
 
-import { checkIsbnAction, type IsbnCheckResult } from './actions'
-import { stripIsbnFormatting, validateIsbn } from './isbn'
+import { checkIsbnAction, type IsbnCheckResult } from '../actions'
+import { stripIsbnFormatting, validateIsbn } from '../isbn'
 
 export interface CheckProblem {
   /** `invalid`: the input is wrong. `failed`: there was no answer, trying again can help. */

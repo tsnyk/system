@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 
 import type { FieldKey } from '../form'
 import { languageName } from '../language'
-import type { BookInfo } from '../use-book-info'
+import type { BookInfo } from './use-book-info'
 import { volumeLabel } from '../volumes'
 import { BookCover } from './book-cover'
 

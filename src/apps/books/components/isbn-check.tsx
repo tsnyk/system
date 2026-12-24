@@ -12,7 +12,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { formatMoney } from '@/lib/format'
 
 import type { BookBrief, IsbnCheckResult } from '../actions'
-import { useIsbnCheck } from '../use-isbn-check'
+import { useIsbnCheck } from './use-isbn-check'
 import { volumeLabel } from '../volumes'
 import { BookCover } from './book-cover'
 import { ScanDialog } from './scan-dialog'

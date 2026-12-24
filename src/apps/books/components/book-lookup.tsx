@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label'
 import { Spinner } from '@/components/ui/spinner'
 import { Switch } from '@/components/ui/switch'
 
-import { setAutoUse, useAutoUse } from '../auto-use'
+import { setAutoUse, useAutoUse } from './auto-use'
 import {
   bestOffer,
   isExact,

@@ -5,7 +5,7 @@ import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createBookAction } from '@/apps/books/actions'
-import { setAutoUse } from '@/apps/books/auto-use'
+import { setAutoUse } from '@/apps/books/components/auto-use'
 import { BookEditor } from '@/apps/books/components/book-editor'
 import type { BookOptions } from '@/apps/books/form'
 import { scanCamera } from '@/components/scanner/scan'

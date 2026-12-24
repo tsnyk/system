@@ -2,12 +2,12 @@
 
 import { useEffect } from 'react'
 
-import type { IsbnCheckResult } from './actions'
-import type { IsbnLookup } from './components/book-lookup'
-import { bestOffer, formFromBook, type FormSources, type FormValues } from './form'
-import type { MetadataSearchRequest } from './types'
-import { useLookup } from '../../hooks/use-lookup'
-import { BOOK_CURRENCY, fillWish, formFromWish } from './wish-form'
+import type { IsbnCheckResult } from '../actions'
+import type { IsbnLookup } from './book-lookup'
+import { bestOffer, formFromBook, type FormSources, type FormValues } from '../form'
+import type { MetadataSearchRequest } from '../types'
+import { useLookup } from '../../../hooks/use-lookup'
+import { BOOK_CURRENCY, fillWish, formFromWish } from '../wish-form'
 
 export interface BookInfo {
   /** '' if unknown */
