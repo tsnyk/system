@@ -2,406 +2,278 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
-import type { Choice } from '@/components/filter-toolbar'
+import { CircleCheckIcon, TriangleAlertIcon } from '@/components/icons'
 import {
-  CircleCheckIcon,
-  CloudUploadIcon,
-  FileTextIcon,
-  TriangleAlertIcon,
-  XIcon,
-} from '@/components/icons'
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
-import { Field, FieldLabel } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { Progress } from '@/components/ui/progress'
 import { Spinner } from '@/components/ui/spinner'
-import { cn } from '@/lib/utils'
+import { useLeaveGuard } from '@/components/use-leave-guard'
 
+import { plural } from '../format'
 import { transactionsHref } from '../href'
-import { formatDay, formatMoney, formatPeriod, plural, sumMoney, toSatang } from '../format'
-import { BANK_LABEL } from '../labels'
-import { importStatement, previewStatement, type ImportDone } from '../imports/request'
-import type {
-  Account,
-  AccountInput,
-  ImportPreview,
-  ImportTarget,
-  ParsedStatement,
-  StatementRow,
-} from '../types'
+import type { BatchFile } from '../imports/batch'
+import { canSave, mayOverlap, newRowsOf, savedText } from '../imports/batch-text'
+import type { Account, ImportTarget } from '../types'
 
-import { AccountFields, accountProblem } from './account-fields'
-import { ChoiceSelect, ProblemText, type Problem } from './form-parts'
-import { Amount } from './money'
+import { accountProblem } from './account-fields'
+import { ProblemText, type Problem } from './form-parts'
+import { StatementDetails } from './statement-details'
+import { StatementDropZone } from './statement-drop-zone'
+import { StatementPasswords } from './statement-passwords'
+import { StatementRow } from './statement-row'
+import { useStatementBatch } from './use-statement-batch'
 
-const ACCEPT = '.pdf,.csv,.xlsx,application/pdf,text/csv'
-
-/** Choose a file, look at what is in it, then save it to an account. */
+/** Choose files, look at what is in them, then save them to their accounts. */
 export function StatementImport({ accounts }: { accounts: Account[] }) {
   const router = useRouter()
-  const [file, setFile] = useState<File | null>(null)
-  // Only kept until the statement is imported or put away.
-  const [password, setPassword] = useState('')
-  const [locked, setLocked] = useState(false)
-  const [preview, setPreview] = useState<ImportPreview | null>(null)
-  const [done, setDone] = useState<ImportDone | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState<Problem | null>(null)
-  const controller = useRef<AbortController | null>(null)
-  const passwordField = useRef<HTMLInputElement>(null)
-  useEffect(() => () => controller.current?.abort(), [])
+  const batch = useStatementBatch({
+    accounts,
+    onSaved: () => router.refresh(), // the list of imports and the accounts
+  })
+  const { files, busy } = batch
+  const root = useRef<HTMLDivElement>(null)
+  const list = useRef<HTMLDivElement>(null)
+  const [opened, setOpened] = useState<string[]>([])
+  const [invalid, setInvalid] = useState<(Problem & { id: string }) | null>(null)
+  // The files of the last press of the main button.
+  const [run, setRun] = useState<{ ids: string[]; over: boolean } | null>(null)
+  const saving = run !== null && !run.over
+  const guard = useLeaveGuard(saving)
+  const focusList = useCallback(() => list.current?.focus(), [])
 
+  const alone = files.length === 1
+  const pickable = files.filter(canSave)
+  const chosen = pickable.filter(({ selected }) => selected)
+  const fresh = chosen.reduce((sum, file) => sum + newRowsOf(file), 0)
+  const inRun = files.filter(({ id }) => run?.ids.includes(id))
+  const saved = files.filter(({ state }) => state === 'saved')
+  const over = run?.over === true && saved.length > 0
+
+  const focusChooser = () =>
+    root.current?.querySelector<HTMLInputElement>('input[type=file]')?.focus()
   const reset = () => {
-    controller.current?.abort()
-    setFile(null)
-    setPassword('')
-    setLocked(false)
-    setPreview(null)
-    setDone(null)
-    setBusy(false)
-    setProblem(null)
-  }
-
-  const begin = () => {
-    controller.current?.abort()
-    const current = new AbortController()
-    controller.current = current
-    setBusy(true)
-    setProblem(null)
-    return current.signal
-  }
-  const refuse = ({ error, code }: { error: string; code?: string }) => {
-    const wrongPassword = code === 'password'
-    // Rendered at once, so that the field is there to take the focus.
     flushSync(() => {
-      setBusy(false)
-      setProblem({ at: Date.now(), message: error })
-      if (wrongPassword) {
-        setLocked(true)
-        setPassword('')
-        setPreview(null)
-      }
+      batch.reset()
+      setOpened([])
+      setInvalid(null)
+      setRun(null)
     })
-    if (wrongPassword) passwordField.current?.focus()
+    focusChooser()
   }
 
-  const read = async (chosen: File, secret: string) => {
-    const signal = begin()
-    const answer = await previewStatement(chosen, secret, signal)
-    if (signal.aborted) return
-    if (!answer.ok) return refuse(answer)
-    setBusy(false)
-    setPreview(answer.data)
+  const setTarget = (file: BatchFile, target: ImportTarget) => {
+    setInvalid(null)
+    batch.setTarget(file.id, target)
+    // Statements of one new account describe it once: what is typed for one counts for all.
+    const before = file.target
+    if (!before || !('newAccount' in before) || !('newAccount' in target)) return
+    if (!before.newAccount.last4) return
+    const same = JSON.stringify(before)
+    for (const other of files) {
+      if (other.id !== file.id && other.state !== 'saved' && JSON.stringify(other.target) === same)
+        batch.setTarget(other.id, target)
+    }
   }
 
-  const choose = (files: FileList | null) => {
-    const chosen = files?.[0]
-    if (!chosen) return
-    reset()
-    setFile(chosen)
-    void read(chosen, '')
+  const save = async () => {
+    if (busy || chosen.length === 0) return
+    for (const { id, target } of chosen) {
+      const message = target && 'newAccount' in target ? accountProblem(target.newAccount) : null
+      if (!message) continue
+      flushSync(() => {
+        setInvalid({ id, at: Date.now(), message })
+        setOpened((ids) => (ids.includes(id) ? ids : [...ids, id]))
+      })
+      document.getElementById(`${id}-new-name`)?.focus()
+      return
+    }
+    setInvalid(null)
+    setRun({ ids: chosen.map(({ id }) => id), over: false })
+    // The button goes away with its focus.
+    list.current?.focus()
+    await batch.save()
+    setRun((current) => current && { ...current, over: true })
   }
 
-  const save = async (target: ImportTarget) => {
-    if (!file) return
-    const signal = begin()
-    const answer = await importStatement(file, password, target, signal)
-    if (signal.aborted) return
-    if (!answer.ok) return refuse(answer)
-    reset()
-    setDone(answer.data)
-    router.refresh() // the list of imports and the accounts
-  }
+  const done = inRun.filter(({ state }) => state === 'saved' || state === 'failed').length
+  const progress = `Saving ${plural(inRun.length, 'statement')}, ${done} done`
+  const reading = files.filter(({ state }) => state === 'waiting' || state === 'reading').length
+  const locked = files.filter(({ state }) => state === 'locked').length
+  const summary = savedText(saved.flatMap(({ result }) => result ?? []))
+  const notSaved = inRun.filter(({ state }) => state === 'failed').length
+  const failure = notSaved > 0 && `${plural(notSaved, 'statement')} could not be saved`
 
-  if (done) {
-    return (
-      <Card className="animate-pop">
-        <CardContent className="grid justify-items-start gap-4">
-          <p role="status" className="flex items-start gap-2 text-sm font-medium">
-            <CircleCheckIcon className="size-5 shrink-0 text-success" />
-            <span>
-              {plural(done.added, 'transaction')} added
-              {done.skipped > 0 && `, ${done.skipped.toLocaleString('en')} skipped as duplicates`}
-            </span>
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button nativeButton={false} render={<Link href={transactionsHref()} />}>
-              Show transactions
-            </Button>
-            <Button variant="outline" onClick={reset}>
-              Import another
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    )
-  }
-
-  if (!file) return <DropZone onFiles={choose} />
+  // Said by screen readers; the same is visible elsewhere.
+  const said = saving
+    ? progress
+    : reading > 0
+      ? `Reading ${plural(reading, 'file')}`
+      : over
+        ? [summary, failure].filter(Boolean).join('. ')
+        : [
+            locked > 0 && `${plural(locked, 'file needs', 'files need')} a password`,
+            pickable.length > 0 && `${plural(pickable.length, 'statement')} ready to import`,
+          ]
+            .filter(Boolean)
+            .join('. ')
 
   return (
-    <Card>
-      <CardContent className="grid gap-5">
-        <div className="flex items-center gap-2 text-sm">
-          <FileTextIcon className="size-5 shrink-0" />
-          <span className="min-w-0 flex-1 font-medium wrap-anywhere">{file.name}</span>
-          <Button variant="ghost" size="icon" aria-label="Choose another file" onClick={reset}>
-            <XIcon />
-          </Button>
-        </div>
-        {busy && !preview && (
-          <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Spinner /> Reading…
-          </p>
-        )}
-        {!preview && <ProblemText problem={problem} id="import-problem" />}
-        {locked && !preview && (
-          <form
-            className="grid gap-2"
-            onSubmit={(event: FormEvent) => {
-              event.preventDefault()
-              if (!busy && password) void read(file, password)
-            }}
-          >
-            <Field>
-              <FieldLabel htmlFor="statement-password">Password of the file</FieldLabel>
-              <div className="flex gap-2">
-                <Input
-                  ref={passwordField}
-                  id="statement-password"
-                  type="password"
-                  autoComplete="off"
-                  data-1p-ignore=""
-                  data-lpignore="true"
-                  aria-describedby={problem ? 'import-problem' : undefined}
-                  value={password}
-                  readOnly={busy}
-                  onChange={(event) => setPassword(event.target.value)}
-                />
-                <Button type="submit" disabled={busy || !password}>
-                  Open
+    <div ref={root} className="grid min-w-0 gap-3">
+      <p role="status" className="sr-only">
+        {said}
+      </p>
+      <ProblemText problem={batch.notice} />
+      {files.length === 0 ? (
+        <StatementDropZone onFiles={batch.add} />
+      ) : (
+        <Card
+          ref={list}
+          tabIndex={-1}
+          role="group"
+          aria-label="Chosen files"
+          className="outline-none"
+        >
+          {over && (
+            <CardContent className="grid animate-pop justify-items-start gap-4">
+              <div className="grid gap-2 text-sm font-medium">
+                <p className="flex items-start gap-2">
+                  <CircleCheckIcon className="size-5 shrink-0 text-success" />
+                  {summary}
+                </p>
+                {failure && (
+                  <p className="flex items-start gap-2">
+                    <TriangleAlertIcon className="size-5 shrink-0 text-warning" />
+                    {failure}
+                  </p>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button nativeButton={false} render={<Link href={transactionsHref()} />}>
+                  Show transactions
+                </Button>
+                <Button variant="outline" disabled={busy} onClick={reset}>
+                  Import more
                 </Button>
               </div>
-            </Field>
-          </form>
-        )}
-      </CardContent>
-      {preview && (
-        <PreviewForm
-          preview={preview}
-          accounts={accounts}
-          busy={busy}
-          problem={problem}
-          onSave={(target) => void save(target)}
-        />
-      )}
-    </Card>
-  )
-}
-
-function DropZone({ onFiles }: { onFiles: (files: FileList | null) => void }) {
-  const [dragging, setDragging] = useState(false)
-  return (
-    <label
-      className={cn(
-        'flex min-h-44 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-foreground/20 bg-card/60 p-6 text-center text-sm transition-colors duration-150 hover:bg-accent/60 has-focus-visible:border-ring has-focus-visible:ring-3 has-focus-visible:ring-ring/50',
-        dragging && 'border-primary bg-brand-soft',
-      )}
-      onDragOver={(event) => {
-        if (!event.dataTransfer.types.includes('Files')) return
-        event.preventDefault()
-        setDragging(true)
-      }}
-      onDragLeave={() => setDragging(false)}
-      onDrop={(event) => {
-        event.preventDefault()
-        setDragging(false)
-        onFiles(event.dataTransfer.files)
-      }}
-    >
-      <span className="flex size-12 items-center justify-center rounded-[14px] bg-brand-soft text-brand-soft-foreground">
-        <CloudUploadIcon className="size-6" />
-      </span>
-      <span className="font-medium">Choose a bank statement</span>
-      <span className="text-muted-foreground">PDF, CSV or XLSX</span>
-      <input
-        type="file"
-        accept={ACCEPT}
-        aria-label="Bank statement"
-        className="sr-only"
-        onChange={(event) => {
-          onFiles(event.target.files)
-          event.target.value = '' // the same file can be chosen again
-        }}
-      />
-    </label>
-  )
-}
-
-const NEW = 'new'
-const newAccountFor = ({ bank, accountLast4, currency }: ParsedStatement): AccountInput => ({
-  name: [BANK_LABEL[bank], accountLast4].filter(Boolean).join(' '),
-  bank,
-  last4: accountLast4,
-  currency,
-})
-
-function PreviewForm({
-  preview,
-  accounts,
-  busy,
-  problem,
-  onSave,
-}: {
-  preview: ImportPreview
-  accounts: Account[]
-  busy: boolean
-  problem: Problem | null
-  onSave: (target: ImportTarget) => void
-}) {
-  const { statement } = preview
-  const { rows, warnings, currency } = statement
-  const [account, setAccount] = useState(preview.accountId ? String(preview.accountId) : NEW)
-  const [created, setCreated] = useState(() => newAccountFor(statement))
-  const [invalid, setInvalid] = useState<Problem | null>(null)
-
-  // What is already saved is only known for the account the statement seems to belong to.
-  const duplicates = account === String(preview.accountId) ? preview.duplicates : 0
-  const fresh = rows.length - duplicates
-  const moneyIn = sumMoney(rows.filter((row) => toSatang(row.amount) > 0).map((row) => row.amount))
-  const moneyOut = sumMoney(rows.filter((row) => toSatang(row.amount) < 0).map((row) => row.amount))
-  const choices: Choice[] = [
-    ...accounts.map((entry) => ({
-      value: String(entry.id),
-      label: [entry.name, entry.last4 && !entry.name.includes(entry.last4) && `··${entry.last4}`]
-        .filter(Boolean)
-        .join(' '),
-    })),
-    { value: NEW, label: 'New account' },
-  ]
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault()
-    if (busy) return
-    setInvalid(null)
-    if (account !== NEW) return onSave({ accountId: Number(account) })
-    const message = accountProblem(created)
-    if (message) setInvalid({ at: Date.now(), message })
-    else onSave({ newAccount: { ...created, name: created.name.trim() } })
-  }
-
-  const facts: [string, React.ReactNode][] = [
-    ['Bank', BANK_LABEL[statement.bank]],
-    ['Account', statement.accountLast4 ? `··${statement.accountLast4}` : 'Not stated'],
-    ['Period', formatPeriod(statement.from, statement.to) ?? 'Not stated'],
-    ['Transactions', rows.length.toLocaleString('en')],
-    ['Money in', <Amount key="in" amount={moneyIn} currency={currency} signed />],
-    ['Money out', <Amount key="out" amount={moneyOut} currency={currency} signed />],
-    ...(statement.closingBalance
-      ? ([['Balance', formatMoney(statement.closingBalance, currency)]] as [string, string][])
-      : []),
-    ...(duplicates > 0
-      ? ([['Duplicates, skipped', duplicates.toLocaleString('en')]] as [string, string][])
-      : []),
-  ]
-
-  return (
-    <form noValidate onSubmit={submit} className="contents">
-      <CardContent className="grid animate-pop gap-5" inert={busy}>
-        {warnings.length > 0 && (
-          <div
-            role="alert"
-            className="flex gap-2 rounded-xl border border-warning/50 bg-warning/10 p-3 text-sm"
-          >
-            <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-warning" />
-            <ul className="grid min-w-0 gap-1 wrap-anywhere">
-              {warnings.map((warning) => (
-                <li key={warning}>{warning}</li>
+            </CardContent>
+          )}
+          {!saving && <StatementPasswords batch={batch} onAllOpen={focusList} />}
+          <div className="-mb-(--card-spacing) border-t first:-mt-(--card-spacing) first:border-t-0">
+            {pickable.length > 1 && !saving && (
+              <div className="flex items-center justify-between gap-3 border-b px-4 py-2 text-sm">
+                <span className="text-muted-foreground">
+                  {chosen.length} of {plural(files.length, 'file')} chosen
+                </span>
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    const all = chosen.length < pickable.length
+                    for (const { id } of pickable) batch.setSelected(id, all)
+                  }}
+                >
+                  {chosen.length < pickable.length ? 'Select all' : 'Select none'}
+                </Button>
+              </div>
+            )}
+            <ul aria-label="Files" className="divide-y">
+              {files.map((file) => (
+                <StatementRow
+                  key={file.id}
+                  file={file}
+                  alone={alone}
+                  open={(alone && file.state !== 'saved') || opened.includes(file.id)}
+                  busy={saving}
+                  onOpen={() =>
+                    setOpened((ids) =>
+                      ids.includes(file.id)
+                        ? ids.filter((id) => id !== file.id)
+                        : [...ids, file.id],
+                    )
+                  }
+                  onSelect={(selected) => batch.setSelected(file.id, selected)}
+                  onRemove={() => {
+                    flushSync(() => batch.remove(file.id))
+                    focusChooser()
+                  }}
+                  onRetry={() => batch.retry(file.id)}
+                >
+                  {file.preview && (
+                    <StatementDetails
+                      file={file}
+                      preview={file.preview}
+                      accounts={accounts}
+                      problem={invalid?.id === file.id ? invalid : null}
+                      onTarget={(target) => setTarget(file, target)}
+                    />
+                  )}
+                </StatementRow>
               ))}
             </ul>
           </div>
-        )}
-        <dl className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
-          {facts.map(([label, value]) => (
-            <div key={label} className="flex justify-between gap-4">
-              <dt className="shrink-0 text-muted-foreground">{label}</dt>
-              <dd className="min-w-0 text-right tabular-nums">{value}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <RowList rows={rows} currency={currency} />
-
-        <Field>
-          <FieldLabel htmlFor="import-account">Import into</FieldLabel>
-          <ChoiceSelect
-            id="import-account"
-            choices={choices}
-            value={account}
-            onChange={setAccount}
-          />
-        </Field>
-        {account === NEW && (
-          <div className="rounded-xl border p-3">
-            <AccountFields idPrefix="new-account" value={created} onChange={setCreated} />
-          </div>
-        )}
-      </CardContent>
-      <CardFooter className="flex-wrap justify-end gap-3">
-        <div className="mr-auto min-w-0">
-          <ProblemText problem={invalid ?? problem} />
-          {fresh === 0 && rows.length > 0 && (
-            <p className="text-sm">Everything in this statement is already saved.</p>
-          )}
-          {rows.length === 0 && <p className="text-sm">There are no transactions in this file.</p>}
-        </div>
-        <Button type="submit" disabled={busy || fresh === 0}>
-          {busy && <Spinner />} Import {plural(fresh, 'transaction')}
-        </Button>
-      </CardFooter>
-    </form>
-  )
-}
-
-const FIRST_ROWS = 5
-
-function RowList({ rows, currency }: { rows: StatementRow[]; currency: string }) {
-  const [all, setAll] = useState(false)
-  if (rows.length === 0) return null
-  const shown = all ? rows : rows.slice(0, FIRST_ROWS)
-  return (
-    <div className="grid gap-2">
-      {/* The whole list scrolls in its own box, so that the button stays in reach. */}
-      <ul
-        aria-label="Transactions in the file"
-        tabIndex={all ? 0 : undefined}
-        className="max-h-96 divide-y overflow-y-auto rounded-xl border outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-      >
-        {shown.map((row, index) => {
-          const title = row.description || row.type || 'Transaction'
-          return (
-            <li key={index} className="flex items-start justify-between gap-3 px-3 py-2 text-sm">
-              <span className="grid min-w-0">
-                <span className="wrap-anywhere">{title}</span>
-                <span className="text-xs text-muted-foreground">
-                  {[formatDay(row.date), row.time, row.type !== title && row.type]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </span>
+          {saving ? (
+            <CardFooter className="grid gap-2">
+              <span className="flex items-center gap-2 text-sm">
+                <Spinner role={undefined} aria-hidden /> {progress}
               </span>
-              <Amount amount={row.amount} currency={currency} signed />
-            </li>
-          )
-        })}
-      </ul>
-      {!all && rows.length > FIRST_ROWS && (
-        <Button type="button" variant="ghost" onClick={() => setAll(true)}>
-          Show all {rows.length.toLocaleString('en')}
-        </Button>
+              <Progress
+                aria-label="Statements saved"
+                value={done}
+                max={Math.max(inRun.length, 1)}
+              />
+            </CardFooter>
+          ) : (
+            (!over || chosen.length > 0) && (
+              <CardFooter className="flex-wrap justify-end gap-3">
+                <span className="mr-auto min-w-0 text-sm text-muted-foreground">
+                  {!alone &&
+                    chosen.length > 0 &&
+                    `${mayOverlap(chosen, accounts) ? 'Up to ' : ''}${plural(fresh, 'new transaction')}`}
+                </span>
+                <Button disabled={busy || chosen.length === 0} onClick={() => void save()}>
+                  {busy && <Spinner role={undefined} aria-hidden />} Import{' '}
+                  {alone ? plural(fresh, 'transaction') : plural(chosen.length, 'statement')}
+                </Button>
+              </CardFooter>
+            )
+          )}
+        </Card>
       )}
+      {files.length > 0 && !saving && !over && <StatementDropZone compact onFiles={batch.add} />}
+
+      <AlertDialog open={guard.href !== null} onOpenChange={(next) => !next && guard.stay()}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Leave while saving?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Statements that are not saved yet will not be imported.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Stay here</AlertDialogCancel>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                if (guard.href) router.push(guard.href)
+                guard.stay()
+              }}
+            >
+              Leave
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
