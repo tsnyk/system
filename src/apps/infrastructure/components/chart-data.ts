@@ -5,15 +5,15 @@ export interface Point {
 
 export const HOUR_MS = 3_600_000
 /** Points come every 10 s; a longer pause means nothing was measured. */
-const MAX_PAUSE = 45_000
+export const MAX_PAUSE = 45_000
 
 /** Runs of measured points. Lines are not drawn across gaps. */
-export function segments(points: Point[]): { time: number; value: number }[][] {
+export function segments(points: Point[], pause = MAX_PAUSE): { time: number; value: number }[][] {
   const runs: { time: number; value: number }[][] = []
   let run: { time: number; value: number }[] = []
   for (const { time, value } of points) {
     const last = run.at(-1)
-    if (last && (value === null || time - last.time > MAX_PAUSE)) {
+    if (last && (value === null || time - last.time > pause)) {
       runs.push(run)
       run = []
     }
