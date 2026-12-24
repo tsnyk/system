@@ -32,7 +32,6 @@ const LANGUAGE_SOURCES = [
   'ndl',
   'kyobo',
   'douban',
-  'eslite',
   'dnb',
   'bnf',
   'sbn',
