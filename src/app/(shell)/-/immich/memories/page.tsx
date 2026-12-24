@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
-import { MemoriesToday } from '@/apps/immich/components/memories-today'
-import { MemoryCards } from '@/apps/immich/components/memory-cards'
+import { MemoriesToday } from '@/apps/immich/components/memories/today'
+import { MemoryCards } from '@/apps/immich/components/memories/cards'
 import { ImmichPage } from '@/apps/immich/components/page'
 import { ImmichProblem } from '@/apps/immich/components/problem'
 import { IMMICH_PATH } from '@/apps/immich/href'

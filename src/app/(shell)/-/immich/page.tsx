@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 import { isUuid } from '@/apps/immich/client'
-import { MemoryStrip } from '@/apps/immich/components/memory-strip'
+import { MemoryStrip } from '@/apps/immich/components/memories/strip'
 import { ImmichPage } from '@/apps/immich/components/page'
 import { Timeline } from '@/apps/immich/components/timeline'
 import { requireSession } from '@/auth/session'

@@ -4,10 +4,10 @@ import { useState } from 'react'
 
 import { cn } from '@/lib/utils'
 
-import { formatCount } from '../format'
-import { thumbnailSrc } from '../href'
-import type { Memory } from '../server/memories'
-import { MemoryStory, memoryTitle } from './memory-story'
+import { formatCount } from '../../format'
+import { thumbnailSrc } from '../../href'
+import type { Memory } from '../../server/memories'
+import { MemoryStory, memoryTitle } from './story'
 
 /** Memories as cards; a click plays them. `strip` puts them in one row that scrolls sideways. */
 export function MemoryCards({ memories, strip = false }: { memories: Memory[]; strip?: boolean }) {

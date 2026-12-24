@@ -2,10 +2,10 @@
 
 import { useSyncExternalStore } from 'react'
 
-import { dataUrl } from '../href'
-import type { Memory } from '../server/memories'
-import { MemoryCards } from './memory-cards'
-import { useData } from './use-data'
+import { dataUrl } from '../../href'
+import type { Memory } from '../../server/memories'
+import { MemoryCards } from './cards'
+import { useData } from '../use-data'
 
 const never = () => () => {}
 

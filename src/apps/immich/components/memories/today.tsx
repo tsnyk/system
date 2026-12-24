@@ -5,8 +5,8 @@ import { EmptyState, ErrorState } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 
-import { MemoryCards } from './memory-cards'
-import { useTodaysMemories } from './memory-strip'
+import { MemoryCards } from './cards'
+import { useTodaysMemories } from './strip'
 
 export function MemoriesToday() {
   const { data, error, reload } = useTodaysMemories()

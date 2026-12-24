@@ -30,13 +30,13 @@ import {
   removeFromMemoryAction,
   saveMemoryAction,
   seenMemoryAction,
-} from '../actions/memories'
-import { localDateTimeLabel, placeLabel } from '../format'
-import { IMMICH_PATH, thumbnailSrc, videoSrc } from '../href'
-import type { Memory } from '../server/memories'
-import type { Asset } from '../types'
-import { Confirm } from './confirm'
-import { useAct } from './use-act'
+} from '../../actions/memories'
+import { localDateTimeLabel, placeLabel } from '../../format'
+import { IMMICH_PATH, thumbnailSrc, videoSrc } from '../../href'
+import type { Memory } from '../../server/memories'
+import type { Asset } from '../../types'
+import { Confirm } from '../confirm'
+import { useAct } from '../use-act'
 
 const PHOTO_MS = 6000
 
