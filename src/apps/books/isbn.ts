@@ -155,6 +155,10 @@ export function isThaiIsbn(isbn13: string): boolean {
   return /^978(?:616|611|974)/.test(isbn13)
 }
 
+/** Whether a source that knows only some ISBNs is worth asking; without prefixes it knows all. */
+export const hasIsbnPrefix = (isbn13: string, prefixes?: readonly string[]) =>
+  !prefixes || prefixes.some((prefix) => isbn13.startsWith(prefix))
+
 /** True when two ISBN strings (10 or 13) identify the same book number. */
 export function isbnEquivalent(a: string, b: string): boolean {
   const va = validateIsbn(a)
