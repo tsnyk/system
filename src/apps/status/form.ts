@@ -35,7 +35,7 @@ export const emptyForm = (): MonitorForm => ({
   secrets: {},
   intervalSec: '60',
   timeoutSec: '10',
-  retries: '1',
+  retries: '0',
   inverted: false,
   paused: false,
   section: '',
@@ -132,6 +132,9 @@ export function buildMonitorInput(form: MonitorForm): Built {
     }
     const intervalSec = wholeNumber(form.intervalSec, 'intervalSec', 'Check every', 20, 86_400)
     const timeoutSec = wholeNumber(form.timeoutSec, 'timeoutSec', 'Give up after', 1, 120)
+    if (timeoutSec >= intervalSec) {
+      throw new FieldProblem('timeoutSec', 'It has to be shorter than the time between checks')
+    }
     return {
       ok: true,
       input: {
