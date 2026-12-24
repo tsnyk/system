@@ -183,6 +183,8 @@ export interface ProviderInfo {
   enabled: boolean
   verified: boolean // verified = integration tested against live service
   supports: ('isbn' | 'title')[]
+  /** set if it is asked only for ISBNs that start like this */
+  isbnPrefixes?: string[]
   /** why a provider without an adapter cannot be used */
   reason?: string
   availability: 'available' | 'cooldown' | 'degraded' | 'unknown'
