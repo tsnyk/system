@@ -25,6 +25,8 @@ const GROUPS: Record<string, readonly string[]> = {
   tr: ['978605', '978625', '978975'],
 }
 
+export const isbnPrefixesOf = (language: string): readonly string[] => GROUPS[language] ?? []
+
 /** For these the ISBN decides, whatever a shop says. Elsewhere it only fills a gap. */
 const DECISIVE = ['th', 'ja']
 
