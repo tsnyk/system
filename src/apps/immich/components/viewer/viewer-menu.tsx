@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useState, useTransition } from 'react'
 import { toast } from 'sonner'
 
@@ -50,6 +49,7 @@ import type { Asset, ServerInfo } from '../../types'
 import type { AssetDialog } from '../asset-dialogs'
 import { menuClass, type ActionKind, type CollectionContext } from '../collection'
 import { Confirm } from '../confirm'
+import Link from '../link'
 import type { ViewerQuestion } from './viewer-body'
 
 type Result = { ok: true; data?: unknown } | { ok: false; error: string }
