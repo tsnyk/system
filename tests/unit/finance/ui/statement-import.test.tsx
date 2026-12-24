@@ -76,7 +76,7 @@ const setup = async (...replies: (object | Response)[]) => {
 it('shows what is in the file and imports it into the account it belongs to', async () => {
   const user = await setup(
     { ok: true, data: preview },
-    { ok: true, data: { importId: 1, added: 5, skipped: 2 } },
+    { ok: true, data: { importId: 1, accountId: 1, added: 5, skipped: 2 } },
   )
   await screen.findByText('1 Nov 2026 – 30 Nov 2026')
   const fact = (label: string) => screen.getByText(label).nextElementSibling?.textContent
