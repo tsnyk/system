@@ -1,9 +1,10 @@
 'use client'
 
-import Link, { useLinkStatus } from 'next/link'
+import { useLinkStatus } from 'next/link'
 import { useLayoutEffect, useRef, useState } from 'react'
 
 import { cn } from '@/lib/utils'
+import Link from './link'
 
 /** Distance to the edge at which a tab counts as in view: beside the fade of `scroll-strip`. */
 const EDGE = 32
