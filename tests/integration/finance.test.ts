@@ -37,7 +37,7 @@ import type {
   StatementRow,
   TransactionInput,
 } from '@/apps/finance/types'
-import { createStatementUpload } from '@/apps/finance/upload'
+import { createStatementUpload } from '@/apps/finance/imports/upload'
 
 const clerk = vi.hoisted(() => ({ userId: null as string | null }))
 vi.mock('@clerk/nextjs/server', () => ({ auth: async () => ({ userId: clerk.userId }) }))

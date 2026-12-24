@@ -4,12 +4,12 @@ import { ApiError } from '@/lib/api/http'
 import { readBytes } from '@/lib/api/router'
 import { getEnv } from '@/lib/env'
 
-import { previewImport, saveImport } from './db/imports'
-import { FinanceError, logError, userMessage } from './errors'
-import { importTargetSchema } from './schema'
-import type { parseStatement } from './statements'
-import { StatementError } from './statements/errors'
-import type { ImportTarget } from './types'
+import { previewImport, saveImport } from '../db/imports'
+import { FinanceError, logError, userMessage } from '../errors'
+import { importTargetSchema } from '../schema'
+import type { parseStatement } from '../statements'
+import { StatementError } from '../statements/errors'
+import type { ImportTarget } from '../types'
 
 const MAX_FILE_BYTES = 15 * 1024 * 1024
 /** room for the other fields and the multipart boundaries */

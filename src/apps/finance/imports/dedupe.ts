@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 
-import type { StatementRow } from './types'
+import type { StatementRow } from '../types'
 
 /**
  * One key per row, unique within the account, so a row of an overlapping statement is recognized.

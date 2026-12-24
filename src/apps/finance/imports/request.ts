@@ -1,4 +1,4 @@
-import type { ImportPreview, ImportTarget } from './types'
+import type { ImportPreview, ImportTarget } from '../types'
 
 export interface ImportDone {
   importId: number

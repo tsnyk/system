@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { createCategorizer } from '@/apps/finance/categorize'
 import { safeFileName } from '@/apps/finance/db/imports'
-import { rowKeys } from '@/apps/finance/dedupe'
+import { rowKeys } from '@/apps/finance/imports/dedupe'
 import {
   accountSchema,
   categorySchema,

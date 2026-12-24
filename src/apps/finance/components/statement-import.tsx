@@ -23,7 +23,7 @@ import { cn } from '@/lib/utils'
 import { transactionsHref } from '../href'
 import { formatDay, formatMoney, formatPeriod, plural, sumMoney, toSatang } from '../format'
 import { BANK_LABEL } from '../labels'
-import { importStatement, previewStatement, type ImportDone } from '../request-import'
+import { importStatement, previewStatement, type ImportDone } from '../imports/request'
 import type {
   Account,
   AccountInput,
