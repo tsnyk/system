@@ -192,6 +192,8 @@ export interface ImportPreview {
   accountId: number | null
   /** rows that are already saved for that account and will be skipped */
   duplicates: number
+  /** this very file was imported before, and that import still exists */
+  importedBefore: { importId: number; accountName: string; createdAt: string } | null
 }
 export type ImportTarget = { accountId: number } | { newAccount: AccountInput }
 

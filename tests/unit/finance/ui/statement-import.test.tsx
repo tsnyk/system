@@ -42,6 +42,7 @@ const preview: ImportPreview = {
   },
   accountId: 1,
   duplicates: 2,
+  importedBefore: null,
 }
 
 let sent: FormData[]

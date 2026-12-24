@@ -33,13 +33,13 @@ export async function previewImport(statement: ParsedStatement): Promise<ImportP
     [statement.bank, statement.accountLast4, statement.currency],
   )
   const accountId = rows[0]?.id ?? null
-  if (accountId === null) return { statement, accountId, duplicates: 0 }
+  if (accountId === null) return { statement, accountId, duplicates: 0, importedBefore: null }
   const saved = await pool.query<{ duplicates: number }>(
     `SELECT count(*)::int AS duplicates FROM finance.transactions
      WHERE account_id = $1 AND dedupe_key = ANY($2::text[])`,
     [accountId, rowKeys(statement.rows)],
   )
-  return { statement, accountId, duplicates: saved.rows[0].duplicates }
+  return { statement, accountId, duplicates: saved.rows[0].duplicates, importedBefore: null }
 }
 
 /** Banks put the account number in file names; only its last four digits may be kept. */
