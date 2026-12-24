@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+
 import { Pool } from 'pg'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -96,7 +98,8 @@ const statement = (
   ...patch,
 })
 const newAccount = { name: 'Main', bank: 'kbank', last4: '7890', currency: 'THB' } as const
-const importRows = (rows: StatementRow[]) => saveImport({ newAccount }, 'nov.pdf', statement(rows))
+const importRows = (rows: StatementRow[]) =>
+  saveImport({ newAccount }, 'nov.pdf', statement(rows), 'hash')
 
 const manual = (patch: Partial<TransactionInput> = {}): TransactionInput => ({
   accountId: null,
@@ -130,8 +133,8 @@ const category = async (name: string) =>
 describe('migrations', () => {
   it('are safe to run twice, also at the same time', async () => {
     await Promise.all([migrateFinance(pool), migrateFinance(pool)])
-    const { rows } = await pool.query('SELECT version FROM finance.schema_migrations')
-    expect(rows).toEqual([{ version: 1 }])
+    const { rows } = await pool.query('SELECT version FROM finance.schema_migrations ORDER BY 1')
+    expect(rows).toEqual([{ version: 1 }, { version: 2 }])
   })
 
   it('seed categories whose keywords do not overlap', async () => {
@@ -163,6 +166,48 @@ describe('imports', () => {
     expect(await listAccounts()).toMatchObject([{ transactions: 2 }])
   })
 
+  it('that add nothing are not listed', async () => {
+    const first = await importRows([row('-1.00')])
+    expect(await importRows([row('-1.00')])).toEqual({
+      importId: null,
+      accountId: first.accountId,
+      added: 0,
+      skipped: 1,
+    })
+    expect(await listImports()).toMatchObject([{ id: first.importId, added: 1 }])
+  })
+
+  it.each([
+    ['without digits', [null, null], [null, null]],
+    ['with digits only in the statements', [null, null], ['7890', '7890']],
+    ['with digits in the second statement only', [null, '7890'], [null, '7890']],
+    ['with digits in the first statement only', ['7890', null], ['7890', null]],
+  ])('one after another end in one new account, %s', async (_name, entered, stated) => {
+    const results = []
+    for (const [i, last4] of entered.entries()) {
+      results.push(
+        await saveImport(
+          { newAccount: { ...newAccount, last4 } },
+          `${i}.csv`,
+          statement([row(`-${i + 1}.00`)], { accountLast4: stated[i] }),
+          `hash ${i}`,
+        ),
+      )
+    }
+    expect(results).toMatchObject([{ added: 1 }, { added: 1 }])
+    expect(await listAccounts()).toMatchObject([
+      { id: results[0].accountId, last4: stated[0] ?? stated[1], transactions: 2 },
+    ])
+  })
+
+  it('keep accounts with the same name but other digits apart', async () => {
+    await importRows([row('-1.00')])
+    const other = { newAccount: { ...newAccount, last4: null } }
+    const stated = statement([row('-1.00')], { accountLast4: '1111' })
+    await saveImport(other, 'x.pdf', stated, 'other')
+    expect((await listAccounts()).map((account) => account.last4)).toEqual(['7890', '1111'])
+  })
+
   it('save all rows or none', async () => {
     await expect(importRows([row('-1.00'), row('-2.00', { date: '2026-02-30' })])).rejects.toThrow()
     expect(await listAccounts()).toEqual([])
@@ -182,17 +227,17 @@ describe('imports', () => {
   it('refuse a statement in another currency', async () => {
     const { id } = await done(saveAccountAction(null, newAccount))
     await expect(
-      saveImport({ accountId: id }, 'x', statement([row('-1.00')], { currency: 'USD' })),
+      saveImport({ accountId: id }, 'x', statement([row('-1.00')], { currency: 'USD' }), 'hash'),
     ).rejects.toThrow('The statement is in USD, but the account is in THB.')
   })
 
   it('are deleted with their transactions, and can be repeated', async () => {
     const first = await importRows([row('-1.00')])
     await importRows([row('-1.00'), row('-2.00')])
-    await done(deleteImportAction(first.importId))
+    await done(deleteImportAction(first.importId!))
     expect((await list()).transactions.map((entry) => entry.amount)).toEqual(['-2.00'])
     expect(await importRows([row('-1.00'), row('-2.00')])).toMatchObject({ added: 1 })
-    expect(await deleteImportAction(first.importId)).toEqual({
+    expect(await deleteImportAction(first.importId!)).toEqual({
       ok: false,
       error: 'This import no longer exists.',
     })
@@ -238,10 +283,59 @@ describe('upload', () => {
     expect(await listImports()).toMatchObject([{ fileName: 'x7890.pdf', added: 1 }])
   })
 
+  it('tells when the same file was imported before, until that import is undone', async () => {
+    expect((await upload({ file })).body.data.importedBefore).toBeNull()
+    const target = JSON.stringify({ newAccount })
+    // Twice at the same moment.
+    const saved = await Promise.all([upload({ file, target }), upload({ file, target })])
+    expect(saved.map(({ body }) => body.data.added).sort()).toEqual([0, 1])
+    const [only, ...others] = await listImports()
+    expect(others).toEqual([])
+
+    // The name does not matter, the content does.
+    const renamed = new File(['data'], 'other.pdf')
+    expect((await upload({ file: renamed })).body.data.importedBefore).toEqual({
+      importId: only.id,
+      accountName: 'Main',
+      createdAt: only.createdAt,
+    })
+    const changed = new File(['data2'], file.name)
+    expect((await upload({ file: changed })).body.data).toMatchObject({
+      importedBefore: null,
+      duplicates: 1,
+    })
+    const { rows } = await pool.query('SELECT file_hash FROM finance.imports')
+    const plain = createHash('sha256').update('data').digest()
+    expect([plain.toString('hex'), plain.toString('base64url')]).not.toContain(rows[0].file_hash)
+
+    await done(deleteImportAction(only.id))
+    expect((await upload({ file })).body.data).toMatchObject({
+      importedBefore: null,
+      duplicates: 0,
+    })
+  })
+
+  it('compares with the account that was picked', async () => {
+    await upload({ file, target: JSON.stringify({ newAccount }) })
+    const other = await done(saveAccountAction(null, { ...newAccount, name: 'B', last4: '1111' }))
+    expect((await upload({ file, accountId: String(other.id) })).body.data).toMatchObject({
+      accountId: other.id,
+      duplicates: 0,
+      importedBefore: { accountName: 'Main' },
+    })
+    await saveImport({ accountId: other.id }, 'x', statement([row('-1.00')]), 'x')
+    expect((await upload({ file, accountId: String(other.id) })).body.data.duplicates).toBe(1)
+    expect(await upload({ file, accountId: '999999' })).toMatchObject({
+      status: 422,
+      body: { error: 'This account no longer exists.' },
+    })
+    expect((await upload({ file, accountId: 'x' })).status).toBe(422)
+  })
+
   it('needs the own origin and a session', async () => {
     expect((await upload({ file }, { origin: 'https://evil.test' })).status).toBe(403)
     clerk.userId = null
-    expect((await upload({ file })).status).toBe(401)
+    expect(await upload({ file })).toMatchObject({ status: 401, body: { code: 'session' } })
     clerk.userId = 'user_other'
     expect((await upload({ file })).status).toBe(403)
   })
@@ -473,7 +567,7 @@ describe('purchases', () => {
     const { importId } = await importRows([row('-100.00', { date: '2026-11-06' })])
     const { purchases, suggestions } = await getPurchases()
     await done(matchPurchaseAction(purchases[0].id, suggestions[0].transaction.id))
-    await done(deleteImportAction(importId))
+    await done(deleteImportAction(importId!))
     expect((await getPurchases()).purchases[0].transactionId).toBeNull()
   })
 })

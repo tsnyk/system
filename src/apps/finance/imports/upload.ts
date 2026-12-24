@@ -6,10 +6,11 @@ import { getEnv } from '@/lib/env'
 
 import { previewImport, saveImport } from '../db/imports'
 import { FinanceError, logError, userMessage } from '../errors'
-import { importTargetSchema } from '../schema'
+import { idSchema, importTargetSchema } from '../schema'
 import type { parseStatement } from '../statements'
 import { StatementError } from '../statements/errors'
 import type { ImportTarget } from '../types'
+import { fileHash } from './file-hash'
 
 const MAX_FILE_BYTES = 15 * 1024 * 1024
 /** room for the other fields and the multipart boundaries */
@@ -34,11 +35,13 @@ export function createStatementUpload(parse: typeof parseStatement) {
       }
       if (session.status !== 'ok') return fail(403, 'You may not use this system.')
 
-      const { name, bytes, password, target } = await readForm(request)
+      const { name, bytes, password, target, accountId } = await readForm(request)
+      // Before reading: a reader may take the bytes over.
+      const hash = fileHash(bytes)
       const statement = await parse({ name, bytes, password })
       const data = target
-        ? await saveImport(target, name, statement)
-        : await previewImport(statement)
+        ? await saveImport(target, name, statement, hash)
+        : await previewImport(statement, hash, accountId)
       return Response.json({ ok: true, data }, { headers: NO_STORE })
     } catch (error) {
       if (error instanceof ApiError) return fail(error.status, error.message)
@@ -57,6 +60,8 @@ async function readForm(request: Request): Promise<{
   bytes: Uint8Array
   password?: string
   target?: ImportTarget
+  /** the account to compare a preview with */
+  accountId?: number
 }> {
   const tooLarge = () => new ApiError(413, 'BAD_REQUEST', 'This file is too large (limit: 15 MB).')
   const contentType = request.headers.get('content-type') ?? ''
@@ -79,11 +84,13 @@ async function readForm(request: Request): Promise<{
   if (file.size > MAX_FILE_BYTES) throw tooLarge()
   const password = form.get('password')
   const target = form.get('target')
+  const accountId = form.get('accountId')
   return {
     name: file.name,
     bytes: new Uint8Array(await file.arrayBuffer()),
     password: typeof password === 'string' && password ? password : undefined,
     target: target ? importTargetSchema.parse(parseJson(target)) : undefined,
+    accountId: accountId ? idSchema.parse(accountId) : undefined,
   }
 }
 
