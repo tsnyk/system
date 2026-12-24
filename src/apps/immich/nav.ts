@@ -20,7 +20,7 @@ import {
   UsersIcon,
   WrenchIcon,
 } from '@/components/icons'
-import type { AppNav } from '@/components/shell/nav'
+import type { AppNav, NavItem } from '@/components/shell/nav'
 
 export const IMMICH_NAV: AppNav = {
   headerAction: { title: 'Upload', href: '/-/immich/upload', icon: CloudUploadIcon },
@@ -61,3 +61,30 @@ export const IMMICH_NAV: AppNav = {
     },
   ],
 }
+
+const ITEMS = IMMICH_NAV.groups.flatMap((group) => group.items)
+const items = (...titles: string[]) =>
+  titles.flatMap((title) => ITEMS.filter((item) => item.title === title))
+
+/** The side navigation of the full page. What it leaves out is in the top bar and its menus. */
+export const FULL_PAGE_NAV: { label?: string; items: NavItem[] }[] = [
+  { items: items('Photos', 'Explore', 'Map', 'Sharing') },
+  {
+    label: 'Library',
+    items: items(
+      'Favorites',
+      'Albums',
+      'People',
+      'Memories',
+      'Tags',
+      'Folders',
+      'Utilities',
+      'Archive',
+      'Trash',
+    ),
+  },
+]
+
+/** The tabs at the bottom of a phone, and what their menu has. */
+export const TABS = items('Photos', 'Search', 'Albums', 'Sharing')
+export const MORE = ITEMS.filter((item) => !TABS.includes(item))
