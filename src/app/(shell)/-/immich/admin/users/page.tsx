@@ -15,7 +15,7 @@ export default async function ImmichUsersPage() {
   await requireSession()
   return (
     <AdminPage
-      current="users"
+      path="/users"
       description="Who has an account on this Immich."
       actions={<NewUser />}
       content={() => <Users />}

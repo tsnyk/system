@@ -2,14 +2,14 @@ import type { ReactNode } from 'react'
 
 /**
  * Brings a page in: it fades, rises a little and comes into focus. Used as `template.tsx`, which Next remounts when the page below it changes.
- * Templates nest, so only the innermost one animates. Loading placeholders just appear; the page
- * fades in once it replaces them.
+ * Templates nest, so only the innermost one animates. Loading placeholders wait a moment before
+ * they appear, so they do not flash by for a fast page; the page fades in once it replaces them.
  */
 export function PageTransition({ children }: { children: ReactNode }) {
   return (
     <div
       data-page=""
-      className="flex flex-1 flex-col not-has-[[data-page],[data-loading]]:animate-page-in"
+      className="flex flex-1 flex-col not-has-[[data-page],[data-loading]]:animate-page-in **:data-loading:animate-page **:data-loading:[animation-delay:300ms]"
     >
       {children}
     </div>

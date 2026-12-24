@@ -4,6 +4,7 @@ import { LinkTabs } from '@/apps/immich/components/link-tabs'
 import { ImmichPage } from '@/apps/immich/components/page'
 import { PeopleView } from '@/apps/immich/components/people-view'
 import { ImmichProblem } from '@/apps/immich/components/problem'
+import { TabContent } from '@/apps/immich/components/tab-content'
 import { formatCount } from '@/apps/immich/format'
 import { getPeople } from '@/apps/immich/service'
 import { requireSession } from '@/auth/session'
@@ -47,19 +48,21 @@ async function PeopleList({ hidden }: { hidden: boolean }) {
           },
         ]}
       />
-      {people.length === 0 ? (
-        <EmptyState
-          icon={hidden ? <EyeOffIcon /> : <UsersIcon />}
-          title={hidden ? 'Nobody is hidden' : 'No people yet'}
-          description={
-            hidden
-              ? 'People you hide are listed here.'
-              : 'Immich finds faces after it has looked at your photos. Check face recognition in Immich’s jobs.'
-          }
-        />
-      ) : (
-        <PeopleView key={String(hidden)} people={people} hidden={hidden} />
-      )}
+      <TabContent tab={hidden ? 'hidden' : 'shown'}>
+        {people.length === 0 ? (
+          <EmptyState
+            icon={hidden ? <EyeOffIcon /> : <UsersIcon />}
+            title={hidden ? 'Nobody is hidden' : 'No people yet'}
+            description={
+              hidden
+                ? 'People you hide are listed here.'
+                : 'Immich finds faces after it has looked at your photos. Check face recognition in Immich’s jobs.'
+            }
+          />
+        ) : (
+          <PeopleView people={people} hidden={hidden} />
+        )}
+      </TabContent>
     </>
   )
 }

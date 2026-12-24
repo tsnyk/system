@@ -4,6 +4,7 @@ import { LargeFiles } from '@/apps/immich/components/large-files'
 import { LinkTabs } from '@/apps/immich/components/link-tabs'
 import { ImmichPage } from '@/apps/immich/components/page'
 import { ImmichProblem } from '@/apps/immich/components/problem'
+import { TabContent } from '@/apps/immich/components/tab-content'
 import { IMMICH_PATH } from '@/apps/immich/href'
 import { fileSize, getLargeFiles, LARGE_FILES } from '@/apps/immich/library'
 import { requireSession } from '@/auth/session'
@@ -37,7 +38,9 @@ export default async function ImmichLargeFilesPage({ searchParams }: Props) {
           href: `${HREF}?from=${size}`,
         }))}
       />
-      <Files megabytes={Number(current)} />
+      <TabContent tab={current}>
+        <Files megabytes={Number(current)} />
+      </TabContent>
     </ImmichPage>
   )
 }
@@ -54,10 +57,5 @@ async function Files({ megabytes }: { megabytes: number }) {
       />
     )
   }
-  return (
-    <LargeFiles
-      key={megabytes}
-      files={files.data.map((asset) => ({ asset, size: fileSize(asset) }))}
-    />
-  )
+  return <LargeFiles files={files.data.map((asset) => ({ asset, size: fileSize(asset) }))} />
 }

@@ -10,7 +10,7 @@ export default async function ImmichJobsPage() {
   await requireSession()
   return (
     <AdminPage
-      current="jobs"
+      path="/jobs"
       description="Work Immich does in the background."
       content={() => <AdminJobs />}
     />

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { cache } from 'react'
 
 import { getAllUsers, getLibraries } from '@/apps/immich/admin'
 import { LibraryList, NewLibrary } from '@/apps/immich/components/admin-libraries'
@@ -16,36 +17,40 @@ export default async function ImmichLibrariesPage() {
   await requireSession()
   return (
     <AdminPage
-      current="libraries"
+      path="/libraries"
       description="Folders with photos that Immich shows without taking them over."
+      actions={<AddLibrary />}
       content={() => <Libraries />}
     />
   )
 }
 
-async function Libraries() {
-  const [libraries, users] = await Promise.all([getLibraries(), getAllUsers()])
-  if (!libraries.ok) {
-    return <ImmichProblem error={libraries.error} retryHref={`${IMMICH_PATH}/admin/libraries`} />
-  }
-  const owners = users.ok
+/** Who can own a library: every user that is not deleted. */
+const getOwners = cache(async () => {
+  const users = await getAllUsers()
+  return users.ok
     ? users.data
         .filter((user) => user.deletedAt === null)
         .map((user) => ({ id: user.id, name: userName(user) }))
     : []
+})
+
+async function AddLibrary() {
+  return <NewLibrary owners={await getOwners()} />
+}
+
+async function Libraries() {
+  const [libraries, owners] = await Promise.all([getLibraries(), getOwners()])
+  if (!libraries.ok) {
+    return <ImmichProblem error={libraries.error} retryHref={`${IMMICH_PATH}/admin/libraries`} />
+  }
   return libraries.data.length === 0 ? (
     <EmptyState
       icon={<FolderTreeIcon />}
       title="No external libraries"
       description="The folders must be mounted into the Immich container first."
-      action={<NewLibrary owners={owners} />}
     />
   ) : (
-    <>
-      <LibraryList libraries={libraries.data} owners={owners} />
-      <div>
-        <NewLibrary owners={owners} />
-      </div>
-    </>
+    <LibraryList libraries={libraries.data} owners={owners} />
   )
 }

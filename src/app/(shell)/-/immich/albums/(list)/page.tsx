@@ -4,6 +4,7 @@ import { AlbumsView, NewAlbumButton } from '@/apps/immich/components/albums-view
 import { LinkTabs } from '@/apps/immich/components/link-tabs'
 import { ImmichPage } from '@/apps/immich/components/page'
 import { ImmichProblem } from '@/apps/immich/components/problem'
+import { TabContent } from '@/apps/immich/components/tab-content'
 import { getAlbums, getMe } from '@/apps/immich/service'
 import { requireSession } from '@/auth/session'
 import { LayersIcon } from '@/components/icons'
@@ -27,7 +28,18 @@ export default async function ImmichAlbumsPage({ searchParams }: Props) {
       description="Photos grouped by trip, event or anything else."
       actions={<NewAlbumButton />}
     >
-      <AlbumList show={show} />
+      <LinkTabs
+        label="Which albums"
+        current={show}
+        tabs={[
+          { value: 'all', title: 'All', href: '/-/immich/albums' },
+          { value: 'mine', title: 'Not shared', href: '/-/immich/albums?show=mine' },
+          { value: 'shared', title: 'Shared', href: '/-/immich/albums?show=shared' },
+        ]}
+      />
+      <TabContent tab={show}>
+        <AlbumList show={show} />
+      </TabContent>
     </ImmichPage>
   )
 }
@@ -39,30 +51,17 @@ async function AlbumList({ show }: { show: Show }) {
     show === 'all' ? true : show === 'shared' ? album.shared : !album.shared,
   )
 
-  return (
-    <>
-      <LinkTabs
-        label="Which albums"
-        current={show}
-        tabs={[
-          { value: 'all', title: 'All', href: '/-/immich/albums' },
-          { value: 'mine', title: 'Not shared', href: '/-/immich/albums?show=mine' },
-          { value: 'shared', title: 'Shared', href: '/-/immich/albums?show=shared' },
-        ]}
-      />
-      {albums.length === 0 ? (
-        <EmptyState
-          icon={<LayersIcon />}
-          title={show === 'all' ? 'No albums yet' : 'No albums here'}
-          description={
-            show === 'all'
-              ? 'Make one here, or choose photos and add them to a new album.'
-              : 'Try another filter to see the other albums.'
-          }
-        />
-      ) : (
-        <AlbumsView albums={albums} myId={me.ok ? me.data.id : null} />
-      )}
-    </>
+  return albums.length === 0 ? (
+    <EmptyState
+      icon={<LayersIcon />}
+      title={show === 'all' ? 'No albums yet' : 'No albums here'}
+      description={
+        show === 'all'
+          ? 'Make one here, or choose photos and add them to a new album.'
+          : 'Try another filter to see the other albums.'
+      }
+    />
+  ) : (
+    <AlbumsView albums={albums} myId={me.ok ? me.data.id : null} />
   )
 }

@@ -1,59 +1,47 @@
 import type React from 'react'
 
 import { ShieldAlertIcon } from '@/components/icons'
-import { CrumbTrail, type Crumb } from '@/components/shell/crumbs'
 import { EmptyState } from '@/components/shell/page'
 
 import { immichConfig } from '../client'
 import { IMMICH_PATH } from '../href'
 import { getUser } from '../server'
-import { LinkTabs } from './link-tabs'
-import { ImmichPage } from './page'
 import { ImmichProblem } from './problem'
+import { TabFade } from './tab-content'
 
-const HREF = `${IMMICH_PATH}/admin`
-const TABS = [
-  { value: 'overview', title: 'Overview', href: HREF },
-  { value: 'users', title: 'Users', href: `${HREF}/users` },
-  { value: 'jobs', title: 'Jobs', href: `${HREF}/jobs` },
-  { value: 'libraries', title: 'Libraries', href: `${HREF}/libraries` },
-  { value: 'backups', title: 'Backups', href: `${HREF}/backups` },
-  { value: 'settings', title: 'Settings', href: `${HREF}/settings` },
-]
-
-/** The frame of the administration pages. The content is only made for administrators. */
+/**
+ * One tab of administration, below the title and the tabs of admin/layout.tsx: a line with what it
+ * is and its actions, then the content. Both are only made for administrators, and this is where
+ * that is checked: on every page, as the layout does not run again for each.
+ */
 export async function AdminPage({
-  current,
+  path = '',
   description,
   actions,
-  below,
   content,
 }: {
-  current: string
+  /** The address below /-/immich/admin, for trying again. */
+  path?: string
   description: string
   actions?: React.ReactNode
-  /** A page below the tab, for the breadcrumbs. */
-  below?: Crumb
   /** Called only when the key belongs to an administrator. */
   content: () => React.ReactNode
 }) {
-  const tab = TABS.find(({ value }) => value === current)
-  const me = immichConfig() ? await getUser() : null
-  const allowed = me?.ok && me.data.isAdmin === true
+  // Without a key the layout shows how to connect Immich.
+  if (!immichConfig()) return null
+  const me = await getUser()
+  const allowed = me.ok && me.data.isAdmin === true
   return (
-    <ImmichPage
-      title={current === 'overview' ? 'Administration' : tab?.title}
-      description={description}
-      actions={allowed ? actions : undefined}
-    >
-      {tab && current !== 'overview' && (
-        <CrumbTrail crumbs={[{ label: tab.title, href: tab.href }, ...(below ? [below] : [])]} />
-      )}
-      {me && !me.ok ? (
-        <ImmichProblem error={me.error} retryHref={tab?.href} />
+    <TabFade>
+      {!me.ok ? (
+        <ImmichProblem error={me.error} retryHref={`${IMMICH_PATH}/admin${path}`} />
       ) : allowed ? (
         <>
-          <LinkTabs label="Administration" current={current} tabs={TABS} />
+          {/* As high as a button, so the content starts at the same height with and without one. */}
+          <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-4 gap-y-3">
+            <p className="min-w-0 text-pretty text-muted-foreground">{description}</p>
+            {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+          </div>
           {content()}
         </>
       ) : (
@@ -63,6 +51,6 @@ export async function AdminPage({
           description="The API key of this system belongs to an account of Immich that is not an administrator."
         />
       )}
-    </ImmichPage>
+    </TabFade>
   )
 }

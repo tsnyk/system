@@ -7,6 +7,7 @@ import { Row, Rows, userName } from '@/apps/immich/components/panel'
 import { AddPartner, PartnersWithYou, YourPartners } from '@/apps/immich/components/partners'
 import { ImmichProblem } from '@/apps/immich/components/problem'
 import { SharedLinkList } from '@/apps/immich/components/shared-links'
+import { TabContent } from '@/apps/immich/components/tab-content'
 import { formatCount } from '@/apps/immich/format'
 import { albumHref, IMMICH_PATH, thumbnailSrc } from '@/apps/immich/href'
 import { getPartners, getUsers } from '@/apps/immich/partners'
@@ -38,9 +39,11 @@ export default async function ImmichSharingPage({ searchParams }: Props) {
       description="Who can see your photos, and what others share with you."
     >
       <LinkTabs label="What is shared" current={current} tabs={TABS} />
-      {current === 'links' && <Links />}
-      {current === 'albums' && <Albums />}
-      {current === 'partners' && <Partners />}
+      <TabContent tab={current}>
+        {current === 'links' && <Links />}
+        {current === 'albums' && <Albums />}
+        {current === 'partners' && <Partners />}
+      </TabContent>
     </ImmichPage>
   )
 }

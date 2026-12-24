@@ -14,7 +14,7 @@ export default async function ImmichAdminSettingsPage() {
   await requireSession()
   return (
     <AdminPage
-      current="settings"
+      path="/settings"
       description="How the server works, for everyone who uses it."
       content={() => (
         <Rows>

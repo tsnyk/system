@@ -23,8 +23,7 @@ export default async function ImmichSettingGroupPage({
   if (!group) notFound()
   return (
     <AdminPage
-      current="settings"
-      below={{ label: group.title, href: `${IMMICH_PATH}/admin/settings/${group.id}` }}
+      path={`/settings/${group.id}`}
       description="How the server works, for everyone who uses it."
       content={() => <Group group={group} />}
     />

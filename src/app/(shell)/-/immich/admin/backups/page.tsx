@@ -15,7 +15,7 @@ export default async function ImmichBackupsPage() {
   await requireSession()
   return (
     <AdminPage
-      current="backups"
+      path="/backups"
       description="Copies of Immich’s database: albums, people, users. The photos themselves are not in them."
       actions={<MakeBackup />}
       content={() => <Backups />}

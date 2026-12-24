@@ -18,11 +18,7 @@ export const metadata: Metadata = { title: 'Administration' }
 export default async function ImmichAdminPage() {
   await requireSession()
   return (
-    <AdminPage
-      current="overview"
-      description="The Immich server behind these pages."
-      content={() => <Overview />}
-    />
+    <AdminPage description="The Immich server behind these pages." content={() => <Overview />} />
   )
 }
 

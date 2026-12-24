@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useSyncExternalStore } from 'react'
+import { useLayoutEffect, useSyncExternalStore } from 'react'
 
 /**
  * Breadcrumbs come from the URL (`breadcrumbsFor`), which only knows generic labels such as
@@ -10,7 +10,9 @@ import { useEffect, useSyncExternalStore } from 'react'
  *   <CrumbTrail crumbs={[{ label: 'Tags', href: … }, { label: 'Sci-fi', href: … }]} />
  *                                                          Books › Tags › Sci-fi
  *
- * CrumbLabel renames the crumb of one address; CrumbTrail adds crumbs after the URL's own ones.
+ * CrumbLabel renames the crumb of one address, also after the page has gone: the next page below it
+ * may still be loading, and the name is right wherever that address appears. CrumbTrail adds crumbs
+ * after the URL's own ones. Both act before the browser paints, so no crumb shows up in between.
  */
 export interface Crumb {
   label: string
@@ -56,21 +58,15 @@ export function applyCrumbOverrides(crumbs: Crumb[], { labels, trail }: State): 
 }
 
 export function CrumbLabel({ href, label }: { href: string; label: string }) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     update((current) => ({ ...current, labels: { ...current.labels, [href]: label } }))
-    return () =>
-      update((current) => {
-        const labels = { ...current.labels }
-        if (labels[href] === label) delete labels[href]
-        return { ...current, labels }
-      })
   }, [href, label])
   return null
 }
 
 export function CrumbTrail({ crumbs }: { crumbs: Crumb[] }) {
   const key = JSON.stringify(crumbs)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const trail = JSON.parse(key) as Crumb[]
     update((current) => ({ ...current, trail }))
     return () =>
