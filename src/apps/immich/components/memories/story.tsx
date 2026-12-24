@@ -1,7 +1,6 @@
 'use client'
 
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
-import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 
 import {
@@ -36,6 +35,7 @@ import { IMMICH_PATH, thumbnailSrc, videoSrc } from '../../href'
 import type { Memory } from '../../server/memories'
 import type { Asset } from '../../types'
 import { Confirm } from '../confirm'
+import Link from '../link'
 import { useAct } from '../use-act'
 
 const PHOTO_MS = 6000
