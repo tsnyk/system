@@ -3,7 +3,6 @@ import type { ProviderConfig } from '../config'
 import { BnfProvider } from './bnf'
 import { CrossrefProvider } from './crossref'
 import { DoubanProvider } from './douban'
-import { EsliteProvider } from './eslite'
 import { GoogleBooksProvider } from './googlebooks'
 import { KyoboProvider } from './kyobo'
 import { MARC_LIBRARIES, MarcProvider } from './marc'
@@ -72,7 +71,6 @@ export function buildRegistry(cfg: ProviderConfig): Map<ProviderId, RegisteredPr
       new NdlProvider(),
       new KyoboProvider(),
       new DoubanProvider(),
-      new EsliteProvider(),
       ...MARC_LIBRARIES.map((library) => new MarcProvider(library)),
       new BnfProvider(),
       new SbnProvider(),
