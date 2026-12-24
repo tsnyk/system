@@ -36,8 +36,7 @@ count themselves again.
 src/apps/finance/
 ├── db/            Tables, migrations and queries (PostgreSQL schema "finance")
 ├── statements/    Reading the files of the banks
-├── upload.ts      The upload: checks, preview, saving
-├── dedupe.ts      Recognizes rows that are already saved
+├── imports/       Importing a statement: upload with checks and preview, rows that are already saved
 ├── categorize.ts  Keywords
 ├── sync.ts        Pulls from Books and Items
 ├── suggest.ts     Likely payments
