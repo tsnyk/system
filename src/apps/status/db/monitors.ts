@@ -338,7 +338,13 @@ export class MonitorsRepo {
        FROM status.days WHERE monitor_id = ANY ($1) AND day >= $2 ORDER BY monitor_id, day`,
       [ids, firstDay(Date.now(), days)],
     )
-    return Map.groupBy(rows, (row) => row.id)
+    const byMonitor = new Map<number, DayTotals[]>()
+    for (const { id, ...totals } of rows) {
+      const list = byMonitor.get(id)
+      if (list) list.push(totals)
+      else byMonitor.set(id, [totals])
+    }
+    return byMonitor
   }
 
   /** The checks of the last 24 hours, oldest first. */
