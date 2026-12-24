@@ -26,9 +26,11 @@ groups the books of a series. The library can be searched, sorted and filtered b
 - The ISBN tells the language of an edition before any source does: 978-616, 978-611 and 978-974 are Thai
   (or translated into Thai), 978-4 is Japanese. For other languages it only fills in what a source
   leaves out (`language.ts`).
-- SE-ED is asked first, Naiin only if SE-ED does not have the book, then the international sources.
+- SE-ED and Phoenix Next are asked first, Naiin only if neither has the book, then the international
+  sources. Sources of one language are asked only for ISBNs of that language, see
+  [Other languages](#other-languages).
 - If nothing matches, or Naiin refuses the search, the user can paste the link of the book's page on
-  Naiin or SE-ED instead.
+  SE-ED, Phoenix Next or Naiin instead.
 - Only records with exactly the searched ISBN (or its ISBN-10/13 twin) are combined. Every field
   keeps its source, and disagreements are shown. Title results are approximate and never combined.
 - An ISBN can be in the library once. `/-/books/check` tells whether a scanned or typed one already is; it
@@ -138,23 +140,50 @@ for the UI, separate from the API.
 | Pause after HTTP 429 | 15 minutes, or `Retry-After` if longer |
 | SE-ED, Open Library | 1 request per second |
 | Naiin | 1 request every 2 seconds, 12 lookups per minute |
+| Phoenix Next | 1 request every 2 seconds, 10 lookups per minute |
+| Douban, National Library of France | 1 request every 5 seconds |
+| Kyobo | 1 request every 2 seconds, 12 lookups per minute |
+| Other shops and libraries | 1 request per second (National Diet Library: every 1.5 seconds), 30 lookups per minute |
 | Google Books, Crossref | 2 requests per second |
 
 After an error or 429 a source is left alone for the whole pause. Pasted links are limited separately,
 so they keep working while the search is paused.
 
-## Sources (checked 2026-12-11, Naiin 2026-12-22)
+## Sources (checked 2026-12-24; SE-ED, Open Library and Crossref 2026-12-11)
 
 | Source | ISBN | Title | Status |
 | --- | --- | --- | --- |
 | SE-ED | yes | yes | On. Uses the search API of its own website, which is undocumented and may change. |
-| Naiin | yes | yes | On (`BOOKS_NAIIN_ENABLED`), only when SE-ED finds nothing. Uses its website's search, which **`robots.txt` disallows**: the owner chose this knowingly. It may be blocked or change. Product pages (links) are allowed. |
+| Phoenix Next | yes | yes | On (`BOOKS_PHOENIX_NEXT_ENABLED`), for Thai ISBNs. Opens the search and the book's page. `robots.txt` allows both but asks bots for 60 seconds between requests; **a lookup does not wait that long**. No authors. |
+| Naiin | yes | yes | On (`BOOKS_NAIIN_ENABLED`), only when SE-ED and Phoenix Next find nothing. Uses its website's search, which **`robots.txt` disallows**: the owner chose this knowingly. It may be blocked or change. Product pages (links) are allowed. |
+| Shops and libraries of other countries, see below | yes | no | On (`BOOKS_LANGUAGE_SOURCES_ENABLED`, one switch for all). No keys needed. |
 | Open Library | yes | no | On. `robots.txt` disallows `/search`. Few Thai books. |
 | Google Books | yes | yes | On once `BOOKS_GOOGLE_API_KEY` is set. **Never tested live**: requests without a key got 429. |
 | Crossref | yes | no | Off (`BOOKS_CROSSREF_ENABLED=true`). Scholarly books only. |
-| National Library of Thailand, Phoenix Next, Wikidata | – | – | `robots.txt` disallows their search. |
+| National Library of Thailand, Wikidata | – | – | `robots.txt` disallows their search. |
 | animate Bangkok | – | – | Domain does not resolve. |
 | OpenAlex | – | – | Scholarly only; Crossref covers it. |
+
+### Other languages
+
+| ISBN | Source | Notes |
+| --- | --- | --- |
+| Japanese, 978-4 | openBD | Few of the newest books |
+| | National Diet Library | Only when no other source has the book: it often answers 429 or not at all |
+| Korean, 978-89, 979-11 | Kyobo | Its search page; `robots.txt` allows it |
+| Chinese, 978-7 | Douban | No covers: its images do not load on other sites |
+| Taiwan and Hong Kong, 978-957, -986, -626, -962, -988 | eslite | The search API of its website; `robots.txt` allows it |
+| German, 978-3 | German National Library | |
+| French, 978-2, 979-10 | National Library of France | |
+| Italian, 978-88, 979-12 | OPAC SBN | |
+| Polish, 978-83 | National Library of Poland | |
+| Swedish, 978-91 | Libris | |
+| Portugal, 978-972, 978-989 | PORBASE | No Brazilian books |
+
+The libraries have no covers. Every other language (Spanish, Russian, Dutch, Vietnamese, Indonesian, …) has
+only Open Library, and Google Books once it has a key. Tried and not usable: Library of Congress (plain
+http on another port), National Library of Korea (needs a key), and K10plus, Finna, the national libraries
+of Spain and the Netherlands, CiNii, Aladin, Yes24 and Sanmin (blocked, no answer, or not allowed).
 
 `pnpm books:verify [isbn …]` asks the real services and prints what they return.
 
@@ -163,6 +192,7 @@ so they keep working while the search is paused.
 1. Check its `robots.txt` and terms. Never work around bot protection.
 2. Implement `MetadataProvider` in `providers/<id>.ts`. Send every request through `safeFetch`, which
    applies the allowed hosts, pacing, timeout and size limit.
-3. Add the id to `PROVIDER_IDS` in `types.ts` and the adapter to `providers/registry.ts`.
-4. Save a trimmed real response in `tests/fixtures/books/` and test the parser with it.
-5. Set `verified = true` once `pnpm books:verify` shows correct data for a real ISBN.
+3. If it knows only some ISBNs, set `isbnPrefixes`: it is not asked for others, nor shown.
+4. Add the id to `PROVIDER_IDS` in `types.ts` and the adapter to `providers/registry.ts`.
+5. Save a trimmed real response in `tests/fixtures/books/` and test the parser with it.
+6. Set `verified = true` once `pnpm books:verify` shows correct data for a real ISBN.
