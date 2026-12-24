@@ -399,7 +399,7 @@ export function ViewerBody({
         {stack.data && stack.data.assets.length > 1 && !quiet && !drawing && (
           <ul
             aria-label="Photos of this stack"
-            className="mx-auto flex max-w-full shrink-0 gap-1.5 overflow-x-auto overscroll-x-contain p-2"
+            className="mx-auto flex max-w-full shrink-0 scroll-strip gap-1.5 p-2"
           >
             {stack.data.assets.map((member) => (
               <li key={member.id} className="shrink-0">

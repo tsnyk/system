@@ -59,7 +59,7 @@ async function ExploreContent() {
             </Button>
           }
         >
-          <ul className="flex gap-4 overflow-x-auto overscroll-x-contain pb-2">
+          <ul className="-m-1 flex scroll-strip gap-4 p-1">
             {faces.map((person) => (
               <li key={person.id} className="shrink-0">
                 <Link

@@ -539,6 +539,61 @@
   }
 }
 
+/*
+ * STRIPS. A row that is dragged sideways and never up or down: tabs, cards, small pictures. No
+ * scrollbar; instead the row fades out at an edge while there is more behind it (a mask, so it is
+ * right over a picture too; browsers without scroll-driven animations show no fade). What sticks
+ * out of its items must fit in padding (44px touch areas, focus rings): `overflow-y` cuts it off.
+ * Tables and code keep their scrollbar.
+ * `!important`: in a `stagger` its animation would replace this one, and with it the fade.
+ */
+@utility scroll-strip {
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  /* What the keyboard reaches stops beside the fade, not below it. */
+  scroll-padding-inline: 2rem;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--strip-start) calc(100% - var(--strip-end)),
+      transparent
+    );
+    animation:
+      strip-start 1ms linear both,
+      strip-end 1ms linear both !important;
+    animation-timeline: scroll(self inline) !important;
+    animation-range:
+      0 2rem,
+      calc(100% - 2rem) 100% !important;
+  }
+}
+/* Registered, so they can be animated. 0 (no fade) while everything fits. */
+@property --strip-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --strip-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes strip-start {
+  to {
+    --strip-start: 2rem;
+  }
+}
+@keyframes strip-end {
+  from {
+    --strip-end: 2rem;
+  }
+}
+
 /* Motion timings: colours change in 150ms, panels (sheets, sidebar, dialogs) move in 300ms. */
 @theme {
   --default-transition-duration: 150ms;

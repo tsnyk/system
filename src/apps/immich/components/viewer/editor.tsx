@@ -260,7 +260,7 @@ function EditorBody({
         <div
           role="group"
           aria-label="Shape"
-          className="flex gap-1 overflow-x-auto overscroll-x-contain sm:justify-center"
+          className="flex scroll-strip gap-1 p-1.5 sm:justify-center-safe"
         >
           {SHAPES.map(({ label, ratio: value }) => (
             <Button

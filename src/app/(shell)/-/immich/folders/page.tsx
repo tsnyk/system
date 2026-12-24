@@ -39,7 +39,7 @@ async function Folder({ path }: { path: string }) {
 
   return (
     <>
-      <nav aria-label="Folder" className="overflow-x-auto overscroll-x-contain">
+      <nav aria-label="Folder" className="-m-1 scroll-strip p-1">
         <ol className="flex items-center gap-1 text-sm whitespace-nowrap">
           {['', ...parts].map((name, i) => (
             <li key={i} className="flex items-center gap-1">

@@ -19,7 +19,7 @@ export function MemoryCards({ memories, strip = false }: { memories: Memory[]; s
       <ul
         className={
           strip
-            ? 'flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-1 py-1'
+            ? 'flex snap-x scroll-strip gap-3 px-1 py-1'
             : 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5'
         }
       >
