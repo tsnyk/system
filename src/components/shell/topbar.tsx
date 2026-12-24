@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { Fragment, useEffect, useState } from 'react'
 
 import { APPS } from '@/apps/registry'
-import { useAccountDialog } from '@/components/account-dialog'
+import { useAccountDialog } from '@/components/shell/account-dialog'
 import { LayoutDashboardIcon, SearchIcon, SquareUserRoundIcon } from '@/components/icons'
 import { ThemeToggle } from '@/components/theme-toggle'
 import {

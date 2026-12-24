@@ -3,7 +3,7 @@ import type React from 'react'
 
 import { getBranding } from '@/apps/cms/admin/services/branding'
 import { requireSession } from '@/auth/session'
-import { AccountDialogProvider } from '@/components/account-dialog'
+import { AccountDialogProvider } from '@/components/shell/account-dialog'
 import { ShellBackdrop } from '@/components/shell/backdrop'
 import { ShellSidebar } from '@/components/shell/shell-sidebar'
 import { Topbar } from '@/components/shell/topbar'

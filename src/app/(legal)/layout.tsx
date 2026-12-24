@@ -8,7 +8,7 @@ import {
   publicFrameClassName,
   PublicHeader,
 } from '@/components/shell/public-frame'
-import { SystemBrand } from '@/components/system-brand'
+import { SystemBrand } from '@/components/shell/system-brand'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Button } from '@/components/ui/button'
 import { DASHBOARD_PATH } from '@/lib/paths'

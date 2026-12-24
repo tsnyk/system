@@ -2,7 +2,7 @@ import { SignIn } from '@clerk/nextjs'
 import type { Metadata } from 'next'
 
 import { BookcheckTitle } from '@/apps/books/components/bookcheck-title'
-import { SystemIcon } from '@/components/system-brand'
+import { SystemIcon } from '@/components/shell/system-brand'
 import { BOOKCHECK_PATH, BOOKCHECK_SIGN_IN_PATH } from '@/lib/paths'
 import { cn } from '@/lib/utils'
 import { getSystemBranding } from '@/system/branding'

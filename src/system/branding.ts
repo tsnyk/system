@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 
-import { SYSTEM_NAME } from '@/components/system-brand'
+import { SYSTEM_NAME } from '@/components/shell/system-brand'
 
 import { accentFromHex, DEFAULT_ACCENT, type Accent } from './accent'
 import {

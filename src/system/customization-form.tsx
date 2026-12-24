@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 
 import { CheckIcon, ImagePlusIcon, RotateCcwIcon } from '@/components/icons'
 import { accentScope } from '@/components/shell/app-mark'
-import { SYSTEM_NAME, SystemIcon } from '@/components/system-brand'
+import { SYSTEM_NAME, SystemIcon } from '@/components/shell/system-brand'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { ColourPicker } from '@/components/ui/colour-picker'

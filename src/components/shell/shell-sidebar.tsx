@@ -6,7 +6,7 @@ import { usePathname, useSearchParams } from 'next/navigation'
 import { useRef, useState } from 'react'
 
 import { appGroups, APPS, type SystemApp } from '@/apps/registry'
-import { useAccountDialog } from '@/components/account-dialog'
+import { useAccountDialog } from '@/components/shell/account-dialog'
 import {
   ArrowLeftIcon,
   ChevronRightIcon,
@@ -21,7 +21,7 @@ import {
   SquareUserRoundIcon,
   type IconType,
 } from '@/components/icons'
-import { SYSTEM_NAME, SystemIcon, type SystemLook } from '@/components/system-brand'
+import { SYSTEM_NAME, SystemIcon, type SystemLook } from '@/components/shell/system-brand'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
   DropdownMenu,

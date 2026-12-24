@@ -28,7 +28,9 @@ vi.mock('next/link', () => ({
   ),
 }))
 vi.mock('@clerk/nextjs', () => ({ useUser: () => ({}), useClerk: () => ({}) }))
-vi.mock('@/components/account-dialog', () => ({ useAccountDialog: () => ({ open: vi.fn() }) }))
+vi.mock('@/components/shell/account-dialog', () => ({
+  useAccountDialog: () => ({ open: vi.fn() }),
+}))
 
 afterEach(cleanup)
 

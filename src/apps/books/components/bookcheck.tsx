@@ -12,7 +12,7 @@ import {
   SearchIcon,
 } from '@/components/icons'
 import { CustomBackground } from '@/components/shell/custom-background'
-import { SYSTEM_NAME, SystemIcon, type SystemLook } from '@/components/system-brand'
+import { SYSTEM_NAME, SystemIcon, type SystemLook } from '@/components/shell/system-brand'
 import { Button } from '@/components/ui/button'
 import { FieldError } from '@/components/ui/field'
 import {
