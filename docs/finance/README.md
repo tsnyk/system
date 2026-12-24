@@ -9,6 +9,8 @@ and items cost. API: [API.md](API.md).
   number only the last four digits are kept, also in the stored file name. Nothing is sent to others.
 - A statement is saved completely or not at all. Rows an earlier statement already added are
   skipped, so statements may overlap. Equal payments on one day are all kept.
+- Of the file only a keyed hash is kept, to tell when the same file comes again. A statement that adds
+  nothing leaves no import behind.
 - **Categories** are found by keyword, and the longest one wins. They are only given to new
   transactions and to those without a category; a category you chose is never replaced. An income
   category only takes money received.
