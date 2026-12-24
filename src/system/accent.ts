@@ -172,14 +172,40 @@ export function accentColours(hex: string, mode: 'light' | 'dark'): AccentColour
   }
 }
 
+type AccentVars = Record<`--${string}`, string | number>
+
 /**
  * The custom properties the theme in globals.css is derived from, for a hue (apps) or the system's
- * accent. Always the full set: `initial` clears what an outer scope or an earlier <style> set, and
- * the theme falls back to its colours by hue. Both modes are in it, because CSS alone knows the
- * mode. The values end up in CSS, so anything but a number and a valid hex is replaced.
+ * accent. An app's hue is only what it falls back to: a colour chosen for the system, which
+ * chosenVars() puts on the page, wins. Always the full set: `initial` clears what an outer scope or
+ * an earlier <style> set, and the theme falls back to its colours by hue. Both modes are in it,
+ * because CSS alone knows the mode. The values end up in CSS, so anything but a number and a valid
+ * hex is replaced.
  */
-export function accentVars(accent: number | Accent): Record<`--${string}`, string | number> {
-  const { hue, hex: chosen } = typeof accent === 'number' ? { hue: accent, hex: null } : accent
+export function accentVars(accent: number | Accent): AccentVars {
+  if (typeof accent !== 'object') {
+    const own = ownVars({ hue: accent, hex: null })
+    // A var() that is not set counts as `initial`, so only the hue needs a fallback.
+    return Object.fromEntries(
+      Object.keys(own).map((name) => [
+        name,
+        `var(${chosenName(name)}${name === '--accent-hue' ? `, ${own[name]}` : ''})`,
+      ]),
+    )
+  }
+  return ownVars(accent)
+}
+
+/** The colour chosen for the system, for the apps to take over. Only on the page as a whole. */
+export function chosenVars(accent: Accent): AccentVars {
+  return Object.fromEntries(
+    Object.entries(ownVars(accent)).map(([name, value]) => [chosenName(name), value]),
+  )
+}
+
+const chosenName = (name: string) => name.replace('--accent-', '--chosen-') as `--${string}`
+
+function ownVars({ hue, hex: chosen }: Accent): AccentVars {
   const hex = chosen === null ? null : parseHex(String(chosen))
   const light = hex && accentColours(hex, 'light')
   const dark = hex && accentColours(hex, 'dark')

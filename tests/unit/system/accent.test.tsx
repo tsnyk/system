@@ -36,18 +36,18 @@ const block = (selector: string) => {
 }
 const THEME = { light: block(':root,\n[data-accent]'), dark: block('.dark,\n.dark [data-accent]') }
 
-/** What `var(name)` gives, or null: like a browser, `initial` counts as not set. */
+/** What `var(name)` gives, or null: like a browser, `initial` and an unset var() count as not set. */
 function lookup(vars: Vars, name: string): string | null {
   return vars[name] === undefined || vars[name] === 'initial' ? null : resolve(vars, vars[name])
 }
-function resolve(vars: Vars, value: string): string {
+function resolve(vars: Vars, value: string): string | null {
   const start = value.indexOf('var(')
   if (start < 0) return value
   let end = start + 4
   for (let depth = 1; depth > 0; end++) depth += { '(': 1, ')': -1 }[value[end]] ?? 0
   const [, name, fallback] = /^(--[\w-]+)(?:,\s*([^]*))?$/.exec(value.slice(start + 4, end - 1))!
   const found = lookup(vars, name) ?? (fallback === undefined ? null : resolve(vars, fallback))
-  if (found === null) throw new Error(`${name} is not set`)
+  if (found === null) return null
   return resolve(vars, value.slice(0, start) + found + value.slice(end))
 }
 function toHex(css: string): string {
@@ -75,8 +75,18 @@ const scopeOf = (accent: number | Accent): Vars =>
   Object.fromEntries(Object.entries(accentScope(accent).style).map(([k, v]) => [k, String(v)]))
 
 /** The theme's colours on <html> after these PageAccents, or inside an accentScope on that page. */
-function look(mode: Mode, page: (number | Accent)[], scope?: number | Accent) {
-  const root = { '--accent-hue': '285', ...Object.assign({}, ...page.map((a) => styleOf(a))) }
+function look(
+  mode: Mode,
+  page: (number | Accent)[],
+  scope?: number | Accent,
+  chosen?: Accent, // for the apps too, as the root layout does
+) {
+  const first = chosen && renderToStaticMarkup(<PageAccent accent={chosen} forApps />)
+  const root = {
+    '--accent-hue': '285',
+    ...(first && declarations(first)),
+    ...Object.assign({}, ...page.map((a) => styleOf(a))),
+  }
   // An element inherits the custom properties of its page; the theme applies to it anew.
   const vars = { ...root, ...(scope !== undefined && scopeOf(scope)), ...THEME.light }
   if (mode === 'dark') Object.assign(vars, THEME.dark)
@@ -179,6 +189,29 @@ describe.each(MODES)('a chosen colour in %s mode', (mode) => {
   })
 })
 
+describe.each(MODES)('a colour chosen for the system in %s mode', (mode) => {
+  // An older choice is only a hue.
+  it.each([accentFromHex('#ff6600'), accentFromHex('#808080'), { hue: 100, hex: null }])(
+    'is the colour of every app: $hue $hex',
+    (chosen) => {
+      const system = all(look(mode, [chosen]))
+      for (const app of [25, 75, 225]) {
+        expect(all(look(mode, [app], undefined, chosen))).toEqual(system) // the app's pages
+        expect(all(look(mode, [], app, chosen))).toEqual(system) // its card or mark elsewhere
+        expect(all(look(mode, [app], app, chosen))).toEqual(system)
+      }
+    },
+  )
+
+  it('leaves each app its own hue when nothing was chosen', () => {
+    const layout = renderToStaticMarkup(<PageAccent accent={DEFAULT_ACCENT} forApps={false} />)
+    expect(layout).not.toContain('--chosen')
+    const primary = [25, 75, 225].map((app) => look(mode, [DEFAULT_ACCENT], app)('primary'))
+    expect(new Set(primary).size).toBe(3)
+    expect(primary[2]).toBe(look(mode, [{ hue: 225, hex: null }])('primary'))
+  })
+})
+
 describe.each(MODES)('accents of pages and parts of them in %s mode', (mode) => {
   const system = accentFromHex('#ff6600')
   const app = 225
@@ -201,9 +234,11 @@ describe('PageAccent', () => {
   it('lets nothing but a number and a hex code into the CSS', () => {
     const bad = '</style><script>' as never
     for (const accent of [bad, { hue: bad, hex: bad }, { hue: 1, hex: '#000;}body{' }]) {
-      expect(renderToStaticMarkup(<PageAccent accent={accent} />)).toMatch(
-        /^<style>:root\{[\w#:;.-]*\}<\/style>$/,
-      )
+      const forApps = typeof accent === 'object' && <PageAccent accent={accent} forApps />
+      for (const style of [<PageAccent key="a" accent={accent} />, forApps]) {
+        if (!style) continue
+        expect(renderToStaticMarkup(style)).toMatch(/^<style>:root\{[\w#:;.(), -]*\}<\/style>$/)
+      }
     }
   })
 })

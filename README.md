@@ -90,6 +90,7 @@ helpers/            One helper container per app, and the one that reads the mac
   logo in `src/apps/<slug>/motif.tsx`. `accentScope()` in `@/components/shell/app-mark` re-tints
   a subtree. The dashboard, system pages and public pages use the colour set on `/-/customization`
   (any hex, `src/system/accent.ts` keeps it readable in both modes), a violet by default.
+  A chosen colour also replaces the `accentHue` of every app.
 - Corners: `rounded-sm` badge 6px, `rounded-lg` input/tabs 10px, `rounded-xl` menu 14px,
   `rounded-2xl` card 18px, `rounded-3xl` sidebar/sheet/dialog 24px, `rounded-full` buttons, header,
   search. Type: `type-title`, `type-section`, `type-card-title`, `type-body`, `type-caption`.

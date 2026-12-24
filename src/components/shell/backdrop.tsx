@@ -25,8 +25,9 @@ const DRIFT_CLASS = 'animate-motif-drift'
 /**
  * The page behind the shell. It follows the page you are on:
  * - sets the accent of <html> to the open app's `accentHue` (`systemAccent` on the dashboard and
- *   system pages), so the whole theme, menus and dialogs included, takes the app's accent. A <style>
- *   element rather than an effect, so the first paint already has the right colour.
+ *   system pages; a chosen one also wins in the apps, see accentVars), so the whole theme, menus and
+ *   dialogs included, takes that accent. A <style> element rather than an effect, so the first
+ *   paint already has the right colour.
  * - draws the app's `motif` (or the system's) very faintly, fixed behind the content and
  *   decorative only. It drifts diagonally towards the top left without an end: the layer is one
  *   pattern tile larger than the screen and moves by exactly one tile per loop.

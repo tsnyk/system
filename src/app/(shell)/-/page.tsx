@@ -52,7 +52,7 @@ export default async function DashboardPage() {
       />
       <CardGrid list>
         {APPS.map((app) => (
-          // Each card wears its own app's accent.
+          // Each card wears its app's accent.
           <li key={app.slug} className="animate-item" {...accentScope(app.accentHue)}>
             <Card className="relative h-full hover:bg-[color-mix(in_oklch,var(--card),var(--primary)_4%)]">
               <CardHeader>

@@ -44,6 +44,7 @@ describe('customization', () => {
       iconUrl: null,
       faviconUrl: null,
       accent: { hue: 285, hex: null },
+      accentChosen: false,
     })
     expect((await get('icon')).status).toBe(404)
   })

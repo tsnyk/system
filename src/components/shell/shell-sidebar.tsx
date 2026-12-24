@@ -240,7 +240,7 @@ function MenuHeader({
         tooltip={label}
         className={ROW}
       >
-        {/* An open app gives the whole page its hue; the system's icon keeps its own colour. */}
+        {/* An open app can give the whole page its hue; the system's icon keeps its own colour. */}
         <span {...accentScope(system.accent)} className="flex shrink-0">
           <SystemIcon src={system.iconUrl} />
         </span>

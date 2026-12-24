@@ -101,6 +101,8 @@
  * (`--shift` moves the chart steps along with it). Unset, each token falls back to its value by hue.
  * `bg-primary` is the chosen colour itself if it has 3:1 on the page. `text-primary` needs 4.5:1, so
  * it has its own token, `--primary-text`. Use `text-primary`, not `var(--primary)`, for text.
+ * The apps use that colour too: the root layout puts it on the page a second time as `--chosen-*`,
+ * and the accent of an app is `var(--chosen-hue, <its own hue>)`.
  */
 :root {
   --accent-hue: 285;

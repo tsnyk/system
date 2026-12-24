@@ -257,7 +257,7 @@ function WishCard({
   const pieces = wish.quantity > 1 ? `${wish.quantity} pieces` : null
 
   return (
-    // Each card wears its own app's accent.
+    // Each card wears its app's accent.
     <li
       ref={ref}
       tabIndex={-1}

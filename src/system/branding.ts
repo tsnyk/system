@@ -21,6 +21,8 @@ export interface SystemBranding {
   faviconUrl: string | null
   /** Colour of the dashboard, the system's pages and the public pages */
   accent: Accent
+  /** true: the apps use `accent` too. false: it is the built-in one, and each app has its own */
+  accentChosen: boolean
 }
 
 export const BRANDING_IMAGES = ['icon', 'favicon'] as const
@@ -91,6 +93,7 @@ export async function getSystemBranding(): Promise<SystemBranding> {
     accent: stored.accent_color
       ? accentFromHex(stored.accent_color)
       : { hue: stored.accent_hue ?? DEFAULT_ACCENT.hue, hex: null },
+    accentChosen: stored.accent_color !== null || stored.accent_hue !== null,
   }
 }
 

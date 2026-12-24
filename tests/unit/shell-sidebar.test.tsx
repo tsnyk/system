@@ -86,7 +86,7 @@ describe('sidebar', () => {
     expect(icon).toContain(`--accent-hue: ${DEFAULT_ACCENT.hue}`)
     const dot = header.querySelector<HTMLElement>('[aria-hidden][data-accent]')!
     const books = APPS.find((app) => app.slug === 'books')!
-    expect(dot.style.getPropertyValue('--accent-hue')).toBe(String(books.accentHue))
+    expect(dot.style.getPropertyValue('--accent-hue')).toBe(`var(--chosen-hue, ${books.accentHue})`)
   })
 
   it('goes back to the main menu without leaving the page, and into the app again', async () => {

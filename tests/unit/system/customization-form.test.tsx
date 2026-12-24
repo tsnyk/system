@@ -27,6 +27,7 @@ const branding = (accent: Accent) => ({
   iconUrl: null,
   faviconUrl: null,
   accent,
+  accentChosen: accent !== DEFAULT_ACCENT,
 })
 const show = (accent: Accent) => render(<CustomizationForm branding={branding(accent)} />)
 const expectPreview = (accent: Accent) => {
@@ -49,6 +50,7 @@ it('previews a swatch or any other colour before it is saved', async () => {
   expect(swatch('Violet').checked).toBe(true)
   expect(saveButton().disabled).toBe(true)
   expectPreview(DEFAULT_ACCENT)
+  expect(screen.getByText(/custom colour is used in all apps/)).toBeTruthy()
 
   fireEvent.click(swatch('Green'))
   const green = accentToHex({ hue: 150, hex: null })

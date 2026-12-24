@@ -43,7 +43,8 @@ export interface SystemApp {
   api?: string
   /**
    * OKLCH hue of the app's accent. The shell sets it as `--accent-hue` on the content wrapper
-   * while the app is open (dashboard and system pages: the colour set on /-/customization).
+   * while the app is open (dashboard and system pages: the colour set on /-/customization). A
+   * custom colour chosen there replaces it everywhere.
    */
   accentHue: number
   /**

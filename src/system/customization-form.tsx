@@ -180,7 +180,7 @@ function Favicon({ src, large }: { src: string | null; large?: boolean }) {
   )
 }
 
-/** From the hues the apps use too, so they keep matching. The first one is the built-in colour. */
+/** Hues that look good in the theme. The first one is the built-in colour. */
 const SWATCHES = [
   { name: 'Violet', hue: DEFAULT_ACCENT.hue },
   { name: 'Blue', hue: 255 },
@@ -258,7 +258,9 @@ function ColourField({
         </Button>
       )}
       {note && <FieldDescription>{note}</FieldDescription>}
-      <FieldDescription>Apps keep their own colours.</FieldDescription>
+      <FieldDescription>
+        A custom colour is used in all apps. With the built-in violet, each app has its own colour.
+      </FieldDescription>
     </FieldSet>
   )
 }
