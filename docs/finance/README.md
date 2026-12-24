@@ -32,14 +32,32 @@ and items cost. API: [API.md](API.md).
 Deleting an import or an account also deletes its transactions; books and items matched with them
 count themselves again.
 
+## Importing statements
+
+At `/-/finance/import`, choose or drop one or several files, up to 50 at once. They are read one after
+the other, and nothing is saved before you press Import.
+
+- **Passwords.** With "These files have the same password" ticked, one password is tried on every
+  locked file, also on those you add later. Without it, each file has its own field. The page names
+  the files a password did not open. Passwords are forgotten once no file needs them, and when you
+  leave the page.
+- **Already in the database.** Each file shows how many rows are new for its account. A file with
+  nothing new cannot be ticked. The very same file is recognized even under another name: it shows
+  the day it was imported and starts unticked, but can be imported again if some of its rows were
+  deleted since. Undoing an import forgets its file. The same file chosen twice is listed once.
+- **Overlapping files.** A row in two of the chosen files is saved once, so the total says "up to".
+- **Accounts.** Several statements of one new account create it once.
+- **Saving.** Files are saved one after the other. If one fails, the rest go on, and "Try again" reads
+  it again. Leaving the page stops with the file being saved.
+
 ## Code
 
 ```
 src/apps/finance/
 ├── db/            Tables, migrations and queries (PostgreSQL schema "finance")
 ├── statements/    Reading the files of the banks
-├── upload.ts      The upload: checks, preview, saving
-├── dedupe.ts      Recognizes rows that are already saved
+├── imports/       The upload and its checks, the queue of several files, and what recognizes rows
+│                  and files that are already saved
 ├── categorize.ts  Keywords
 ├── sync.ts        Pulls from Books and Items
 ├── suggest.ts     Likely payments
