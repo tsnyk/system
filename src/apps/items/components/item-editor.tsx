@@ -53,7 +53,7 @@ import { ChoiceInput } from './choice-input'
 import { ItemLookup } from './item-lookup'
 import { PhotoField } from './photo-field'
 import { ListInput, SuggestInput } from '@/components/suggest-input'
-import { useLeaveGuard } from './use-leave-guard'
+import { useLeaveGuard } from '@/components/use-leave-guard'
 import { usePhotos } from './use-photos'
 
 /** `at` tells apart two errors with the same message, so that each one shakes. */

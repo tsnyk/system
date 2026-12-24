@@ -188,10 +188,12 @@ export interface ImportSummary {
 /** Shown before anything is saved. */
 export interface ImportPreview {
   statement: ParsedStatement
-  /** the account it probably belongs to (same bank and last digits) */
+  /** the account that was asked about, or the one it probably belongs to (same bank and last digits) */
   accountId: number | null
   /** rows that are already saved for that account and will be skipped */
   duplicates: number
+  /** this very file was imported before, and that import still exists */
+  importedBefore: { importId: number; accountName: string; createdAt: string } | null
 }
 export type ImportTarget = { accountId: number } | { newAccount: AccountInput }
 
