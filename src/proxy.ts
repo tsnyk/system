@@ -75,7 +75,9 @@ const withClerk = clerkMiddleware(
     const { isAuthenticated, userId, redirectToSignIn } = await auth()
 
     if (!isAuthenticated) {
-      return redirectToSignIn({ returnBackUrl: new URL(pathname + search, env.PUBLIC_SERVER_URL).toString() })
+      return redirectToSignIn({
+        returnBackUrl: new URL(pathname + search, env.PUBLIC_SERVER_URL).toString(),
+      })
     }
     if (!isAllowedClerkUser(userId, env.CLERK_ALLOWED_USER_IDS)) {
       return NextResponse.redirect(new URL(UNAUTHORIZED_PATH, env.PUBLIC_SERVER_URL))
@@ -86,7 +88,9 @@ const withClerk = clerkMiddleware(
     return {
       publishableKey: env.CLERK_PUBLISHABLE_KEY,
       // Bookcheck is installed as an app of its own and must not leave its scope to sign in.
-      signInUrl: isUnder(req.nextUrl.pathname, BOOKCHECK_PATH) ? BOOKCHECK_SIGN_IN_PATH : SIGN_IN_PATH,
+      signInUrl: isUnder(req.nextUrl.pathname, BOOKCHECK_PATH)
+        ? BOOKCHECK_SIGN_IN_PATH
+        : SIGN_IN_PATH,
       authorizedParties: [new URL(env.PUBLIC_SERVER_URL).origin],
       jwtKey: env.CLERK_JWT_KEY,
     }
