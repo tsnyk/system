@@ -162,7 +162,11 @@ const envSchema = z
         message: 'STATUS_URL needs another host name than PUBLIC_SERVER_URL',
       })
     }
-    if (env.SYSTEM_API_WRITE_KEYS.some((key) => [...env.SYSTEM_API_KEYS, ...env.SYSTEM_API_PREVIEW_KEYS].includes(key))) {
+    if (
+      env.SYSTEM_API_WRITE_KEYS.some((key) =>
+        [...env.SYSTEM_API_KEYS, ...env.SYSTEM_API_PREVIEW_KEYS].includes(key),
+      )
+    ) {
       ctx.addIssue({
         code: 'custom',
         path: ['SYSTEM_API_WRITE_KEYS'],
