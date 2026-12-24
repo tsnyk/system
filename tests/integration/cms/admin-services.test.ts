@@ -22,7 +22,7 @@ import { richTextToHtml, sanitizeRichText } from '@/apps/cms/content-api/seriali
 import { deleteMedia, listMedia, updateMedia, uploadMedia } from '@/apps/cms/admin/services/media'
 import { deleteTaxonomy, listOptions, listTaxonomy, saveTaxonomy } from '@/apps/cms/admin/services/taxonomies'
 
-import { bootPayload, lexical, pngFile } from '../helpers/payload'
+import { bootPayload, lexical, pngFile } from '../../helpers/payload'
 
 let payload: Payload
 let ctx: AdminContext

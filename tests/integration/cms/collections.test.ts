@@ -3,7 +3,7 @@ import { readdirSync } from 'node:fs'
 import type { Payload } from 'payload'
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { bootPayload, create, lexical, pngFile } from '../helpers/payload'
+import { bootPayload, create, lexical, pngFile } from '../../helpers/payload'
 
 let payload: Payload
 

@@ -1,7 +1,7 @@
 import type { Payload } from 'payload'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { bootPayload, lexical } from '../helpers/payload'
+import { bootPayload, lexical } from '../../helpers/payload'
 
 /*
  * Server actions are public HTTP endpoints. These tests call them the way

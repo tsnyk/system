@@ -3,8 +3,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 
 import { authenticateWithClerk } from '@/apps/cms/auth/clerk-strategy'
 
-import { sessionCookie } from '../helpers/clerk-token'
-import { bootPayload, lexical } from '../helpers/payload'
+import { sessionCookie } from '../../helpers/clerk-token'
+import { bootPayload, lexical } from '../../helpers/payload'
 
 const ORIGIN = 'https://cms.test'
 const ALLOWED = 'user_allowed01'

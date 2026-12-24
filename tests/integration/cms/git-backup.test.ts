@@ -7,8 +7,8 @@ import { listBackupCommits, restoreFromRemote } from '@/apps/cms/admin/services/
 import { MAX_GIT_REMOTES } from '@/apps/cms/collections/GitRemotes'
 import { encryptSecret } from '@/lib/secret-box'
 
-import { startGitServer } from '../helpers/git-server'
-import { bootPayload, create, lexical, pngFile } from '../helpers/payload'
+import { startGitServer } from '../../helpers/git-server'
+import { bootPayload, create, lexical, pngFile } from '../../helpers/payload'
 
 let payload: Payload
 let server: Awaited<ReturnType<typeof startGitServer>>
