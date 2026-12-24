@@ -16,7 +16,6 @@ const DEFAULT_ISBNS = [
   '9784088725093', // openBD, National Diet Library, Open Library: ONE PIECE 1
   '9788936434120', // Kyobo: 소년이 온다
   '9787544253994', // Douban: 百年孤独
-  '9786263219823', // eslite: 夫婦以上, 戀人未滿 2
   '9783551551672', // German National Library
   '9788380082113', // National Library of Poland
   '9789129688313', // Libris: Bröderna Lejonhjärta
