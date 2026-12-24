@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { groupAlbums, sortAlbums } from '@/apps/immich/components/albums-view'
-import { monthAt, monthPositions } from '@/apps/immich/components/scrubber'
+import { monthAt, monthPositions } from '@/apps/immich/components/timeline/scrubber'
 import { sameName } from '@/apps/immich/components/people-view'
-import { nearestBucket } from '@/apps/immich/components/timeline'
+import { nearestBucket } from '@/apps/immich/components/timeline/timeline'
 import { albumOf } from '@/apps/immich/components/upload-dock'
 import {
   fromEdits,

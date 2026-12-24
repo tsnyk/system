@@ -5,11 +5,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { CheckIcon, CirclePlayIcon, HeartIcon, LayersIcon, PlayIcon } from '@/components/icons'
 import { cn } from '@/lib/utils'
 
-import { formatDuration } from '../format'
-import { thumbnailSrc } from '../href'
-import { justify } from '../layout'
-import type { Asset } from '../types'
-import { SIZES } from '../view'
+import { formatDuration } from '../../format'
+import { thumbnailSrc } from '../../href'
+import { justify } from './justify'
+import type { Asset } from '../../types'
+import { SIZES } from '../../view'
 import { useImmichView } from './view-context'
 
 /** What a tile needs to know about a photo or video. */

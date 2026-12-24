@@ -8,7 +8,7 @@ import {
   formatDuration,
 } from '@/apps/immich/format'
 import { bucketUrl, thumbnailSrc } from '@/apps/immich/href'
-import { estimateHeight, justify } from '@/apps/immich/layout'
+import { estimateHeight, justify } from '@/apps/immich/components/timeline/justify'
 import { mediaTarget, searchRequest, timelineQuery } from '@/apps/immich/query'
 
 const ID = '0b5c1f6e-8a3d-4c2b-9e7f-1a2b3c4d5e6f'

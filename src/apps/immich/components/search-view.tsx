@@ -44,7 +44,7 @@ import {
 import type { Album, People, SearchPage, Tag } from '../types'
 import { useCollection } from './collection'
 import { RELOAD_EVENT } from './events'
-import { assetToTile, JustifiedRows, useWidth, type GridAsset } from './photo-grid'
+import { assetToTile, JustifiedRows, useWidth, type GridAsset } from './timeline/photo-grid'
 import { SearchFilters } from './search-filters'
 import { postJson, useData, useServer } from './use-data'
 

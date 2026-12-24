@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import { TrashActions } from '@/apps/immich/components/trash-actions'
 import { ImmichPage } from '@/apps/immich/components/page'
-import { Timeline } from '@/apps/immich/components/timeline'
+import { Timeline } from '@/apps/immich/components/timeline/timeline'
 import { requireSession } from '@/auth/session'
 
 export const metadata: Metadata = { title: 'Trash' }

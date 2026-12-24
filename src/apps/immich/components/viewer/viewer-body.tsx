@@ -36,7 +36,7 @@ import {
 import { Confirm } from '../confirm'
 import { downloadPhotos } from '../download'
 import { reloadPhotos } from '../events'
-import type { GridAsset } from '../photo-grid'
+import type { GridAsset } from '../timeline/photo-grid'
 import { useData, useServer } from '../use-data'
 import { useDetails } from './details'
 import { FacesLayer } from './faces'

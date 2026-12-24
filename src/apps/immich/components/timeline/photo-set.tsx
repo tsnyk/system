@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react'
 
-import { useCollection } from './collection'
+import { useCollection } from '../collection'
 import { JustifiedRows, useWidth, type GridAsset } from './photo-grid'
 
 /** A fixed set of photos (a folder, a tag, a place on the map) with everything that can be done to them. */

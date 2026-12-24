@@ -25,8 +25,8 @@ import { formatCount } from '../format'
 import { dataUrl, thumbnailSrc } from '../href'
 import type { MapMarker } from '../server/map'
 import type { SearchPage } from '../types'
-import { assetToTile, type GridAsset } from './photo-grid'
-import { PhotoSet } from './photo-set'
+import { assetToTile, type GridAsset } from './timeline/photo-grid'
+import { PhotoSet } from './timeline/photo-set'
 import { postJson, useData } from './use-data'
 
 // The library's own address for its worker does not survive bundling. This is a copy of the file, kept in

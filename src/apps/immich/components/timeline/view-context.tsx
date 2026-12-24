@@ -2,7 +2,7 @@
 
 import { createContext, useContext, type ReactNode } from 'react'
 
-import { DEFAULT_VIEW, type ImmichView } from '../view'
+import { DEFAULT_VIEW, type ImmichView } from '../../view'
 
 const ViewContext = createContext<ImmichView>(DEFAULT_VIEW)
 

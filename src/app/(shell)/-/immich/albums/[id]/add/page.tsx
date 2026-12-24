@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 
 import { ImmichPage } from '@/apps/immich/components/page'
 import { ImmichProblem } from '@/apps/immich/components/problem'
-import { Timeline } from '@/apps/immich/components/timeline'
+import { Timeline } from '@/apps/immich/components/timeline/timeline'
 import { albumHref } from '@/apps/immich/href'
 import { getAlbum } from '@/apps/immich/server/service'
 import { requireSession } from '@/auth/session'

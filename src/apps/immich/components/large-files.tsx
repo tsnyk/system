@@ -9,7 +9,7 @@ import { thumbnailSrc } from '../href'
 import type { Asset } from '../types'
 import { useCollection } from './collection'
 import { Row, Rows } from './panel'
-import { assetToTile } from './photo-grid'
+import { assetToTile } from './timeline/photo-grid'
 
 /** The largest files with their size. Chosen ones get the same bar as everywhere (trash, download, …). */
 export function LargeFiles({ files }: { files: { asset: Asset; size: number }[] }) {

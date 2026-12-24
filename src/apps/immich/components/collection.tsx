@@ -52,7 +52,7 @@ import { Confirm } from './confirm'
 import { PersonDialog } from './dialogs/person-dialog'
 import { downloadPhotos } from './download'
 import { detailsChanged, reloadPhotos } from './events'
-import type { GridAsset, TileHandlers } from './photo-grid'
+import type { GridAsset, TileHandlers } from './timeline/photo-grid'
 import { useServer } from './use-data'
 import { Viewer } from './viewer'
 

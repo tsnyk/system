@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 import { ImmichPage } from '@/apps/immich/components/page'
-import { Timeline } from '@/apps/immich/components/timeline'
+import { Timeline } from '@/apps/immich/components/timeline/timeline'
 import { IMMICH_PATH } from '@/apps/immich/href'
 import { requireSession } from '@/auth/session'
 import { CrumbTrail } from '@/components/shell/crumbs'

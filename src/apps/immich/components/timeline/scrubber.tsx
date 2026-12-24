@@ -4,8 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { cn } from '@/lib/utils'
 
-import { monthLabel } from '../format'
-import type { TimeBucket } from '../types'
+import { monthLabel } from '../../format'
+import type { TimeBucket } from '../../types'
 
 export const MONTH_ATTRIBUTE = 'data-month'
 

@@ -4,7 +4,7 @@ import type React from 'react'
 
 import { immichConfig } from '@/apps/immich/client'
 import { UploadDock } from '@/apps/immich/components/upload-dock'
-import { ImmichViewProvider } from '@/apps/immich/components/view-context'
+import { ImmichViewProvider } from '@/apps/immich/components/timeline/view-context'
 import { parseView, VIEW_COOKIE } from '@/apps/immich/view'
 import { requireSession } from '@/auth/session'
 

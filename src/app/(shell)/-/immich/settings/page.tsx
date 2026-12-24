@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { ViewSettings } from '@/apps/immich/components/view-settings'
+import { ViewSettings } from '@/apps/immich/components/timeline/view-settings'
 import { requireSession } from '@/auth/session'
 import { FormLayout, PageContainer, PageHeader } from '@/components/shell/page'
 

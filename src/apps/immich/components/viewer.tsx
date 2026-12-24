@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { TouchScrollLock } from '@/components/ui/touch-scroll-lock'
 
 import type { ActionKind, CollectionContext, CollectionMode } from './collection'
-import type { GridAsset } from './photo-grid'
+import type { GridAsset } from './timeline/photo-grid'
 import { SlideshowDialog, useSlideshow } from './viewer/slideshow'
 import { ViewerBody } from './viewer/viewer-body'
 

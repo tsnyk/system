@@ -16,7 +16,7 @@ import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 
-import type { GridAsset } from '../photo-grid'
+import type { GridAsset } from '../timeline/photo-grid'
 
 export interface SlideshowSettings {
   seconds: number
