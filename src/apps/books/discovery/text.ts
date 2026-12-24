@@ -127,6 +127,13 @@ const LANG3: Record<string, string> = {
   ger: 'de',
   deu: 'de',
   spa: 'es',
+  ita: 'it',
+  pol: 'pl',
+  swe: 'sv',
+  por: 'pt',
+  rus: 'ru',
+  dut: 'nl',
+  nld: 'nl',
 }
 export function toIso6391(code?: string): string | undefined {
   if (!code) return undefined
