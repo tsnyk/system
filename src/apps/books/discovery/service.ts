@@ -1,7 +1,8 @@
 /**
  * Discovery pipeline.
  *  Stage 1  exact ISBN lookup: Thai tier first (concurrent within tier), then Thai fallbacks if that
- *           found nothing, then the international tier.
+ *           found nothing, then the international tier. Sources of one language are asked only for
+ *           ISBNs of that language (isbnPrefixes).
  *  Stage 2  normalization (adapters return NormalizedRecord).
  *  Stage 3  ISBN matching, Stage 4 edition identification, Stage 6 scoring, Stage 7 aggregation (stages.ts).
  *  Stage 5  title fallback: ONLY via searchByTitle() (separate endpoint); results are title_only, never merged.
@@ -23,7 +24,7 @@ import type {
   TitleSearchRequest,
   TitleSearchResponse,
 } from '../types'
-import { isThaiIsbn, validateIsbn } from '../isbn'
+import { hasIsbnPrefix, isThaiIsbn, validateIsbn } from '../isbn'
 import type { CacheStore } from '../db/cache'
 import type { Clock } from '../clock'
 import type { DiscoveryConfig } from '../config'
@@ -410,7 +411,7 @@ export class DiscoveryService {
       selected,
       (records) => records.some(isExact),
       async (p) => {
-        if (p.appliesTo && !p.appliesTo(isbn))
+        if (!hasIsbnPrefix(isbn, p.isbnPrefixes) || (p.appliesTo && !p.appliesTo(isbn)))
           return this.skipped(p, 'skipped', 'Provider not applicable to this ISBN')
         return this.runProvider(p, 'isbn', isbn, requestId, (ctx) => p.searchByIsbn(isbn, ctx), {
           bypassNegative,
