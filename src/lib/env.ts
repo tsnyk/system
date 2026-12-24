@@ -77,6 +77,7 @@ const envSchema = z
     BOOKS_NAIIN_ENABLED: flagFromEnv(true),
     BOOKS_PHOENIX_NEXT_ENABLED: flagFromEnv(true),
     BOOKS_OPEN_LIBRARY_ENABLED: flagFromEnv(true),
+    BOOKS_LANGUAGE_SOURCES_ENABLED: flagFromEnv(true),
     BOOKS_CROSSREF_ENABLED: flagFromEnv(false),
     BOOKS_CROSSREF_MAILTO: optionalText,
     BOOKS_GOOGLE_API_KEY: optionalText,
