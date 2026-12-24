@@ -5,5 +5,9 @@ export const DASHBOARD_PATH = '/-'
 export const BOOKCHECK_PATH = '/bookcheck'
 export const BOOKCHECK_SIGN_IN_PATH = `${BOOKCHECK_PATH}/sign-in`
 
+/** The Immich app as a full page of its own: the pages of /-/immich without the dashboard around them. */
+export const IMMICH_FULL_PATH = '/immich'
+export const IMMICH_SIGN_IN_PATH = `${IMMICH_FULL_PATH}/sign-in`
+
 /** An app's pages; its API is at `<this>/api`. */
 export const appPath = (slug: string) => `${DASHBOARD_PATH}/${slug}`
