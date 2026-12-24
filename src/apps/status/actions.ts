@@ -20,13 +20,16 @@ import type {
 export type StatusActionResult<T> =
   { ok: true; data: T } | { ok: false; error: string; field?: string }
 
-async function statusAction<T>(run: () => Promise<T | null>): Promise<StatusActionResult<T>> {
+async function statusAction<T>(
+  run: () => Promise<T | null>,
+  { refresh = true } = {},
+): Promise<StatusActionResult<T>> {
   const session = await getSession()
   if (session.status !== 'ok') return { ok: false, error: 'Your session has ended. Sign in again.' }
   try {
     const data = await run()
     if (data === null) return { ok: false, error: 'This no longer exists.' }
-    revalidatePath('/-/status', 'layout')
+    if (refresh) revalidatePath('/-/status', 'layout')
     return { ok: true, data }
   } catch (error) {
     if (error instanceof StatusInputError) {
@@ -57,8 +60,9 @@ export async function updateMonitorAction(
 ): Promise<StatusActionResult<Monitor>> {
   return statusAction(() => service.updateMonitor(id, patch))
 }
+/** The caller leaves the monitor's page and refreshes; refreshing here would first flash its 404. */
 export async function deleteMonitorAction(id: number): Promise<StatusActionResult<true>> {
-  return statusAction(async () => (await service.deleteMonitor(id)) || null)
+  return statusAction(async () => (await service.deleteMonitor(id)) || null, { refresh: false })
 }
 export async function checkNowAction(id: number): Promise<StatusActionResult<Monitor>> {
   return statusAction(() => service.checkNow(id))
