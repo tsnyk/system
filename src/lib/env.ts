@@ -133,6 +133,10 @@ const envSchema = z
     ),
     IMMICH_API_KEY: optionalText,
 
+    // Status: whether this process checks the monitors. Only in production unless set, so that a
+    // copy for development does not check everything a second time.
+    STATUS_SCHEDULER: z.preprocess((value) => value || undefined, z.stringbool().optional()),
+
     // Media
     MEDIA_DIR: z.string().default('media'),
     MEDIA_MAX_FILE_SIZE_MB: intFromEnv(10, 1, 100),

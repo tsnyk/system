@@ -127,6 +127,21 @@ check "POST transactions read key → 403" 403 "$(status "${READ[@]}" -d "$PAYME
 check "POST transactions write key → 201" 201 "$(status "${WRITE[@]}" -d "$PAYMENT" "$FINANCE/transactions")"
 check "statement upload without sign-in is refused" 1 "$([ "$(status -F file=@"$WORKDIR/photo.png" "$BASE/-/finance/import/upload")" != 200 ] && echo 1 || echo 0)"
 
+echo "==> Status API"
+STATUS="$BASE/-/status/api/v1"
+check "GET monitors without key → 401" 401 "$(status "$STATUS/monitors")"
+check "GET monitors valid key → 200" 200 "$(status "${READ[@]}" "$STATUS/monitors")"
+check "POST monitors read key → 403" 403 "$(status "${READ[@]}" -d '{}' "$STATUS/monitors")"
+PUSH_TOKEN="$(curl -s "${WRITE[@]}" -d '{"name":"smoke heartbeat","type":"push","config":{}}' "$STATUS/monitors" | grep -oE '"pushToken":"[^"]+' | cut -d'"' -f4 || true)"
+check "push call without sign-in → 200" 200 "$(status "$BASE/api/push/$PUSH_TOKEN")"
+check "push call with a wrong token → 404" 404 "$(status "$BASE/api/push/wrong")"
+check "the push monitor is up" 1 "$(curl -s "${READ[@]}" "$STATUS/summary" | grep -c '"up":1' || true)"
+check "a read key does not see the push address" 0 "$(curl -s "${READ[@]}" "$STATUS/monitors" | grep -c "$PUSH_TOKEN" || true)"
+# A monitor of the app itself, to see that the scheduler runs.
+curl -s "${WRITE[@]}" -d '{"name":"smoke self","type":"http","config":{"url":"http://127.0.0.1:3000/api/health"}}' "$STATUS/monitors" >/dev/null
+for _ in $(seq 1 15); do curl -s "${READ[@]}" "$STATUS/summary" | grep -q '"up":2' && break; sleep 2; done
+check "the scheduler checks new monitors" 1 "$(curl -s "${READ[@]}" "$STATUS/summary" | grep -c '"up":2' || true)"
+
 echo "==> Infrastructure API"
 METRICS="$BASE/-/infrastructure/api/v1/metrics"
 check "GET metrics without key → 401" 401 "$(status "$METRICS")"
@@ -206,11 +221,13 @@ helper cms-helper backup
 helper books-helper backup
 helper items-helper backup
 helper finance-helper backup
+helper status-helper backup
 CMS_BACKUP="$(helper cms-helper list | tail -n 1)"
 BOOKS_BACKUP="$(helper books-helper list | tail -n 1)"
 ITEMS_BACKUP="$(helper items-helper list | tail -n 1)"
 FINANCE_BACKUP="$(helper finance-helper list | tail -n 1)"
 check "finance export has the payment" 1 "$(helper finance-helper export | grep -c 'smoke coffee')"
+check "status export has the monitor" 1 "$(helper status-helper export | grep -c 'smoke self')"
 check "books export has the book" 1 "$(helper books-helper export | grep -c ',x,')"
 check "restore is refused while the app runs" 1 "$(helper books-helper restore "$BOOKS_BACKUP" && echo 0 || echo 1)"
 sql() { compose exec -T db psql -U cms -d cms -tAc "$1"; }
