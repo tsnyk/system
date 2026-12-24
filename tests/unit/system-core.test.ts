@@ -71,7 +71,7 @@ describe('app categories', () => {
   it('leaves out an empty category', () => {
     expect(slugs(APPS.filter((app) => app.category !== 'Collections'))).toEqual([
       ['Apps', ['cms', 'wishlist', 'finance', 'immich']],
-      ['System & Data', ['infrastructure', 'devices', 'files']],
+      ['System & Data', ['infrastructure', 'status', 'devices', 'files']],
     ])
     expect(slugs([])).toEqual([])
   })

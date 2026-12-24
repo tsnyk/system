@@ -75,7 +75,7 @@ describe('sidebar', () => {
     expect(all.slice(1, 4)).toEqual([
       ['Apps', ['CMS', 'Wishlist', 'Finance', 'Immich']],
       ['Collections', ['Books', 'Items']],
-      ['System & Data', ['Infrastructure', 'Devices', 'Explorer']],
+      ['System & Data', ['Infrastructure', 'Status', 'Devices', 'Explorer']],
     ])
     for (const app of APPS) expect(screen.getAllByRole('link', { name: app.name })).toHaveLength(1)
   })

@@ -16,6 +16,8 @@ import { InfrastructureLogo, InfrastructureMotif } from '@/apps/infrastructure/m
 import { INFRASTRUCTURE_NAV } from '@/apps/infrastructure/nav'
 import { ItemsLogo, ItemsMotif } from '@/apps/items/motif'
 import { ITEMS_NAV } from '@/apps/items/nav'
+import { StatusLogo, StatusMotif } from '@/apps/status/motif'
+import { STATUS_NAV } from '@/apps/status/nav'
 import { WishlistLogo, WishlistMotif } from '@/apps/wishlist/motif'
 import { WISHLIST_NAV } from '@/apps/wishlist/nav'
 import {
@@ -26,6 +28,7 @@ import {
   LibraryIcon,
   NewspaperIcon,
   PackageIcon,
+  RadioTowerIcon,
   ServerIcon,
   WalletIcon,
   type IconType,
@@ -187,6 +190,22 @@ export const APPS: SystemApp[] = [
     api: '/-/devices/api/v1',
   },
   {
+    slug: 'status',
+    name: 'Status',
+    category: 'System & Data',
+    description: 'Watches your websites, servers, containers and games, and tells visitors how they are.',
+    icon: RadioTowerIcon,
+    links: [
+      { title: 'Add monitor', href: '/-/status/new' },
+      { title: 'Incidents', href: '/-/status/incidents' },
+    ],
+    nav: STATUS_NAV,
+    accentHue: 50,
+    motif: StatusMotif,
+    logo: StatusLogo,
+    api: '/-/status/api/v1',
+  },
+  {
     slug: 'immich',
     name: 'Immich',
     description: 'Your photos and videos from the Immich server on this machine.',
@@ -209,7 +228,7 @@ export const APPS: SystemApp[] = [
  */
 const CATEGORIES: Record<AppCategory, string[]> = {
   Collections: [],
-  'System & Data': ['infrastructure', 'devices', 'files'],
+  'System & Data': ['infrastructure', 'status', 'devices', 'files'],
 }
 
 /** The apps under their sidebar headings. A heading without apps is left out. */
