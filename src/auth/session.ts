@@ -2,7 +2,7 @@ import { auth } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
 import { cache } from 'react'
 
-import { SIGN_IN_PATH, UNAUTHORIZED_PATH } from '@/lib/clerk'
+import { SIGN_IN_PATH, UNAUTHORIZED_PATH } from '@/auth/clerk'
 
 import { isAllowedClerkUser } from './allowlist'
 

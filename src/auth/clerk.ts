@@ -1,5 +1,5 @@
-import { getEnv } from './env'
-import { DASHBOARD_PATH } from './paths'
+import { getEnv } from '../lib/env'
+import { DASHBOARD_PATH } from '../lib/paths'
 
 export const SIGN_IN_PATH = '/sign-in'
 export const UNAUTHORIZED_PATH = '/unauthorized'

@@ -13,7 +13,7 @@ import {
 import { SystemBrand } from '@/components/shell/system-brand'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Button } from '@/components/ui/button'
-import { SIGN_IN_PATH } from '@/lib/clerk'
+import { SIGN_IN_PATH } from '@/auth/clerk'
 import { DASHBOARD_PATH } from '@/lib/paths'
 import { getSystemBranding } from '@/system/branding'
 

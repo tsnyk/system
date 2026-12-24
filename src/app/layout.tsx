@@ -9,7 +9,7 @@ import { PageAccent } from '@/components/shell/app-mark'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { getClerkProviderProps } from '@/lib/clerk'
+import { getClerkProviderProps } from '@/auth/clerk'
 import { cn } from '@/lib/utils'
 import { getSystemBranding } from '@/system/branding'
 

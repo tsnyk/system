@@ -5,7 +5,7 @@ import { cache } from 'react'
 
 import { getSession } from '@/auth/session'
 import { findOrProvisionUser } from '@/apps/cms/auth/clerk-strategy'
-import { SIGN_IN_PATH, UNAUTHORIZED_PATH } from '@/lib/clerk'
+import { SIGN_IN_PATH, UNAUTHORIZED_PATH } from '@/auth/clerk'
 import type { User } from '@/apps/cms/payload-types'
 
 /**

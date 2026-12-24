@@ -2,7 +2,7 @@ import { clerkMiddleware } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
 
 import { isAllowedClerkUser } from '@/auth/allowlist'
-import { SIGN_IN_PATH, UNAUTHORIZED_PATH } from '@/lib/clerk'
+import { SIGN_IN_PATH, UNAUTHORIZED_PATH } from '@/auth/clerk'
 import { getEnv } from '@/lib/env'
 import { BOOKCHECK_PATH, BOOKCHECK_SIGN_IN_PATH } from '@/lib/paths'
 import { LEGAL_PAGES } from '@/legal/pages'
