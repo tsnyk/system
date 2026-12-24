@@ -22,13 +22,14 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
+import { cn } from '@/lib/utils'
 
 import { formatCount, personName } from '../format'
 import { dataUrl, searchUrl, thumbnailSrc } from '../href'
 import type { SearchMode } from '../query'
+import { readRecent, rememberSearch, writeRecent } from '../recent-searches'
 import {
   activeFilters,
-  addRecent,
   canRun,
   filterLabel,
   IDS,
@@ -43,7 +44,8 @@ import {
 } from '../search'
 import type { Album, People, SearchPage, Tag } from '../types'
 import { useCollection } from './collection'
-import { RELOAD_EVENT } from './events'
+import { FILTERS_EVENT, FILTERS_PARAM, RELOAD_EVENT } from './events'
+import { useIsFullPage } from './link'
 import { assetToTile, JustifiedRows, useWidth, type GridAsset } from './timeline/photo-grid'
 import { SearchFilters } from './search-filters'
 import { postJson, useData, useServer } from './use-data'
@@ -58,26 +60,6 @@ const MODES: { value: SearchMode; label: string; placeholder: string }[] = [
   { value: 'description', label: 'Description', placeholder: 'Words from the description' },
   { value: 'ocr', label: 'Text in photo', placeholder: 'Text that appears in the photo' },
 ]
-
-/** The last searches, in this browser only. */
-const RECENT = 'immich-recent-searches'
-
-function readRecent(): string[] {
-  try {
-    const list = JSON.parse(localStorage.getItem(RECENT) ?? '[]')
-    return Array.isArray(list) ? list.filter((item) => typeof item === 'string') : []
-  } catch {
-    return []
-  }
-}
-
-function writeRecent(list: string[]) {
-  try {
-    localStorage.setItem(RECENT, JSON.stringify(list))
-  } catch {
-    // A private window may not keep anything.
-  }
-}
 
 type Results =
   | { status: 'idle' }
@@ -102,21 +84,24 @@ export function SearchView() {
   const input = searchInput(search)
   const ready = canRun(search) && (input.mode !== 'smart' || server !== null)
 
-  const [filtering, setFiltering] = useState(false)
+  // The top bar of the full page opens the filters too, from any page.
+  const [filtering, setFiltering] = useState(() => new URLSearchParams(address).has(FILTERS_PARAM))
+  useEffect(() => {
+    const open = () => setFiltering(true)
+    window.addEventListener(FILTERS_EVENT, open)
+    return () => window.removeEventListener(FILTERS_EVENT, open)
+  }, [])
   const [recent, setRecent] = useState<string[]>([])
   const names = useNames(search, filtering)
 
-  // Storage is only there in the browser, so it is read after the first paint.
+  // Storage is only there in the browser, so it is read after the first paint. Again for each
+  // address: the top bar of the full page searches as well.
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => setRecent(readRecent()), [])
+  useEffect(() => setRecent(readRecent()), [address])
 
   const go = (next: Search) => {
     const params = searchParams(next).toString()
-    if (canRun(next)) {
-      const list = addRecent(readRecent(), params)
-      writeRecent(list)
-      setRecent(list)
-    }
+    if (canRun(next)) setRecent(rememberSearch(params))
     router.replace(`${pathname}${params ? `?${params}` : ''}`, { scroll: false })
   }
   const active = activeFilters(search)
@@ -263,6 +248,8 @@ function SearchBar({
   const [query, setQuery] = useState(search.query ?? '')
   const mode = modes.find(({ value }) => value === search.mode) ?? modes[0]
   const words = query.trim() || undefined
+  // On a computer the full page has the field in its top bar already.
+  const inTopBar = useIsFullPage() && 'md:hidden'
   return (
     <form
       role="search"
@@ -275,7 +262,7 @@ function SearchBar({
     >
       <SearchField
         name="q"
-        className="min-w-0 basis-full sm:max-w-md sm:flex-1 sm:basis-60"
+        className={cn('min-w-0 basis-full sm:max-w-md sm:flex-1 sm:basis-60', inTopBar)}
         aria-label={mode.label}
         placeholder={mode.placeholder}
         maxLength={200}
@@ -303,7 +290,7 @@ function SearchBar({
       <Button type="button" variant="outline" onClick={onFilters}>
         <Settings2Icon /> Filters{active > 0 && ` (${active})`}
       </Button>
-      <Button type="submit" className="max-sm:size-10 max-sm:px-0">
+      <Button type="submit" className={cn('max-sm:size-10 max-sm:px-0', inTopBar)}>
         <SearchIcon /> <span className="max-sm:sr-only">Search</span>
       </Button>
     </form>

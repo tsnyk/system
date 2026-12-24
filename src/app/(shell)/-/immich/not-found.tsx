@@ -1,5 +1,4 @@
-import Link from 'next/link'
-
+import Link from '@/apps/immich/components/link'
 import { FileQuestionIcon } from '@/components/icons'
 import { EmptyState, PageContainer } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'

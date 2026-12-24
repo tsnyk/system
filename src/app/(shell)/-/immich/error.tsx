@@ -1,8 +1,8 @@
 'use client'
 
-import Link from 'next/link'
 import { useEffect } from 'react'
 
+import Link from '@/apps/immich/components/link'
 import { RotateCcwIcon } from '@/components/icons'
 import { ErrorState, PageContainer } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'

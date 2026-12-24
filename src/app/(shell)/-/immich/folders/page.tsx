@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 
+import Link from '@/apps/immich/components/link'
 import { ImmichPage } from '@/apps/immich/components/page'
 import { panelClass } from '@/apps/immich/components/panel'
 import { assetToTile } from '@/apps/immich/components/timeline/photo-grid'

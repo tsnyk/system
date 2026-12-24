@@ -1,7 +1,5 @@
 'use client'
 
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -38,6 +36,7 @@ import { Confirm } from './confirm'
 import { AlbumFormDialog } from './dialogs/album-form'
 import { AlbumPeopleDialog } from './dialogs/album-people-dialog'
 import { downloadPhotos } from './download'
+import Link, { useImmichRouter } from './link'
 import { ShareDialog } from './share-dialog'
 import { useAct } from './use-act'
 
@@ -56,7 +55,7 @@ export function AlbumActions({
   owned: boolean
   canEdit: boolean
 }) {
-  const router = useRouter()
+  const router = useImmichRouter()
   const [pending, act] = useAct()
   const [dialog, setDialog] = useState<'edit' | 'link' | 'people' | 'delete' | 'leave' | null>(null)
   const [downloading, setDownloading] = useState(false)

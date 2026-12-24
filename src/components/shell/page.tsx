@@ -196,7 +196,7 @@ export function DetailLayout({
       {aside && (
         <aside
           className={cn(
-            'grid min-w-0 content-start gap-4 lg:sticky lg:top-[calc(var(--safe-top)+6rem)] lg:self-start',
+            'grid min-w-0 content-start gap-4 lg:sticky lg:top-[calc(var(--safe-top)+var(--bar-top,5rem)+1rem)] lg:self-start',
             asideFirst && 'max-lg:order-first',
           )}
         >

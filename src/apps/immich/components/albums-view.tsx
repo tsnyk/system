@@ -1,7 +1,5 @@
 'use client'
 
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 
 import { LayersIcon, PinIcon, PlusIcon, UsersIcon } from '@/components/icons'
@@ -21,6 +19,7 @@ import { dateRange, formatCount } from '../format'
 import { albumHref, thumbnailSrc } from '../href'
 import type { Album } from '../types'
 import { AlbumFormDialog } from './dialogs/album-form'
+import Link, { useImmichRouter } from './link'
 import { useAct } from './use-act'
 
 const SORTS = [
@@ -197,7 +196,7 @@ export function AlbumCard({ album, owned }: { album: Album; owned: boolean }) {
 }
 
 export function NewAlbumButton() {
-  const router = useRouter()
+  const router = useImmichRouter()
   const [open, setOpen] = useState(false)
   const [pending, act] = useAct()
   return (

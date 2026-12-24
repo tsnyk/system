@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 
+import Link from '@/apps/immich/components/link'
 import { LinkTabs } from '@/apps/immich/components/link-tabs'
 import { ImmichPage } from '@/apps/immich/components/page'
 import { Row, Rows, userName } from '@/apps/immich/components/panel'

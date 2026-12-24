@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useMemo, useState } from 'react'
 
 import {
@@ -22,6 +21,7 @@ import { formatCount, personName } from '../format'
 import { personFaceSrc, personHref } from '../href'
 import type { Person } from '../types'
 import { MergeDialog } from './dialogs/merge-dialog'
+import Link from './link'
 import { useAct } from './use-act'
 
 /** So many people without a name are shown at first; there can be hundreds. */
@@ -139,7 +139,7 @@ export function PeopleView({ people, hidden }: { people: Person[]; hidden: boole
         <div
           role="toolbar"
           aria-label="Selected people"
-          className="glass fixed right-[calc(0.5rem+var(--safe-right))] bottom-[max(0.75rem,var(--safe-bottom))] left-[calc(0.5rem+var(--safe-left))] z-40 mx-auto flex max-w-fit items-center gap-1 rounded-full p-1.5 pl-4"
+          className="glass fixed right-[calc(0.5rem+var(--safe-right))] bottom-[calc(max(0.75rem,var(--safe-bottom))+var(--bar-bottom,0rem))] left-[calc(0.5rem+var(--safe-left))] z-40 mx-auto flex max-w-fit items-center gap-1 rounded-full p-1.5 pl-4"
         >
           <span className="pr-1 text-sm font-medium whitespace-nowrap" aria-live="polite">
             {selected.size} <span className="max-sm:sr-only">selected</span>

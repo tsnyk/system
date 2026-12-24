@@ -1,7 +1,5 @@
 'use client'
 
-import Link from 'next/link'
-
 import {
   AlertTriangleIcon,
   CircleAlertIcon,
@@ -16,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { deleteNotificationsAction, markNotificationsAction } from '../actions/library'
 import { albumHref } from '../href'
 import type { Notification } from '../server/library'
+import Link from './link'
 import { Row, Rows } from './panel'
 import { useAct } from './use-act'
 

@@ -4,6 +4,9 @@
  */
 export const VIEW_COOKIE = 'immich_view'
 
+/** Whether the side navigation of the full page only shows icons. */
+export const NAV_COOKIE = 'immich_nav'
+
 export const GROUPINGS = {
   month: { label: 'Month', description: 'One block per month, no dates in between.' },
   'month-day': { label: 'Month and day', description: 'Months, with each day under its date.' },

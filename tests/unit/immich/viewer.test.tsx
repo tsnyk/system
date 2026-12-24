@@ -5,7 +5,10 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { Viewer } from '@/apps/immich/components/viewer/viewer'
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/-/immich',
+  useRouter: () => ({ refresh: vi.fn() }),
+}))
 vi.setConfig({ testTimeout: 30_000 })
 // The details never arrive; the photos do not need them.
 beforeEach(() =>

@@ -31,6 +31,7 @@ import {
   type IconType,
 } from '@/components/icons'
 import type { AppNav } from '@/components/shell/nav'
+import { IMMICH_FULL_PATH } from '@/lib/paths'
 
 /** A heading of its own in the sidebar. */
 export type AppCategory = 'Collections' | 'System & Data'
@@ -47,6 +48,8 @@ export interface SystemApp {
   links: { title: string; href: string }[]
   /** The app's own sidebar menu. */
   nav: AppNav
+  /** The same pages without the dashboard around them, if the app has that. */
+  fullPage?: string
   /** Base path of the app's API (central API key), if it has one. */
   api?: string
   /**
@@ -196,6 +199,7 @@ export const APPS: SystemApp[] = [
       { title: 'Search', href: '/-/immich/search' },
       { title: 'Upload', href: '/-/immich/upload' },
     ],
+    fullPage: IMMICH_FULL_PATH,
     nav: IMMICH_NAV,
     accentHue: 320,
     motif: ImmichMotif,
