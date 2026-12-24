@@ -106,7 +106,7 @@ export function Scrubber({
       aria-valuemax={buckets.length - 1}
       aria-valuenow={shown}
       aria-valuetext={label}
-      className="group/scrubber fixed top-[calc(var(--safe-top)+10rem)] right-[var(--safe-right)] bottom-[calc(var(--safe-bottom)+5.5rem)] z-20 w-6 cursor-ns-resize touch-none rounded-l-lg outline-none select-none focus-visible:ring-3 focus-visible:ring-ring pointer-coarse:w-8"
+      className="group/scrubber fixed top-[calc(var(--safe-top)+var(--bar-top,5rem)+5rem)] right-[var(--safe-right)] bottom-[calc(var(--safe-bottom)+var(--bar-bottom,0rem)+5.5rem)] z-20 w-6 cursor-ns-resize touch-none rounded-l-lg outline-none select-none focus-visible:ring-3 focus-visible:ring-ring pointer-coarse:w-8"
       onPointerDown={(event) => {
         event.preventDefault()
         event.currentTarget.focus({ preventScroll: true })
