@@ -4,7 +4,12 @@ import { NextResponse } from 'next/server'
 import { isAllowedClerkUser } from '@/auth/allowlist'
 import { SIGN_IN_PATH, UNAUTHORIZED_PATH } from '@/auth/clerk'
 import { getEnv } from '@/lib/env'
-import { BOOKCHECK_PATH, BOOKCHECK_SIGN_IN_PATH } from '@/lib/paths'
+import {
+  BOOKCHECK_PATH,
+  BOOKCHECK_SIGN_IN_PATH,
+  IMMICH_FULL_PATH,
+  IMMICH_SIGN_IN_PATH,
+} from '@/lib/paths'
 import { LEGAL_PAGES } from '@/legal/pages'
 
 const PUBLIC_PATHS = [
@@ -19,11 +24,22 @@ const PUBLIC_PATHS = [
   BOOKCHECK_SIGN_IN_PATH,
   `${BOOKCHECK_PATH}/manifest.webmanifest`,
   `${BOOKCHECK_PATH}/icons`,
+  // And for Immich as a full page
+  IMMICH_SIGN_IN_PATH,
+  `${IMMICH_FULL_PATH}/manifest.webmanifest`,
+  `${IMMICH_FULL_PATH}/icons`,
   ...LEGAL_PAGES.map((page) => page.href),
 ]
 
 const isUnder = (pathname: string, path: string) =>
   pathname === path || pathname.startsWith(`${path}/`)
+
+/** Bookcheck and the full page of Immich install as apps, which must not leave their scope to sign in. */
+const signInPathFor = (pathname: string) => {
+  if (isUnder(pathname, BOOKCHECK_PATH)) return BOOKCHECK_SIGN_IN_PATH
+  if (isUnder(pathname, IMMICH_FULL_PATH)) return IMMICH_SIGN_IN_PATH
+  return SIGN_IN_PATH
+}
 
 /**
  * Next.js proxy (formerly "middleware") for the dashboard and every app's pages.
@@ -33,7 +49,7 @@ const isUnder = (pathname: string, path: string) =>
  * security boundary: pages and server actions check the session themselves
  * (src/auth/session.ts). Here we:
  *   - let Clerk refresh/handshake the session cookie on page navigations, and
- *   - send signed-out visitors to /sign-in (Bookcheck: its own sign-in page) and
+ *   - send signed-out visitors to /sign-in (Bookcheck and /immich: their own) and
  *     non-allowlisted users to /unauthorized before any HTML is rendered.
  *
  * API routes (/api and /-/<app>/api) are not matched: they authenticate each request
@@ -59,8 +75,7 @@ export default clerkMiddleware(
     const env = getEnv()
     return {
       publishableKey: env.CLERK_PUBLISHABLE_KEY,
-      // Bookcheck is installed as an app of its own and must not leave its scope to sign in.
-      signInUrl: isUnder(req.nextUrl.pathname, BOOKCHECK_PATH) ? BOOKCHECK_SIGN_IN_PATH : SIGN_IN_PATH,
+      signInUrl: signInPathFor(req.nextUrl.pathname),
       authorizedParties: [new URL(env.PUBLIC_SERVER_URL).origin],
       jwtKey: env.CLERK_JWT_KEY,
     }
