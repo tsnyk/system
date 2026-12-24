@@ -1,11 +1,10 @@
-import Link from 'next/link'
-
 import { KeyRoundIcon, PlugZapIcon, RotateCcwIcon } from '@/components/icons'
 import { EmptyState, ErrorState } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
 
 import type { ImmichError } from '../client'
 import { IMMICH_PATH } from '../href'
+import Link from './link'
 
 const TITLES: Partial<Record<ImmichError['kind'], string>> = {
   unreachable: 'Immich is not answering',
