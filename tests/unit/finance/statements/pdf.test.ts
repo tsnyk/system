@@ -505,7 +505,7 @@ describe('other PDFs', () => {
 
 describe('files that cannot be read', () => {
   const fixture = async (name: string) =>
-    new Uint8Array(await readFile(path.join(import.meta.dirname, 'fixtures', name)))
+    new Uint8Array(await readFile(path.join(import.meta.dirname, '../../../fixtures/finance', name)))
 
   test.each(['kbank-aes256.pdf', 'kbank-rc4.pdf'])(
     'password: %s',
