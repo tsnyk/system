@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 
+import Link from '@/apps/immich/components/link'
 import { getAbout, getVersionCheck, getVersionHistory } from '@/apps/immich/server/admin'
 import { AdminPage } from '@/apps/immich/components/admin/page'
 import { Row, Rows } from '@/apps/immich/components/panel'
