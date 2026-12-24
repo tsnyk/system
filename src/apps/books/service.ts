@@ -51,6 +51,7 @@ export async function describeProviders(discovery: DiscoveryService): Promise<Pr
         enabled,
         verified: provider.verified,
         supports: [...provider.supports],
+        isbnPrefixes: provider.isbnPrefixes && [...provider.isbnPrefixes],
         availability,
         cooldownUntil: iso(state.cooldownUntil),
         lastSuccessAt: iso(state.lastSuccessAt),
