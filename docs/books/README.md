@@ -172,7 +172,6 @@ so they keep working while the search is paused.
 | | National Diet Library | Only when no other source has the book: it often answers 429 or not at all |
 | Korean, 978-89, 979-11 | Kyobo | Its search page; `robots.txt` allows it |
 | Chinese, 978-7 | Douban | No covers: its images do not load on other sites |
-| Taiwan and Hong Kong, 978-957, -986, -626, -962, -988 | eslite | The search API of its website; `robots.txt` allows it |
 | German, 978-3 | German National Library | |
 | French, 978-2, 979-10 | National Library of France | |
 | Italian, 978-88, 979-12 | OPAC SBN | |
@@ -180,10 +179,10 @@ so they keep working while the search is paused.
 | Swedish, 978-91 | Libris | |
 | Portugal, 978-972, 978-989 | PORBASE | No Brazilian books |
 
-The libraries have no covers. Every other language (Spanish, Russian, Dutch, Vietnamese, Indonesian, …) has
-only Open Library, and Google Books once it has a key. Tried and not usable: Library of Congress (plain
+The libraries have no covers. Every other language (Spanish, Russian, Dutch, Vietnamese, Indonesian, …) and
+Taiwan and Hong Kong have only Open Library, and Google Books once it has a key. Tried and not usable: Library of Congress (plain
 http on another port), National Library of Korea (needs a key), and K10plus, Finna, the national libraries
-of Spain and the Netherlands, CiNii, Aladin, Yes24 and Sanmin (blocked, no answer, or not allowed).
+of Spain and the Netherlands, CiNii, Aladin, Yes24, Sanmin and eslite (blocked, no answer, or not allowed).
 
 `pnpm books:verify [isbn …]` asks the real services and prints what they return.
 
