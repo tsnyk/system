@@ -32,7 +32,7 @@ import type {
   TitleSearchRequest,
   TitleSearchResponse,
 } from '../types'
-import { useLookup } from '../use-lookup'
+import { useLookup } from '../../../hooks/use-lookup'
 
 import { CandidateResult, CombinedResult } from './candidate-list'
 import { ScanDialog } from './scan-dialog'

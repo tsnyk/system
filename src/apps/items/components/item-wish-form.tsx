@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 
-import { useLookup } from '@/apps/books/use-lookup'
+import { useLookup } from '@/hooks/use-lookup'
 import { SearchIcon } from '@/components/icons'
 import { FormActions } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'

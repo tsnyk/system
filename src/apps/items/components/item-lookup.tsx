@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
-import { useLookup } from '@/apps/books/use-lookup'
+import { useLookup } from '@/hooks/use-lookup'
 import { ArrowUpRightIcon, ScanBarcodeIcon, SearchIcon } from '@/components/icons'
 import { Badge } from '@/components/reui/badge'
 import { ScanDialog } from '@/components/scanner/scan-dialog'

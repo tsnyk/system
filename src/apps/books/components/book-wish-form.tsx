@@ -22,7 +22,7 @@ import { saveBookWishAction } from '../actions'
 import { bestOffer, editField, FIELD_LABEL } from '../form'
 import { validateIsbn } from '../isbn'
 import type { BookWish, MetadataSearchRequest } from '../types'
-import { useLookup, type LookupState } from '../use-lookup'
+import { useLookup, type LookupState } from '../../../hooks/use-lookup'
 import {
   buildWishInput,
   fillWish,
