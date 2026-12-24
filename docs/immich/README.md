@@ -131,18 +131,18 @@ Every page says what failed, in words:
 
 ## Code
 
-| Where                                      | What                                                                    |
-| ------------------------------------------ | ----------------------------------------------------------------------- |
-| `src/apps/immich/client.ts`                | Calls to Immich: addresses, the key, timeouts, error mapping, streaming |
-| `src/apps/immich/query.ts`                 | What the browser may ask for, checked                                   |
-| `src/apps/immich/routes.ts`                | Handlers of `/-/immich/media/…` and `/-/immich/data/…`                  |
-| `src/apps/immich/service.ts`, `actions.ts` | Calls behind the pages, and the server actions                          |
-| `src/apps/immich/reads.ts`, `transfers.ts` | Small reads behind the dialogs; uploads in parts and ZIP downloads      |
-| `src/apps/immich/actions/`                 | Server actions per area: photos, albums, people, account …              |
-| `src/apps/immich/search.ts`                | The search in the address, and its filters                              |
-| `src/apps/immich/upload/`                  | Checksums, sending files, and the queue of the browser tab              |
-| `src/apps/immich/actions/`                 | Server actions by area; all go through `actions/guard.ts`               |
-| `src/apps/immich/admin-settings.ts`        | Which settings of Immich can be changed, and their checks               |
-| `src/apps/immich/components/`              | Timeline, viewer, search, uploader                                      |
-| `src/app/(shell)/-/immich/`                | Pages and routes                                                        |
-| `tests/unit/immich/`                       | Unit tests                                                              |
+| Where                                 | What                                                                    |
+| ------------------------------------- | ----------------------------------------------------------------------- |
+| `src/apps/immich/client.ts`           | Calls to Immich: addresses, the key, timeouts, error mapping, streaming |
+| `src/apps/immich/server/`             | What only runs on the server: the calls behind the pages, by area       |
+| `src/apps/immich/server/routes.ts`    | Handlers of `/-/immich/media/…` and `/-/immich/data/…`                  |
+| `src/apps/immich/server/reads.ts`     | Small reads behind the dialogs                                          |
+| `src/apps/immich/server/transfers.ts` | Uploads in parts and ZIP downloads                                      |
+| `src/apps/immich/query.ts`            | What the browser may ask for, checked                                   |
+| `src/apps/immich/search.ts`           | The search in the address, and its filters                              |
+| `src/apps/immich/actions/`            | Server actions by area; all but `timeline.ts` go through `guard.ts`     |
+| `src/apps/immich/upload/`             | Checksums, sending files, and the queue of the browser tab              |
+| `src/apps/immich/admin-settings.ts`   | Which settings of Immich can be changed, and their checks               |
+| `src/apps/immich/components/`         | Timeline, viewer, search, uploader                                      |
+| `src/app/(shell)/-/immich/`           | Pages and routes                                                        |
+| `tests/unit/immich/`                  | Unit tests                                                              |
