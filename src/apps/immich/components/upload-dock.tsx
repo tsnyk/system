@@ -1,17 +1,17 @@
 'use client'
 
-import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
 import { CloudUploadIcon } from '@/components/icons'
 
-import { dataUrl, IMMICH_PATH } from '../href'
+import { dashboardPath, dataUrl, IMMICH_PATH } from '../href'
 import type { Album } from '../types'
 import { droppedFiles, isMedia } from '../upload/files'
 import { countEntries, countsText } from '../upload/queue'
 import { uploads, useUploads } from '../upload/uploads'
 import { reloadPhotos } from './events'
+import { useImmichPathname, useImmichRouter, useIsFullPage } from './link'
 import { getJson } from './use-data'
 
 const UPLOAD_PAGE = `${IMMICH_PATH}/upload`
@@ -38,8 +38,10 @@ export function albumOf(pathname: string, search: string): string | null {
  * and a message tells how the upload is going.
  */
 export function UploadDock() {
-  const router = useRouter()
-  const pathname = usePathname()
+  const router = useImmichRouter()
+  const pathname = useImmichPathname()
+  // Its upload button already shows how far it is.
+  const quiet = useIsFullPage()
   const [over, setOver] = useState(false)
   const entries = useUploads()
   const counts = countEntries(entries)
@@ -61,7 +63,7 @@ export function UploadDock() {
 
   useEffect(() => {
     if (left === 0) return
-    if (here) toast.dismiss(TOAST)
+    if (here || quiet) toast.dismiss(TOAST)
     else
       toast.loading(`Uploading, ${left.toLocaleString('en')} to go`, {
         id: TOAST,
@@ -70,7 +72,7 @@ export function UploadDock() {
     const warn = (event: BeforeUnloadEvent) => event.preventDefault()
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
-  }, [left, here, router])
+  }, [left, here, quiet, router])
 
   const depth = useRef(0)
   useEffect(() => {
@@ -99,7 +101,7 @@ export function UploadDock() {
       setOver(false)
       if (!files) return
       event.preventDefault()
-      const id = albumOf(location.pathname, location.search)
+      const id = albumOf(dashboardPath(location.pathname), location.search)
       const album = id ? await albumName(id) : undefined
       if (album === null) return
       addUploads(await files, album)
