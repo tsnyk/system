@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { createInfrastructureApi } from '@/apps/infrastructure/api'
+import { createInfrastructureApi } from '@/apps/infrastructure/api/router'
 import { fetchTopic } from '@/apps/infrastructure/client'
 import type { Topic } from '@/apps/infrastructure/types'
 import { resetEnvCache } from '@/lib/env'

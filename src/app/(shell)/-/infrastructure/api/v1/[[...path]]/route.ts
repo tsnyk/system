@@ -1,4 +1,4 @@
-import { createInfrastructureApi } from '@/apps/infrastructure/api'
+import { createInfrastructureApi } from '@/apps/infrastructure/api/router'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
