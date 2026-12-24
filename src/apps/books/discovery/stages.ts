@@ -334,7 +334,7 @@ export function aggregate(
     (c) => c.matchType === 'exact_isbn' || c.matchType === 'isbn_equivalent',
   )
   if (!usable.length) return null
-  // publisher > Thai bookstore > national library > international; ties by score
+  // publisher > bookstore > national library > international; ties by score
   const ordered = [...usable].sort(
     (a, b) =>
       SOURCE_PRIORITY[sourceKindOf(a.record.providerId)] -
