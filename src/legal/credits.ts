@@ -70,7 +70,6 @@ export const CREDITS: { title: string; items: Credit[] }[] = [
       { name: 'National Diet Library Search', url: 'https://ndlsearch.ndl.go.jp', use: 'Japanese book details' },
       { name: 'Kyobo Book Centre', url: 'https://www.kyobobook.co.kr', use: 'Korean book details' },
       { name: 'Douban', url: 'https://book.douban.com', use: 'Chinese book details' },
-      { name: 'eslite', url: 'https://www.eslite.com', use: 'Chinese book details' },
       { name: 'Deutsche Nationalbibliothek', url: 'https://www.dnb.de', use: 'German book details' },
       { name: 'Bibliothèque nationale de France', url: 'https://www.bnf.fr', use: 'French book details' },
       { name: 'OPAC SBN', url: 'https://opac.sbn.it', use: 'Italian book details' },
