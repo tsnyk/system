@@ -44,6 +44,13 @@ const at = (pathname: string) => {
 const link = (name: string) => screen.queryByRole('link', { name })
 const back = () => screen.queryByRole('button', { name: 'All apps' })
 
+/** The headings of the menu, each with the names below it. */
+const headings = () =>
+  [...document.querySelectorAll('[data-slot="sidebar-group"]')].map((group) => [
+    group.querySelector('[data-slot="sidebar-group-label"]')?.textContent,
+    [...group.querySelectorAll('a')].map((a) => a.textContent),
+  ])
+
 describe('sidebar', () => {
   it('shows the main menu on the dashboard', () => {
     render(at('/-'))
@@ -55,9 +62,30 @@ describe('sidebar', () => {
     expect(back()).toBeNull()
   })
 
-  it('opens the menu of the Wishlist', async () => {
+  it('puts the apps under their categories, each app once', () => {
+    render(at('/-'))
+    const all = headings()
+    expect(all.map(([label]) => label)).toEqual([
+      'Overview',
+      'Apps',
+      'Collections',
+      'System & Data',
+      'About',
+    ])
+    expect(all.slice(1, 4)).toEqual([
+      ['Apps', ['CMS', 'Wishlist', 'Finance', 'Immich']],
+      ['Collections', ['Books', 'Items']],
+      ['System & Data', ['Infrastructure', 'Devices', 'Explorer']],
+    ])
+    for (const app of APPS) expect(screen.getAllByRole('link', { name: app.name })).toHaveLength(1)
+  })
+
+  it('opens the menu of an app in a category, and of the Wishlist', async () => {
     const user = userEvent.setup()
     render(at('/-'))
+    await user.click(link('Explorer')!)
+    expect(link('System · Explorer')).toBeTruthy()
+    await user.click(back()!)
     await user.click(link('Wishlist')!)
     expect(link('System · Wishlist')).toBeTruthy()
     expect(link('Add to wishlist')!.getAttribute('href')).toBe('/-/wishlist?add')

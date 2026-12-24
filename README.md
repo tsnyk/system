@@ -67,6 +67,7 @@ helpers/            One helper container per app with data, and the one that rea
 
 1. Put its code in `src/apps/<app>/` and its routes in `src/app/(shell)/-/<app>/`.
 2. Add it to `src/apps/registry.ts` with its sidebar menu (`nav`, see `src/apps/books/nav.ts`).
+   Set `category` to show it under that sidebar heading; without one it is under "Apps".
 3. Pages: call `requireSession()` (`src/auth/session.ts`) in the app's layout **and** pages, and
    check `getSession()` in every server action. The proxy also blocks signed-out visitors.
 4. API routes in `src/app/(shell)/-/<app>/api/`: the proxy does not cover these, so each one must check the

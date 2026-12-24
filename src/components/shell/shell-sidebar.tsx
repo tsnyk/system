@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useRef, useState } from 'react'
 
-import { APPS, type SystemApp } from '@/apps/registry'
+import { appGroups, APPS, type SystemApp } from '@/apps/registry'
 import { useAccountDialog } from '@/components/account-dialog'
 import {
   ArrowLeftIcon,
@@ -263,6 +263,9 @@ function MenuHeader({
   )
 }
 
+/** Collapsed, an unseen label lies over the icon above it and must not take its clicks. */
+const MAIN_LABEL = 'group-data-[collapsible=icon]:pointer-events-none'
+
 function MainMenu({
   system,
   pathname,
@@ -283,9 +286,10 @@ function MainMenu({
           <MenuHeader system={system} href={DASHBOARD_PATH} onNavigate={onNavigate} />
         </SidebarMenu>
       </SidebarHeader>
-      <SidebarContent>
+      {/* Collapsed, the icons can be taller than the screen too, so they still scroll. */}
+      <SidebarContent className="group-data-[collapsible=icon]:overflow-x-hidden group-data-[collapsible=icon]:overflow-y-auto">
         <SidebarGroup>
-          <SidebarGroupLabel>Overview</SidebarGroupLabel>
+          <SidebarGroupLabel className={MAIN_LABEL}>Overview</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
@@ -313,35 +317,38 @@ function MainMenu({
             ))}
           </SidebarMenu>
         </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel>Apps</SidebarGroupLabel>
-          <SidebarMenu>
-            {APPS.map((app) => (
-              <SidebarMenuItem key={app.slug}>
-                <SidebarMenuButton
-                  render={
-                    <Link
-                      href={appPath(app.slug)}
-                      onClick={(event) => {
-                        // Opening a new tab should not change the menu of this one.
-                        if (!event.metaKey && !event.ctrlKey && !event.shiftKey) onOpenApp(app.slug)
-                      }}
-                    />
-                  }
-                  isActive={app.slug === currentSlug}
-                  tooltip={app.name}
-                  className={ROW}
-                >
-                  <app.icon />
-                  <span>{app.name}</span>
-                  <ChevronRightIcon className="ml-auto text-muted-foreground" />
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
+        {appGroups().map((group) => (
+          <SidebarGroup key={group.label}>
+            <SidebarGroupLabel className={MAIN_LABEL}>{group.label}</SidebarGroupLabel>
+            <SidebarMenu>
+              {group.apps.map((app) => (
+                <SidebarMenuItem key={app.slug}>
+                  <SidebarMenuButton
+                    render={
+                      <Link
+                        href={appPath(app.slug)}
+                        onClick={(event) => {
+                          // Opening a new tab should not change the menu of this one.
+                          if (!event.metaKey && !event.ctrlKey && !event.shiftKey)
+                            onOpenApp(app.slug)
+                        }}
+                      />
+                    }
+                    isActive={app.slug === currentSlug}
+                    tooltip={app.name}
+                    className={ROW}
+                  >
+                    <app.icon />
+                    <span className="truncate">{app.name}</span>
+                    <ChevronRightIcon className="ml-auto text-muted-foreground" />
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
+        ))}
         <SidebarGroup className="mt-auto">
-          <SidebarGroupLabel>About</SidebarGroupLabel>
+          <SidebarGroupLabel className={MAIN_LABEL}>About</SidebarGroupLabel>
           <SidebarMenu>
             {ABOUT.map(({ title, href, icon: Icon }) => (
               <SidebarMenuItem key={href}>

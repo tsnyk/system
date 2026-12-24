@@ -32,10 +32,15 @@ import {
 } from '@/components/icons'
 import type { AppNav } from '@/components/shell/nav'
 
+/** A heading of its own in the sidebar. */
+export type AppCategory = 'Collections' | 'System & Data'
+
 export interface SystemApp {
   /** Pages live at /-/<slug>/…, API routes at /-/<slug>/api/…. */
   slug: string
   name: string
+  /** The sidebar heading the app is under. Without one it is under "Apps". */
+  category?: AppCategory
   description: string
   icon: IconType
   /** Shortcuts shown on the dashboard card. */
@@ -80,6 +85,7 @@ export const APPS: SystemApp[] = [
   {
     slug: 'books',
     name: 'Books',
+    category: 'Collections',
     description: 'Your book collection, with details looked up by ISBN.',
     icon: LibraryIcon,
     links: [{ title: 'Add book', href: '/-/books/new' }],
@@ -92,6 +98,7 @@ export const APPS: SystemApp[] = [
   {
     slug: 'items',
     name: 'Items',
+    category: 'Collections',
     description: 'Your merch: keychains, figures and everything else you collect.',
     icon: PackageIcon,
     links: [
@@ -135,6 +142,7 @@ export const APPS: SystemApp[] = [
   {
     slug: 'files',
     name: 'Explorer',
+    category: 'System & Data',
     description:
       'Your stored files and folders, reachable with the API key, and the home folder of this computer.',
     icon: FolderIcon,
@@ -151,6 +159,7 @@ export const APPS: SystemApp[] = [
   {
     slug: 'infrastructure',
     name: 'Infrastructure',
+    category: 'System & Data',
     description: 'Live state of this machine: hardware, disks, Docker and services.',
     icon: ServerIcon,
     links: [
@@ -167,6 +176,7 @@ export const APPS: SystemApp[] = [
   {
     slug: 'devices',
     name: 'Devices',
+    category: 'System & Data',
     description: 'Every computer, phone and gadget you own, and what is inside it.',
     icon: DevicesIcon,
     links: [{ title: 'Add device', href: '/-/devices/new' }],
@@ -192,3 +202,28 @@ export const APPS: SystemApp[] = [
     logo: ImmichLogo,
   },
 ]
+
+/**
+ * The categories in the order of the sidebar. The apps listed here come first, in this order; the
+ * others follow as in `APPS`.
+ */
+const CATEGORIES: Record<AppCategory, string[]> = {
+  Collections: [],
+  'System & Data': ['infrastructure', 'devices', 'files'],
+}
+
+/** The apps under their sidebar headings. A heading without apps is left out. */
+export function appGroups(apps: SystemApp[] = APPS): { label: string; apps: SystemApp[] }[] {
+  const categories = Object.entries(CATEGORIES).map(([label, order]) => {
+    const place = ({ slug }: SystemApp) => (order.includes(slug) ? order.indexOf(slug) : Infinity)
+    return {
+      label,
+      apps: apps
+        .filter((app) => app.category === label)
+        .sort((a, b) => (place(a) === place(b) ? 0 : place(a) - place(b))),
+    }
+  })
+  return [{ label: 'Apps', apps: apps.filter((app) => !app.category) }, ...categories].filter(
+    (group) => group.apps.length > 0,
+  )
+}
