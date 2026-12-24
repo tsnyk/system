@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -28,6 +27,7 @@ import { formatCount } from '../format'
 import { albumHref, thumbnailSrc } from '../href'
 import type { SharedLinkView } from '../server/shared-links'
 import { Confirm } from './confirm'
+import Link from './link'
 import { Row, Rows } from './panel'
 import { EditLinkDialog } from './share-dialog'
 import { useAct } from './use-act'
