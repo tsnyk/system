@@ -1,6 +1,5 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useId, useState } from 'react'
 
 import { PenSquareIcon, PlusIcon, Trash2Icon } from '@/components/icons'
@@ -22,6 +21,7 @@ import { createTagAction, deleteTagAction, updateTagAction } from '../actions/li
 import { IMMICH_PATH } from '../href'
 import type { Tag } from '../types'
 import { Confirm } from './confirm'
+import { useImmichRouter } from './link'
 import { useAct } from './use-act'
 
 const FIRST_COLOUR = '#3b82f6'
@@ -66,7 +66,7 @@ export function TagActions({
   const [editing, setEditing] = useState(false)
   const [asking, setAsking] = useState(false)
   const [pending, act] = useAct()
-  const router = useRouter()
+  const router = useImmichRouter()
   return (
     <>
       <Button
