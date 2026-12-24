@@ -1,0 +1,41 @@
+{
+ "numFound": 2,
+ "start": 0,
+ "rows": 20,
+ "briefRecords": [
+  {
+   "progressivoId": 0,
+   "codiceIdentificativo": "IT\\ICCU\\TO0\\2125241",
+   "isbn": "978-88-6918-315-7",
+   "autorePrincipale": "Rowling, J. K.",
+   "copertina": "http://covers.librarything.com/devkey/fd11eebee79ccfcfe2f17d34a92e1011/small/isbn/9788869183157",
+   "titolo": "[1]: Harry Potter e la Pietra Filosofale / J.K. Rowling ; illustrazioni di Jim Kay ; traduzione di Marina Astrologo ; edizione a cura di Stefano Bartezzaghi",
+   "pubblicazione": "Milano : Salani, 2023",
+   "livello": "Monografia",
+   "tipo": "Testo a stampa",
+   "numeri": [],
+   "note": [],
+   "nomi": [],
+   "luogoNormalizzato": [],
+   "localizzazioni": [],
+   "citazioni": []
+  },
+  {
+   "progressivoId": 1,
+   "codiceIdentificativo": "IT\\ICCU\\UBO\\4158107",
+   "isbn": "978-88-310-2347-4",
+   "autorePrincipale": "Rowling, J. K.",
+   "copertina": "http://covers.librarything.com/devkey/fd11eebee79ccfcfe2f17d34a92e1011/small/isbn/9788831023474",
+   "titolo": "Harry Potter e la pietra filosofale / J.K. Rowling ; illustrazioni di Jim Kay ; traduzione di Marina Astrologo ; edizione a cura di Stefano Bartezzaghi",
+   "pubblicazione": "Milano : Salani, 2015",
+   "livello": "Monografia",
+   "tipo": "Testo a stampa",
+   "numeri": [],
+   "note": [],
+   "nomi": [],
+   "luogoNormalizzato": [],
+   "localizzazioni": [],
+   "citazioni": []
+  }
+ ]
+}
