@@ -75,6 +75,7 @@ const envSchema = z
     // Books: metadata sources
     BOOKS_SEED_ENABLED: flagFromEnv(true),
     BOOKS_NAIIN_ENABLED: flagFromEnv(true),
+    BOOKS_PHOENIX_NEXT_ENABLED: flagFromEnv(true),
     BOOKS_OPEN_LIBRARY_ENABLED: flagFromEnv(true),
     BOOKS_CROSSREF_ENABLED: flagFromEnv(false),
     BOOKS_CROSSREF_MAILTO: optionalText,
