@@ -1,4 +1,5 @@
 import { getEnv } from '@/lib/env'
+import { isStatusHost } from '@/lib/status-host'
 
 import { ApiError } from './http'
 import { authenticateSystemRequest, type ApiKeyScope } from './keys'
@@ -14,6 +15,8 @@ export function createApiGuard(realm: string) {
   let failures: FixedWindowRateLimiter | undefined
 
   return function guard(request: Request): ApiKeyScope {
+    // The proxy refuses APIs on the status page's own host, but does not see requests with a body.
+    if (isStatusHost(request.headers)) throw new ApiError(404, 'NOT_FOUND', 'Not found')
     const env = getEnv()
     requests ??= new FixedWindowRateLimiter(env.SYSTEM_API_RATE_LIMIT_PER_MINUTE)
     failures ??= new FixedWindowRateLimiter(env.SYSTEM_API_AUTH_FAILURES_PER_MINUTE)
