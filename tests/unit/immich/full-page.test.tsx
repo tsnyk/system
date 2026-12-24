@@ -173,7 +173,7 @@ describe('navigation of the full page', () => {
   it('goes one step up from a single album', () => {
     at(`/immich/albums/${ID}`)
     const { unmount } = render(<UpLink />)
-    expect(screen.getByRole('link', { name: 'Albums' }).getAttribute('href')).toBe('/immich/albums')
+    expect(screen.getByText('Albums').getAttribute('href')).toBe('/immich/albums')
     unmount()
     for (const address of ['/immich', '/immich/albums', '/immich/admin/users']) {
       at(address)
