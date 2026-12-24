@@ -7,7 +7,7 @@ import { CheckIcon, LayersIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
-import { restoreAction } from '../actions'
+import { restoreAction } from '../actions/timeline'
 import { dismissDuplicatesAction, resolveDuplicatesAction } from '../actions/library'
 import { stackAction } from '../actions/photos'
 import { formatBytes, formatCount, localDateTimeLabel } from '../format'

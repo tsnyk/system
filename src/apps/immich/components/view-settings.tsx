@@ -9,7 +9,7 @@ import { FormActions, FormSection } from '@/components/shell/page'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
-import { saveViewAction } from '../actions'
+import { saveViewAction } from '../actions/timeline'
 import { GROUPINGS, SIZES, type ImmichView } from '../view'
 import { useImmichView } from './view-context'
 

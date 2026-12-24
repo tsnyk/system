@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { RotateCcwIcon, Trash2Icon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 
-import { emptyTrashAction, restoreTrashAction } from '../actions'
+import { emptyTrashAction, restoreTrashAction } from '../actions/timeline'
 import { formatCount } from '../format'
 import { Confirm } from './confirm'
 import { RELOAD_EVENT } from './events'

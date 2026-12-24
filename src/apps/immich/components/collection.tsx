@@ -41,7 +41,7 @@ import {
   setFavoriteAction,
   trashAction,
   type ImmichActionResult,
-} from '../actions'
+} from '../actions/timeline'
 import { addToAlbumAction, removeFromAlbumAction } from '../actions/albums'
 import { moveFacesAction, removeFacesAction } from '../actions/people'
 import { runJobAction, stackAction, unstackAction, updatePhotosAction } from '../actions/photos'

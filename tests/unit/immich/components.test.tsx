@@ -25,7 +25,7 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/-/immich/search',
   useSearchParams: () => new URLSearchParams(mocks.address),
 }))
-vi.mock('@/apps/immich/actions', () => ({}))
+vi.mock('@/apps/immich/actions/timeline', () => ({}))
 vi.mock('@/apps/immich/actions/albums', () => ({}))
 vi.mock('@/apps/immich/actions/photos', () => ({}))
 vi.mock('@/apps/immich/actions/shared-links', () => ({}))

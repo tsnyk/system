@@ -17,7 +17,7 @@ const actions = vi.hoisted(() => ({
   dismiss: vi.fn(async () => ({ ok: true })),
   save: vi.fn(async () => ({ ok: true })),
 }))
-vi.mock('@/apps/immich/actions', () => ({ restoreAction: vi.fn() }))
+vi.mock('@/apps/immich/actions/timeline', () => ({ restoreAction: vi.fn() }))
 vi.mock('@/apps/immich/actions/photos', () => ({ stackAction: vi.fn() }))
 vi.mock('@/apps/immich/actions/workflows', () => ({}))
 vi.mock('@/apps/immich/actions/library', () => ({

@@ -26,7 +26,7 @@ import {
 } from '@/apps/immich/search'
 import type { Album, Person } from '@/apps/immich/types'
 
-vi.mock('@/apps/immich/actions', () => ({}))
+vi.mock('@/apps/immich/actions/timeline', () => ({}))
 vi.mock('@/apps/immich/actions/albums', () => ({}))
 vi.mock('@/apps/immich/actions/people', () => ({}))
 vi.mock('@/apps/immich/actions/photos', () => ({}))
