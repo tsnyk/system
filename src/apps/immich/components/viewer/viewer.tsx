@@ -5,10 +5,10 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { TouchScrollLock } from '@/components/ui/touch-scroll-lock'
 
-import type { ActionKind, CollectionContext, CollectionMode } from './collection'
-import type { GridAsset } from './timeline/photo-grid'
-import { SlideshowDialog, useSlideshow } from './viewer/slideshow'
-import { ViewerBody } from './viewer/viewer-body'
+import type { ActionKind, CollectionContext, CollectionMode } from '../collection'
+import type { GridAsset } from '../timeline/photo-grid'
+import { SlideshowDialog, useSlideshow } from './slideshow'
+import { ViewerBody } from './viewer-body'
 
 /** Arrow keys mean something else there: text, seeking, menus, the question before deleting. */
 const KEYS_OF_THEIR_OWN =

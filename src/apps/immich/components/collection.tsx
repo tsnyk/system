@@ -54,7 +54,7 @@ import { downloadPhotos } from './download'
 import { detailsChanged, reloadPhotos } from './events'
 import type { GridAsset, TileHandlers } from './timeline/photo-grid'
 import { useServer } from './use-data'
-import { Viewer } from './viewer'
+import { Viewer } from './viewer/viewer'
 
 /** Which page a set of photos is on: it decides the actions offered and what leaves the page. */
 export type CollectionMode =

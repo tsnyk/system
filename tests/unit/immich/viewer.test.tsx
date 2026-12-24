@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { Viewer } from '@/apps/immich/components/viewer'
+import { Viewer } from '@/apps/immich/components/viewer/viewer'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 vi.setConfig({ testTimeout: 30_000 })
