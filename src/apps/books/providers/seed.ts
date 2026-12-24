@@ -223,7 +223,7 @@ export class SeedProvider implements MetadataProvider {
   readonly providerId = 'seed' as const
   readonly providerName = 'SE-ED'
   readonly region = 'th' as const
-  readonly sourceKind = 'thai_bookstore' as const
+  readonly sourceKind = 'bookstore' as const
   readonly supports = ['isbn', 'title'] as const
   readonly verified = true
   readonly allowHosts = HOSTS

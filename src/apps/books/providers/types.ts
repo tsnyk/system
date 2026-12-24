@@ -3,10 +3,10 @@ import type { RateLimitPolicy } from '../config'
 import type { FetchLike } from './fetcher'
 
 /** Where a provider's facts come from; drives aggregation priority (lower = preferred). */
-export type SourceKind = 'publisher' | 'thai_bookstore' | 'national_library' | 'international'
+export type SourceKind = 'publisher' | 'bookstore' | 'national_library' | 'international'
 export const SOURCE_PRIORITY: Record<SourceKind, number> = {
   publisher: 0,
-  thai_bookstore: 1,
+  bookstore: 1,
   national_library: 2,
   international: 3,
 }

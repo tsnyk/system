@@ -73,7 +73,7 @@ export class MockProvider implements MetadataProvider {
     readonly providerId: ProviderId,
     readonly region: 'th' | 'intl',
     public behaviour: Behaviour = [],
-    readonly sourceKind: SourceKind = region === 'th' ? 'thai_bookstore' : 'international',
+    readonly sourceKind: SourceKind = region === 'th' ? 'bookstore' : 'international',
   ) {
     this.providerName = providerId
   }
