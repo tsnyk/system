@@ -42,7 +42,7 @@ function run(args: string[], signal: AbortSignal): Promise<string> {
         signal,
         killSignal: 'SIGKILL',
         maxBuffer: 64 * 1024,
-        env: { ...process.env, LC_ALL: 'C' },
+        env: { PATH: process.env.PATH, LC_ALL: 'C' },
       },
       (error, stdout, stderr) => {
         if (error?.code === 'ENOENT') reject(new ProbeError('The ping program is not installed'))
