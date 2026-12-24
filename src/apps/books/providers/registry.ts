@@ -4,6 +4,7 @@ import { CrossrefProvider } from './crossref'
 import { GoogleBooksProvider } from './googlebooks'
 import { NaiinProvider } from './naiin'
 import { OpenLibraryProvider } from './openlibrary'
+import { PhoenixNextProvider } from './phoenix-next'
 import { SeedProvider } from './seed'
 import type { MetadataProvider } from './types'
 
@@ -36,13 +37,6 @@ export const NON_INTEGRABLE: {
     reason: 'animate-onlineshop.co.th does not resolve (NXDOMAIN).',
   },
   {
-    providerId: 'phoenix_next',
-    providerName: 'Phoenix Next',
-    region: 'th',
-    reason:
-      'robots.txt disallows /catalogsearch/result and every URL with a query string (/*?); Crawl-delay 60.',
-  },
-  {
     providerId: 'wikidata',
     providerName: 'Wikidata',
     region: 'intl',
@@ -62,6 +56,7 @@ export function buildRegistry(cfg: ProviderConfig): Map<ProviderId, RegisteredPr
   return registryFrom(
     [
       new SeedProvider(),
+      new PhoenixNextProvider(),
       new NaiinProvider(),
       new OpenLibraryProvider(),
       new GoogleBooksProvider(cfg.googleApiKey),
