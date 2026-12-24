@@ -190,6 +190,27 @@ export function countEntries(entries: readonly Entry[]): Counts {
   return counts
 }
 
+/** How much of a file counts as finished. */
+const DONE: Record<Status, number> = {
+  waiting: 0,
+  uploading: 0,
+  created: 1,
+  duplicate: 1,
+  failed: 1,
+  stopped: 1,
+}
+
+/** How much of everything has been sent (0 to 1), by size. */
+export function uploadedPart(entries: readonly Entry[]): number {
+  const total = entries.reduce((sum, { file }) => sum + file.size, 0)
+  const sent = entries.reduce(
+    (sum, { file, status, progress }) =>
+      sum + file.size * (status === 'uploading' ? progress : DONE[status]),
+    0,
+  )
+  return total ? sent / total : 0
+}
+
 export const countsText = (counts: Counts) =>
   [
     counts.created && `${counts.created.toLocaleString('en')} added`,
