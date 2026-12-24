@@ -13,7 +13,7 @@ import { buildRegistry } from '@/apps/books/providers/registry'
 import { SbnProvider } from '@/apps/books/providers/sbn'
 import type { MetadataProvider } from '@/apps/books/providers/types'
 
-import { fixture, makeService, mockFetch, MockProvider, rec } from './helpers'
+import { fixture, makeService, mockFetch, MockProvider, rec } from '../../helpers/books'
 
 const answering = (...answers: (string | Response)[]) => {
   let next = 0

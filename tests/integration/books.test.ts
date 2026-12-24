@@ -12,7 +12,7 @@ import { DuplicateWishError, WishlistRepo } from '@/apps/books/db/wishlist'
 import { describeProviders } from '@/apps/books/service'
 import { resetEnvCache } from '@/lib/env'
 
-import { makeService, MockProvider, rec } from '../unit/books/helpers'
+import { makeService, MockProvider, rec } from '../helpers/books'
 
 const TH = '9786165756693'
 const READ = 'read-secret-current-0123456789abcdefghijklmn'

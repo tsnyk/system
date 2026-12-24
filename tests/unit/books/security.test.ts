@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { safeFetch } from '@/apps/books/providers/fetcher'
 import { validateExternalUrl } from '@/apps/books/url'
-import { mockFetch } from './helpers'
+import { mockFetch } from '../../helpers/books'
 
 const COVER_HOSTS = ['mp-static.se-ed.com', 'archive.org']
 
