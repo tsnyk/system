@@ -6,6 +6,17 @@ export const PROVIDER_IDS = [
   'nlt',
   'animate_th',
   'phoenix_next', // Thai
+  'openbd',
+  'ndl', // Japanese
+  'kyobo', // Korean
+  'douban',
+  'eslite', // Chinese
+  'dnb', // German
+  'bnf', // French
+  'sbn', // Italian
+  'bn_pl', // Polish
+  'libris', // Swedish
+  'porbase', // Portuguese
   'google_books',
   'open_library',
   'wikidata',
