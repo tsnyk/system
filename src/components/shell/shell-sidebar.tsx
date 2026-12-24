@@ -15,6 +15,7 @@ import {
   MonitorIcon,
   LayoutDashboardIcon,
   LogOutIcon,
+  MaximizeIcon,
   PlusIcon,
   ShieldCheckIcon,
   SparklesIcon,
@@ -407,6 +408,29 @@ function AppMenu({
             href={appPath(app.slug)}
             onNavigate={onNavigate}
           />
+          {app.fullPage && (
+            <SidebarMenuItem>
+              {/* The page that is open, there. */}
+              <SidebarMenuButton
+                size="sm"
+                render={
+                  <Link
+                    href={
+                      findApp([app], pathname)
+                        ? app.fullPage + pathname.slice(appPath(app.slug).length)
+                        : app.fullPage
+                    }
+                    onClick={onNavigate}
+                  />
+                }
+                tooltip="Open full page"
+                className={ROW}
+              >
+                <MaximizeIcon />
+                <span>Open full page</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
