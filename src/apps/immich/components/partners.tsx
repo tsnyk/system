@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useState } from 'react'
 
 import { ImagesIcon, UserPlusIcon } from '@/components/icons'
@@ -19,6 +18,7 @@ import { IMMICH_PATH } from '../href'
 import type { Partner } from '../server/partners'
 import type { ImmichUser } from '../types'
 import { Confirm } from './confirm'
+import Link from './link'
 import { Rows, UserRow, userName } from './panel'
 import { useAct } from './use-act'
 
