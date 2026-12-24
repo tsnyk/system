@@ -1,6 +1,6 @@
 # Immich
 
-Pages at `/-/immich` for the [Immich](https://immich.app) photo server that runs on this machine:
+Pages at `/-/immich`, and as a [full page](#full-page) at `/immich`, for the [Immich](https://immich.app) photo server that runs on this machine:
 the timeline, a full-screen viewer, albums, people, search, favorites, archive, trash, uploads and
 storage. It is only a second way in: the photos, albums and faces stay in Immich, and this app
 keeps nothing of its own (no tables, no files). Built against Immich v4 (`/api/spec.json`).
@@ -31,6 +31,28 @@ browser → app (/-/immich/…, Clerk session) → Immich (IMMICH_URL, x-api-key
   and, for administrators, the administration (users, jobs, external libraries, database backups,
   settings of Immich).
 - There is no `/-/immich/api/v1` for API keys of this system: use Immich's own API for that.
+
+## Full page
+
+`/immich` has the same pages as `/-/immich` (`/immich/albums`, `/immich/search` …), laid out as a photo
+app of its own: a bar at the top (search with filters, upload with its progress, notifications, theme,
+account), a slim navigation at the side with the storage used, and the whole width for the photos. The
+navigation can be reduced to icons; the browser remembers it. On phones there are tabs at the bottom, with
+the rest behind **More**. Ctrl+K or ⌘K goes to the search field.
+
+- **Open full page** at the top of the app's sidebar opens the page you are on at `/immich`; **Back to
+  System** in the account menu goes back to the same page.
+- Links stay where you are. In code every address is written as `/-/immich/…`; the `<Link>` and
+  `useImmichRouter` of `components/link.tsx` move it to `/immich/…` for someone there. Use them instead of
+  Next's own. Only the pages are at both places: files and data are always at `/-/immich/media/…` and
+  `/-/immich/data/…`.
+- The files in `src/app/immich/(app)/` only pass on the ones of `src/app/(shell)/-/immich/`. A new page
+  needs one in both (a unit test checks it).
+- What sticks to the top or floats at the bottom of a page uses `--bar-top` and `--bar-bottom`, which the
+  frame sets (`components/frame/frame.tsx`). Without them it fits the dashboard's header.
+- It can be installed as an app from the browser's menu (scope `/immich`), and has its own sign-in page
+  for that: `/immich/sign-in`. Colour and background follow `/-/customization`; behind the photos the
+  background is dimmed.
 
 ## Setup
 
@@ -144,5 +166,8 @@ Every page says what failed, in words:
 | `src/apps/immich/upload/`             | Checksums, sending files, and the queue of the browser tab              |
 | `src/apps/immich/admin-settings.ts`   | Which settings of Immich can be changed, and their checks               |
 | `src/apps/immich/components/`         | Timeline, viewer, search, uploader                                      |
+| `src/apps/immich/components/link.tsx` | Links and router that stay in the dashboard or on the full page         |
+| `src/apps/immich/components/frame/`   | Bars and navigation of the full page                                    |
 | `src/app/(shell)/-/immich/`           | Pages and routes                                                        |
+| `src/app/immich/`                     | The same pages at `/immich`, its sign-in page and manifest              |
 | `tests/unit/immich/`                  | Unit tests                                                              |
