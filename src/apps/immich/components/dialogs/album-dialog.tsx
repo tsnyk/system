@@ -1,7 +1,6 @@
 'use client'
 
 import { useMemo, useState, useTransition } from 'react'
-import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 
 import { LayersIcon, PlusIcon } from '@/components/icons'
@@ -20,6 +19,7 @@ import { formatCount } from '../../format'
 import { albumHref, dataUrl, thumbnailSrc } from '../../href'
 import type { Album } from '../../types'
 import { detailsChanged } from '../events'
+import { useImmichRouter } from '../link'
 import { useData, useServer } from '../use-data'
 
 /** Puts photos in an album that is there, or in a new one. */
@@ -54,7 +54,7 @@ export function AlbumDialog({
 }
 
 function AlbumChoice({ ids, onDone }: { ids: string[]; onDone: () => void }) {
-  const router = useRouter()
+  const router = useImmichRouter()
   const me = useServer()?.user?.id
   const { data, error } = useData<Album[]>(dataUrl('albums'))
   const [text, setText] = useState('')
