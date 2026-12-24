@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useRef } from 'react'
 
 import {
@@ -23,8 +22,9 @@ import { cn } from '@/lib/utils'
 import { formatBytes, formatCount } from '../format'
 import { albumHref } from '../href'
 import { ACCEPT } from '../upload/files'
-import { countEntries, countsText, type Entry, type Status } from '../upload/queue'
+import { countEntries, countsText, uploadedPart, type Entry, type Status } from '../upload/queue'
 import { uploads, useUploads } from '../upload/uploads'
+import Link from './link'
 import { addUploads } from './upload-dock'
 
 /** So many rows are shown; the rest is only counted. */
@@ -49,12 +49,6 @@ export function Uploader({ album }: { album?: { id: string; name: string } }) {
   const left = counts.waiting + counts.uploading
   const busy = left > 0
   const failed = entries.filter(({ status }) => status === 'failed' || status === 'stopped')
-  const total = entries.reduce((sum, { file }) => sum + file.size, 0)
-  const sent = entries.reduce(
-    (sum, entry) =>
-      sum + entry.file.size * (entry.status === 'uploading' ? entry.progress : DONE[entry.status]),
-    0,
-  )
   const shown = [...entries].sort((a, b) => ORDER[a.status] - ORDER[b.status]).slice(0, SHOWN)
 
   const input = (folders: boolean) => (
@@ -136,7 +130,7 @@ export function Uploader({ album }: { album?: { id: string; name: string } }) {
         >
           {busy && (
             <Progress
-              value={total ? Math.round((sent / total) * 100) : 0}
+              value={Math.round(uploadedPart(entries) * 100)}
               aria-label="All files together"
             />
           )}
@@ -154,16 +148,6 @@ export function Uploader({ album }: { album?: { id: string; name: string } }) {
       )}
     </FormLayout>
   )
-}
-
-/** How much of a file counts as finished. */
-const DONE: Record<Status, number> = {
-  waiting: 0,
-  uploading: 0,
-  created: 1,
-  duplicate: 1,
-  failed: 1,
-  stopped: 1,
 }
 
 function EntryRow({ entry }: { entry: Entry }) {
