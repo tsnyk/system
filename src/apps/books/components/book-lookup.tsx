@@ -195,6 +195,7 @@ export function BookLookup({
 
         {(lookup.running || found) && (
           <SourceStatus
+            isbn={found?.result.normalizedIsbn ?? searched ?? ''}
             providers={providers}
             results={found?.result.providers ?? null}
             running={lookup.running}

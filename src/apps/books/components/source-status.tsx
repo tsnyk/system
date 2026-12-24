@@ -1,21 +1,30 @@
 import { Badge } from '@/components/reui/badge'
 
 import { STATUS, statusText } from '../labels'
+import { hasIsbnPrefix } from '../isbn'
 import type { ProviderInfo, ProviderResult } from '../types'
 
 /** What each metadata source did in the last search, or is doing now. */
 export function SourceStatus({
+  isbn,
   providers,
   results,
   running,
 }: {
+  /** Sources of another language than this ISBN's are not shown. */
+  isbn: string
   providers: ProviderInfo[]
   results: ProviderResult[] | null
   running: boolean
 }) {
+  const others = new Set(
+    providers
+      .filter((provider) => !hasIsbnPrefix(isbn, provider.isbnPrefixes))
+      .map((provider) => provider.providerId),
+  )
   const rows = results
     ? results
-        .filter((result) => result.status !== 'disabled')
+        .filter((result) => result.status !== 'disabled' && !others.has(result.providerId))
         .map((result) => ({
           id: result.providerId,
           name: result.providerName,
@@ -25,7 +34,10 @@ export function SourceStatus({
           title: result.message,
         }))
     : providers
-        .filter((provider) => provider.enabled && provider.supports.includes('isbn'))
+        .filter(
+          ({ providerId, enabled, supports }) =>
+            enabled && supports.includes('isbn') && !others.has(providerId),
+        )
         .map((provider) => ({
           id: provider.providerId,
           name: provider.providerName,
