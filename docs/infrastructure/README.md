@@ -77,7 +77,7 @@ helpers/infrastructure/    The helper: its own program and image
 src/apps/infrastructure/
 ├── types.ts               What the helper answers, shared by both sides
 ├── client.ts              Asks the helper: time limits, one request at a time per topic
-├── api.ts                 /-/infrastructure/api/v1
+├── api/                   /-/infrastructure/api/v1
 └── components/            UI
 ```
 
