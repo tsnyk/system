@@ -1,6 +1,5 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useId, useState } from 'react'
 import { toast } from 'sonner'
 
@@ -40,12 +39,13 @@ import { menuClass } from './collection'
 import { Confirm } from './confirm'
 import { MergeDialog } from './dialogs/merge-dialog'
 import { PersonDialog, type Who } from './dialogs/person-dialog'
+import { useImmichRouter } from './link'
 import { useAct } from './use-act'
 import { getJson } from './use-data'
 
 /** What can be done with a person as a whole. Their picture is chosen in the photo viewer. */
 export function PersonActions({ person }: { person: Person }) {
-  const router = useRouter()
+  const router = useImmichRouter()
   const [pending, act] = useAct()
   const [dialog, setDialog] = useState<'edit' | 'merge' | 'delete' | null>(null)
   const [merging, setMerging] = useState<Person[] | null>(null)
