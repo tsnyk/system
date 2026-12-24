@@ -1,4 +1,4 @@
-import type { Live } from '../use-live'
+import type { Live } from './use-live'
 import type { Disks, Docker, Services } from '../types'
 
 import { formatPercent, formatSize, fullness } from '../format'

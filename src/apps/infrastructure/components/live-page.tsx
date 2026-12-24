@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react'
 
-import type { Live } from '../use-live'
+import type { Live } from './use-live'
 
 import { CircleAlertIcon, RefreshCwIcon, ServerIcon } from '@/components/icons'
 import { ErrorState, PageContainer, PageHeader } from '@/components/shell/page'
@@ -17,7 +17,7 @@ import {
 import { cn } from '@/lib/utils'
 
 import { formatAge } from '../format'
-import { chooseInterval, INTERVAL_CHOICES } from '../interval'
+import { chooseInterval, INTERVAL_CHOICES } from './interval'
 
 function Age({ since }: { since: number }) {
   const [now, setNow] = useState(() => Date.now())

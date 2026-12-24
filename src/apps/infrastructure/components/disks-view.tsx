@@ -18,7 +18,7 @@ import {
   fullness,
   NOT_REPORTED,
 } from '../format'
-import { LiveSourceContext, useLive } from '../use-live'
+import { LiveSourceContext, useLive } from './use-live'
 import { LivePage } from './live-page'
 import { Disclosure, Fact, LevelNote, Meter, TableBox } from './parts'
 import { canFillUp } from './problems'

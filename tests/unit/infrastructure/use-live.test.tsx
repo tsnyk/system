@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { LineChart } from '@/apps/infrastructure/components/line-chart'
 import { LivePage } from '@/apps/infrastructure/components/live-page'
-import { chooseInterval, DEFAULT_INTERVAL } from '@/apps/infrastructure/interval'
-import { useLive, type Live } from '@/apps/infrastructure/use-live'
+import { chooseInterval, DEFAULT_INTERVAL } from '@/apps/infrastructure/components/interval'
+import { useLive, type Live } from '@/apps/infrastructure/components/use-live'
 
 // Rendering is slow on a busy machine.
 vi.setConfig({ testTimeout: 30_000 })

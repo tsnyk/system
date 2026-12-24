@@ -30,7 +30,7 @@ import {
   plausibleLimit,
   sensorHeat,
 } from '../format'
-import { useLive } from '../use-live'
+import { useLive } from './use-live'
 import { HistoryCharts } from './history-charts'
 import { LivePage } from './live-page'
 import { Fact, LevelNote, Meter, TableBox } from './parts'

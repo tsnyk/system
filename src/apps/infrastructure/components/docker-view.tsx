@@ -19,7 +19,7 @@ import {
   formatSize,
   NOT_REPORTED,
 } from '../format'
-import { LiveSourceContext, useLive } from '../use-live'
+import { LiveSourceContext, useLive } from './use-live'
 import { Choice, SearchBox } from './filter-bar'
 import { groupContainers, hasProblem } from './lists'
 import { LivePage } from './live-page'

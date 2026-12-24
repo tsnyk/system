@@ -14,7 +14,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 
-import { LiveSourceContext } from '../use-live'
+import { LiveSourceContext } from './use-live'
 
 export function ProblemList({
   problems,

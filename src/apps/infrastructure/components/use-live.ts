@@ -2,9 +2,9 @@
 
 import { createContext, use, useCallback, useEffect, useRef, useState } from 'react'
 
-import { mergeHistory } from './history'
+import { mergeHistory } from '../history'
 import { useChosenInterval } from './interval'
-import type { HistoryPoint, LiveResult, Metrics, Topic, TopicData } from './types'
+import type { HistoryPoint, LiveResult, Metrics, Topic, TopicData } from '../types'
 
 /**
  * Asking more often than this brings nothing new: the helper itself looks at Docker and systemd

@@ -14,7 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { formatDate } from '@/lib/format'
 
 import { formatMemory, NOT_REPORTED, unitStateLabel } from '../format'
-import { LiveSourceContext, useLive } from '../use-live'
+import { LiveSourceContext, useLive } from './use-live'
 import { Choice, SearchBox } from './filter-bar'
 import { filterUnits } from './lists'
 import { LivePage } from './live-page'

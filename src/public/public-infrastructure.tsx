@@ -4,7 +4,7 @@ import { DisksView } from '@/apps/infrastructure/components/disks-view'
 import { DockerView } from '@/apps/infrastructure/components/docker-view'
 import { OverviewView } from '@/apps/infrastructure/components/overview-view'
 import { ServicesView } from '@/apps/infrastructure/components/services-view'
-import { LiveSourceContext } from '@/apps/infrastructure/use-live'
+import { LiveSourceContext } from '@/apps/infrastructure/components/use-live'
 import { ActivityIcon, CogIcon, ContainerIcon, HardDriveIcon } from '@/components/icons'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
