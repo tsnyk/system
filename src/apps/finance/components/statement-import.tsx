@@ -20,7 +20,7 @@ import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import { cn } from '@/lib/utils'
 
-import { transactionsHref } from '../finance-href'
+import { transactionsHref } from '../href'
 import { formatDay, formatMoney, formatPeriod, plural, sumMoney, toSatang } from '../format'
 import { BANK_LABEL } from '../labels'
 import { importStatement, previewStatement, type ImportDone } from '../request-import'

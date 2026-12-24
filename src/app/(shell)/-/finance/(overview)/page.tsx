@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { LinkOrDisabled } from '@/apps/finance/components/pages'
 import { Amount } from '@/apps/finance/components/money'
 import { MonthChart } from '@/apps/finance/components/month-chart'
-import { overviewHref, transactionsHref } from '@/apps/finance/finance-href'
+import { overviewHref, transactionsHref } from '@/apps/finance/href'
 import {
   addMonths,
   formatDay,

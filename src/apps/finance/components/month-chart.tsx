@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { ChevronRightIcon } from '@/components/icons'
 import { cn } from '@/lib/utils'
 
-import { overviewHref } from '../finance-href'
+import { overviewHref } from '../href'
 import { formatMoney, formatMonth, formatMonthShort, toSatang } from '../format'
 import type { Month, MonthSummary } from '../types'
 

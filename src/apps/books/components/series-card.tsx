@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 import { cn } from '@/lib/utils'
 
-import { libraryHref } from '../library-href'
+import { libraryHref } from '../href'
 import type { SeriesGroup } from '../types'
 import { summarizeVolumes, volumeLabel } from '../volumes'
 import { BookCover } from './book-cover'

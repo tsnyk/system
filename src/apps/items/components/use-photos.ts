@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import type { ItemImage } from '../types'
 
-import { photoSrc } from '../items-href'
+import { photoSrc } from '../href'
 
 const TIMEOUT_MS = 180_000
 const NETWORK_ERROR = 'Not uploaded. Check the connection and try again.'

@@ -4,7 +4,7 @@ import type React from 'react'
 
 import { DeleteDeviceButton } from '@/apps/devices/components/delete-device-button'
 import { DevicePhoto } from '@/apps/devices/components/device-photo'
-import { devicesHref, photoSrc } from '@/apps/devices/devices-href'
+import { devicesHref, photoSrc } from '@/apps/devices/href'
 import { getDeviceOr404 } from '@/apps/devices/get-device'
 import { formatDay, formatMoney, KIND, makeAndModel, osLabel, STATUS } from '@/apps/devices/labels'
 import { ArrowLeftIcon, PencilIcon } from '@/components/icons'

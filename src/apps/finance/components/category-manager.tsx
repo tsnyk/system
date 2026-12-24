@@ -15,7 +15,7 @@ import { addToList, type ListValue } from '@/lib/list-value'
 
 import { deleteCategoryAction, saveCategoryAction } from '../actions'
 import { attempt } from '../attempt'
-import { transactionsHref } from '../finance-href'
+import { transactionsHref } from '../href'
 import { plural } from '../format'
 import { KIND_CHOICES, KIND_LABEL } from '../labels'
 import { CATEGORY_KINDS, type Category, type CategoryKind } from '../types'

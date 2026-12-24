@@ -1,6 +1,6 @@
 import type { Wish } from '@/apps/wishlist/types'
 
-import { photoSrc } from './items-href'
+import { photoSrc } from './href'
 import { CATEGORY_LABEL, httpUrl } from './labels'
 import { itemsRepo } from './service'
 import type { Item } from './types'

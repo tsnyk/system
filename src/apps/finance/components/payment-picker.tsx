@@ -12,7 +12,7 @@ import { Spinner } from '@/components/ui/spinner'
 
 import { matchPurchaseAction } from '../actions'
 import { attempt } from '../attempt'
-import { paymentHref } from '../finance-href'
+import { paymentHref } from '../href'
 import { toSatang } from '../format'
 import { accountChoices, monthChoices } from '../labels'
 import type { Account, Month, Purchase, Transaction } from '../types'

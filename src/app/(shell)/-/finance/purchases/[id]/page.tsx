@@ -5,7 +5,7 @@ import { Pages } from '@/apps/finance/components/pages'
 import { PaymentList, PaymentToolbar } from '@/apps/finance/components/payment-picker'
 import { PurchaseText, UndoMatchButton } from '@/apps/finance/components/purchases-view'
 import { TransactionText } from '@/apps/finance/components/transaction-text'
-import { paymentHref } from '@/apps/finance/finance-href'
+import { paymentHref } from '@/apps/finance/href'
 import { monthOf, today } from '@/apps/finance/format'
 import { transactionQuerySchema } from '@/apps/finance/schema'
 import {

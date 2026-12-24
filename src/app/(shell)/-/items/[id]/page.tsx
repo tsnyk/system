@@ -5,7 +5,7 @@ import { DeleteItemButton } from '@/apps/items/components/delete-item-button'
 import { GotItemButton } from '@/apps/items/components/got-item-button'
 import { PhotoGallery } from '@/apps/items/components/photo-gallery'
 import { getItemOr404 } from '@/apps/items/get-item'
-import { itemsHref } from '@/apps/items/items-href'
+import { itemsHref } from '@/apps/items/href'
 import {
   CATEGORY_LABEL,
   CONDITION_LABEL,

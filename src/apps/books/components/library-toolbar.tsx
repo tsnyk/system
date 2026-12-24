@@ -2,7 +2,7 @@
 
 import { asChoices, FilterToolbar, type Choice } from '@/components/filter-toolbar'
 
-import { libraryHref, type LibraryQuery } from '../library-href'
+import { libraryHref, type LibraryQuery } from '../href'
 import type { BookFacets, BookSort } from '../types'
 
 const SORTS: { value: BookSort; label: string }[] = [

@@ -34,7 +34,7 @@ import {
   renameTermAction,
   type BookActionResult,
 } from '../actions'
-import { libraryHref } from '../library-href'
+import { libraryHref } from '../href'
 import type { Term, TermKind } from '../types'
 
 const TEXT = {

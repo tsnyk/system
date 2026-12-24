@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 import { DevicePhoto } from '@/apps/devices/components/device-photo'
 import { DevicesToolbar } from '@/apps/devices/components/devices-toolbar'
-import { devicesHref, photoSrc } from '@/apps/devices/devices-href'
+import { devicesHref, photoSrc } from '@/apps/devices/href'
 import { KIND, makeAndModel, osLabel, STATUS } from '@/apps/devices/labels'
 import { deviceListSchema } from '@/apps/devices/schema'
 import { devicesRepo } from '@/apps/devices/service'

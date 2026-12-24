@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 import { ItemPhoto } from '@/apps/items/components/item-photo'
 import { ItemsToolbar } from '@/apps/items/components/items-toolbar'
-import { itemsHref, photoSrc } from '@/apps/items/items-href'
+import { itemsHref, photoSrc } from '@/apps/items/href'
 import { CATEGORY_LABEL, STATUS } from '@/apps/items/labels'
 import { itemListSchema } from '@/apps/items/schema'
 import { itemsRepo } from '@/apps/items/service'

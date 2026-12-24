@@ -2,7 +2,7 @@
 
 import { FilterToolbar, type Choice } from '@/components/filter-toolbar'
 
-import { transactionsHref } from '../finance-href'
+import { transactionsHref } from '../href'
 import { accountChoices, categoryChoices, monthChoices } from '../labels'
 import type { Account, Category, Month, TransactionQuery } from '../types'
 

@@ -2,7 +2,7 @@
 
 import { asChoices, FilterToolbar } from '@/components/filter-toolbar'
 
-import { devicesHref } from '../devices-href'
+import { devicesHref } from '../href'
 import { KIND_CHOICES, SORT_CHOICES, STATUS_CHOICES } from '../labels'
 import type { DeviceFacets, DeviceQuery } from '../types'
 

@@ -2,7 +2,7 @@
 
 import { useSearchParams } from 'next/navigation'
 
-import { libraryHref } from '@/apps/books/library-href'
+import { libraryHref } from '@/apps/books/href'
 import { CrumbTrail, type Crumb } from '@/components/shell/crumbs'
 
 /**

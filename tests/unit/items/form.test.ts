@@ -7,7 +7,7 @@ import {
   nextForm,
   type ItemForm,
 } from '@/apps/items/form'
-import { itemsHref } from '@/apps/items/items-href'
+import { itemsHref } from '@/apps/items/href'
 import { formatDay, formatMoney, httpUrl } from '@/apps/items/labels'
 import { itemCreateSchema, itemPatchSchema } from '@/apps/items/schema'
 import type { Item } from '@/apps/items/types'

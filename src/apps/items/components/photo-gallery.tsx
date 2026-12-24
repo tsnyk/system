@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 
 import type { ItemImage } from '../types'
 
-import { photoSrc } from '../items-href'
+import { photoSrc } from '../href'
 
 import { ItemPhoto } from './item-photo'
 

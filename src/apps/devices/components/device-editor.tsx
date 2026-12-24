@@ -22,7 +22,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 
 import { createDeviceAction, refreshDevicesAction, updateDeviceAction } from '../actions'
-import { photoSrc } from '../devices-href'
+import { photoSrc } from '../href'
 import {
   buildDeviceInput,
   CURRENCIES,

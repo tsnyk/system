@@ -2,7 +2,7 @@
 
 import { asChoices, FilterToolbar } from '@/components/filter-toolbar'
 
-import { itemsHref } from '../items-href'
+import { itemsHref } from '../href'
 import { CATEGORY_CHOICES, SORT_CHOICES, STATUS_CHOICES } from '../labels'
 import type { ItemFacets, ItemQuery } from '../types'
 

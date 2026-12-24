@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { libraryHref } from '@/apps/books/library-href'
+import { libraryHref } from '@/apps/books/href'
 
 it('leaves out empty and default values', () => {
   expect(libraryHref({})).toBe('/-/books')

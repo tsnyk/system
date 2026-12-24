@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 
 import { deleteAccountAction, saveAccountAction } from '../actions'
 import { attempt } from '../attempt'
-import { transactionsHref } from '../finance-href'
+import { transactionsHref } from '../href'
 import { formatDay, plural } from '../format'
 import { bankLine } from '../labels'
 import type { Account } from '../types'

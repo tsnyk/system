@@ -1,12 +1,7 @@
 import { expect, it } from 'vitest'
 
 import { axisTop } from '@/apps/finance/components/month-chart'
-import {
-  overviewHref,
-  paymentHref,
-  sourceHref,
-  transactionsHref,
-} from '@/apps/finance/finance-href'
+import { overviewHref, paymentHref, sourceHref, transactionsHref } from '@/apps/finance/href'
 import {
   addMonths,
   formatMoney,
