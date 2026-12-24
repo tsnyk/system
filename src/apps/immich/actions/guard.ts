@@ -2,11 +2,18 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
 import { getSession } from '@/auth/session'
+import { IMMICH_FULL_PATH } from '@/lib/paths'
 
 import { isUuid, type ImmichResult } from '../client'
 import { IMMICH_PATH } from '../href'
 
 /** Server only. What every server action of these pages goes through. */
+
+/** Has the pages read again, in the dashboard and at /immich: the browser may hold some of both. */
+export function refreshPages() {
+  revalidatePath(IMMICH_PATH, 'layout')
+  revalidatePath(IMMICH_FULL_PATH, 'layout')
+}
 
 export type Answer<T = void> = { ok: true; data: T } | { ok: false; error: string }
 
@@ -33,6 +40,6 @@ export async function guarded<S extends z.ZodType, T>(
   }
   const result = await call(parsed.data)
   if (!result.ok) return { ok: false, error: result.error.message }
-  if (refresh) revalidatePath(IMMICH_PATH, 'layout')
+  if (refresh) refreshPages()
   return { ok: true, data: result.data }
 }
