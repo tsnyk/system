@@ -436,13 +436,16 @@ function MonthSection({
       ref={ref}
       aria-label={label}
       data-month={bucket.timeBucket}
-      className={cn('grid scroll-mt-[calc(var(--safe-top)+5rem)]', byDay ? 'gap-5' : 'gap-3')}
+      className={cn(
+        'grid scroll-mt-[calc(var(--safe-top)+var(--bar-top,5rem))]',
+        byDay ? 'gap-5' : 'gap-3',
+      )}
     >
       {byDay ? (
         // Days stand on their own; the month is only named for screen readers.
         <h2 className="sr-only">{label}</h2>
       ) : (
-        <div className="group/heading glass sticky top-[calc(var(--safe-top)+5rem)] z-10 flex w-fit items-center gap-2 rounded-full px-3.5 py-1">
+        <div className="group/heading glass sticky top-[calc(var(--safe-top)+var(--bar-top,5rem))] z-10 flex w-fit items-center gap-2 rounded-full px-3.5 py-1">
           <h2 className="type-card-title">
             {label}
             <span className="ml-2 type-caption text-muted-foreground">
@@ -458,11 +461,11 @@ function MonthSection({
             <div
               key={day || 'month'}
               data-day={day || undefined}
-              className="grid scroll-mt-[calc(var(--safe-top)+8rem)] gap-2"
+              className="grid scroll-mt-[calc(var(--safe-top)+var(--bar-top,5rem)+3rem)] gap-2"
             >
               {day &&
                 (byDay ? (
-                  <div className="group/heading glass sticky top-[calc(var(--safe-top)+5rem)] z-10 flex w-fit items-center gap-2 rounded-full px-3.5 py-1">
+                  <div className="group/heading glass sticky top-[calc(var(--safe-top)+var(--bar-top,5rem))] z-10 flex w-fit items-center gap-2 rounded-full px-3.5 py-1">
                     <h3 className="type-card-title">
                       {dayLabel(day)}
                       <span className="ml-2 type-caption text-muted-foreground">
