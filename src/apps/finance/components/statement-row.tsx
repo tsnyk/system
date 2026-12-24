@@ -77,7 +77,12 @@ export function StatementRow({
       {(known || (!alone && warnings > 0)) && (
         <span className="flex flex-wrap gap-1.5">
           {known && (
-            <Badge variant="info-light" radius="full">
+            <Badge
+              variant="info-light"
+              radius="full"
+              // Wraps on narrow phones, where the button to remove the file needs the room.
+              className="h-auto min-w-0 shrink text-left whitespace-normal"
+            >
               {known}
             </Badge>
           )}
