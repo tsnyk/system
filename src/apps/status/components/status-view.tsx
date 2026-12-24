@@ -18,9 +18,10 @@ import { EmptyState } from '@/components/shell/page'
 import { STATUS_DATA_PATH } from '@/lib/paths'
 import { cn } from '@/lib/utils'
 
+import { dayBar } from '../bar-data'
 import { formatLatency, formatShare, IMPACT, isRunning, OVERALL, STATUS } from '../labels'
 import type { PublicStatus } from '../types'
-import { Bars, dayBar } from './bars'
+import { Bars } from './bars'
 import { IncidentUpdates } from './incident-updates'
 import { STATUS_ICON } from './status-badge'
 

@@ -4,8 +4,9 @@ import { format } from 'date-fns'
 
 import { useHydrated } from '@/components/local-time'
 
+import { beatBar } from '../bar-data'
 import type { Beat } from '../types'
-import { beatBar, Bars } from './bars'
+import { Bars } from './bars'
 
 /** The last checks as bars. */
 export function BeatsBar({ beats, name }: { beats: Beat[]; name: string }) {

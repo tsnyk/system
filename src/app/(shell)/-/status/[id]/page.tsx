@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
+import { dayBar } from '@/apps/status/bar-data'
 import { AutoRefresh } from '@/apps/status/components/auto-refresh'
-import { Bars, dayBar } from '@/apps/status/components/bars'
+import { Bars } from '@/apps/status/components/bars'
 import { LatencyChart } from '@/apps/status/components/latency-chart'
 import { MonitorActions } from '@/apps/status/components/monitor-actions'
 import { PushAddress } from '@/apps/status/components/push-address'
