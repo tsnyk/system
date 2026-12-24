@@ -75,6 +75,12 @@ export function extractVolume(title?: string): string | undefined {
   return m?.[1] ? String(Number(m[1])) : undefined
 }
 
+/** "One Piece 12", "원피스 12권", "海賊王 (12)": the number at the end, for shops that write it like this. */
+export function trailingVolume(title: string): string | undefined {
+  const m = title.normalize('NFKC').match(/\S[\s(]+(?:第\s*)?(\d{1,3})\s*[권巻卷集冊]?\)?$/)
+  return m?.[1] ? String(Number(m[1])) : undefined
+}
+
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
 
 /** "December 24, 1997" -> "1997-12-24", "Dec 1997" -> "1997-12". Unknown notations are kept as given. */
