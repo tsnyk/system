@@ -6,13 +6,23 @@ import { setTimeout as sleep } from 'node:timers/promises'
 
 import { DISCOVERY_CONFIG } from '../src/apps/books/config'
 import { identifyEdition, matchIsbn } from '../src/apps/books/discovery/stages'
-import { validateIsbn } from '../src/apps/books/isbn'
+import { hasIsbnPrefix, validateIsbn } from '../src/apps/books/isbn'
 import { ProviderError } from '../src/apps/books/providers/fetcher'
 import { buildRegistry } from '../src/apps/books/providers/registry'
 
 const DEFAULT_ISBNS = [
   '9786165756693', // SE-ED: One Piece เล่ม 100
-  '9784088725093', // Open Library: ONE PIECE 1 (Japanese original)
+  '9786166247824', // Phoenix Next: a manga, volume 1
+  '9784088725093', // openBD, National Diet Library, Open Library: ONE PIECE 1
+  '9788936434120', // Kyobo: 소년이 온다
+  '9787544253994', // Douban: 百年孤独
+  '9786263219823', // eslite: 夫婦以上, 戀人未滿 2
+  '9783551551672', // German National Library
+  '9788380082113', // National Library of Poland
+  '9789129688313', // Libris: Bröderna Lejonhjärta
+  '9782070584628', // National Library of France
+  '9788869183157', // OPAC SBN
+  '9789722325332', // PORBASE
   '9781789450712', // Crossref: Optimization and Machine Learning
 ]
 
@@ -29,15 +39,13 @@ for (const input of args.length > 0 ? args : DEFAULT_ISBNS) {
   print(`\n${input}${isbn ? '' : `: ${validationMessage}`}`)
   if (!isbn) continue
   for (const { provider } of registry.values()) {
-    const name = `  ${provider.providerName.padEnd(13)}`
+    const name = `  ${provider.providerName.padEnd(26)}`
     if (provider.providerId === 'google_books' && !process.env.BOOKS_GOOGLE_API_KEY) {
       print(`${name} skipped: BOOKS_GOOGLE_API_KEY is not set`)
       continue
     }
-    if (provider.appliesTo && !provider.appliesTo(isbn)) {
-      print(`${name} skipped: not for this ISBN`)
+    if (!hasIsbnPrefix(isbn, provider.isbnPrefixes) || provider.appliesTo?.(isbn) === false)
       continue
-    }
     try {
       const records = await provider.searchByIsbn(isbn, {
         fetch: (url, init) => fetch(url, init),
