@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useState, useTransition } from 'react'
 import { toast } from 'sonner'
 
@@ -39,6 +38,7 @@ import { albumHref, personFaceSrc, personHref, thumbnailSrc } from '../../href'
 import type { Asset, Face, OcrText } from '../../types'
 import type { AssetDialog } from '../asset-dialogs'
 import { detailsChanged } from '../events'
+import Link from '../link'
 import type { Loaded } from './details'
 
 /** Everything about a photo, and the places to change it. */
