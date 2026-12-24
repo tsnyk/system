@@ -81,6 +81,19 @@ export function trailingVolume(title: string): string | undefined {
   return m?.[1] ? String(Number(m[1])) : undefined
 }
 
+/** A name as library catalogues write it: "Rowling, J. K. (1965-….)" → "J. K. Rowling". */
+export function catalogueName(v: unknown): string | undefined {
+  const name = cleanText(v)
+    ?.replace(/\s*\([^)]*\)?/g, '')
+    .replace(/,?\s*\d{4}\s*-.*$/, '')
+    .replace(/[\s,;.]+$/, (end) => (end.startsWith('.') ? '.' : ''))
+  const parts = name?.split(/\s*,\s*/).filter(Boolean)
+  if (!parts?.length) return undefined
+  if (parts.length !== 2) return parts.join(', ')
+  // Japanese and Chinese names keep their order.
+  return JAPANESE_SCRIPT.test(name!) ? parts.join('') : `${parts[1]} ${parts[0]}`
+}
+
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
 
 /** "December 24, 1997" -> "1997-12-24", "Dec 1997" -> "1997-12". Unknown notations are kept as given. */
