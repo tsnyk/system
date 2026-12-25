@@ -10,6 +10,9 @@ every key; changing anything needs one from `SYSTEM_API_WRITE_KEYS`.
 | GET, PATCH, DELETE | `/monitors/:id`               |                                                                                        |
 | GET                | `/monitors/:id/history?days=` | `days`: one entry per day, 1–365, default 90. `beats`: the checks of the last 24 hours |
 | POST               | `/monitors/:id/check`         | Checks now and answers with the result                                                 |
+| GET, POST          | `/categories`                 | In their order; add one: `{ "name" }`                                                  |
+| PATCH, DELETE      | `/categories/:id`             | `{ "name" }`. Deleting one keeps its monitors, without a category                      |
+| PUT                | `/order`                      | Rearranges categories and monitors, see below                                          |
 | GET, POST          | `/incidents`                  | All incidents, newest first; open one                                                  |
 | PATCH, DELETE      | `/incidents/:id`              | Title, impact and monitors                                                             |
 | POST               | `/incidents/:id/updates`      | `{ "state", "message" }`. `resolved` closes the incident                               |
@@ -38,6 +41,23 @@ PATCH changes only what is sent, but `config` is replaced as a whole:
   out of `config` is kept, an empty one (`""`) is removed.
 - When the host, port or address changes, stored secrets have to be sent again. They would otherwise
   go to another server.
+
+## Categories and order
+
+`section` of a monitor is the name of its category. A name that does not exist yet makes a new category.
+Lists come in the order of the overview; `PUT /order` changes it, and also moves monitors to another category:
+
+```json
+{
+  "groups": [
+    { "id": null, "monitorIds": [4] },
+    { "id": 2, "monitorIds": [3, 1] }
+  ]
+}
+```
+
+`id` is the category, `null` for monitors without one, which always come first. What is left out keeps its
+place.
 
 ## Push monitors
 
