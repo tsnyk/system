@@ -13,6 +13,8 @@ export const IMMICH_SIGN_IN_PATH = `${IMMICH_FULL_PATH}/sign-in`
 export const STATUS_PATH = '/status'
 /** Its data, for the page to refresh itself. */
 export const STATUS_DATA_PATH = `${STATUS_PATH}/data`
+/** The hours of one day of one monitor: `?monitor=1&day=2026-12-25`. */
+export const STATUS_DAY_PATH = `${STATUS_DATA_PATH}/day`
 export const STATUS_MANIFEST_PATH = `${STATUS_PATH}/manifest.webmanifest`
 
 /** An app's pages; its API is at `<this>/api`. */
