@@ -1,5 +1,5 @@
 import { formatLatency, formatMinutes, formatShare, STATUS } from './labels'
-import type { Beat, DayHistory } from './types'
+import type { Beat, DayHistory, PublicDay } from './types'
 
 // Not in components/bars.tsx: that file is client code, and the server makes bars too.
 
@@ -26,6 +26,24 @@ export function dayBar({ day: date, uptime, downMinutes }: DayHistory): Bar {
         : failed
           ? `${formatShare(uptime)} up, down for ${formatMinutes(downMinutes)}`
           : 'up all day',
+    shape: uptime === null ? 'none' : failed ? { down: 1 - uptime } : 'up',
+  }
+}
+
+const clock = (hour: number) => `${String(hour).padStart(2, '0')}:00`
+
+export function hourBar({ hour, uptime, downMinutes, latencyMs }: PublicDay['hours'][number]): Bar {
+  const failed = uptime !== null && uptime < 1
+  return {
+    key: String(hour),
+    when: `${clock(hour)}–${clock(hour + 1)} UTC`,
+    // Short, because all of it has to fit in one line on a phone.
+    what:
+      uptime === null
+        ? 'no data'
+        : failed
+          ? `down for ${downMinutes < 1 ? 'less than a minute' : formatMinutes(downMinutes)}`
+          : `up${latencyMs === null ? '' : `, ${formatLatency(latencyMs)}`}`,
     shape: uptime === null ? 'none' : failed ? { down: 1 - uptime } : 'up',
   }
 }
