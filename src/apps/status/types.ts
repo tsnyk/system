@@ -45,7 +45,7 @@ export interface MonitorInput {
   /** up when the check fails, and the other way round */
   inverted: boolean
   paused: boolean
-  /** the heading it is under on the status page */
+  /** name of its category; a new one is made when it does not exist */
   section: string | null
   /** whether visitors of the status page see it */
   isPublic: boolean
@@ -53,6 +53,15 @@ export interface MonitorInput {
   publicName: string | null
   notes: string | null
 }
+
+/** A category: a heading of the owner's own, here and on the status page. Monitors have its name. */
+export interface Section {
+  id: number
+  name: string
+}
+
+/** Everything in its order. `id` null: the monitors without a category, which always come first. */
+export type Arrangement = { id: number | null; monitorIds: number[] }[]
 
 /** Secrets in `config` are left out; `secretsSet` names those that are stored. */
 export interface Monitor extends MonitorInput {
@@ -83,6 +92,20 @@ export interface DayHistory {
   day: string
   uptime: number | null
   downMinutes: number
+}
+
+/** What visitors get of one day of one monitor: every hour of it (UTC). */
+export interface PublicDay {
+  /** YYYY-MM-DD */
+  day: string
+  /** always 24 */
+  hours: {
+    hour: number
+    uptime: number | null
+    downMinutes: number
+    /** the average of the checks that went well */
+    latencyMs: number | null
+  }[]
 }
 
 export type IncidentImpact = 'none' | 'minor' | 'major' | 'critical'
