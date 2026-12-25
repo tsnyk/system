@@ -9,6 +9,8 @@ import type { MonitorConfig } from '@/apps/status/monitor-types'
 import { createPushHandler } from '@/apps/status/push'
 import * as service from '@/apps/status/service'
 import type { CheckResult } from '@/apps/status/types'
+import { dayOf } from '@/apps/status/uptime'
+import { GET as getDay } from '@/app/status/data/day/route'
 
 const probe = vi.hoisted(() => ({ run: vi.fn() }))
 vi.mock('@/apps/status/probes', () => ({
@@ -31,7 +33,7 @@ beforeAll(async () => {
 afterAll(closeStatusPool)
 beforeEach(async () => {
   await pool.query(
-    'TRUNCATE status.monitors, status.incidents, status.maintenance RESTART IDENTITY CASCADE',
+    'TRUNCATE status.monitors, status.sections, status.incidents, status.maintenance RESTART IDENTITY CASCADE',
   )
   probe.run.mockReset().mockResolvedValue(UP)
 })
@@ -289,6 +291,77 @@ describe('getPublicStatus', () => {
   })
 })
 
+describe('getPublicDay', () => {
+  const day = dayOf(Date.now() - 2 * 24 * HOUR)
+  const at = (time: string) => Date.parse(`${day}T${time}Z`)
+  const beat = (time: number, status: string, seconds: number, latency: number | null = null) =>
+    pool.query(
+      `INSERT INTO status.beats (monitor_id, at, status, seconds, latency_ms, message)
+       VALUES (1, $1, $2, $3, $4, 'LEAK')`,
+      [new Date(time), status, seconds, latency],
+    )
+  const add = (isPublic = true) => service.createMonitor({ name: 'LEAK', ...TCP, isPublic })
+  const ask = (query: string) =>
+    getDay(new Request(`https://cms.test/status/data/day?${query}`)).then(({ status }) => status)
+
+  it('adds up the checks of each hour', async () => {
+    await add()
+    await beat(at('03:10:00'), 'up', 60, 10)
+    await beat(at('03:11:00'), 'up', 60, 20)
+    await beat(at('03:12:00'), 'down', 120, 900)
+    await beat(at('04:30:00'), 'maintenance', 60)
+    await beat(at('05:30:00'), 'pending', 60)
+    const answer = (await service.getPublicDay(1, day))!
+    expect(answer.day).toBe(day)
+    expect(answer.hours.map(({ hour }) => hour)).toEqual([...Array(24).keys()])
+    expect(answer.hours[3]).toEqual({ hour: 3, uptime: 0.5, downMinutes: 2, latencyMs: 15 })
+    for (const hour of [2, 4, 5]) {
+      expect(answer.hours[hour]).toEqual({ hour, uptime: null, downMinutes: 0, latencyMs: null })
+    }
+    expect(JSON.stringify(answer)).not.toContain('LEAK')
+    expect(await service.getPublicDay(1, day)).toBe(answer)
+  })
+
+  it('counts a check in every hour it speaks for, but not in other days', async () => {
+    await add()
+    await beat(at('01:30:00'), 'up', 3 * 3600, 10)
+    await beat(at('22:30:00'), 'up', 60, 10)
+    await beat(at('00:30:00') + 24 * HOUR, 'down', 2 * 3600)
+    const { hours } = (await service.getPublicDay(1, day))!
+    expect(hours[0]).toMatchObject({ uptime: 1, latencyMs: null })
+    expect(hours[1]).toMatchObject({ uptime: 1, latencyMs: 10 })
+    expect(hours[22].downMinutes).toBe(30)
+    expect(hours[23]).toMatchObject({ uptime: 0, downMinutes: 60 })
+    expect(hours.filter(({ uptime }) => uptime !== null)).toHaveLength(4)
+  })
+
+  it('does not tell a hidden or paused monitor from a missing one', async () => {
+    await add()
+    expect(await service.getPublicDay(1, day)).not.toBeNull()
+    expect(await ask(`monitor=1&day=${day}`)).toBe(200)
+    await service.updateMonitor(1, { paused: true })
+    expect(await service.getPublicDay(1, day)).toBeNull()
+    await service.updateMonitor(1, { paused: false, isPublic: false })
+    expect(await service.getPublicDay(1, day)).toBeNull()
+    expect(await service.getPublicDay(2, day)).toBeNull()
+    expect(await ask(`monitor=1&day=${day}`)).toBe(404)
+    expect(await ask(`monitor=2&day=${day}`)).toBe(404)
+  })
+
+  it('has only real days of the last two weeks', async () => {
+    await add()
+    const ago = (days: number) => dayOf(Date.now() - days * 24 * HOUR)
+    expect(await service.getPublicDay(1, ago(0))).not.toBeNull()
+    expect(await service.getPublicDay(1, ago(13))).not.toBeNull()
+    for (const bad of [ago(14), ago(-1), '2026-02-30', `${day}T00:00`, "'", '']) {
+      expect(await service.getPublicDay(1, bad)).toBeNull()
+    }
+    for (const bad of ['', `day=${day}`, `monitor=1e0&day=${day}`, 'monitor=1&day=x']) {
+      expect(await ask(bad)).toBe(404)
+    }
+  })
+})
+
 describe('scheduler', () => {
   const log = vi.fn()
   const make = () => createScheduler({ getPool: getStatusPool, repo: monitorsRepo, check, log })
@@ -346,5 +419,70 @@ describe('scheduler', () => {
       expect(log.mock.calls.some(([, msg]) => msg === 'status_scheduler_lost')).toBe(true),
     )
     await second.stop()
+  })
+})
+
+describe('order and categories', () => {
+  const order = async () =>
+    (await service.listMonitors()).map(({ name, section }) => `${section ?? '-'}/${name}`)
+  const add = (name: string, section?: string) => service.createMonitor({ name, section, ...TCP })
+
+  it('makes categories from names and sorts by name until arranged', async () => {
+    await add('b 10', 'Web')
+    await add('b 2', 'Web')
+    await add('z', 'Games')
+    await add('loose')
+    expect(await order()).toEqual(['-/loose', 'Games/z', 'Web/b 2', 'Web/b 10'])
+    expect((await service.listSections()).map(({ name }) => name)).toEqual(['Games', 'Web'])
+  })
+
+  it('arranges both, moves between categories, and puts what is new last', async () => {
+    await add('a', 'Web') // 1
+    await add('b', 'Web') // 2
+    await add('c', 'Games') // 3
+    const [games, web] = await service.listSections()
+    await service.arrange([
+      { id: null, monitorIds: [2] },
+      { id: web.id, monitorIds: [3, 1] },
+      { id: games.id, monitorIds: [] },
+    ])
+    expect(await order()).toEqual(['-/b', 'Web/c', 'Web/a'])
+    expect((await service.listSections()).map(({ name }) => name)).toEqual(['Web', 'Games'])
+    await add('0 new', 'Web')
+    expect(await order()).toEqual(['-/b', 'Web/c', 'Web/a', 'Web/0 new'])
+    // Chosen in the form: last in the other category, and the rest stays.
+    await service.updateMonitor(3, { section: null })
+    expect(await order()).toEqual(['-/b', '-/c', 'Web/a', 'Web/0 new'])
+  })
+
+  it('leaves alone what is missing, gone or in a category that is gone', async () => {
+    await add('a', 'Web')
+    await add('b', 'Web')
+    await service.arrange([
+      { id: 99, monitorIds: [1] },
+      { id: null, monitorIds: [77] },
+    ])
+    expect(await order()).toEqual(['Web/a', 'Web/b'])
+    await expect(
+      service.arrange([
+        { id: null, monitorIds: [1] },
+        { id: 1, monitorIds: [1] },
+      ]),
+    ).rejects.toThrow()
+  })
+
+  it('renames with its monitors, and deletes without them', async () => {
+    await add('a', 'Web')
+    const empty = await service.createSection(' Games ')
+    expect(empty.name).toBe('Games')
+    await expect(service.createSection('Games')).rejects.toThrow(/already/)
+    await expect(service.renameSection(empty.id, 'Web')).rejects.toThrow(/already/)
+    expect(await service.renameSection(99, 'x')).toBeNull()
+    const web = (await service.listSections()).find(({ name }) => name === 'Web')!
+    await service.renameSection(web.id, 'Sites')
+    expect(await order()).toEqual(['Sites/a'])
+    expect(await service.deleteSection(web.id)).toBe(true)
+    expect(await service.deleteSection(web.id)).toBe(false)
+    expect(await order()).toEqual(['-/a'])
   })
 })
