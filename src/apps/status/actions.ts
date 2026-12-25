@@ -8,12 +8,14 @@ import { getSession } from '@/auth/session'
 import { StatusInputError } from './errors'
 import * as service from './service'
 import type {
+  Arrangement,
   Incident,
   IncidentInput,
   Maintenance,
   MaintenanceInput,
   Monitor,
   MonitorInput,
+  Section,
 } from './types'
 
 /** `field` names the input, and for a setting of the monitor `config.<name>`. */
@@ -66,6 +68,25 @@ export async function deleteMonitorAction(id: number): Promise<StatusActionResul
 }
 export async function checkNowAction(id: number): Promise<StatusActionResult<Monitor>> {
   return statusAction(() => service.checkNow(id))
+}
+
+export async function createSectionAction(name: string): Promise<StatusActionResult<Section>> {
+  return statusAction(() => service.createSection(name))
+}
+export async function renameSectionAction(
+  id: number,
+  name: string,
+): Promise<StatusActionResult<Section>> {
+  return statusAction(() => service.renameSection(id, name))
+}
+export async function deleteSectionAction(id: number): Promise<StatusActionResult<true>> {
+  return statusAction(async () => (await service.deleteSection(id)) || null)
+}
+export async function arrangeAction(groups: Arrangement): Promise<StatusActionResult<true>> {
+  return statusAction(async () => {
+    await service.arrange(groups)
+    return true as const
+  })
 }
 
 export async function createIncidentAction(
