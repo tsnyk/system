@@ -32,7 +32,7 @@ export function monitorsHref({ q, status, kind }: Partial<MonitorQuery>): string
   return `/-/status${params.size ? `?${params}` : ''}`
 }
 
-/** Every word has to be somewhere in the name, section, notes, host or address. */
+/** Every word has to be somewhere in the name, category, notes, host or address. */
 export function filterMonitors(monitors: Monitor[], { q, status, kind }: MonitorQuery): Monitor[] {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean)
   return monitors.filter((monitor) => {
@@ -46,7 +46,7 @@ export function filterMonitors(monitors: Monitor[], { q, status, kind }: Monitor
   })
 }
 
-/** In the order in which the sections first appear; monitors without one come first. */
+/** In the order in which the categories first appear; monitors without one come first. */
 export function bySection<T extends { section: string | null }>(
   monitors: T[],
 ): { name: string | null; monitors: T[] }[] {
