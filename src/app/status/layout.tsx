@@ -42,13 +42,13 @@ export default async function StatusLayout({ children }: { children: React.React
   return (
     <div className={publicFrameClassName}>
       <PublicBackdrop />
-      <PublicHeader brand={<SystemBrand {...await getSystemBranding()} />} width="max-w-3xl" sticky>
+      <PublicHeader brand={<SystemBrand {...await getSystemBranding()} />} width="max-w-5xl" sticky>
         <ThemeToggle />
       </PublicHeader>
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 py-6 md:py-8">
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-6 md:py-8">
         {children}
       </main>
-      <footer className="mx-auto w-full max-w-3xl px-4 py-6 text-sm">
+      <footer className="mx-auto w-full max-w-5xl px-4 py-6 text-sm">
         <nav
           aria-label="About this system"
           className="flex flex-wrap gap-x-5 gap-y-2 border-t pt-6 text-muted-foreground"
