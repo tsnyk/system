@@ -28,6 +28,15 @@ follow from it.
 - **Incidents** are messages you write for visitors, with updates until they are resolved.
 - **Maintenance**: during planned work its monitors do not count as down.
 
+## Order and categories
+
+On the overview, hold a monitor and drag it to another place or category. Categories are dragged by the handle
+beside their name; with a keyboard, focus a handle, press space and use the arrow keys. "Add category" makes a
+new one, which can also be typed in the form of a monitor. Deleting a category keeps its monitors.
+
+The public page has the same order and shows the categories that have a public monitor. New monitors come last
+in their category. While a search or filter is on, nothing can be moved.
+
 ## The public page
 
 Anyone can open it, without signing in. A monitor is on it only after "Show to visitors" is turned on.
@@ -36,6 +45,11 @@ Visitors see its name (or the name for visitors), the state, uptime and response
 and the players of a game server; also incidents and maintenance. An incident or maintenance only about
 monitors that are not public is left out. Addresses, hosts, container names, messages of checks, notes and
 settings never leave the server: `src/apps/status/public.ts` names every field that does.
+
+One day of a monitor can be opened to see its 24 hours (UTC): uptime, time down and average response time.
+This works for the last 14 days, because single checks are not kept longer. The page asks
+`/status/data/day?monitor=1&day=2026-12-25` for it, which answers 404 for a monitor that is hidden, paused or
+does not exist, and for any other day.
 
 The page has the system's name, icon and colour from `/-/customization`, but not an own background, because
 that one is private. Like every page of the system it asks search engines not to list it.
