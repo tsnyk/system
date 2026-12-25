@@ -6,7 +6,7 @@ import sharp from 'sharp'
 
 import { logError } from '../errors'
 import type { SlipData } from '../types'
-import { parseSlip, parseSlipCode, type SlipCode } from './parse'
+import { mergeSlips, parseSlip, parseSlipCode, type SlipCode } from './parse'
 
 /** Server only. Slips are read here and never sent to anyone. */
 
@@ -26,14 +26,33 @@ export function shrink(bytes: Uint8Array): Promise<Buffer> {
     .toBuffer()
 }
 
+const isComplete = (slip: SlipData | null) => Boolean(slip?.amount && slip.date && slip.payee)
+
 export async function readSlip(image: Uint8Array): Promise<SlipData | null> {
   const picture = sharp(image, { limitInputPixels: MAX_PIXELS })
+  const { width } = await picture.metadata()
+  // Large and only black or white: the pictures many banks print behind the text disappear.
+  const clear = picture
+    .clone()
+    .flatten({ background: '#fff' })
+    .greyscale()
+    .normalise()
+    .resize({ width: Math.max(width, Math.min(Math.round(width * 1.5), 2000)) })
+    .threshold(125)
   const [code, text] = await Promise.all([
     picture.clone().png().toBuffer().then(readCode),
-    // Dark slips are read better inverted, which Tesseract does itself.
-    picture.clone().normalise().png().toBuffer().then(readText),
+    clear
+      .png()
+      .toBuffer()
+      .then((png) => readText(png, 4)),
   ])
-  return parseSlip(text, code)
+  const slip = parseSlip(text, code)
+  if (isComplete(slip)) return slip
+
+  // As it is, line by line: finds pale text and labels far from their values. Dark slips are
+  // read better inverted, which Tesseract does itself.
+  const plain = await picture.clone().normalise().png().toBuffer()
+  return mergeSlips(slip, parseSlip(await readText(plain, 6), code))
 }
 
 let codeReader: Promise<typeof import('zxing-wasm/reader')> | null = null
@@ -63,15 +82,20 @@ async function readCode(png: Buffer): Promise<SlipCode | null> {
   return null
 }
 
-function readText(png: Buffer): Promise<string> {
+/** `layout`: how Tesseract takes the page apart, 4 in columns and 6 as one block. */
+function readText(png: Buffer, layout: 4 | 6): Promise<string> {
   return new Promise((resolve, reject) => {
-    const program = spawn('tesseract', ['stdin', 'stdout', '-l', 'tha+eng', '--psm', '6'], {
-      // One thread: the machine has other things to do.
-      env: { NODE_ENV: process.env.NODE_ENV, PATH: process.env.PATH, OMP_THREAD_LIMIT: '1' },
-      stdio: ['pipe', 'pipe', 'ignore'],
-      timeout: TIMEOUT_MS,
-      killSignal: 'SIGKILL',
-    })
+    const program = spawn(
+      'tesseract',
+      ['stdin', 'stdout', '-l', 'tha+eng', '--psm', String(layout)],
+      {
+        // One thread: the machine has other things to do.
+        env: { NODE_ENV: process.env.NODE_ENV, PATH: process.env.PATH, OMP_THREAD_LIMIT: '1' },
+        stdio: ['pipe', 'pipe', 'ignore'],
+        timeout: TIMEOUT_MS,
+        killSignal: 'SIGKILL',
+      },
+    )
     const parts: Buffer[] = []
     program.stdout.on('data', (part: Buffer) => parts.push(part))
     program.stdin.on('error', () => undefined) // it ended early; `close` tells
