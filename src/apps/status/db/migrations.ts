@@ -95,6 +95,22 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX maintenance_ends_at_idx ON status.maintenance (ends_at);
   `,
+  // 2: categories of their own, so that they can be empty and in any order. Without a position it
+  // comes last, by name.
+  `
+  CREATE TABLE status.sections (
+    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name text NOT NULL UNIQUE CHECK (btrim(name) <> ''),
+    position integer
+  );
+  INSERT INTO status.sections (name)
+    SELECT DISTINCT section FROM status.monitors WHERE btrim(section) <> '' ORDER BY section;
+  UPDATE status.monitors SET section = NULL WHERE btrim(section) = '';
+  ALTER TABLE status.monitors
+    ADD COLUMN position integer,
+    ADD FOREIGN KEY (section) REFERENCES status.sections (name)
+      ON UPDATE CASCADE ON DELETE SET NULL;
+  `,
 ]
 
 /** Differs from the locks of the other apps (7_266_001 to 7_266_006). */
