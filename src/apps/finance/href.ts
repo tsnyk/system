@@ -37,3 +37,11 @@ export function paymentHref(
 /** The book or item in its own app. */
 export const sourceHref = ({ kind, refId }: { kind: 'book' | 'item'; refId: number }) =>
   `/-/${kind === 'book' ? 'books' : 'items'}/${refId}`
+
+/** The slips of one receiver; see `Receiver` for the key. */
+export function receiverHref(key: string, page = 1): string {
+  const params = new URLSearchParams({ of: key })
+  if (page > 1) params.set('page', String(page))
+  return withParams('/-/finance/slips/receiver', params)
+}
+export const slipImage = (id: number) => `/-/finance/slips/${id}/image`
