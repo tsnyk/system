@@ -38,7 +38,7 @@ const monitorFields = {
   retries: whole('Retries', 0, 20),
   inverted: z.boolean(),
   paused: z.boolean(),
-  section: optional('Section', 100),
+  section: optional('Category', 100),
   isPublic: z.boolean(),
   publicName: optional('Public name', 100),
   notes: optional('Notes', 5000),
@@ -59,6 +59,22 @@ export const monitorCreateSchema = z.strictObject({
 })
 export const monitorPatchSchema = z.strictObject(monitorFields).partial()
 export type MonitorPatch = z.output<typeof monitorPatchSchema>
+
+export const sectionNameSchema = required('Category', 100)
+const unique = (ids: (number | null)[]) => new Set(ids).size === ids.length
+export const arrangementSchema = z
+  .array(
+    z.strictObject({
+      id: z.int().min(1).max(2_147_483_647).nullable(),
+      monitorIds: z.array(z.int().min(1).max(2_147_483_647)).max(5000),
+    }),
+  )
+  .max(1000)
+  .refine((groups) => unique(groups.map(({ id }) => id)), 'A category is in it twice')
+  .refine(
+    (groups) => unique(groups.flatMap((group) => group.monitorIds)),
+    'A monitor is in it twice',
+  )
 
 const incidentState = z.enum(['investigating', 'identified', 'monitoring', 'resolved'])
 const incidentFields = {
