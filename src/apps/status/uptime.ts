@@ -2,6 +2,9 @@ import type { DayHistory } from './types'
 
 const DAY_MS = 86_400_000
 
+/** For how many days every single check is kept, and so for how many there are hours to show. */
+export const BEAT_DAYS = 14
+
 /** Share of the watched time it was up; null when it was not watched. */
 export function uptimeOf(upSec: number | null, downSec: number | null): number | null {
   const total = (upSec ?? 0) + (downSec ?? 0)
