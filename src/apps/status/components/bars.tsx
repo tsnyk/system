@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { cn } from '@/lib/utils'
 
@@ -37,9 +37,26 @@ function Shape({ x, shape }: { x: number; shape: Bar['shape'] }) {
   )
 }
 
+const colours = '[--bar-up:var(--color-emerald-600)] dark:[--bar-up:var(--color-emerald-500)]'
+
+/** One bar on its own, for a legend. */
+export function BarSample({ shape }: { shape: Bar['shape'] }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 1 100"
+      preserveAspectRatio="none"
+      className={cn('h-4 w-2 shrink-0', colours)}
+    >
+      <Shape x={0} shape={shape} />
+    </svg>
+  )
+}
+
 /**
  * A row of bars, oldest first. Point at one, tap it, or focus the row and use the arrow keys: the
  * line below says what it stands for.
+ * With `onOpen`, a click, a tap or Enter opens the bars that `canOpen` allows.
  */
 export function Bars({
   label,
@@ -47,6 +64,8 @@ export function Bars({
   from,
   to,
   className,
+  onOpen,
+  canOpen = () => true,
 }: {
   label: string
   bars: Bar[]
@@ -54,18 +73,33 @@ export function Bars({
   from: string
   to: string
   className?: string
+  /** gets the key of the bar */
+  onOpen?: (key: string) => void
+  canOpen?: (key: string) => boolean
 }) {
   const [picked, setPicked] = useState<number | null>(null)
+  // What opens takes the focus and gives it back: the same bar must still be picked then.
+  const opening = useRef(false)
   if (bars.length === 0) return null
   const last = bars.length - 1
   const index = Math.min(picked ?? last, last)
   const bar = bars[index]
 
-  const pickAt = (event: React.PointerEvent<HTMLDivElement>) => {
+  const indexAt = (event: React.MouseEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect()
-    if (box.width === 0) return
+    if (box.width === 0) return null
     const at = Math.floor(((event.clientX - box.left) / box.width) * bars.length)
-    setPicked(Math.min(Math.max(at, 0), last))
+    return Math.min(Math.max(at, 0), last)
+  }
+  const pickAt = (event: React.PointerEvent<HTMLDivElement>) => {
+    const at = indexAt(event)
+    if (at !== null) setPicked(at)
+  }
+  const open = (at: number) => {
+    if (!onOpen || !canOpen(bars[at].key)) return
+    opening.current = true
+    setPicked(at)
+    onOpen(bars[at].key)
   }
   const onKeyDown = (event: React.KeyboardEvent) => {
     const steps: Record<string, number> = {
@@ -79,25 +113,34 @@ export function Bars({
       End: last,
     }
     if (event.key === 'Escape') setPicked(null)
+    if (event.key === 'Enter' && onOpen) {
+      event.preventDefault()
+      open(index)
+    }
     if (!(event.key in steps)) return
     event.preventDefault()
     setPicked(Math.min(Math.max(steps[event.key], 0), last))
   }
 
   return (
-    <div className="grid min-w-0 gap-1.5 [--bar-up:var(--color-emerald-600)] dark:[--bar-up:var(--color-emerald-500)]">
+    <div className={cn('grid min-w-0 gap-1.5', colours)}>
       <div
         role="slider"
         tabIndex={0}
-        aria-label={`${label}. Use the arrow keys to read single bars.`}
+        aria-label={`${label}. Use the arrow keys to read single bars.${onOpen ? ' Enter opens one.' : ''}`}
         aria-valuemin={1}
         aria-valuemax={bars.length}
         aria-valuenow={index + 1}
         aria-valuetext={`${bar.when}: ${bar.what}`}
         className={cn(
           'relative h-8 touch-pan-y rounded-sm outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50',
+          onOpen && picked !== null && canOpen(bar.key) && 'cursor-pointer',
           className,
         )}
+        onClick={(event) => {
+          const at = indexAt(event)
+          if (at !== null) open(at)
+        }}
         onPointerDown={pickAt}
         onPointerMove={pickAt}
         onPointerLeave={(event) => {
@@ -105,7 +148,10 @@ export function Bars({
           if (event.pointerType !== 'touch') setPicked(null)
         }}
         onFocus={() => setPicked((old) => old ?? last)}
-        onBlur={() => setPicked(null)}
+        onBlur={() => {
+          if (!opening.current) setPicked(null)
+          opening.current = false
+        }}
         onKeyDown={onKeyDown}
       >
         <svg
