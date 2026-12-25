@@ -43,24 +43,28 @@ ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
     MEDIA_DIR=/app/media \
     ITEMS_DIR=/app/items \
+    SLIPS_DIR=/app/slips \
     FILES_DIR=/app/files \
     BACKGROUND_DIR=/app/background
 
 WORKDIR /app
 
+# tesseract reads the payment slips of the Finance app, in Thai and English.
+#
 # For the ping monitors of the Status app. It works without any rights, because Docker lets every user
 # of a container open ICMP sockets. It must not have file capabilities (Debian 13 gives it none): with
 # all capabilities dropped, as in compose.yaml, such a program does not even start.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends iputils-ping \
+      tesseract-ocr tesseract-ocr-eng tesseract-ocr-tha \
  && rm -rf /var/lib/apt/lists/*
 
 # Application files are owned by root and read-only for the runtime user. Only
-# the media, items, files and background directories and Next's cache directory are writable.
+# the media, items, slips, files and background directories and Next's cache directory are writable.
 RUN groupadd --system --gid 1001 app \
  && useradd --system --uid 1001 --gid app --no-create-home --shell /usr/sbin/nologin app \
- && mkdir -p /app/media /app/items /app/files /app/background /app/.next/cache \
- && chown app:app /app/media /app/items /app/files /app/background /app/.next/cache
+ && mkdir -p /app/media /app/items /app/slips /app/files /app/background /app/.next/cache \
+ && chown app:app /app/media /app/items /app/slips /app/files /app/background /app/.next/cache
 
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
