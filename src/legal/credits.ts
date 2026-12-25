@@ -53,6 +53,7 @@ export const CREDITS: { title: string; items: Credit[] }[] = [
       { name: 'zxing-wasm', url: 'https://github.com/Sec-ant/zxing-wasm', use: 'Barcode scanner', license: 'MIT', packages: ['zxing-wasm'] },
       { name: 'unpdf', url: 'https://github.com/unjs/unpdf', use: 'Reads bank statements', license: 'MIT', packages: ['unpdf'] },
       { name: 'MapLibre GL JS', url: 'https://maplibre.org', use: 'Map in Immich', license: 'BSD-3-Clause', packages: ['maplibre-gl'] },
+      { name: 'Tesseract', url: 'https://github.com/tesseract-ocr/tesseract', use: 'Reading payment slips', license: 'Apache-2.0' },
       { name: 'sharp', url: 'https://sharp.pixelplumbing.com', use: 'Image processing', license: 'Apache-2.0', packages: ['sharp'] },
       { name: 'isomorphic-git', url: 'https://isomorphic-git.org', use: 'Git backups', license: 'MIT', packages: ['isomorphic-git'] },
       { name: 'date-fns', url: 'https://date-fns.org', use: 'Dates', license: 'MIT', packages: ['date-fns'] },
