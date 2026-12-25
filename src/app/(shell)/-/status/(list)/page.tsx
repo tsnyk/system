@@ -1,13 +1,14 @@
 import Link from 'next/link'
 
 import { AutoRefresh } from '@/apps/status/components/auto-refresh'
+import { MonitorBoard } from '@/apps/status/components/monitor-board'
 import { MonitorList } from '@/apps/status/components/monitor-list'
 import { MonitorsToolbar } from '@/apps/status/components/monitors-toolbar'
 import { STATUS_ICON } from '@/apps/status/components/status-badge'
 import { STATUS } from '@/apps/status/labels'
 import { MONITOR_TYPES } from '@/apps/status/monitor-types'
 import { filterMonitors, monitorsHref, parseMonitorQuery } from '@/apps/status/query'
-import { listMonitors } from '@/apps/status/service'
+import { listMonitors, listSections } from '@/apps/status/service'
 import type { MonitorStatus } from '@/apps/status/types'
 import { requireSession } from '@/auth/session'
 import { ArrowUpRightIcon, PlusIcon, RadioTowerIcon } from '@/components/icons'
@@ -21,7 +22,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 export default async function StatusPage({ searchParams }: Props) {
   await requireSession()
   const query = parseMonitorQuery(await searchParams)
-  const monitors = await listMonitors()
+  const [monitors, sections] = await Promise.all([listMonitors(), listSections()])
   const shown = filterMonitors(monitors, query)
   const header = (
     <PageHeader
@@ -113,8 +114,10 @@ export default async function StatusPage({ searchParams }: Props) {
             </Button>
           }
         />
-      ) : (
+      ) : query.q || query.status || query.kind ? (
         <MonitorList monitors={shown} />
+      ) : (
+        <MonitorBoard monitors={monitors} sections={sections} />
       )}
     </PageContainer>
   )
