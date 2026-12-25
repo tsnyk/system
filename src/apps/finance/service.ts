@@ -1,16 +1,19 @@
 import { getOverview as readOverview } from './db/overview'
 import { candidatePayments, listPurchases } from './db/purchases'
+import { getSlips } from './db/slips'
 import { getTransactions } from './db/transactions'
 import { logError } from './errors'
 import { parseMonth } from './schema'
+import { readWaitingSlips, slipProblem } from './slips/worker'
 import { suggestPayments } from './suggest'
 import { syncPurchases, type SourceOverview } from './sync'
-import type { FinanceOverview, Month, PurchaseOverview } from './types'
+import type { FinanceOverview, Month, PurchaseOverview, SlipOverview } from './types'
 
 /** Server only. */
 export { listAccounts } from './db/accounts'
 export { listCategories } from './db/categories'
 export { listImports } from './db/imports'
+export { getReceiver, listReceivers } from './db/slips'
 export { getSettings } from './db/purchases'
 export { getTransactions, listTransactions } from './db/transactions'
 
@@ -50,4 +53,11 @@ async function trySync(): Promise<SourceOverview> {
     logError('pull_failed', error)
     return { waiting: [], removed: [], withoutPrice: { books: 0, items: 0 } }
   }
+}
+
+/** Also goes on reading, if that had stopped. */
+export async function getSlipOverview(page: number): Promise<SlipOverview> {
+  const overview = await getSlips(page)
+  if (overview.waiting > 0) readWaitingSlips()
+  return { ...overview, problem: overview.waiting > 0 ? slipProblem() : null }
 }
