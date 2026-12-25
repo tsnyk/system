@@ -39,6 +39,7 @@ describe('the host of STATUS_URL', () => {
     ['/?from=mail', 'rewrite /status?from=mail'],
     ['/status', `redirect ${STATUS}/`],
     ['/status/data', 'serve'],
+    ['/status/data/day?monitor=1&day=2026-01-10', 'serve'],
     ['/status/manifest.webmanifest', 'serve'],
     ['/branding/icon?v=1', 'serve'],
     ['/api/health', 'serve'],
@@ -85,6 +86,7 @@ describe('every other host is the main site', () => {
       expect(await ask(host, '/')).toBe('serve')
       expect(await ask(host, '/status')).toBe('serve')
       expect(await ask(host, '/status/data')).toBe('serve')
+      expect(await ask(host, '/status/data/day')).toBe('serve')
       expect(await ask(host, '/-/books/api/v1/books')).toBe('serve')
       expect(await ask(host, '/api/health')).toBe('serve')
       expect(await ask(host, '/-/books')).toMatch(/^redirect .*\/sign-in\?/)
