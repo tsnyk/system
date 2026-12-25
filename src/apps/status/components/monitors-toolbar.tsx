@@ -22,7 +22,7 @@ export function MonitorsToolbar({ query, kinds }: { query: MonitorQuery; kinds: 
       ]}
       sorts={[]}
       searchLabel="Search monitors"
-      placeholder="Search by name, section or address"
+      placeholder="Search by name, category or address"
       showLabel="Show monitors"
     />
   )
