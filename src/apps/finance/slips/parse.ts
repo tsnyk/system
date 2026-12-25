@@ -147,7 +147,10 @@ function findPayee(lines: string[]): string | null {
   const name =
     receiver === undefined
       ? lines.slice(sender + 1).find(isName)
-      : lines.slice(sender + 1, receiver).findLast(isName)
+      : lines
+          .slice(sender + 1, receiver)
+          .filter(isName)
+          .at(-1)
   return name?.trim().slice(0, 200) ?? null
 }
 
