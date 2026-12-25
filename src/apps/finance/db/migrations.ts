@@ -136,6 +136,37 @@ const MIGRATIONS: string[] = [
   ALTER TABLE finance.imports ADD COLUMN file_hash text;
   CREATE INDEX imports_file_hash_idx ON finance.imports (file_hash);
   `,
+  `
+  -- Pictures of payment slips. One that is done stays as a row, so the same picture is not read again.
+  CREATE TABLE finance.slips (
+    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    -- keyed hash of the file, or of the Immich id
+    key text NOT NULL UNIQUE,
+    asset_id uuid,
+    file_name text NOT NULL,
+    -- name of the picture in SLIPS_DIR; null for a photo that is in Immich
+    file text,
+    state text NOT NULL DEFAULT 'waiting'
+      CHECK (state IN ('waiting', 'open', 'linked', 'ignored', 'duplicate', 'other')),
+    bank text,
+    amount numeric(14, 2) CHECK (amount > 0),
+    date date,
+    time time,
+    reference text,
+    payee text,
+    -- what was read as the name, for comparing: a name the user corrects also counts for the next slip
+    payee_key text,
+    incoming boolean NOT NULL DEFAULT false,
+    transaction_id integer REFERENCES finance.transactions (id) ON DELETE SET NULL,
+    -- the transaction was made from this slip
+    created_transaction boolean NOT NULL DEFAULT false,
+    created_at timestamptz NOT NULL DEFAULT now()
+  );
+  CREATE INDEX slips_state_idx ON finance.slips (state, id);
+  CREATE INDEX slips_payee_key_idx ON finance.slips (payee_key);
+  CREATE INDEX slips_amount_idx ON finance.slips (amount, date);
+  CREATE INDEX slips_transaction_id_idx ON finance.slips (transaction_id);
+  `,
 ]
 
 /** Differs from the locks of the other apps. */
