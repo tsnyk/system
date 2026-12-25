@@ -248,6 +248,8 @@ export type BookSort = (typeof BOOK_SORTS)[number]
 export interface BookList {
   books: Book[]
   total: number
+  /** of every book that matches and has a price, in THB; null if none has */
+  totalPrice: string | null
   page: number
   limit: number
   totalPages: number

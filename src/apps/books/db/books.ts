@@ -147,11 +147,11 @@ export class BooksRepo {
     }
     const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : ''
 
-    const count = await pool.query<{ total: number }>(
-      `SELECT count(*)::int AS total FROM books.books ${where}`,
+    const count = await pool.query<{ total: number; totalPrice: string | null }>(
+      `SELECT count(*)::int AS total, sum(price) AS "totalPrice" FROM books.books ${where}`,
       params,
     )
-    const total = count.rows[0].total
+    const { total, totalPrice } = count.rows[0]
     const totalPages = Math.max(1, Math.ceil(total / limit))
     const current = Math.min(Math.max(1, page), totalPages)
     const { rows } = await pool.query<BookRow>(
@@ -159,7 +159,7 @@ export class BooksRepo {
        LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
       [...params, limit, (current - 1) * limit],
     )
-    return { books: rows.map(fromRow), total, page: current, limit, totalPages }
+    return { books: rows.map(fromRow), total, totalPrice, page: current, limit, totalPages }
   }
 
   async get(id: number): Promise<Book | null> {
