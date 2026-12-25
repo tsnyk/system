@@ -234,3 +234,53 @@ describe('upload', () => {
     expect(await addSlipsAction(null)).toMatchObject({ ok: false })
   })
 })
+
+describe('reading a slip again', () => {
+  const again = (id: number) =>
+    pool.query("UPDATE finance.slips SET state = 'waiting' WHERE id = $1", [id])
+  const get = async (id: number) =>
+    (
+      await pool.query(
+        'SELECT state, bank, amount, payee, transaction_id AS "transactionId" FROM finance.slips WHERE id = $1',
+        [id],
+      )
+    ).rows[0]
+
+  it('replaces what was read badly', async () => {
+    const id = await slip(data({ amount: null, payee: 'Smudge' }))
+    await again(id)
+    await finishReading(id, data())
+    expect(await get(id)).toMatchObject({ amount: '350.00', payee: 'Sample Shop' })
+  })
+
+  it('keeps what the user has entered', async () => {
+    const id = await slip(data({ bank: 'bay', amount: null, payee: null }))
+    await updateSlipAction(id, {
+      amount: '99.00',
+      date: '2026-11-05',
+      payee: 'Friend',
+      incoming: false,
+    })
+    await again(id)
+    await finishReading(id, data({ bank: 'truemoney' }))
+    expect(await get(id)).toMatchObject({
+      state: 'open',
+      bank: 'truemoney',
+      amount: '99.00',
+      payee: 'Friend',
+    })
+  })
+
+  it('stays with its transaction, whatever is read', async () => {
+    await importRows([row('-350.00', '10:33')])
+    const id = await slip(data({ payee: null }))
+    const before = await get(id)
+    expect(before.state).toBe('linked')
+    await again(id)
+    await finishReading(id, null)
+    expect(await get(id)).toEqual(before)
+    await again(id)
+    await finishReading(id, data())
+    expect(await get(id)).toEqual({ ...before, payee: 'Sample Shop' })
+  })
+})
