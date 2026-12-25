@@ -11,6 +11,7 @@ import type {
   ParsedStatement,
 } from '../types'
 import { insertAccount } from './accounts'
+import { replaceSlipPayments } from './slips'
 import { loadCategorizer } from './categories'
 import { getFinancePool, inTransaction } from './pool'
 
@@ -153,6 +154,7 @@ export async function saveImport(
       return { importId: null, accountId, added, skipped }
     }
     await client.query('UPDATE finance.imports SET added = $2 WHERE id = $1', [importId, added])
+    await replaceSlipPayments(client, importId)
     return { importId, accountId, added, skipped }
   })
 }
