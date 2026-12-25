@@ -56,7 +56,7 @@ the other, and nothing is saved before you press Import.
 of each. Renaming a receiver to the name of another puts both together, and new slips follow the name.
 
 At `/-/finance/slips/add`, choose or drop up to 5,000 pictures, or press **Find slips in Immich**. They
-wait in a queue that the server reads one after the other, about two seconds each on this machine, also
+wait in a queue that the server reads one after the other, about four seconds each on this machine, also
 while the page is closed.
 
 - **Read on this server** by Tesseract (Thai and English), and by the QR code of the slip where there is
@@ -74,7 +74,9 @@ while the page is closed.
 - Uploads are made smaller and kept in `data/finance/slips`, which the helper backs up. Pictures over
   15 MB and formats the server cannot open (some HEIC) are refused.
 
-The layouts were tried with invented slips only: compare the first real ones with the original.
+Tried with real slips of K PLUS, MAKE, Krungthai NEXT, CLICX (shown as another bank) and TrueMoney, old
+and new. SCB and Bangkok Bank were tried with invented slips only: compare the first real ones with the
+original.
 
 ## Code
 
@@ -112,14 +114,14 @@ No layout has been checked with a real statement yet: compare the first import f
 the original. Every row is checked against the running balance, and whatever does not add up is shown
 as a warning before anything is saved.
 
-| Statement | Layout known from | Tested with |
-| --- | --- | --- |
-| Kasikornbank, Krungthai (PDF) | Open-source parsers written for real files | Invented PDF, Thai headings |
-| SCB (PDF) | Notes from masked real statements | Invented PDF |
-| ttb, Bangkok Bank (PDF) | Line patterns in open-source parsers | Invented PDF |
-| Krungsri, GSB (PDF) | Line patterns in open-source parsers | Not tested |
-| CSV, XLSX of any bank | Assumed column names | Invented files |
-| Password-protected PDF | – | Files encrypted with qpdf, not a bank's own |
+| Statement                     | Layout known from                          | Tested with                                 |
+| ----------------------------- | ------------------------------------------ | ------------------------------------------- |
+| Kasikornbank, Krungthai (PDF) | Open-source parsers written for real files | Invented PDF, Thai headings                 |
+| SCB (PDF)                     | Notes from masked real statements          | Invented PDF                                |
+| ttb, Bangkok Bank (PDF)       | Line patterns in open-source parsers       | Invented PDF                                |
+| Krungsri, GSB (PDF)           | Line patterns in open-source parsers       | Not tested                                  |
+| CSV, XLSX of any bank         | Assumed column names                       | Invented files                              |
+| Password-protected PDF        | –                                          | Files encrypted with qpdf, not a bank's own |
 
 Not supported: scanned PDFs (no text), old `.xls`, protected Excel files, credit card statements.
 Limits: 15 MB, 200 pages, 20,000 rows.
