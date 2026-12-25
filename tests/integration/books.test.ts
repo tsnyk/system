@@ -132,6 +132,7 @@ describe('AI tags', () => {
 it('keeps what was paid, for Finance', async () => {
   const paid = await repo.create({ title: 'A', price: '115.5', purchasedOn: '2026-03-01' })
   expect(paid).toMatchObject({ price: '115.50', purchasedOn: '2026-03-01' })
+  expect((await repo.list({ q: paid.title })).totalPrice).toBe('115.50')
   const other = await repo.create({ title: 'B', isbn13: TH })
   expect(await repo.withoutPrice(0, 5)).toEqual([{ id: other.id, isbn13: TH }])
   expect(await repo.purchases()).toEqual({
