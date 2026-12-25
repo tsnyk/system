@@ -50,6 +50,32 @@ the other, and nothing is saved before you press Import.
 - **Saving.** Files are saved one after the other. If one fails, the rest go on, and "Try again" reads
   it again. Leaving the page stops with the file being saved.
 
+## Slips
+
+`/-/finance/slips` shows the pictures of bank and TrueMoney slips by receiver, with the number and sum
+of each. Renaming a receiver to the name of another puts both together, and new slips follow the name.
+
+At `/-/finance/slips/add`, choose or drop up to 5,000 pictures, or press **Find slips in Immich**. They
+wait in a queue that the server reads one after the other, about two seconds each on this machine, also
+while the page is closed.
+
+- **Read on this server** by Tesseract (Thai and English), and by the QR code of the slip where there is
+  one. Nothing is sent to others.
+- **Nothing counts twice.** A slip whose payment is already there (same amount, within 15 minutes, or
+  the only one of that day if a time is missing) is only linked to it. The others wait for "Add". When
+  a statement with the same payment is imported later, its row takes the place of the one made from
+  the slip and keeps its category, note and purchases.
+- A second picture of the same transfer is left out: same reference, or same amount in the same minute.
+- What could not be read is listed first, to complete or ignore. Slips count as money paid unless you
+  say it was received.
+- **Immich** only narrows the photos down, by their text and their look, to at most 5,000. Each is then
+  read here, and one that is no slip is not looked at again. Without Thai text recognition in Immich
+  some slips may not be found. Its photos stay in Immich and are not copied.
+- Uploads are made smaller and kept in `data/finance/slips`, which the helper backs up. Pictures over
+  15 MB and formats the server cannot open (some HEIC) are refused.
+
+The layouts were tried with invented slips only: compare the first real ones with the original.
+
 ## Code
 
 ```
@@ -58,6 +84,7 @@ src/apps/finance/
 ├── statements/    Reading the files of the banks
 ├── imports/       The upload and its checks, the queue of several files, and what recognizes rows
 │                  and files that are already saved
+├── slips/         Reading slips, the queue, finding them in Immich, and which payment they belong to
 ├── categorize.ts  Keywords
 ├── sync.ts        Pulls from Books and Items
 ├── suggest.ts     Likely payments
