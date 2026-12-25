@@ -15,6 +15,7 @@ export const BANKS = [
   'bay', // Krungsri (Ayudhya)
   'ttb', // TMBThanachart
   'gsb', // Government Savings Bank
+  'truemoney', // TrueMoney Wallet
   'other',
 ] as const
 export type Bank = (typeof BANKS)[number]
@@ -196,6 +197,66 @@ export interface ImportPreview {
   importedBefore: { importId: number; accountName: string; createdAt: string } | null
 }
 export type ImportTarget = { accountId: number } | { newAccount: AccountInput }
+
+/* ---------------- Slips ---------------- */
+
+/** What a slip says. Null: it could not be read. */
+export interface SlipData {
+  /** where the money left from */
+  bank: Bank | null
+  /** above zero */
+  amount: Money | null
+  date: Day | null
+  /** HH:MM */
+  time: string | null
+  reference: string | null
+  /** who was paid */
+  payee: string | null
+}
+
+/** A slip that waits for the user. `incoming`: the money was received. */
+export interface Slip extends SlipData {
+  id: number
+  fileName: string
+  /** the photo in Immich, if it came from there */
+  assetId: string | null
+  incoming: boolean
+}
+export type SlipInput = { amount: Money; date: Day; payee: string; incoming: boolean }
+
+export interface SlipOverview {
+  /** not read yet */
+  waiting: number
+  /** amount and day are known: can be added */
+  ready: number
+  /** something is missing */
+  incomplete: number
+  /** belongs to a transaction, which was already there or was added from the slip */
+  linked: number
+  slips: Slip[]
+  page: number
+  totalPages: number
+  /** why reading has stopped, if it has */
+  problem: string | null
+}
+
+/** Whom slips paid. `key`: "to:<name>", "none" without a name, "in" for money received. */
+export interface Receiver {
+  key: string
+  name: string | null
+  slips: number
+  total: Money
+  last: Day | null
+  /** ids of the newest slips */
+  covers: number[]
+}
+export interface SlipPage extends Pick<Receiver, 'key' | 'name'> {
+  total: number
+  sum: Money
+  slips: Slip[]
+  page: number
+  totalPages: number
+}
 
 /* ---------------- Overview (THB only; other currencies are listed apart) ---------------- */
 

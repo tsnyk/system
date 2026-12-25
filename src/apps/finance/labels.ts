@@ -20,6 +20,7 @@ export const BANK_LABEL: Record<Bank, string> = {
   bay: 'Krungsri',
   ttb: 'ttb',
   gsb: 'GSB',
+  truemoney: 'TrueMoney',
   other: 'Other',
 }
 export const BANK_CHOICES: Choice[] = BANKS.map((value) => ({ value, label: BANK_LABEL[value] }))
@@ -53,3 +54,7 @@ export const monthChoices = (current: Month, count = 36): Choice[] =>
     const value = addMonths(current, -back)
     return { value, label: formatMonth(value) }
   })
+
+/** For a group of slips; see `Receiver`. */
+export const receiverName = (key: string, name: string | null) =>
+  key === 'in' ? 'Received' : (name ?? 'No name')
