@@ -96,6 +96,7 @@ const envSchema = z
 
     // Items: where the photos are kept
     ITEMS_DIR: z.string().default('items'),
+    SLIPS_DIR: z.string().default('slips'),
     // Items: sources for product lookups
     ITEMS_ANIMATE_BANGKOK_ENABLED: flagFromEnv(true),
     ITEMS_ANIMATE_SHOP_ENABLED: flagFromEnv(true),
