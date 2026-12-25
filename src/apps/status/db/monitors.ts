@@ -10,8 +10,17 @@ import {
   type Outcome,
 } from '../engine/state'
 import type { MonitorConfig, MonitorType } from '../monitor-types'
-import type { Beat, CheckResult, Monitor, MonitorInput, MonitorStatus } from '../types'
-import { dayOf, firstDay, uptimeOf, type DayTotals } from '../uptime'
+import type {
+  Arrangement,
+  Beat,
+  CheckResult,
+  Monitor,
+  MonitorInput,
+  MonitorStatus,
+  PublicDay,
+  Section,
+} from '../types'
+import { BEAT_DAYS, dayOf, firstDay, uptimeOf, type DayTotals } from '../uptime'
 
 /** Tells the scheduler, in whichever process it runs, that it has something to do at once. */
 export const CHANNEL = 'status_changed'
@@ -20,7 +29,6 @@ export type Signal = 'monitors' | 'groups'
 const RECENT_BEATS = 50
 /** 24 hours of one check a minute, and a little more. */
 const DAY_BEATS = 1500
-const KEEP_BEATS_DAYS = 14
 const KEEP_DAYS = 400
 const MAX_MESSAGE = 500
 
@@ -82,6 +90,8 @@ export interface PlannedMonitor {
 
 interface MonitorRow extends MonitorInput {
   id: number
+  position: number | null
+  sectionPosition: number | null
   secretNames: string[]
   pushToken: string | null
   status: BeatStatus
@@ -99,7 +109,7 @@ interface MonitorRow extends MonitorInput {
   recent: { at: string; status: BeatStatus; latencyMs: number | null; message: string | null }[]
 }
 
-const SELECT = `SELECT m.id,
+const SELECT = `SELECT m.id, m.position, s.position AS "sectionPosition",
     ${Object.entries(COLUMNS)
       .map(([field, column]) => `m.${column} AS "${field}"`)
       .join(', ')},
@@ -108,6 +118,7 @@ const SELECT = `SELECT m.id,
     m.last_change_at AS "lastChangeAt", m.last_result AS "lastResult",
     today.*, longer.*, beats.recent
   FROM status.monitors m
+  LEFT JOIN status.sections s ON s.name = m.section
   LEFT JOIN LATERAL (
     SELECT sum(seconds) FILTER (WHERE status = 'up') AS "dayUp",
       sum(seconds) FILTER (WHERE status = 'down') AS "dayDown"
@@ -183,12 +194,26 @@ function open(sealed: string): string | null {
 }
 
 const natural = new Intl.Collator('en', { numeric: true, sensitivity: 'base' })
-/** By section, those without one first, then by name. */
-const inOrder = (a: Monitor, b: Monitor) =>
-  Number(a.section !== null) - Number(b.section !== null) ||
-  natural.compare(a.section ?? '', b.section ?? '') ||
+type Placed = { id: number; name: string; position: number | null }
+/** As the owner arranged them; what is new since then comes last, by name. */
+const byPlace = (a: Placed, b: Placed) =>
+  Number(a.position === null) - Number(b.position === null) ||
+  (a.position ?? 0) - (b.position ?? 0) ||
   natural.compare(a.name, b.name) ||
   a.id - b.id
+/** By category, those without one first. */
+const inOrder = (a: MonitorRow, b: MonitorRow) => {
+  const section = (row: MonitorRow) => ({
+    id: 0,
+    name: row.section ?? '',
+    position: row.sectionPosition,
+  })
+  return (
+    Number(a.section !== null) - Number(b.section !== null) ||
+    byPlace(section(a), section(b)) ||
+    byPlace(a, b)
+  )
+}
 
 const signal = (db: Pool | PoolClient, value: Signal) =>
   db.query('SELECT pg_notify($1, $2)', [CHANNEL, value])
@@ -225,7 +250,7 @@ export class MonitorsRepo {
       firstDay(now, 90),
       ...params,
     ])
-    return rows.map(toMonitor).sort(inOrder)
+    return rows.sort(inOrder).map(toMonitor)
   }
 
   async list(): Promise<Monitor[]> {
@@ -257,6 +282,7 @@ export class MonitorsRepo {
   async create(change: MonitorChange): Promise<number> {
     const { columns, values } = toColumns(change)
     const pool = await this.getPool()
+    await addSection(pool, change.section)
     const { rows } = await pool.query<{ id: number }>(
       `INSERT INTO status.monitors (${columns.join(', ')})
        VALUES (${columns.map((_, i) => `$${i + 1}`).join(', ')}) RETURNING id`,
@@ -272,9 +298,11 @@ export class MonitorsRepo {
     change: (stored: StoredMonitor) => MonitorChange | Promise<MonitorChange>,
   ): Promise<boolean> {
     return inTransaction(await this.getPool(), async (client) => {
-      const { rows } = await client.query<StoredMonitor & { paused: boolean; inverted: boolean }>(
+      const { rows } = await client.query<
+        StoredMonitor & { paused: boolean; inverted: boolean; section: string | null }
+      >(
         `SELECT type, config, secrets, interval_sec AS "intervalSec", timeout_sec AS "timeoutSec",
-           paused, inverted
+           paused, inverted, section
          FROM status.monitors WHERE id = $1 FOR UPDATE`,
         [id],
       )
@@ -283,6 +311,11 @@ export class MonitorsRepo {
       const changes = await change(stored)
       const { columns, values } = toColumns(changes)
       const set = columns.map((column, i) => `${column} = $${i + 2}`)
+      if (changes.section !== undefined && changes.section !== stored.section) {
+        await addSection(client, changes.section)
+        // Its place was one among others.
+        set.push('position = NULL')
+      }
       // What was found with other settings says nothing about these.
       const restart =
         changes.config !== undefined ||
@@ -330,6 +363,70 @@ export class MonitorsRepo {
     })
   }
 
+  // ---------------------------------------------------------------- categories
+
+  async sections(): Promise<Section[]> {
+    const pool = await this.getPool()
+    const { rows } = await pool.query<Placed>('SELECT id, name, position FROM status.sections')
+    return rows.sort(byPlace).map(({ id, name }) => ({ id, name }))
+  }
+
+  /** Null: there is one with this name. */
+  async createSection(name: string): Promise<Section | null> {
+    const pool = await this.getPool()
+    return (await addSection(pool, name)) ?? null
+  }
+
+  /** Its monitors move along. */
+  async renameSection(id: number, name: string): Promise<Section | 'taken' | null> {
+    const pool = await this.getPool()
+    try {
+      const { rows } = await pool.query<Section>(
+        'UPDATE status.sections SET name = $2 WHERE id = $1 RETURNING id, name',
+        [id, name],
+      )
+      return rows[0] ?? null
+    } catch (error) {
+      if ((error as { code?: string }).code === UNIQUE_VIOLATION) return 'taken'
+      throw error
+    }
+  }
+
+  /** Its monitors stay, without a category. */
+  async deleteSection(id: number): Promise<boolean> {
+    return inTransaction(await this.getPool(), async (client) => {
+      await client.query(
+        `UPDATE status.monitors SET section = NULL, position = NULL
+         WHERE section = (SELECT name FROM status.sections WHERE id = $1)`,
+        [id],
+      )
+      return Boolean(
+        (await client.query('DELETE FROM status.sections WHERE id = $1', [id])).rowCount,
+      )
+    })
+  }
+
+  /** What is not mentioned, or gone by now, is left as it is: someone else may just have added it. */
+  async arrange(groups: Arrangement): Promise<void> {
+    await inTransaction(await this.getPool(), async (client) => {
+      await client.query(
+        `UPDATE status.sections s SET position = new.position
+         FROM unnest($1::int[]) WITH ORDINALITY AS new (id, position) WHERE s.id = new.id`,
+        [groups.flatMap(({ id }) => id ?? [])],
+      )
+      const places = groups.flatMap(({ id, monitorIds }) =>
+        monitorIds.map((monitor, position) => ({ monitor, position, section: id })),
+      )
+      await client.query(
+        `UPDATE status.monitors m SET position = new.position, section = s.name
+         FROM jsonb_to_recordset($1::jsonb) AS new (monitor int, position int, section int)
+           LEFT JOIN status.sections s ON s.id = new.section
+         WHERE m.id = new.monitor AND (new.section IS NULL OR s.id IS NOT NULL)`,
+        [JSON.stringify(places)],
+      )
+    })
+  }
+
   async days(ids: number[], days: number): Promise<Map<number, DayTotals[]>> {
     const pool = await this.getPool()
     const { rows } = await pool.query<DayTotals & { id: number }>(
@@ -356,6 +453,55 @@ export class MonitorsRepo {
       [id, DAY_BEATS],
     )
     return rows.map(toBeat).reverse()
+  }
+
+  /**
+   * Every hour of a UTC day. A check speaks for the time before it, which can be many hours, so it
+   * counts in each hour that it covers; of the next day only the first check can reach back.
+   */
+  async hours(id: number, day: string): Promise<PublicDay['hours']> {
+    const pool = await this.getPool()
+    const start = new Date(`${day}T00:00:00Z`)
+    const end = new Date(start.getTime() + 86_400_000)
+    const { rows } = await pool.query<{
+      hour: number
+      upSec: number | null
+      downSec: number | null
+      latencyMs: number | null
+    }>(
+      `WITH beats AS (
+         (SELECT at, status, seconds, latency_ms FROM status.beats
+          WHERE monitor_id = $1 AND at >= $2 AND at < $3)
+         UNION ALL
+         (SELECT at, status, seconds, latency_ms FROM status.beats
+          WHERE monitor_id = $1 AND at >= $3 ORDER BY at LIMIT 1)
+       ), spans AS (
+         SELECT status, latency_ms, extract(epoch FROM at - $2::timestamptz)::float8 AS until,
+           extract(epoch FROM at - $2::timestamptz)::float8 - seconds AS since
+         FROM beats WHERE status IN ('up', 'down')
+       ), parts AS (
+         SELECT hour, status, until, latency_ms,
+           greatest(0, least(until, (hour + 1) * 3600) - greatest(since, hour * 3600)) AS sec
+         FROM spans, generate_series(greatest(0, floor(since / 3600))::int,
+           least(23, floor(until / 3600))::int) AS hour
+       )
+       SELECT hour, sum(sec) FILTER (WHERE status = 'up') AS "upSec",
+         sum(sec) FILTER (WHERE status = 'down') AS "downSec",
+         avg(latency_ms) FILTER (WHERE status = 'up' AND until >= hour * 3600
+           AND until < (hour + 1) * 3600) AS "latencyMs"
+       FROM parts GROUP BY hour`,
+      [id, start, end],
+    )
+    const byHour = new Map(rows.map((row) => [row.hour, row]))
+    return Array.from({ length: 24 }, (_, hour) => {
+      const { upSec = null, downSec = null, latencyMs = null } = byHour.get(hour) ?? {}
+      return {
+        hour,
+        uptime: uptimeOf(upSec, downSec),
+        downMinutes: Math.round((downSec ?? 0) / 60),
+        latencyMs: latencyMs === null ? null : Math.round(latencyMs * 10) / 10,
+      }
+    })
   }
 
   // ---------------------------------------------------------------- for the scheduler
@@ -504,10 +650,26 @@ export class MonitorsRepo {
   async cleanUp(): Promise<void> {
     const pool = await this.getPool()
     await pool.query('DELETE FROM status.beats WHERE at < now() - make_interval(days => $1)', [
-      KEEP_BEATS_DAYS,
+      BEAT_DAYS,
     ])
     await pool.query('DELETE FROM status.days WHERE day < $1', [firstDay(Date.now(), KEEP_DAYS)])
   }
+}
+
+const UNIQUE_VIOLATION = '23505'
+
+/** Nothing when it is there already. */
+async function addSection(
+  db: Pool | PoolClient,
+  name: string | null | undefined,
+): Promise<Section | undefined> {
+  if (!name) return undefined
+  const { rows } = await db.query<Section>(
+    `INSERT INTO status.sections (name) VALUES ($1) ON CONFLICT (name) DO NOTHING
+     RETURNING id, name`,
+    [name],
+  )
+  return rows[0]
 }
 
 /** PostgreSQL's jsonb cannot hold NUL, which some servers send. */
