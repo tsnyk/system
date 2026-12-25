@@ -228,9 +228,9 @@ export function MonitorEditor({
           </Row>
         )}
         <Row
-          label="Section (optional)"
+          label="Category (optional)"
           htmlFor="section"
-          hint="The heading it is under, here and on the status page."
+          hint="The heading it is under, here and on the status page. Choose one or type a new name."
           error={errorOf('section')}
         >
           <SuggestInput
