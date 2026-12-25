@@ -135,27 +135,56 @@ async function paymentsFor(client: PoolClient, slip: { amount: string; date: str
   return rows
 }
 
-/** `data` null: it is not a slip. An upload is kept for the user even then. */
+/**
+ * `data` null: it is not a slip. An upload is kept for the user even then. A slip that is read again
+ * keeps its transaction and what the user has entered.
+ */
 export async function finishReading(id: number, data: SlipData | null): Promise<void> {
   await inTransaction(async (client) => {
+    const { rows: found } = await client.query<
+      SlipData & { transactionId: number | null; incoming: boolean; payeeKey: string | null }
+    >(
+      `SELECT bank, amount, to_char(date, 'YYYY-MM-DD') AS date, left(time::text, 5) AS time,
+         reference, payee, transaction_id AS "transactionId", incoming, payee_key AS "payeeKey"
+       FROM finance.slips WHERE id = $1 AND state = 'waiting' FOR UPDATE`,
+      [id],
+    )
+    const known = found[0]
+    if (!known) return
     if (!data) {
       await client.query(
-        `UPDATE finance.slips SET state = CASE WHEN asset_id IS NULL THEN 'open' ELSE 'other' END
-         WHERE id = $1 AND state = 'waiting'`,
+        `UPDATE finance.slips SET state = CASE
+           WHEN transaction_id IS NOT NULL THEN 'linked'
+           WHEN asset_id IS NULL OR num_nonnulls(amount, date, payee) > 0 THEN 'open'
+           ELSE 'other' END
+         WHERE id = $1`,
         [id],
       )
       return
     }
-    const { bank, amount, date, time, reference } = data
-    const payeeKey = data.payee ? receiverKey(data.payee) : null
+    const bank = data.bank ?? known.bank
+    const reference = data.reference ?? known.reference
+    // The user can only save a slip that is complete, so what is known of others was read badly.
+    const isSettled = Boolean(known.transactionId || (known.amount && known.date && known.payee))
+    const [best, spare] = isSettled ? [known, data] : [data, known]
+    const amount = best.amount ?? spare.amount
+    const date = best.date ?? spare.date
+    const time =
+      (date === best.date ? best.time : null) ?? (date === spare.date ? spare.time : null)
+    // A receiver can be renamed even so.
+    const isRenamed = known.payee !== null && receiverKey(known.payee) !== known.payeeKey
+    const payeeKey = data.payee ? receiverKey(data.payee) : known.payeeKey
     const { rows: earlier } = await client.query<{ payee: string }>(
       `SELECT payee FROM finance.slips WHERE payee_key = $1 AND payee IS NOT NULL
        ORDER BY id DESC LIMIT 1`,
       [payeeKey],
     )
-    const payee = earlier[0]?.payee ?? data.payee
+    const payee =
+      isSettled || isRenamed
+        ? (known.payee ?? earlier[0]?.payee ?? data.payee)
+        : (earlier[0]?.payee ?? data.payee ?? known.payee)
     // The same transfer in another picture. Without two references: same amount in the same minute.
-    const twin = await client.query(
+    const { rowCount: twins } = await client.query(
       `SELECT FROM finance.slips
        WHERE id <> $1 AND state IN ('open', 'linked', 'ignored') AND amount = $2 AND date = $3
          AND CASE WHEN reference IS NOT NULL AND $5::text IS NOT NULL
@@ -163,11 +192,13 @@ export async function finishReading(id: number, data: SlipData | null): Promise<
        LIMIT 1`,
       [id, amount, date, time, reference],
     )
+    const isTwin = Boolean(twins) && known.transactionId === null
     const payment =
-      !twin.rowCount && amount && date
+      !isTwin && known.transactionId === null && amount && date
         ? pickPayment({ date, time, bank }, await paymentsFor(client, { amount, date }))
         : null
-    const state = twin.rowCount ? 'duplicate' : payment ? 'linked' : 'open'
+    const transactionId = known.transactionId ?? payment?.id ?? null
+    const state = isTwin ? 'duplicate' : transactionId !== null ? 'linked' : 'open'
     await client.query(
       `UPDATE finance.slips SET state = $2, bank = $3, amount = $4, date = $5, time = $6,
          reference = $7, payee = $8, transaction_id = $9, incoming = $10, payee_key = $11
@@ -181,8 +212,8 @@ export async function finishReading(id: number, data: SlipData | null): Promise<
         time,
         reference,
         payee,
-        payment?.id ?? null,
-        payment?.incoming ?? false,
+        transactionId,
+        payment?.incoming ?? known.incoming,
         payeeKey,
       ],
     )
