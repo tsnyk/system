@@ -30,7 +30,7 @@ export default function PrivacyPage() {
                 <strong>Finance:</strong> transactions from the bank statements you upload or enter
                 yourself, your categories, and the last four digits of an account number. Statements
                 are read on this server; the file and its password are not kept, and nothing is sent
-                to other services.
+                to other services. Payment slips are read here too; their pictures are kept.
               </li>
               <li>
                 <strong>Keys you enter:</strong> credentials for Git and AI services, encrypted.
