@@ -167,6 +167,14 @@ const MIGRATIONS: string[] = [
   CREATE INDEX slips_amount_idx ON finance.slips (amount, date);
   CREATE INDEX slips_transaction_id_idx ON finance.slips (transaction_id);
   `,
+  // 4: slips read badly before the layouts of more apps were known are read once more
+  `
+  UPDATE finance.slips SET state = 'waiting'
+  WHERE state = 'other' OR (state IN ('open', 'linked')
+    AND (amount IS NULL OR date IS NULL OR payee IS NULL OR bank IS NULL OR bank = 'bay'
+      -- CLICX, which was taken for the bank of the receiver
+      OR reference ~ '^D[0-9]{2}D'));
+  `,
 ]
 
 /** Differs from the locks of the other apps. */
