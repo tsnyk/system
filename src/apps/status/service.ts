@@ -10,6 +10,7 @@ import type { MonitorConfig, MonitorType } from './monitor-types'
 import { buildPublicStatus, isShown } from './public'
 import { newPushToken } from './push'
 import {
+  arrangementSchema,
   historyDaysSchema,
   idSchema,
   incidentCreateSchema,
@@ -19,8 +20,10 @@ import {
   maintenancePatchSchema,
   monitorCreateSchema,
   monitorPatchSchema,
+  sectionNameSchema,
 } from './schema'
 import type {
+  Arrangement,
   Beat,
   DayHistory,
   Incident,
@@ -30,9 +33,11 @@ import type {
   MaintenanceInput,
   Monitor,
   MonitorInput,
+  PublicDay,
   PublicStatus,
+  Section,
 } from './types'
-import { fillDays } from './uptime'
+import { BEAT_DAYS, fillDays } from './uptime'
 
 /**
  * Server only. Everything the pages, the actions and the API do with monitors.
@@ -188,6 +193,40 @@ export async function getHistory(
   return { days: fillDays(totals.get(monitorId) ?? [], days, Date.now()), beats }
 }
 
+// ------------------------------------------------------------------ categories
+
+/** In the order of the owner. */
+export async function listSections(): Promise<Section[]> {
+  return monitorsRepo.sections()
+}
+
+const sectionTaken = () =>
+  new StatusInputError('There is already a category with this name', 'name')
+
+export async function createSection(name: string): Promise<Section> {
+  const section = await changed(monitorsRepo.createSection(sectionNameSchema.parse(name)))
+  if (!section) throw sectionTaken()
+  return section
+}
+
+export async function renameSection(id: number, name: string): Promise<Section | null> {
+  const section = await changed(
+    monitorsRepo.renameSection(idSchema.parse(id), sectionNameSchema.parse(name)),
+  )
+  if (section === 'taken') throw sectionTaken()
+  return section
+}
+
+/** Its monitors stay, without a category. */
+export async function deleteSection(id: number): Promise<boolean> {
+  return changed(monitorsRepo.deleteSection(idSchema.parse(id)))
+}
+
+/** Puts categories and monitors in this order, and each monitor in the category it is listed in. */
+export async function arrange(groups: Arrangement): Promise<void> {
+  await changed(monitorsRepo.arrange(arrangementSchema.parse(groups)))
+}
+
 // ------------------------------------------------------------------ incidents
 
 /** Newest first. */
@@ -283,7 +322,10 @@ let remembered: { until: number; status: Promise<PublicStatus> } | undefined
 
 /** After a change the owner sees it on the public page at once. */
 function changed<T>(result: Promise<T>): Promise<T> {
-  return result.finally(() => (remembered = undefined))
+  return result.finally(() => {
+    remembered = undefined
+    rememberedDays.clear()
+  })
 }
 
 /** For visitors. Remembered for a few seconds, so that they cannot load the database. */
@@ -295,6 +337,39 @@ export async function getPublicStatus(): Promise<PublicStatus> {
     entry.status.catch(() => (entry.until = Math.min(entry.until, Date.now() + 1_000)))
   }
   return remembered.status
+}
+
+const MAX_PUBLIC_DAYS = 500
+const rememberedDays = new Map<string, { until: number; day: Promise<PublicDay> }>()
+
+/**
+ * The hours of one day, for visitors. Null when the day is not one of those with hours, or when the
+ * status page does not show the monitor: whether there is a hidden one must not be told.
+ */
+export async function getPublicDay(id: number, day: string): Promise<PublicDay | null> {
+  if (!fillDays([], BEAT_DAYS, Date.now()).some((known) => known.day === day)) return null
+  // Asked every time, so what is remembered below never outlives the monitor being shown. Asking
+  // for a hidden monitor also costs no query of its own.
+  const { sections } = await getPublicStatus()
+  if (!sections.some(({ monitors }) => monitors.some((monitor) => monitor.id === id))) return null
+
+  const now = Date.now()
+  const key = `${id} ${day}`
+  const known = rememberedDays.get(key)
+  if (known && known.until > now) return known.day
+  rememberedDays.delete(key)
+  for (const [old, { until }] of rememberedDays) {
+    // The oldest come first.
+    if (until > now && rememberedDays.size < MAX_PUBLIC_DAYS) break
+    rememberedDays.delete(old)
+  }
+  const entry = {
+    until: now + PUBLIC_CACHE_MS,
+    day: monitorsRepo.hours(id, day).then((hours) => ({ day, hours })),
+  }
+  rememberedDays.set(key, entry)
+  entry.day.catch(() => (entry.until = Math.min(entry.until, Date.now() + 1_000)))
+  return entry.day
 }
 
 async function readPublicStatus(): Promise<PublicStatus> {
