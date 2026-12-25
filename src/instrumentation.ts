@@ -7,6 +7,7 @@
  *   (production) and starts the scheduled-publishing job runner.
  * - Applies the migrations of the books, items, finance and status apps and of the system's settings.
  * - Starts the scheduler of the status app (in development only with STATUS_SCHEDULER=true).
+ * - Goes on reading the payment slips that are waiting in the finance app.
  * - Installs graceful-shutdown handlers that close the database pools.
  */
 export async function register() {
@@ -47,6 +48,9 @@ export async function register() {
     getStatusPool(),
     getSystemPool(),
   ])
+
+  // Slips that were still waiting when the server stopped.
+  ;(await import('./apps/finance/slips/worker')).readWaitingSlips()
 
   const { scheduler } = await import('./apps/status/engine')
   if (getEnv().STATUS_SCHEDULER ?? true) scheduler.start()
