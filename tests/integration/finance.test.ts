@@ -134,7 +134,7 @@ describe('migrations', () => {
   it('are safe to run twice, also at the same time', async () => {
     await Promise.all([migrateFinance(pool), migrateFinance(pool)])
     const { rows } = await pool.query('SELECT version FROM finance.schema_migrations ORDER BY 1')
-    expect(rows).toEqual([{ version: 1 }, { version: 2 }])
+    expect(rows).toEqual([{ version: 1 }, { version: 2 }, { version: 3 }])
   })
 
   it('seed categories whose keywords do not overlap', async () => {
