@@ -40,6 +40,7 @@ export const CREDITS: { title: string; items: Credit[] }[] = [
       { name: 'cmdk', url: 'https://github.com/pacocoursey/cmdk', use: '“Jump to” menu', license: 'MIT', packages: ['cmdk'] },
       { name: 'Sonner', url: 'https://sonner.emilkowal.ski', use: 'Notifications', license: 'MIT', packages: ['sonner'] },
       { name: 'next-themes', url: 'https://github.com/pacocoursey/next-themes', use: 'Light and dark theme', license: 'MIT', packages: ['next-themes'] },
+      { name: 'dnd kit', url: 'https://dndkit.com', use: 'Moving things by dragging', license: 'MIT', packages: ['@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities'] },
       { name: 'React DayPicker', url: 'https://daypicker.dev', use: 'Calendar', license: 'MIT', packages: ['react-day-picker'] },
     ],
   },
