@@ -75,6 +75,21 @@ export const transactionPatchSchema = z
     'Nothing to change.',
   )
 
+export const slipSchema = z.strictObject({
+  amount: z
+    .string()
+    .trim()
+    .regex(/^\d{1,10}(\.\d{1,2})?$/, 'Enter an amount like 350 or 350.50.')
+    .refine((amount) => Number(amount) > 0, 'The amount cannot be 0.'),
+  date: day,
+  payee: text(200).min(1, 'Enter who was paid.'),
+  incoming: z.boolean(),
+})
+export const receiverNameSchema = text(200).min(1, 'Enter a name.')
+export const receiverKeySchema = z.string().max(210)
+/** At most this many pictures wait at once. */
+export const MAX_SLIPS = 5000
+
 export const purchaseRefsSchema = z
   .array(z.strictObject({ kind: z.enum(PURCHASE_KINDS), refId: idSchema }))
   .max(10_000)
