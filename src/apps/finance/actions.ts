@@ -8,17 +8,24 @@ import { deleteAccount, saveAccount } from './db/accounts'
 import { applyKeywords, deleteCategory, saveCategory } from './db/categories'
 import { deleteImport } from './db/imports'
 import { matchPurchase, removePurchase, saveSettings } from './db/purchases'
+import { addSlips, ignoreSlip, renameReceiver, updateSlip } from './db/slips'
 import { addTransaction, deleteTransaction, updateTransaction } from './db/transactions'
 import { logError, userMessage } from './errors'
+import { BANK_LABEL } from './labels'
 import {
   accountSchema,
   categorySchema,
   idSchema,
   purchaseRefsSchema,
+  receiverKeySchema,
+  receiverNameSchema,
   settingsSchema,
+  slipSchema,
   transactionPatchSchema,
   transactionSchema,
 } from './schema'
+import { findSlipsInImmich } from './slips/immich'
+import { readWaitingSlips } from './slips/worker'
 import { syncPurchases } from './sync'
 import type {
   Account,
@@ -28,6 +35,7 @@ import type {
   FinanceResult,
   FinanceSettings,
   PurchaseKind,
+  SlipInput,
   Transaction,
   TransactionInput,
 } from './types'
@@ -140,4 +148,41 @@ export async function saveSettingsAction(input: FinanceSettings): Promise<Financ
     await saveSettings(settingsSchema.parse(input))
     return true
   })
+}
+
+export async function findSlipsAction(): Promise<FinanceResult<{ queued: number }>> {
+  return financeAction('slip', async () => {
+    const result = await findSlipsInImmich()
+    readWaitingSlips()
+    return result
+  })
+}
+
+/** Without an id: every slip that is ready. */
+export async function addSlipsAction(
+  id: number | null,
+): Promise<FinanceResult<{ added: number; linked: number }>> {
+  return financeAction('slip', () =>
+    addSlips(
+      optionalId.parse(id),
+      ({ payee, bank }) => payee ?? (bank ? `${BANK_LABEL[bank]} slip` : 'Slip'),
+    ),
+  )
+}
+
+export async function updateSlipAction(id: number, input: SlipInput): Promise<FinanceResult<true>> {
+  return financeAction('slip', () => updateSlip(idSchema.parse(id), slipSchema.parse(input)))
+}
+
+export async function ignoreSlipAction(id: number): Promise<FinanceResult<true>> {
+  return financeAction('slip', () => ignoreSlip(idSchema.parse(id)))
+}
+
+export async function renameReceiverAction(
+  key: string,
+  name: string,
+): Promise<FinanceResult<true>> {
+  return financeAction('receiver', () =>
+    renameReceiver(receiverKeySchema.parse(key), receiverNameSchema.parse(name)),
+  )
 }
