@@ -9,6 +9,7 @@ import { bookListSchema } from '@/apps/books/schema'
 import { booksRepo } from '@/apps/books/service'
 import type { Book } from '@/apps/books/types'
 import { volumeLabel } from '@/apps/books/volumes'
+import { formatMoney } from '@/apps/finance/format'
 import { requireSession } from '@/auth/session'
 import { BookPlusIcon, ChevronLeftIcon, ChevronRightIcon, LibraryIcon } from '@/components/icons'
 import { Badge } from '@/components/reui/badge'
@@ -58,6 +59,7 @@ export default async function LibraryPage({ searchParams }: Props) {
         description={
           <span className="wrap-anywhere">
             {list.total} {list.total === 1 ? 'book' : 'books'} {narrowed}
+            {list.totalPrice && ` • ${formatMoney(list.totalPrice)}`}
           </span>
         }
         actions={
