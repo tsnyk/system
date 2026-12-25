@@ -34,6 +34,10 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
   // Never copy local data or secrets into the build output.
+  // Read from disk by the finance app, so nothing imports it (src/apps/finance/slips/read.ts).
+  outputFileTracingIncludes: {
+    '/**': ['./node_modules/zxing-wasm/dist/reader/zxing_reader.wasm'],
+  },
   outputFileTracingExcludes: { '/**': ['./data/**', './.env*', './.git/**'] },
   reactStrictMode: true,
   // Lets `pnpm dev` be opened from other devices on the local network.
@@ -63,7 +67,11 @@ const nextConfig: NextConfig = {
       },
       { source: '/admin/:path*', destination: '/-/cms/:path*', permanent: false },
       { source: '/api/v1/:path*', destination: '/-/cms/api/v1/:path*', permanent: false },
-      { source: '/api/media/file/:path*', destination: '/-/cms/api/media/file/:path*', permanent: false },
+      {
+        source: '/api/media/file/:path*',
+        destination: '/-/cms/api/media/file/:path*',
+        permanent: false,
+      },
     ]
   },
   async headers() {
