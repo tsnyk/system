@@ -1,7 +1,7 @@
 # shellcheck shell=bash disable=SC2034
 APP=finance
 DB_SCHEMA=finance
-FILE_DIRS=()
+FILE_DIRS=(slips)   # pictures of payment slips
 
 APP_HELP='  export               Print the transactions as CSV'
 
@@ -9,6 +9,7 @@ app_status() {
   sql "SELECT 'accounts' AS what, count(*) FROM finance.accounts
        UNION ALL SELECT 'transactions', count(*) FROM finance.transactions
        UNION ALL SELECT 'imported statements', count(*) FROM finance.imports
+       UNION ALL SELECT 'slips', count(*) FROM finance.slips WHERE state <> 'other'
        UNION ALL SELECT 'books and items', count(*) FROM finance.purchases WHERE NOT removed"
 }
 
