@@ -5,9 +5,9 @@ import { z } from 'zod'
 import { StatusInputError } from '../errors'
 import { historyDaysSchema, idSchema } from '../schema'
 import type * as Service from '../service'
-import type { Monitor } from '../types'
+import type { Arrangement, Monitor } from '../types'
 
-export type StatusApiDeps = Omit<typeof Service, 'getPublicStatus'>
+export type StatusApiDeps = Omit<typeof Service, 'getPublicStatus' | 'getPublicDay'>
 
 /** The service checks the content; here it only has to be an object. */
 const body = <T>(request: Request) =>
@@ -105,6 +105,40 @@ export function createStatusApi(service: StatusApiDeps) {
         POST: async ({ request, scope, params }) => {
           requireWrite(scope)
           return ok(request, await found(service.checkNow(idOf(params[0]))))
+        },
+      },
+    ],
+    [
+      'categories',
+      {
+        GET: async ({ request }) => ok(request, await service.listSections()),
+        POST: async ({ request, scope }) => {
+          requireWrite(scope)
+          const { name } = await body<{ name: string }>(request)
+          return ok(request, await service.createSection(name), 201)
+        },
+      },
+    ],
+    [
+      'categories/:id',
+      {
+        PATCH: async ({ request, scope, params }) => {
+          requireWrite(scope)
+          const id = idOf(params[0])
+          const { name } = await body<{ name: string }>(request)
+          return ok(request, await found(service.renameSection(id, name)))
+        },
+        DELETE: remove(service.deleteSection),
+      },
+    ],
+    [
+      'order',
+      {
+        PUT: async ({ request, scope }) => {
+          requireWrite(scope)
+          const { groups } = await body<{ groups: Arrangement }>(request)
+          await service.arrange(groups)
+          return ok(request, { arranged: true })
         },
       },
     ],
