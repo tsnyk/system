@@ -7,8 +7,8 @@ import { createBookAction, saveBookWishAction } from '@/apps/books/actions'
 import { BookEditor } from '@/apps/books/components/book-editor'
 import { BookWishForm } from '@/apps/books/components/book-wish-form'
 import { wishCreateSchema, wishPatchSchema } from '@/apps/books/schema'
-import type { BookWish } from '@/apps/books/types'
-import { bookFormFromWish } from '@/apps/books/wish-form'
+import type { BookWish, Candidate } from '@/apps/books/types'
+import { bookFormFromWish, foundLink } from '@/apps/books/wish-form'
 
 vi.setConfig({ testTimeout: 30_000 })
 const push = vi.fn()
@@ -143,6 +143,30 @@ describe('BookWishForm', () => {
     expect(field(/^Price/).value).toBe('115')
   })
 
+  it('fills in the link of the page that was found, and shows it', async () => {
+    const providerUrl = 'https://shop.example/1'
+    request.mockImplementation(async () =>
+      respond([{ ...exact, record: { ...record, providerUrl } }]),
+    )
+    render(<BookWishForm isbn={ISBN} onDone={vi.fn()} />)
+    const user = userEvent.setup()
+    expect(field(/^Link/).closest('details')?.open).toBe(false)
+    await user.click(screen.getByRole('button', { name: 'Look up' }))
+    await waitFor(() => expect(field(/^Link/).value).toBe(providerUrl))
+    expect(field(/^Link/).closest('details')?.open).toBe(true)
+    await user.click(screen.getByRole('button', { name: 'Add to wishlist' }))
+    expect(saved()?.[1]).toMatchObject({ url: providerUrl })
+  })
+
+  it('keeps the link the wish already has', async () => {
+    const found = { ...record, providerUrl: 'https://shop.example/1' }
+    request.mockImplementation(async () => respond([{ ...exact, record: found }]))
+    render(<BookWishForm wish={wish} onDone={vi.fn()} />)
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Look up' }))
+    await screen.findByText(/Details filled in/)
+    expect(field(/^Link/).value).toBe(wish.url)
+  })
+
   it('ignores the answer about a number that was changed meanwhile', async () => {
     let answer: (response: Response) => void = () => undefined
     request.mockReturnValue(new Promise((resolve) => (answer = resolve)))
@@ -174,6 +198,20 @@ describe('BookWishForm', () => {
     const link = await screen.findByRole('link', { name: 'Open it' })
     expect(link.getAttribute('href')).toBe('/-/books/3')
     expect(onDone).not.toHaveBeenCalled()
+  })
+})
+
+describe('foundLink', () => {
+  const at = (providerId: string, providerUrl?: string, matchType = 'exact_isbn') =>
+    ({ matchType, record: { ...record, providerId, providerUrl } }) as unknown as Candidate
+
+  it('prefers a shop, and takes only pages of exactly this book', () => {
+    const library = at('open_library', 'https://library.example/1')
+    const shop = at('naiin', 'https://shop.example/1')
+    const other = at('seed', 'https://shop.example/2', 'different_edition')
+    expect(foundLink({ candidates: [library, other, shop] })).toBe('https://shop.example/1')
+    expect(foundLink({ candidates: [at('seed'), library] })).toBe('https://library.example/1')
+    expect(foundLink({ candidates: [other] })).toBe('')
   })
 })
 
