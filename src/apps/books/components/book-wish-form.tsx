@@ -26,6 +26,7 @@ import { useLookup, type LookupState } from '../../../hooks/use-lookup'
 import {
   buildWishInput,
   fillWish,
+  foundLink,
   formFromWish,
   WISH_CURRENCIES,
   wishExtras,
@@ -89,9 +90,19 @@ export function BookWishForm({
   }
   // Each answer fills in the form once, as soon as it is there.
   const [applied, setApplied] = useState<typeof answer>(null)
+  // The link a lookup filled in, which the next one may replace. null: none has yet.
+  const [filledUrl, setFilledUrl] = useState<string | null>(null)
   if (answer?.phase === 'done' && answer !== applied) {
     setApplied(answer)
-    if (offer) setForm(fillWish(form, offer, extras.currency))
+    if (offer) {
+      setForm(fillWish(form, offer, extras.currency))
+      const url = foundLink(answer.data.result)
+      const own = extras.url.trim() && extras.url !== filledUrl
+      if (!own && (url || filledUrl)) {
+        setExtra('url', url)
+        setFilledUrl(url)
+      }
+    }
   }
 
   const save = async (at: number) => {
@@ -233,7 +244,10 @@ export function BookWishForm({
         </Field>
       </div>
       {/* The extra room keeps focus rings from being cut off. */}
-      <SmoothDetails open={Boolean(wish?.url || wish?.notes)} className="group/more -mx-1">
+      <SmoothDetails
+        open={Boolean(wish?.url || wish?.notes) || filledUrl !== null}
+        className="group/more -mx-1"
+      >
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-[10px] px-1 text-sm font-medium outline-none [&::-webkit-details-marker]:hidden focus-visible:ring-3 focus-visible:ring-ring/50">
           <ChevronRightIcon className="size-4 text-muted-foreground transition-transform group-open/more:rotate-90" />
           Link and notes
