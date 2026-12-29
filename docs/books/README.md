@@ -42,6 +42,8 @@ groups the books of a series. The library can be searched, sorted and filtered b
 with the items. Only the title is required. "Look up" in the form asks the same sources as Add book, and
 only when pressed ([Bookcheck](#bookcheck) opens the form with its answer).
 
+- A lookup also fills in "Link" if it is empty: the book's page at a shop (SE-ED, Phoenix Next, Naiin,
+  Kyobo), else at the best other source that has exactly this ISBN. A link you typed or saved stays.
 - Wishes have a table of their own, `books.wishlist`. They are not in the library, its counts, Finance or
   the API of Books; they have an [API of their own](../wishlist/README.md#api).
 - "Got it" opens Add book, filled in from the wish (`/-/books/new?wish=<id>`). Link and notes are not
