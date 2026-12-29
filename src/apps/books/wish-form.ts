@@ -2,13 +2,20 @@ import {
   applyGuesses,
   applyOffer,
   emptyForm,
+  isExact,
   overwriteConflicts,
   splitList,
   type FormState,
   type MetadataOffer,
 } from './form'
 import { validateIsbn } from './isbn'
-import type { BookInput, BookWish, BookWishInput } from './types'
+import type {
+  BookInput,
+  BookWish,
+  BookWishInput,
+  MetadataSearchResponse,
+  ProviderId,
+} from './types'
 
 /** The currency of the library, and of what the sources tell. */
 export const BOOK_CURRENCY = 'THB'
@@ -78,6 +85,18 @@ export function fillWish(form: FormState, offer: MetadataOffer, currency: string
   if (currency !== BOOK_CURRENCY) keep.add('price')
   const names = { categories: [], tags: [], series: [] }
   return applyGuesses(applyOffer(form, offer, keep), offer, names)
+}
+
+/** Sources that sell the book; the others only describe it. */
+const SHOPS: ReadonlySet<ProviderId> = new Set(['seed', 'phoenix_next', 'naiin', 'kyobo'])
+
+/** The book's page at a source that has exactly this ISBN, a shop if possible; '' if there is none. */
+export function foundLink({ candidates }: Pick<MetadataSearchResponse, 'candidates'>): string {
+  const pages = candidates
+    .filter(({ matchType, record }) => isExact(matchType) && record.providerUrl)
+    .map(({ record }) => record)
+  const page = pages.find(({ providerId }) => SHOPS.has(providerId)) ?? pages[0]
+  return page?.providerUrl ?? ''
 }
 
 export type WishResult =
