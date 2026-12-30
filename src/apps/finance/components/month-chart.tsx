@@ -94,7 +94,7 @@ export function MonthChart({ months, selected }: { months: MonthSummary[]; selec
                     </span>
                     <span
                       aria-hidden
-                      className="pointer-events-none absolute top-0 left-1/2 z-10 hidden gap-1 rounded-xl bg-popover px-3 py-2 text-popover-foreground shadow-md ring-1 ring-foreground/10 group-hover/month:grid group-focus-visible/month:grid"
+                      className="pointer-events-none absolute top-0 left-1/2 z-10 hidden gap-1 rounded-xl glass-strong px-3 py-2 text-popover-foreground group-hover/month:grid group-focus-visible/month:grid"
                       style={{ transform: `translateX(-${share}%)` }}
                     >
                       <span className="whitespace-nowrap text-muted-foreground">
