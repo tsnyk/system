@@ -96,7 +96,7 @@ helpers/            One helper container per app with data, and the one that rea
 
 ## UI
 
-shadcn/ui components, Keyline icons and a frosted-glass frame. Build pages from
+shadcn/ui components, Keyline icons and a liquid-glass look. Build pages from
 `@/components/shell/page`. Icons, colours, corners and fonts: [docs/ui.md](docs/ui.md).
 
 ## Development

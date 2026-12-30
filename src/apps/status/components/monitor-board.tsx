@@ -215,7 +215,7 @@ export function MonitorBoard({ monitors, sections }: { monitors: Monitor[]; sect
       {active !== null &&
         createPortal(
           <DragOverlay>
-            <div className="flex cursor-grabbing items-center gap-3 rounded-2xl bg-popover p-4 font-medium text-popover-foreground shadow-lg ring-1 ring-foreground/10">
+            <div className="flex cursor-grabbing items-center gap-3 rounded-2xl glass-strong p-4 font-medium text-popover-foreground">
               <GripVerticalIcon className="size-5 shrink-0 text-muted-foreground" />
               <span className="min-w-0 truncate">{nameOf(active)}</span>
               {held && <StatusBadge status={held.status} />}

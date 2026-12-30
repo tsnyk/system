@@ -124,7 +124,7 @@ export { Filters } from './filters'
  * Class names that turn an <InputGroup> into the glass pill search bar (also used by
  * FilterToolbar). `bg-glass/70` replaces InputGroup's solid fill; `glass` adds blur, border, shadow.
  */
-export const searchBarClassName = 'glass bg-glass/70 rounded-full h-10 dark:bg-glass/70'
+export const searchBarClassName = 'glass bg-glass/70 shadow-(--liquid-glass) rounded-full h-10 dark:bg-glass/70'
 
 /**
  * The glass pill search bar: a search icon and an <input type="search">. Takes every <input>

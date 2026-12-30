@@ -6,6 +6,7 @@ import { IBM_Plex_Sans_Thai, Poppins } from 'next/font/google'
 import { headers } from 'next/headers'
 import type React from 'react'
 
+import { LiquidGlass } from '@/components/liquid-glass'
 import { PageAccent } from '@/components/shell/app-mark'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Toaster } from '@/components/ui/sonner'
@@ -73,6 +74,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           enableSystem
           disableTransitionOnChange
         >
+          <LiquidGlass />
           <TooltipProvider>{children}</TooltipProvider>
           {/* At the top, below the floating header: at the bottom they cover the buttons of forms. */}
           <Toaster

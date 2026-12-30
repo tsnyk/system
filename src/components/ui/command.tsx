@@ -25,7 +25,7 @@ function Command({
     <CommandPrimitive
       data-slot="command"
       className={cn(
-        "flex size-full flex-col overflow-hidden rounded-xl! bg-popover p-1.5 text-popover-foreground in-data-[slot=dialog-content]:rounded-3xl! in-data-[slot=dialog-content]:p-2",
+        "flex size-full flex-col overflow-hidden rounded-xl! bg-transparent p-1.5 text-popover-foreground in-data-[slot=dialog-content]:rounded-3xl! in-data-[slot=dialog-content]:p-2",
         className
       )}
       {...props}
