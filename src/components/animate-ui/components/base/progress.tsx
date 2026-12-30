@@ -24,7 +24,7 @@ type ProgressTrackProps = ProgressTrackPrimitiveProps
 function ProgressTrack({ className, ...props }: ProgressTrackProps) {
   return (
     <ProgressTrackPrimitive
-      className={cn('bg-primary/20 relative h-2 w-full overflow-hidden rounded-full', className)}
+      className={cn('bg-primary/20 relative h-2 w-full overflow-hidden rounded-full shadow-(--liquid-well)', className)}
       {...props}
     >
       <ProgressIndicatorPrimitive className="bg-primary rounded-full h-full w-full flex-1" />
