@@ -160,6 +160,19 @@
   --glass: oklch(0.995 calc(0.003 * var(--k)) var(--h));
   --glass-border: oklch(1 0 0 / 75%);
   --glass-shadow: 0 10px 30px -14px oklch(0.25 calc(0.03 * var(--k)) var(--h) / 22%);
+  /*
+   * Liquid glass. `rim`: light caught by the edges, with a trace of red and blue where thick glass
+   * splits it. The others add a shadow: for surfaces, for controls, and for hollows (fields, tracks).
+   */
+  --liquid-rim:
+    inset 0 1px 1px oklch(1 0 0 / 90%), inset 0 -1px 1px oklch(0.25 0.02 var(--h) / 7%),
+    inset 2px 0 2px -1.5px oklch(0.7 0.16 25 / 22%), inset -2px 0 2px -1.5px oklch(0.7 0.14 245 / 28%);
+  --liquid-glass: var(--liquid-rim), var(--glass-shadow);
+  --liquid-control:
+    inset 0 1px 1px oklch(1 0 0 / 45%), inset 0 -1px 1px oklch(0.2 0 0 / 10%),
+    0 1px 2px oklch(0 0 0 / 12%), 0 3px 8px -4px oklch(0 0 0 / 18%);
+  --liquid-well: inset 0 1px 2px oklch(0.2 0.02 var(--h) / 9%), 0 1px 0 oklch(1 0 0 / 60%);
+  --liquid-shine: oklch(1 0 0 / 28%);
   /* The page's faint accent glows. */
   --glow-1: oklch(0.78 calc(0.13 * var(--k)) var(--h) / 30%);
   --glow-2: oklch(0.82 calc(0.1 * var(--k)) calc(var(--h) + 40) / 22%);
@@ -217,6 +230,14 @@
   --glass: oklch(0.215 calc(0.008 * var(--k)) var(--h));
   --glass-border: oklch(1 0 0 / 10%);
   --glass-shadow: 0 12px 32px -14px oklch(0 0 0 / 55%);
+  --liquid-rim:
+    inset 0 1px 1px oklch(1 0 0 / 22%), inset 0 -1px 1px oklch(1 0 0 / 5%),
+    inset 2px 0 2px -1.5px oklch(0.75 0.16 25 / 22%), inset -2px 0 2px -1.5px oklch(0.75 0.14 245 / 28%);
+  --liquid-control:
+    inset 0 1px 1px oklch(1 0 0 / 20%), inset 0 -1px 1px oklch(0 0 0 / 18%),
+    0 1px 2px oklch(0 0 0 / 30%), 0 3px 8px -4px oklch(0 0 0 / 50%);
+  --liquid-well: inset 0 1px 2px oklch(0 0 0 / 35%), 0 1px 0 oklch(1 0 0 / 5%);
+  --liquid-shine: oklch(1 0 0 / 9%);
   --glow-1: oklch(0.48 calc(0.14 * var(--k)) var(--h) / 26%);
   --glow-2: oklch(0.45 calc(0.12 * var(--k)) calc(var(--h) + 40) / 22%);
   --glow-3: oklch(0.45 calc(0.1 * var(--k)) calc(var(--h) - 35) / 18%);
@@ -316,6 +337,7 @@
  *   animate-pop       a small thing appears (badge, message, result)
  *   animate-shake     something was refused
  *   press             colour transition for a pressable control (no scaling)
+ *   liquid-press      the same, and a button gives way like a drop and springs back
  *   lift              colour transition for a hoverable card (no lifting)
  * Pages, lists and loading placeholders never move or wait for one another: they fade at most.
  * Dialogs, menus and sheets bring their own animations from shadcn/ui.
@@ -445,10 +467,15 @@
 }
 
 /*
- * GLASS. The frosted frame: header, search bar, sidebar, sheets, floating buttons.
- * Content (cards, tables, forms, dialogs, menus) stays solid: bg-card / bg-popover.
- *   glass          translucent fill (~66%), 18px blur, 1px light border, one soft downward shadow
- *   glass-strong   the same with an ~82% fill, for glass that holds a lot of text (sidebar, sheets)
+ * LIQUID GLASS. Header, search bar, sidebar and floating buttons, and what opens over the page: sheets,
+ * dialogs, menus. Cards let a little of the page through but have no blur, as there are many of them.
+ *   glass          translucent fill (~66%), 18px blur, lit edges, one soft downward shadow
+ *   glass-strong   the same with an ~82% fill, for glass that holds a lot of text (sheets, dialogs, menus)
+ *   liquid-light   a highlight below the mouse, for controls
+ *   liquid-press   gives way when pressed
+ *   liquid-range   a slider with a glass thumb, see ui/slider.tsx
+ * <LiquidGlass> in the root layout adds what CSS cannot do: edges that bend the background, and the
+ * position of the highlight.
  * Pair with a rounded-* class; they set no radius.
  */
 /*
@@ -459,13 +486,13 @@
 @utility glass {
   background-color: color-mix(in oklch, var(--glass) 66%, transparent);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+  box-shadow: var(--liquid-glass);
   backdrop-filter: blur(18px) saturate(1.5);
 }
 @utility glass-strong {
   background-color: color-mix(in oklch, var(--glass) 82%, transparent);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+  box-shadow: var(--liquid-glass);
   backdrop-filter: blur(18px) saturate(1.5);
 }
 /*
@@ -475,7 +502,7 @@
 @utility glass-sidebar {
   background-color: color-mix(in oklch, var(--glass) 60%, transparent) !important;
   border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+  box-shadow: var(--liquid-glass);
   backdrop-filter: blur(24px) saturate(1.8);
 }
 /* Browsers without backdrop-filter get an opaque fill, so text keeps its contrast. */
@@ -484,6 +511,102 @@
   .glass-strong,
   .glass-sidebar {
     background-color: var(--glass) !important;
+  }
+}
+/* So does whoever asks for less transparency. `[class*]` is the desktop sidebar, which uses a variant. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong,
+  .glass-sidebar,
+  [class*=':glass-sidebar'] {
+    background-color: var(--glass) !important;
+    backdrop-filter: none;
+  }
+}
+
+@utility liquid-light {
+  @media (hover: hover) {
+    &:hover {
+      background-image: radial-gradient(
+        5rem circle at var(--light-x, 50%) var(--light-y, 0%),
+        var(--liquid-shine),
+        transparent 75%
+      );
+    }
+  }
+}
+@utility liquid-press {
+  transition:
+    color 150ms,
+    background-color 150ms,
+    border-color 150ms,
+    box-shadow 150ms,
+    opacity 150ms,
+    scale 420ms cubic-bezier(0.3, 1.9, 0.5, 1);
+  /* What opens a menu stays still: the menu is placed by its edges. */
+  &:active:not([aria-haspopup]) {
+    scale: 0.96;
+    transition-duration: 150ms, 150ms, 150ms, 150ms, 150ms, 90ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      scale: none !important;
+    }
+  }
+}
+
+/* Each browser drops a rule that names the other's parts, so both are spelled out. */
+@utility liquid-range {
+  appearance: none;
+  background: transparent;
+  /* The thumb's middle, not its edge, is where the fill ends. */
+  --fill-end: calc(14px + (100% - 28px) * var(--filled, 0));
+  --track: linear-gradient(
+    to right,
+    var(--primary) var(--fill-end),
+    color-mix(in oklch, var(--foreground) 14%, transparent) var(--fill-end)
+  );
+  &::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--track);
+    box-shadow: var(--liquid-well);
+  }
+  &::-moz-range-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--track);
+    box-shadow: var(--liquid-well);
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 28px;
+    height: 20px;
+    margin-top: -6px;
+    border: 1px solid oklch(0 0 0 / 12%);
+    border-radius: 999px;
+    background: white;
+    box-shadow: var(--liquid-control);
+    transition: scale 300ms cubic-bezier(0.3, 1.9, 0.5, 1);
+  }
+  &::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 28px;
+    height: 20px;
+    border: 1px solid oklch(0 0 0 / 12%);
+    border-radius: 999px;
+    background: white;
+    box-shadow: var(--liquid-control);
+    transition: scale 300ms cubic-bezier(0.3, 1.9, 0.5, 1);
+  }
+  &:active::-webkit-slider-thumb {
+    scale: 1.2;
+  }
+  &:active::-moz-range-thumb {
+    scale: 1.2;
+  }
+  @media (forced-colors: active) {
+    appearance: auto;
   }
 }
 
