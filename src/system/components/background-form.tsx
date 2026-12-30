@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Progress } from '@/components/ui/progress'
+import { Slider } from '@/components/ui/slider'
 import { Spinner } from '@/components/ui/spinner'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -380,28 +381,28 @@ function DeviceForm({
         {own && (
           <fieldset disabled={saving} className="grid min-w-0 animate-page gap-4 sm:grid-cols-2">
             <legend className="sr-only">Look</legend>
-            <Slider
+            <LabelledSlider
               label="Dim"
               value={options.dim}
               max={MAX_DIM}
               unit="%"
               onChange={(dim) => set({ dim })}
             />
-            <Slider
+            <LabelledSlider
               label="Blur"
               value={options.blur}
               max={MAX_BLUR}
               unit=" px"
               onChange={(blur) => set({ blur })}
             />
-            <Slider
+            <LabelledSlider
               label="Focus across"
               value={options.x}
               max={100}
               unit="%"
               onChange={(x) => set({ x })}
             />
-            <Slider
+            <LabelledSlider
               label="Focus down"
               value={options.y}
               max={100}
@@ -470,7 +471,7 @@ function useChoice(initial: () => Choice) {
   return [choice, setChoice] as const
 }
 
-function Slider({
+function LabelledSlider({
   label,
   value,
   max,
@@ -495,15 +496,12 @@ function Slider({
           {unit}
         </span>
       </div>
-      <input
+      <Slider
         id={id}
-        type="range"
-        min={0}
         max={max}
         value={value}
         aria-valuetext={`${value}${unit}`}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="h-11 w-full min-w-0 cursor-pointer rounded-full accent-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       />
     </div>
   )
