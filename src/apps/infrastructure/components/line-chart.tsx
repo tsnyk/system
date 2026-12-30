@@ -179,7 +179,7 @@ export function LineChart({
               )}
               {/* Shifted by its own share, so it never leaves the chart. */}
               <span
-                className="absolute bottom-full z-10 mb-1 rounded-xl bg-popover px-2.5 py-1.5 whitespace-nowrap text-popover-foreground shadow-md ring-1 ring-foreground/10"
+                className="absolute bottom-full z-10 mb-1 rounded-xl glass-strong px-2.5 py-1.5 whitespace-nowrap text-popover-foreground"
                 style={{ left: `${left}%`, transform: `translateX(-${left}%)` }}
               >
                 <strong className="font-semibold">
