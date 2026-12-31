@@ -58,6 +58,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
+import { languageName, postLocales } from '@/apps/cms/lib/locales'
 import { slugify } from '@/apps/cms/lib/slug'
 import { cn } from '@/lib/utils'
 import { LocalTime } from '@/components/local-time'
@@ -67,8 +68,11 @@ import { DateTimePicker } from '../date-time-picker'
 import { ImageField } from '../image-field'
 import { OptionMultiSelect } from '../option-multi-select'
 import { StatusBadge } from '../status-badge'
+import { LanguageSwitcher } from './language-switcher'
 import { ScheduleDialog, type ScheduleType } from './schedule-dialog'
+import { TranslationEditor, type TranslationEditorHandle } from './translation-editor'
 import { TranslationsPanel } from './translations-panel'
+import { usePostTranslations } from './use-post-translations'
 import { VersionsSheet } from './versions-sheet'
 import type { TranslationSummary } from '@/apps/cms/admin/services/ai/translations'
 
@@ -132,12 +136,30 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
   const [categoryOptions, setCategoryOptions] = useState(categories)
   const [tagOptions, setTagOptions] = useState(tags)
   const [editorKey, setEditorKey] = useState(0)
-  const [saving, setSaving] = useState<null | 'draft' | 'publish'>(null)
+  const [saving, setSaving] = useState<null | 'draft' | 'publish' | 'translation'>(null)
   const [busy, startBusy] = useTransition()
   const [scheduleOpen, setScheduleOpen] = useState<ScheduleType | null>(null)
   const [versionsOpen, setVersionsOpen] = useState(false)
   const [confirm, setConfirm] = useState<null | 'delete' | 'unpublish' | 'archive'>(null)
   const reloadRef = useRef(false)
+
+  // The form below always holds the source language. Every other language has its own editor, which
+  // stays mounted once opened, so switching back and forth keeps unsaved text.
+  const sourceLocale = translations?.sourceLocale ?? 'en'
+  const postTranslations = usePostTranslations(id, translations?.items ?? [])
+  const locales = [
+    ...new Set([...postLocales(sourceLocale, translations?.locales), ...postTranslations.byLocale.keys()]),
+  ]
+  const [language, setLanguage] = useState(sourceLocale)
+  const [opened, setOpened] = useState<string[]>([])
+  const translationRef = useRef<TranslationEditorHandle>(null)
+  const onSource = language === sourceLocale
+  const unsaved = isDirty || postTranslations.anyDirty
+
+  const switchLanguage = (locale: string) => {
+    setLanguage(locale)
+    if (locale !== sourceLocale) setOpened((current) => (current.includes(locale) ? current : [...current, locale]))
+  }
 
   const rememberMedia = useCallback((summary?: MediaSummary) => {
     if (summary) setMedia((current) => new Map(current).set(summary.id, summary))
@@ -158,11 +180,11 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
 
   // Warn before leaving with unsaved edits.
   useEffect(() => {
-    if (!isDirty) return
+    if (!unsaved) return
     const onBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault()
     window.addEventListener('beforeunload', onBeforeUnload)
     return () => window.removeEventListener('beforeunload', onBeforeUnload)
-  }, [isDirty])
+  }, [unsaved])
 
   const applyFieldErrors = (result: Extract<ActionResult<unknown>, { ok: false }>) => {
     const entries = Object.entries(result.fieldErrors ?? {})
@@ -197,7 +219,17 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
       )()
     })
 
-  const onSaveShortcut = useEffectEvent(() => void save('draft'))
+  /** Saves the language on screen. */
+  const saveCurrent = async () => {
+    if (saving !== null || busy) return
+    if (onSource) return void (await save('draft'))
+    if (postTranslations.translating !== null) return
+    setSaving('translation')
+    await translationRef.current?.save()
+    setSaving(null)
+  }
+
+  const onSaveShortcut = useEffectEvent(() => void saveCurrent())
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() === 's' && (event.metaKey || event.ctrlKey)) {
@@ -242,7 +274,7 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
       className="flex flex-1 flex-col"
       onSubmit={(event) => {
         event.preventDefault()
-        void save('draft')
+        void saveCurrent()
       }}
     >
       {/* Action bar */}
@@ -255,47 +287,54 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
             ) : (
               <Badge variant="secondary">New</Badge>
             )}
-            {isDirty && (
+            {unsaved && (
               <span className="hidden animate-pop text-xs text-muted-foreground sm:inline-block" aria-live="polite">
                 Unsaved changes
               </span>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button type="submit" variant="outline" disabled={saving !== null || busy}>
-              {saving === 'draft' && <Spinner />}
-              Save draft
+            <Button
+              type="submit"
+              variant={onSource ? 'outline' : 'default'}
+              disabled={saving !== null || busy || (!onSource && postTranslations.translating !== null)}
+            >
+              {(saving === 'draft' || saving === 'translation') && <Spinner />}
+              {onSource ? 'Save draft' : `Save ${languageName(language)}`}
               <Kbd className="hidden md:inline-flex">⌘S</Kbd>
             </Button>
-            <ButtonGroup>
-              <Button type="button" disabled={saving !== null || busy} onClick={() => void save('publish')}>
-                {saving === 'publish' ? <Spinner /> : <SendIcon className="animate-pop" />}
-                <span key={publishLabel} className="animate-pop">
-                  {publishLabel}
-                </span>
-              </Button>
-              {id !== null && (
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    render={<Button type="button" size="icon" disabled={saving !== null || busy} aria-label="More publishing options" />}
-                  >
-                    <ChevronDownIcon />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-52">
-                    <DropdownMenuItem onClick={() => setScheduleOpen('publish')}>
-                      <CalendarClockIcon />
-                      Schedule publish…
-                    </DropdownMenuItem>
-                    {isLive && (
-                      <DropdownMenuItem onClick={() => setScheduleOpen('unpublish')}>
+            {/* Publishing is about the whole post, so it stays with the source language. */}
+            {onSource && (
+              <ButtonGroup>
+                <Button type="button" disabled={saving !== null || busy} onClick={() => void save('publish')}>
+                  {saving === 'publish' ? <Spinner /> : <SendIcon className="animate-pop" />}
+                  <span key={publishLabel} className="animate-pop">
+                    {publishLabel}
+                  </span>
+                </Button>
+                {id !== null && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      render={<Button type="button" size="icon" disabled={saving !== null || busy} aria-label="More publishing options" />}
+                    >
+                      <ChevronDownIcon />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-52">
+                      <DropdownMenuItem onClick={() => setScheduleOpen('publish')}>
                         <CalendarClockIcon />
-                        Schedule unpublish…
+                        Schedule publish…
                       </DropdownMenuItem>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )}
-            </ButtonGroup>
+                      {isLive && (
+                        <DropdownMenuItem onClick={() => setScheduleOpen('unpublish')}>
+                          <CalendarClockIcon />
+                          Schedule unpublish…
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
+              </ButtonGroup>
+            )}
             {id !== null && (
               <DropdownMenu>
                 <DropdownMenuTrigger render={<Button type="button" variant="ghost" size="icon" aria-label="More actions" />}>
@@ -337,7 +376,45 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
         </div>
       </div>
 
-      <div className="mx-auto grid w-full max-w-[1280px] min-w-0 flex-1 gap-6 px-4 pt-6 pb-12 md:px-6 lg:grid-cols-3">
+      {isPost && translations && (
+        <div className="mx-auto w-full max-w-[1280px] px-4 pt-6 md:px-6">
+          <LanguageSwitcher
+            locales={locales}
+            value={language}
+            onChange={switchLanguage}
+            dirty={{ ...postTranslations.dirty, [sourceLocale]: isDirty }}
+            sourceOnly={id === null}
+          />
+        </div>
+      )}
+
+      {id !== null &&
+        opened.map((locale) => (
+          <div key={locale} hidden={locale !== language}>
+            <TranslationEditor
+              key={postTranslations.revisions[locale] ?? 0}
+              ref={locale === language ? translationRef : undefined}
+              postId={id}
+              locale={locale}
+              sourceLocale={sourceLocale}
+              translation={postTranslations.byLocale.get(locale)}
+              media={[...media.values()]}
+              sourceDirty={isDirty}
+              busy={postTranslations.translating !== null || saving !== null}
+              translating={postTranslations.translating === locale}
+              onTranslate={() => postTranslations.translate(locale)}
+              onSaved={postTranslations.upsert}
+              onDirtyChange={postTranslations.setDirty}
+            />
+          </div>
+        ))}
+
+      <div
+        className={cn(
+          'mx-auto grid w-full max-w-[1280px] min-w-0 flex-1 gap-6 px-4 pt-6 pb-12 md:px-6 lg:grid-cols-3',
+          !onSource && 'hidden',
+        )}
+      >
         {/* Main column */}
         <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
           <FieldGroup className="gap-4">
@@ -436,13 +513,12 @@ export function DocumentForm({ collection, doc, authors = [], categories = [], t
             {isPost && doc && translations && (
               <TabsContent value="translations" className="pt-2">
                 <TranslationsPanel
-                  postId={doc.id}
                   postUpdatedAt={doc.updatedAt}
-                  locales={translations.locales}
-                  sourceLocale={translations.sourceLocale}
-                  initial={translations.items}
-                  media={[...media.values()]}
-                  dirty={isDirty}
+                  locales={locales.filter((locale) => locale !== sourceLocale)}
+                  sourceLocale={sourceLocale}
+                  translations={postTranslations}
+                  sourceDirty={isDirty}
+                  onEdit={switchLanguage}
                 />
               </TabsContent>
             )}
