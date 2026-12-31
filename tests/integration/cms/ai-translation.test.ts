@@ -53,6 +53,13 @@ describe('AI translation', () => {
     await expect(translatePost(payload, postId, 'fr', fake)).rejects.toThrow(/not one of the languages/)
   })
 
+  it('always allows Thai, but not the language the post is written in', async () => {
+    const thai = await translatePost(payload, postId, 'th', fake)
+    expect(thai.title).toBe('[th] HELLO WORLD')
+    await payload.delete({ collection: 'post-translations', id: thai.id, overrideAccess: true })
+    await expect(translatePost(payload, postId, 'en', fake)).rejects.toThrow(/already written/)
+  })
+
   it('serves translations from the Content API with ?locale=', async () => {
     const api = createContentApi({
       getPayload: async () => payload,
