@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
 import { UserFacingError } from '@/apps/cms/admin/result'
+import { postLocales } from '@/apps/cms/lib/locales'
 import type { Post, PostTranslation } from '@/apps/cms/payload-types'
 
 import { generateJson } from './gemini'
@@ -104,7 +105,8 @@ export async function translatePost(
   translator?: Translator,
 ): Promise<PostTranslation> {
   const settings = await getAiSettings(payload)
-  if (!settings.locales.includes(locale)) throw new UserFacingError(`"${locale}" is not one of the languages on the AI page.`)
+  if (locale === settings.sourceLocale) throw new UserFacingError('The post is already written in this language.')
+  if (!postLocales(settings.sourceLocale, settings.locales).includes(locale)) throw new UserFacingError(`"${locale}" is not one of the languages on the AI page.`)
   const post = (await payload.findByID({ collection: 'posts', id: postId, depth: 0, draft: true, overrideAccess: true })) as Post
   const translate = translator ?? geminiTranslator(payload, settings.model)
 
