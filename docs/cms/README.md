@@ -84,7 +84,15 @@ Posts can be served in more than one language. On `/-/cms/ai` add one or more
 Gemini API keys (stored encrypted, tried in order; a rate-limited or rejected key falls
 through to the next), pick the model (default `gemini-4-hydrogen`; the list is loaded
 from your key), the language posts are written in, and the languages to translate into.
-In a post's **Translations** tab, *Translate* sends the last saved version to Gemini and
+English and Thai are always offered, so nothing has to be set up to write a post in both.
+
+The **language switcher** (EN, TH, then the others) at the top of a post changes the language
+being edited: title, excerpt, content and SEO text. The slug, images, tags and publishing belong
+to the post and are shared. Each language is saved on its own, and a dot marks one with unsaved
+changes. A translation has no draft: once saved, it is live if the post is published. A new
+post needs its first save before other languages open.
+
+The **Translations** tab lists what is translated. *Translate*, there or next to the text, sends the last saved version to Gemini and
 stores the result; translations can be edited by hand afterwards and are flagged as
 outdated when the post changes. They are included in git backups (`translations/posts.json`).
 
