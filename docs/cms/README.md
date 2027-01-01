@@ -37,7 +37,7 @@ The CMS is part of the one Next.js server of the system:
 | `/-/cms/api/v1/*` | Public Content API (read-only) | `Authorization: Bearer <SYSTEM_API_KEY>` |
 | `/api/health` | Health probe | None (no sensitive data) |
 | `/-/cms/api/media/file/*` | Image files | None (public so the website can embed them) |
-| `/sign-in`, `/unauthorized` | Clerk sign-in UI | None |
+| `/sign-in`, `/sign-up`, `/unauthorized` | Clerk sign-in and sign-up UI, "Access denied" | None |
 
 ### Authentication boundaries
 
