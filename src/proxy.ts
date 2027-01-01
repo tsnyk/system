@@ -2,7 +2,7 @@ import { clerkMiddleware } from '@clerk/nextjs/server'
 import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server'
 
 import { isAllowedClerkUser } from '@/auth/allowlist'
-import { SIGN_IN_PATH, UNAUTHORIZED_PATH } from '@/auth/clerk'
+import { SIGN_IN_PATH, SIGN_UP_PATH, UNAUTHORIZED_PATH } from '@/auth/clerk'
 import { getEnv } from '@/lib/env'
 import {
   BOOKCHECK_PATH,
@@ -16,6 +16,7 @@ import { LEGAL_PAGES } from '@/legal/pages'
 
 const PUBLIC_PATHS = [
   SIGN_IN_PATH,
+  SIGN_UP_PATH,
   UNAUTHORIZED_PATH,
   // Live data of the public page
   '/live',
@@ -105,6 +106,7 @@ const withClerk = clerkMiddleware(
     return {
       publishableKey: env.CLERK_PUBLISHABLE_KEY,
       signInUrl: signInPathFor(req.nextUrl.pathname),
+      signUpUrl: SIGN_UP_PATH,
       authorizedParties: [new URL(env.PUBLIC_SERVER_URL).origin],
       jwtKey: env.CLERK_JWT_KEY,
     }
