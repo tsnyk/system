@@ -15,8 +15,8 @@ export default function TermsPage() {
           title: 'Who may use it',
           body: (
             <p>
-              Only the owner and people the owner has given access. There is no public sign-up. Do not
-              share your sign-in or an API key, and do not try to get into parts you were not given
+              Only the owner and people the owner has given access. An account
+              alone gives no access. Do not share your sign-in or an API key, and do not try to get into parts you were not given
               access to.
             </p>
           ),

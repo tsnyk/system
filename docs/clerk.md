@@ -13,11 +13,13 @@ Create **two Clerk instances**, Development for local work and Production for
    connections). Every provider enabled there appears on `/sign-in` without code changes; use
    your own OAuth credentials for production instances.
 2. **Configure → Restrictions** (or *User & authentication → Restrictions / Access mode*):
-   set **Sign-up mode → Restricted**, so nobody can create an account. In development you can
+   set **Sign-up mode → Restricted**, so nobody can create an account: `/sign-up` then shows Clerk's
+   notice instead of the form, and `/sign-in` has no link to it. With **Public**, anyone can create an
+   account, but it still opens nothing until you [allow it](#allowing-your-user). In development you can
    create your own user from **Users → Create user**. Optional: enable the **Allowlist** with
    your email address (production allowlists are a paid feature; the system's own allowlist
    [below](#allowing-your-user) is what actually enforces access).
-3. **Configure → Paths:** sign-in URL `/sign-in`, after sign-in `/-`. The app also passes
+3. **Configure → Paths:** sign-in URL `/sign-in`, sign-up URL `/sign-up`, after both `/-`. The app also passes
    these explicitly.
 4. **Production instance → Domains:** add `system.example.com`, then create the DNS records Clerk
    shows (`clerk.system.example.com`, `accounts.…`, email DKIM CNAMEs) in Cloudflare. Clerk-hosted
@@ -44,7 +46,7 @@ and that user is denied.
 An existing production instance of a domain whose subdomains are other apps works without extra Clerk
 configuration, because subdomains of the primary domain share the instance automatically. Reuse its keys, and
 skip steps 1, 3 and 4. Don't change instance-wide **Paths**, because other apps rely on them;
-the system passes its own `/sign-in` URL explicitly. It still admits only the IDs in
+the system passes its own `/sign-in` and `/sign-up` URLs explicitly. It still admits only the IDs in
 `CLERK_ALLOWED_USER_IDS`, and it rejects session tokens issued to sibling apps, because their
 `azp` claim doesn't match `PUBLIC_SERVER_URL`. An integration test covers both cases.
 
@@ -52,8 +54,9 @@ the system passes its own `/sign-in` URL explicitly. It still admits only the ID
 
 Access is granted by **Clerk user ID**, which is immutable. Emails can be changed or reassigned.
 
-1. Sign in once (or create your user in the Clerk Dashboard).
-2. Clerk Dashboard → **Users** → your user → copy **User ID** (`user_2xYz…`).
+1. Sign in or sign up once (or create your user in the Clerk Dashboard).
+2. Copy the **user ID** (`user_2xYz…`) that the **Access denied** page shows. It is also in the Clerk
+   Dashboard → **Users** → your user.
 3. Set `CLERK_ALLOWED_USER_IDS=user_2xYz…` (comma-separate several) and apply
    it (`docker compose up -d app`).
 

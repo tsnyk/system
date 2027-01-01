@@ -12,7 +12,7 @@ Private dashboard for all my apps: one Next.js project, one Clerk sign-in, one A
 | `/bookcheck/sign-in`, `/bookcheck/manifest.webmanifest`, `/bookcheck/icons/*` | Its sign-in page, manifest and icons (`public/bookcheck/icons/`) | Public |
 | `/immich/…` | Immich as a full page: the pages of `/-/immich` without the dashboard around them; installs as its own web app | Clerk session + allowlist |
 | `/immich/sign-in`, `/immich/manifest.webmanifest`, `/immich/icons/*` | Its sign-in page, manifest and icons (`public/immich/icons/`) | Public |
-| `/sign-in`, `/unauthorized` | Auth pages | Public |
+| `/sign-in`, `/sign-up`, `/unauthorized` | Auth pages. A new account opens nothing until it is on the allowlist | Public |
 | `/status` | Status page: what works right now, with history, incidents and maintenance. Also at its own address with `STATUS_URL` ([docs/status](docs/status/README.md)) | Public |
 | `/-/customization` | Name, app icon, favicon, accent colour and own backgrounds (image or video, another one for phones if wanted) of the system (`src/system/`) | Clerk session + allowlist |
 | `/-/api` | The API's addresses and keys | Clerk session + allowlist |
