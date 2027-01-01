@@ -181,6 +181,8 @@ check "GET /-/cms → /sign-in" 1 "$(header location "$BASE/-/cms" | grep -c '/s
 check "GET /-/cms/posts/new → /sign-in" 1 "$(header location "$BASE/-/cms/posts/new" | grep -c '/sign-in' || true)"
 check "forged __session cookie still redirected" 307 "$(status -H 'Cookie: __session=eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1c2VyX3Ntb2tldGVzdCJ9.; __client_uat=9999999999' "$BASE/-/cms")"
 check "GET /sign-in → 200" 200 "$(status "$BASE/sign-in")"
+check "GET /sign-up → 200" 200 "$(status "$BASE/sign-up")"
+check "GET /unauthorized signed out → /sign-in" 1 "$(header location "$BASE/unauthorized" | grep -c '/sign-in' || true)"
 
 echo "==> Public page"
 check "GET / → 200 without sign-in" 200 "$(status "$BASE/")"
